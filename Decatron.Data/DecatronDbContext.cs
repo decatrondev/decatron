@@ -42,7 +42,7 @@ namespace Decatron.Data
         public DecatronDbContext(DbContextOptions<DecatronDbContext> options, IConfiguration? configuration = null,
             Core.Interfaces.ITenantContext? tenantContext = null) : base(options)
         {
-            _encryptionKey = configuration?["JwtSettings:SecretKey"];
+            _encryptionKey = configuration == null ? null : Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration);
             _tenantContext = tenantContext;
             _tenantStrict = Core.Interfaces.TenantMode.IsStrict(configuration?[Core.Interfaces.TenantMode.ConfigKey]);
             RlsContextEnabled = string.Equals(configuration?["Platform:TenantContext:Rls"], "context", StringComparison.OrdinalIgnoreCase);

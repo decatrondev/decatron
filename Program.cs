@@ -124,6 +124,9 @@ try
     builder.Services.Configure<Decatron.Core.Settings.ClipCommandSettings>(builder.Configuration.GetSection(Decatron.Core.Settings.ClipCommandSettings.SectionName));
     builder.Services.Configure<Decatron.Core.Settings.PromoOverlaySettings>(builder.Configuration.GetSection(Decatron.Core.Settings.PromoOverlaySettings.SectionName));
 
+    // Claves anteriores de cifrado de tokens (solo lectura): ver TokenEncryption.KeyFrom
+    Decatron.Data.Encryption.TokenEncryption.ConfigureFallbackKeys(builder.Configuration);
+
     // PostgreSQL DbContext
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     if (!string.IsNullOrEmpty(connectionString))

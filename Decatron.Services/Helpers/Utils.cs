@@ -46,7 +46,7 @@ namespace Decatron.Core.Helpers
                         
                         var result = await command.ExecuteScalarAsync();
                         var raw = result?.ToString() ?? string.Empty;
-                        return Decatron.Data.Encryption.TokenEncryption.Decrypt(raw, configuration["JwtSettings:SecretKey"] ?? "");
+                        return Decatron.Data.Encryption.TokenEncryption.Decrypt(raw, Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration));
                     }
                 }
             }
@@ -76,7 +76,7 @@ namespace Decatron.Core.Helpers
                 command.Parameters.AddWithValue("@channelLogin", channelLogin);
 
                 var result = await command.ExecuteScalarAsync();
-                var raw60 = result?.ToString(); return raw60 != null ? Decatron.Data.Encryption.TokenEncryption.Decrypt(raw60, configuration["JwtSettings:SecretKey"] ?? "") : null;
+                var raw60 = result?.ToString(); return raw60 != null ? Decatron.Data.Encryption.TokenEncryption.Decrypt(raw60, Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration)) : null;
             }
             catch (Exception)
             {
@@ -144,8 +144,8 @@ namespace Decatron.Core.Helpers
                         TwitchId = reader.GetString("twitch_id"),
                         Login = reader.GetString("login"),
                         DisplayName = reader.IsDBNull(reader.GetOrdinal("display_name")) ? null : reader.GetString("display_name"),
-                        AccessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(reader.GetString("access_token"), configuration["JwtSettings:SecretKey"] ?? ""),
-                        RefreshToken = reader.IsDBNull(reader.GetOrdinal("refresh_token")) ? null : Decatron.Data.Encryption.TokenEncryption.Decrypt(reader.GetString("refresh_token"), configuration["JwtSettings:SecretKey"] ?? ""),
+                        AccessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(reader.GetString("access_token"), Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration)),
+                        RefreshToken = reader.IsDBNull(reader.GetOrdinal("refresh_token")) ? null : Decatron.Data.Encryption.TokenEncryption.Decrypt(reader.GetString("refresh_token"), Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration)),
                         PreferredLanguage = reader.IsDBNull(reader.GetOrdinal("preferred_language")) ? null : reader.GetString("preferred_language")
                     };
                     return userInfo;
@@ -332,7 +332,7 @@ namespace Decatron.Core.Helpers
                 using var command = new NpgsqlCommand(query, connection);
                 var result = await command.ExecuteScalarAsync();
                 var raw = result?.ToString();
-                return raw != null ? Decatron.Data.Encryption.TokenEncryption.Decrypt(raw, configuration["JwtSettings:SecretKey"] ?? "") : null;
+                return raw != null ? Decatron.Data.Encryption.TokenEncryption.Decrypt(raw, Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration)) : null;
             }
             catch (Exception ex)
             {
@@ -565,7 +565,7 @@ namespace Decatron.Core.Helpers
 
                 var result = await command.ExecuteScalarAsync();
                 var raw = result?.ToString();
-                return raw != null ? Decatron.Data.Encryption.TokenEncryption.Decrypt(raw, configuration["JwtSettings:SecretKey"] ?? "") : null;
+                return raw != null ? Decatron.Data.Encryption.TokenEncryption.Decrypt(raw, Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration)) : null;
             }
             catch (Exception)
             {
@@ -631,8 +631,8 @@ namespace Decatron.Core.Helpers
                         TwitchId = reader.GetString("twitch_id"),
                         Login = reader.GetString("login"),
                         DisplayName = reader.IsDBNull(reader.GetOrdinal("display_name")) ? null : reader.GetString("display_name"),
-                        AccessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(reader.GetString("access_token"), configuration["JwtSettings:SecretKey"] ?? ""),
-                        RefreshToken = reader.IsDBNull(reader.GetOrdinal("refresh_token")) ? null : Decatron.Data.Encryption.TokenEncryption.Decrypt(reader.GetString("refresh_token"), configuration["JwtSettings:SecretKey"] ?? ""),
+                        AccessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(reader.GetString("access_token"), Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration)),
+                        RefreshToken = reader.IsDBNull(reader.GetOrdinal("refresh_token")) ? null : Decatron.Data.Encryption.TokenEncryption.Decrypt(reader.GetString("refresh_token"), Decatron.Data.Encryption.TokenEncryption.KeyFrom(configuration)),
                         PreferredLanguage = reader.IsDBNull(reader.GetOrdinal("preferred_language")) ? null : reader.GetString("preferred_language")
                     };
                 }

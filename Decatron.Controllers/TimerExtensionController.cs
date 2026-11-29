@@ -1128,7 +1128,7 @@ namespace Decatron.Controllers
                     if (botToken != null)
                     {
                         var accessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(
-                            botToken.AccessToken, _configuration["JwtSettings:SecretKey"] ?? "");
+                            botToken.AccessToken, Decatron.Data.Encryption.TokenEncryption.KeyFrom(_configuration));
                         var clientId = _credentials.GetTwitchApp().ClientId;
 
                         var client = _httpClientFactory.CreateClient();

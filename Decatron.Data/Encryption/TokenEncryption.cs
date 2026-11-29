@@ -28,6 +28,32 @@ namespace Decatron.Data.Encryption
             return "ENC:" + Convert.ToBase64String(result);
         }
 
+        /// <summary>
+        /// Clave con la que se cifran los tokens: TokenEncryption:Key si existe; si no, JwtSettings:SecretKey
+        /// (comportamiento anterior). Separadas para que rotar la clave de JWT no deje ilegibles los tokens guardados.
+        /// </summary>
+        public static string KeyFrom(Microsoft.Extensions.Configuration.IConfiguration? configuration)
+        {
+            var k = configuration?["TokenEncryption:Key"];
+            return !string.IsNullOrEmpty(k) ? k : (configuration?["JwtSettings:SecretKey"] ?? "");
+        }
+
+        private static string[] _fallbackKeys = Array.Empty<string>();
+
+        /// <summary>
+        /// Claves anteriores que solo se usan para LEER (nunca para cifrar): la de JWT y TokenEncryption:PreviousKeys.
+        /// Se registra una vez al arrancar.
+        /// </summary>
+        public static void ConfigureFallbackKeys(Microsoft.Extensions.Configuration.IConfiguration configuration)
+        {
+            var keys = new List<string>();
+            var jwt = configuration["JwtSettings:SecretKey"];
+            if (!string.IsNullOrEmpty(jwt)) keys.Add(jwt);
+            foreach (var child in configuration.GetSection("TokenEncryption:PreviousKeys").GetChildren())
+                if (!string.IsNullOrEmpty(child.Value)) keys.Add(child.Value);
+            _fallbackKeys = keys.Distinct().ToArray();
+        }
+
         public static string Decrypt(string ciphertext, string key)
         {
             if (string.IsNullOrEmpty(ciphertext)) return ciphertext;
@@ -36,9 +62,28 @@ namespace Decatron.Data.Encryption
             if (!ciphertext.StartsWith("ENC:"))
                 return ciphertext;
 
+            // Por capas: un valor que no se pudo abrir pudo volver a guardarse cifrado encima (ENC: dentro de ENC:).
+            // Se prueba la clave actual y luego las anteriores; si ninguna abre, se devuelve tal cual (legado).
+            var current = ciphertext;
+            for (var depth = 0; depth < 4 && current.StartsWith("ENC:"); depth++)
+            {
+                string? opened = TryDecrypt(current, key);
+                if (opened == null)
+                    foreach (var fk in _fallbackKeys)
+                        if (fk != key && (opened = TryDecrypt(current, fk)) != null) break;
+                if (opened == null) break;
+                current = opened;
+            }
+            return current;
+        }
+
+        private static string? TryDecrypt(string ciphertext, string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
             try
             {
                 var data = Convert.FromBase64String(ciphertext.Substring(4));
+                if (data.Length <= 16) return null;
                 var keyBytes = DeriveKey(key);
 
                 using var aes = Aes.Create();
@@ -56,12 +101,15 @@ namespace Decatron.Data.Encryption
 
                 using var decryptor = aes.CreateDecryptor();
                 var plainBytes = decryptor.TransformFinalBlock(cipher, 0, cipher.Length);
-                return Encoding.UTF8.GetString(plainBytes);
+                // Una clave equivocada a veces pasa el relleno y da basura: se exige UTF-8 válido y sin caracteres de control
+                var text = new UTF8Encoding(false, true).GetString(plainBytes);
+                foreach (var ch in text)
+                    if (ch < 32) return null;
+                return text;
             }
             catch
             {
-                // If decryption fails, assume it's legacy plaintext
-                return ciphertext;
+                return null;
             }
         }
 

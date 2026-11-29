@@ -80,7 +80,7 @@ namespace Decatron.Services
                 if (await reader.ReadAsync())
                 {
                     var rawToken = reader.GetString(0);
-                    var accessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(rawToken, _configuration["JwtSettings:SecretKey"] ?? "");
+                    var accessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(rawToken, Decatron.Data.Encryption.TokenEncryption.KeyFrom(_configuration));
                     var expiration = reader.IsDBNull(1) ? (DateTime?)null : reader.GetDateTime(1);
 
                     // OJO: token_expiration NO es la expiración del App Access Token.
@@ -133,7 +133,7 @@ namespace Decatron.Services
                 if (await reader.ReadAsync())
                 {
                     var rawToken = reader.GetString(0);
-                    var accessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(rawToken, _configuration["JwtSettings:SecretKey"] ?? "");
+                    var accessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(rawToken, Decatron.Data.Encryption.TokenEncryption.KeyFrom(_configuration));
                     var expiration = reader.IsDBNull(1) ? (DateTime?)null : reader.GetDateTime(1);
 
                     // Verificar si el token está expirado

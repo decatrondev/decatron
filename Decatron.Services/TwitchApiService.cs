@@ -191,7 +191,7 @@ namespace Decatron.Services
 
                     // Decrypt token if encrypted (EF Value Converter encrypts on write)
                     var accessToken = Decatron.Data.Encryption.TokenEncryption.Decrypt(rawToken,
-                        _configuration["JwtSettings:SecretKey"] ?? "");
+                        Decatron.Data.Encryption.TokenEncryption.KeyFrom(_configuration));
 
                     // Reject fully expired tokens
                     if (tokenExpiration < DateTime.UtcNow)
@@ -809,7 +809,7 @@ namespace Decatron.Services
                     var rawToken = result.ToString()!;
                     // Decrypt if encrypted
                     var token = Decatron.Data.Encryption.TokenEncryption.Decrypt(rawToken,
-                        _configuration["JwtSettings:SecretKey"] ?? "");
+                        Decatron.Data.Encryption.TokenEncryption.KeyFrom(_configuration));
                     return token.StartsWith("oauth:") ? token.Substring(6) : token;
                 }
 

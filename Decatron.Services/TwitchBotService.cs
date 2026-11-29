@@ -473,21 +473,8 @@ namespace Decatron.Services
                             return;
                         }
 
-                        // Incrementar contadores de timers
-                        var timerService = scope.ServiceProvider.GetService<ITimerService>();
-                        if (timerService != null)
-                        {
-                            await timerService.IncrementMessageCountersAsync(channel);
-                        }
-
-                        // Track user presence for watchtime (marca al usuario como activo)
-                        // Solo acumula tiempo si el canal está realmente en vivo — chatear con el stream offline no debe sumar watchtime
-                        var watchTimeService = scope.ServiceProvider.GetService<IWatchTimeTrackingService>();
-                        var streamStatusService = scope.ServiceProvider.GetService<IStreamStatusService>();
-                        if (watchTimeService != null && streamStatusService != null && streamStatusService.IsLive(channelInfo.TwitchId))
-                        {
-                            await watchTimeService.TrackUserPresence(channelInfo.TwitchId, userId, username);
-                        }
+                        // Contadores (timers, watchtime, actividad): mismo método que EventSub; el id del mensaje evita contarlo dos veces
+                        await CountChatMessageAsync(scope, channel, channelInfo.TwitchId, userId, username, messageId, "IRC");
 
                         // Giveaway: si el que escribe es un ganador esperando respuesta, cualquier mensaje suyo cuenta como respuesta
                         if (Decatron.Services.GiveawayService.HasPendingWinners(channelInfo.TwitchId))
@@ -495,13 +482,6 @@ namespace Decatron.Services
                             var giveawayService = scope.ServiceProvider.GetService<Decatron.Services.GiveawayService>();
                             if (giveawayService != null)
                                 await giveawayService.MarkWinnerAsResponded(channelInfo.TwitchId, username, message);
-                        }
-
-                        // Track chat activity (incrementa contador de mensajes)
-                        var chatActivityService = scope.ServiceProvider.GetService<IChatActivityService>();
-                        if (chatActivityService != null)
-                        {
-                            await chatActivityService.TrackMessage(channelInfo.TwitchId, userId, username);
                         }
 
                         // NOTA: IRC solo registra logs. EventSub procesa comandos.
@@ -516,6 +496,47 @@ namespace Decatron.Services
             {
                 _logger.LogError(ex, "❌ Error procesando mensaje");
             }
+        }
+
+        // Ids de mensajes ya contados: EventSub (principal) y el IRC (respaldo) traen el mismo id de Twitch
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> _countedMessages = new();
+
+        private static bool TryClaimForCounting(string? messageId)
+        {
+            if (string.IsNullOrEmpty(messageId)) return true;
+            var now = DateTime.UtcNow;
+            if (_countedMessages.Count > 5000)
+                foreach (var kv in _countedMessages)
+                    if (now - kv.Value > TimeSpan.FromMinutes(10)) _countedMessages.TryRemove(kv.Key, out _);
+            return _countedMessages.TryAdd(messageId, now);
+        }
+
+        /// <summary>
+        /// Suma un mensaje del chat a los contadores del canal: mensajes de los timers, presencia para watchtime
+        /// (solo en vivo) y actividad del chat. Lo llaman EventSub y el IRC; cada mensaje cuenta una sola vez.
+        /// </summary>
+        private async Task CountChatMessageAsync(IServiceScope scope, string channel, string channelTwitchId,
+            string userId, string username, string? messageId, string source)
+        {
+            if (!TryClaimForCounting(messageId))
+            {
+                _logger.LogDebug("[{Source}] Mensaje {Id} de [{Channel}] ya contado", source, messageId, channel);
+                return;
+            }
+
+            var timerService = scope.ServiceProvider.GetService<ITimerService>();
+            if (timerService != null)
+                await timerService.IncrementMessageCountersAsync(channel);
+
+            // Solo acumula watchtime si el canal está realmente en vivo
+            var watchTimeService = scope.ServiceProvider.GetService<IWatchTimeTrackingService>();
+            var streamStatusService = scope.ServiceProvider.GetService<IStreamStatusService>();
+            if (watchTimeService != null && streamStatusService != null && streamStatusService.IsLive(channelTwitchId))
+                await watchTimeService.TrackUserPresence(channelTwitchId, userId, username);
+
+            var chatActivityService = scope.ServiceProvider.GetService<IChatActivityService>();
+            if (chatActivityService != null)
+                await chatActivityService.TrackMessage(channelTwitchId, userId, username);
         }
 
         public async Task SendMessage(string channel, string message)
@@ -687,6 +708,14 @@ namespace Decatron.Services
 
                 // Lista de bots: no se saluda ni se lee en voz alta según lo que el canal tenga configurado
                 var botFx = await _botList.GetEffectsAsync("twitch", channelInfo.UserId, username);
+
+                // Contadores de timers, watchtime y actividad del chat. Antes solo los sumaba el IRC: cuando el IRC dejó
+                // de recibir (2026-10-21) los timers automáticos, el watchtime y la actividad se congelaron.
+                if (botFx is not { SkipCounting: true })
+                {
+                    try { await CountChatMessageAsync(scope, channel, channelInfo.TwitchId, userId, username, messageId, "EventSub"); }
+                    catch (Exception countEx) { _logger.LogWarning(countEx, "[EventSub] No se pudieron sumar los contadores de [{Channel}]", channel); }
+                }
 
                 // Mascota: saludo a quien escribe por primera vez (nunca lanza)
                 try
