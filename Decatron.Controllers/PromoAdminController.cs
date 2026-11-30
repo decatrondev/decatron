@@ -103,6 +103,29 @@ namespace Decatron.Controllers
         public record HideRequest(bool Hidden);
 
         /// <summary>El dueño oculta (o vuelve a mostrar) una tarjeta propia que no cumple las reglas; el streamer la sigue viendo pero no sale.</summary>
+        /// <summary>Plantillas propias de todos los canales (F11b), con dónde se usan y las imágenes de galería que necesita la vista previa.</summary>
+        [HttpGet("own-templates")]
+        public async Task<IActionResult> OwnTemplates()
+        {
+            if (!_settings.CurrentValue.Enabled) return NotFound();
+            var rows = await _catalog.GetAllOwnTemplatesAsync();
+            var media = await _catalog.MediaPublicAsync(rows.SelectMany(r => PromoDesignValidator.MediaIds(r.Design)).Distinct().ToList());
+            return Ok(new
+            {
+                success = true,
+                templates = rows.Select(r => new { r.Id, r.UserId, r.Login, r.Name, r.Zone, r.HiddenByAdmin, r.CreatedAt, r.UpdatedAt, r.CardsUsing, r.PiecesUsing, design = JsonDocument.Parse(r.Design).RootElement }),
+                mediaImages = media,
+            });
+        }
+
+        /// <summary>Oculta o muestra una plantilla propia de cualquier canal: mientras está oculta, sus promos y piezas salen con la plantilla del bot.</summary>
+        [HttpPost("own-templates/{id:long}/hidden")]
+        public async Task<IActionResult> SetOwnTemplateHidden(long id, [FromBody] HideRequest req)
+        {
+            if (!_settings.CurrentValue.Enabled) return NotFound();
+            return await _catalog.SetOwnTemplateHiddenAsync(id, req.Hidden) ? Ok(new { success = true }) : NotFound(new { success = false, errors = new[] { "ownTemplateNotFound" } });
+        }
+
         [HttpPost("own-cards/{id:long}/hidden")]
         public async Task<IActionResult> SetOwnCardHidden(long id, [FromBody] HideRequest req)
         {
@@ -226,6 +249,7 @@ namespace Decatron.Controllers
                 FreeMinIntervalMinutes = req.FreeMinIntervalMinutes, FreeMinDurationSeconds = req.FreeMinDurationSeconds,
                 CommandsAutoCount = req.CommandsAutoCount, CommandsExcluded = req.CommandsExcluded ?? "[]",
                 OwnTplMaxWidth = req.OwnTplMaxWidth, OwnTplMaxHeight = req.OwnTplMaxHeight, OwnTplMaxElements = req.OwnTplMaxElements, OwnTplMaxKb = req.OwnTplMaxKb,
+                FreeLockCanvasPercent = req.FreeLockCanvasPercent, FreeLockTitlePx = req.FreeLockTitlePx, FreeLockQrPx = req.FreeLockQrPx, FreeLockLinkPx = req.FreeLockLinkPx,
             });
             return r.Ok ? Ok(new { success = true, limits = r.Value }) : Failed(r);
         }
@@ -252,6 +276,7 @@ namespace Decatron.Controllers
             public int FreeMinIntervalMinutes { get; set; } = 15; public int FreeMinDurationSeconds { get; set; } = 10;
             public int CommandsAutoCount { get; set; } = 5; public string? CommandsExcluded { get; set; }
             public int OwnTplMaxWidth { get; set; } = 1920; public int OwnTplMaxHeight { get; set; } = 1080; public int OwnTplMaxElements { get; set; } = 30; public int OwnTplMaxKb { get; set; } = 64;
+            public int FreeLockCanvasPercent { get; set; } = 60; public int FreeLockTitlePx { get; set; } = 20; public int FreeLockQrPx { get; set; } = 64; public int FreeLockLinkPx { get; set; } = 16;
         }
     }
 }

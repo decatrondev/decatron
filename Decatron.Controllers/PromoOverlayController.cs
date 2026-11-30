@@ -297,6 +297,26 @@ namespace Decatron.Controllers
                     images = await PromoMedia.ImagesAsync(_db, await PromoMedia.ChannelNameAsync(_db, principalId), PromoDesignValidator.MediaIds(design).ToList());
                 }
             }
+            // Pieza del bot con plantilla propia del streamer (F11b): solo en su canal y nunca en piezas de terceros. En la pieza obligatoria del plan gratis
+            // tiene que pasar el candado (título y enlace visibles, tamaños mínimos); si no, sale la plantilla del bot.
+            else if (piece.Origin != "tercero")
+            {
+                var ov = await _db.PromoPieceOverrides.AsNoTracking().FirstOrDefaultAsync(o => o.UserId == principalId && o.PieceId == piece.Id);
+                var ownTpl = ov?.OwnTemplateId is long otId
+                    ? await _db.PromoOwnTemplates.AsNoTracking().FirstOrDefaultAsync(t => t.Id == otId && t.UserId == principalId) : null;
+                if (PromoOwnTemplates.Usable(ownTpl, piece.Zone))
+                {
+                    var bot = PromoPanelController.CanvasOf(template.Design);
+                    var locked = piece.IsPinned && await IsFreeAsync(principalId);
+                    if (!locked || PromoOwnTemplates.FreeLock(ownTpl!.Design, bot.w, bot.h, snap.Limits).Count == 0)
+                    {
+                        prefs = await _db.PromoChannelSettings.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == principalId);
+                        design = PromoOwnTemplates.ApplyCustomVariables(ownTpl!.Design, PromoVariables.Parse(prefs?.CustomVariables));
+                        style = new System.Collections.Generic.Dictionary<string, string>();
+                        images = await PromoMedia.ImagesAsync(_db, await PromoMedia.ChannelNameAsync(_db, principalId), PromoDesignValidator.MediaIds(design).ToList());
+                    }
+                }
+            }
             // {{commands}} se arma en el servidor con lo que eligió el streamer o con los filtros del dueño (F10). Solo si la pieza o su plantilla lo usan.
             string? commandsText = null;
             if ((title + body + piece.TitleEs + piece.TitleEn + piece.BodyEs + piece.BodyEn + design).Contains("{{commands", StringComparison.OrdinalIgnoreCase))

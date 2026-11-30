@@ -5959,6 +5959,7 @@ CREATE TABLE public.promo_piece_overrides (
     scale_percent integer,
     updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
     tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    own_template_id bigint,
     CONSTRAINT promo_piece_overrides_duration_seconds_check CHECK (((duration_seconds IS NULL) OR ((duration_seconds >= 1) AND (duration_seconds <= 300)))),
     CONSTRAINT promo_piece_overrides_scale_percent_check CHECK (((scale_percent IS NULL) OR ((scale_percent >= 20) AND (scale_percent <= 300))))
 );
@@ -6067,6 +6068,14 @@ CREATE TABLE public.promo_settings (
     own_tpl_max_height integer DEFAULT 1080 NOT NULL,
     own_tpl_max_elements integer DEFAULT 30 NOT NULL,
     own_tpl_max_kb integer DEFAULT 64 NOT NULL,
+    free_lock_canvas_percent integer DEFAULT 60 NOT NULL,
+    free_lock_title_px integer DEFAULT 20 NOT NULL,
+    free_lock_qr_px integer DEFAULT 64 NOT NULL,
+    free_lock_link_px integer DEFAULT 16 NOT NULL,
+    CONSTRAINT promo_settings_free_lock_canvas_percent_check CHECK (((free_lock_canvas_percent >= 10) AND (free_lock_canvas_percent <= 100))),
+    CONSTRAINT promo_settings_free_lock_link_px_check CHECK (((free_lock_link_px >= 6) AND (free_lock_link_px <= 200))),
+    CONSTRAINT promo_settings_free_lock_qr_px_check CHECK (((free_lock_qr_px >= 16) AND (free_lock_qr_px <= 600))),
+    CONSTRAINT promo_settings_free_lock_title_px_check CHECK (((free_lock_title_px >= 6) AND (free_lock_title_px <= 200))),
     CONSTRAINT promo_settings_own_tpl_max_elements_check CHECK (((own_tpl_max_elements >= 1) AND (own_tpl_max_elements <= 60))),
     CONSTRAINT promo_settings_own_tpl_max_height_check CHECK (((own_tpl_max_height >= 40) AND (own_tpl_max_height <= 2160))),
     CONSTRAINT promo_settings_own_tpl_max_kb_check CHECK (((own_tpl_max_kb >= 8) AND (own_tpl_max_kb <= 96))),
@@ -26545,3 +26554,46 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.promo_own_templates TO decatro
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.promo_own_templates TO decatron_app;
 GRANT SELECT,USAGE ON SEQUENCE public.promo_own_templates_id_seq TO decatron_user;
 GRANT SELECT,USAGE ON SEQUENCE public.promo_own_templates_id_seq TO decatron_app;
+
+
+--
+-- Promociones F11b (2026-11-30, Migrations/Add_Promo_Own_Templates_Bot.sql): plantillas propias en piezas del bot y moderación del dueño.
+--
+
+ALTER TABLE ONLY public.promo_piece_overrides
+    ADD CONSTRAINT promo_piece_overrides_own_template_id_fkey FOREIGN KEY (own_template_id) REFERENCES public.promo_own_templates(id) ON DELETE SET NULL;
+
+CREATE FUNCTION public.promo_own_templates_all() RETURNS TABLE(id bigint, user_id bigint, login text, tenant_id bigint, name text, zone text, design text, hidden_by_admin boolean, created_at timestamp without time zone, updated_at timestamp without time zone, cards_using integer, pieces_using integer)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT t.id, t.user_id, COALESCE(u.login, '')::text, t.tenant_id, t.name::text, t.zone::text, t.design::text, t.hidden_by_admin, t.created_at, t.updated_at,
+         (SELECT count(*) FROM promo_own_cards c WHERE c.own_template_id = t.id)::integer,
+         (SELECT count(*) FROM promo_piece_overrides o WHERE o.own_template_id = t.id)::integer
+  FROM promo_own_templates t LEFT JOIN users u ON u.id = t.user_id
+  ORDER BY t.hidden_by_admin DESC, t.updated_at DESC
+$$;
+
+CREATE FUNCTION public.promo_own_template_set_hidden(p_id bigint, p_hidden boolean) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  UPDATE promo_own_templates SET hidden_by_admin = p_hidden, updated_at = (now() AT TIME ZONE 'utc') WHERE id = p_id;
+  RETURN FOUND;
+END
+$$;
+
+CREATE FUNCTION public.promo_media_public(p_ids integer[]) RETURNS TABLE(id integer, file_path text, original_file_name text)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT f.id, f.file_path::text, f.original_file_name::text FROM timer_media_files f WHERE f.id = ANY(p_ids) AND f.file_type IN ('image', 'gif')
+$$;
+
+REVOKE ALL ON FUNCTION public.promo_own_templates_all() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.promo_own_template_set_hidden(bigint, boolean) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.promo_media_public(integer[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.promo_own_templates_all() TO decatron_user, decatron_app;
+GRANT EXECUTE ON FUNCTION public.promo_own_template_set_hidden(bigint, boolean) TO decatron_user, decatron_app;
+GRANT EXECUTE ON FUNCTION public.promo_media_public(integer[]) TO decatron_user, decatron_app;

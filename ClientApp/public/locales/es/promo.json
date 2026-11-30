@@ -9,6 +9,7 @@
       "limits": "Topes",
       "zones": "Zonas",
       "ownCards": "Mis promos (streamers)",
+      "ownTemplates": "Plantillas de streamers",
       "stats": "Estadísticas"
     },
     "preview": {
@@ -192,7 +193,14 @@
       "ownTplMaxElements": "Elementos por plantilla",
       "ownTplMaxElementsHint": "De 1 a 60.",
       "ownTplMaxKb": "Peso máximo del diseño (KB)",
-      "ownTplMaxKbHint": "De 8 a 96. Corta diseños abusivos sin molestar a nadie."
+      "ownTplMaxKbHint": "De 8 a 96. Corta diseños abusivos sin molestar a nadie.",
+      "freeLockTitle": "Candado del plan gratis (pieza obligatoria con plantilla propia)",
+      "freeLockHint": "Solo para la pieza fija en las cuentas gratis: si el streamer le pone su plantilla, tiene que verse el título y el QR o el enlace. La opacidad mínima es 70 % (fija). Si no cumple, sale la plantilla del bot.",
+      "freeLockCanvas": "Lienzo mínimo (%)",
+      "freeLockCanvasHint": "Del ancho y alto de la plantilla del bot de esa pieza. De 10 a 100.",
+      "freeLockTitlePx": "Letra mínima del título (px)",
+      "freeLockQrPx": "Lado mínimo del QR (px)",
+      "freeLockLinkPx": "Letra mínima del enlace (px)"
     },
     "errors": {
       "unknown": "No se pudo guardar. Inténtalo de nuevo.",
@@ -259,7 +267,11 @@
       "commandsExcludedTooMany": "La lista de comandos excluidos admite hasta 200 nombres.",
       "ownTplCanvasRange": "El lienzo máximo de las plantillas propias tiene que estar entre 100×40 y 3840×2160.",
       "ownTplElementsRange": "Los elementos por plantilla propia van de 1 a 60.",
-      "ownTplKbRange": "El peso máximo va de 8 a 96 KB."
+      "ownTplKbRange": "El peso máximo va de 8 a 96 KB.",
+      "freeLockCanvasRange": "El lienzo mínimo del candado va de 10 a 100 %.",
+      "freeLockTextRange": "Las letras mínimas del candado van de 6 a 200 px.",
+      "freeLockQrRange": "El lado mínimo del QR va de 16 a 600 px.",
+      "ownTemplateNotFound": "Esa plantilla ya no existe."
     },
     "design": {
       "back": "Volver a las plantillas",
@@ -542,6 +554,18 @@
         "unknown": "Sin dato reciente",
         "notRequired": "No aplica"
       }
+    },
+    "ownTemplates": {
+      "hint": "Plantillas propias de todos los canales, con datos de ejemplo. Si una no cumple las reglas, ocúltala: sus promos y piezas salen con la plantilla del bot y el streamer ve el aviso.",
+      "empty": "Ningún canal tiene plantillas propias todavía.",
+      "hiddenBadge": "Oculta",
+      "meta": "Canal {{login}} · {{zone}} · {{cards}} promo(s) · {{pieces}} pieza(s)",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "toast": {
+        "shown": "Plantilla visible otra vez.",
+        "hidden": "Plantilla oculta."
+      }
     }
   },
   "panel": {
@@ -699,7 +723,11 @@
       "slotValueInvalid": "Un valor no es válido (color, tipografía o texto).",
       "slotValuesInvalid": "Hay demasiados ajustes.",
       "triggerPieceInvalid": "Esa pieza ya no está disponible.",
-      "pinnedFloor": "En el plan gratis esta pieza es fija: no puede quedar más corta ni más chica que el valor de Decatron."
+      "pinnedFloor": "En el plan gratis esta pieza es fija: no puede quedar más corta ni más chica que el valor de Decatron.",
+      "ownTemplateInvalid": "Esa plantilla propia no se puede usar en esta pieza.",
+      "freeLockTitle": "En el plan gratis, la plantilla de esta pieza tiene que mostrar el título a un tamaño visible.",
+      "freeLockLink": "En el plan gratis, la plantilla de esta pieza tiene que mostrar el QR o el enlace a un tamaño visible.",
+      "freeLockCanvas": "En el plan gratis, la plantilla de esta pieza no puede ser tan chica."
     },
     "style": {
       "title": "Colores, textos y tipografías",
@@ -918,17 +946,17 @@
       "edit": "Editar",
       "delete": "Borrar",
       "quota": "Llegaste al máximo de plantillas de tu plan ({{max}}).",
-      "howToUse": "Para usar una plantilla, elígela en una de tus promos (Qué se muestra → Mis promos → Plantilla). Cada plantilla es de una zona y solo aparece en las promos de esa zona.",
+      "howToUse": "Para usar una plantilla, elígela en una de tus promos (Qué se muestra → Mis promos → Plantilla) o en una pieza del bot (pestaña Diseño). Cada plantilla es de una zona y solo aparece en las promos y piezas de esa zona. En las piezas de publicidad de terceros no se pueden usar.",
       "empty": "Todavía no tienes plantillas. Empieza de cero o duplica una del bot y cámbiala a tu gusto.",
       "pickTitle": "Elige una plantilla del bot para duplicar",
       "pickHint": "La copia trae los colores, textos y tipografías que ya elegiste para ella. Desde ahí la cambias como quieras; si Decatron cambia la suya, tu copia no cambia.",
       "copyName": "Copia de {{name}}",
-      "usedIn": "Se usa en {{n}} promo(s): {{names}}",
-      "unused": "Todavía no la usa ninguna promo.",
+      "usedIn": "Se usa en {{n}} lugar(es): {{names}}",
+      "unused": "Todavía no la usa ninguna promo ni pieza.",
       "hidden": "Oculta por Decatron: tus promos salen con la plantilla del bot mientras siga oculta.",
       "missingImages": "{{n}} imagen(es) ya no están en tu galería y no se dibujan.",
       "confirmDelete": "¿Borrar esta plantilla?",
-      "confirmDeleteUsed": "Esta plantilla se usa en {{n}} promo(s). Si la borras, esas promos vuelven a la plantilla del bot. ¿Borrarla?",
+      "confirmDeleteUsed": "Esta plantilla se usa en {{n}} promo(s) o pieza(s). Si la borras, vuelven a la plantilla del bot. ¿Borrarla?",
       "back": "Volver a mis plantillas",
       "save": "Guardar plantilla",
       "tabs": {
@@ -950,7 +978,7 @@
       "full": "Llegaste al máximo de {{n}} elementos.",
       "previewTitle": "Vista previa",
       "previewHint": "Con datos de ejemplo y tus variables. Abajo, en su lugar del lienzo de 1920×1080.",
-      "liveNote": "Esta plantilla se usa en {{n}} promo(s): el cambio sale en OBS en cuanto guardes.",
+      "liveNote": "Esta plantilla se usa en {{n}} lugar(es): el cambio sale en OBS en cuanto guardes.",
       "groupBot": "Del bot",
       "groupOwn": "Mis plantillas",
       "hiddenInCard": "Tu plantilla está oculta por Decatron: esta promo sale con la del bot mientras siga oculta.",
@@ -982,6 +1010,13 @@
         "designTooManyElements": "La plantilla tiene más elementos de los permitidos.",
         "designTooLarge": "La plantilla es demasiado pesada: quita algunos elementos o textos largos.",
         "designUnknownVariable": "Un texto usa una variable que no existe. Usa las del sistema o las tuyas (Mis variables)."
+      },
+      "hiddenInPiece": "Tu plantilla está oculta por Decatron: esta pieza sale con la del bot mientras siga oculta.",
+      "freeLock": {
+        "title": "En el plan gratis, esta pieza sale con la plantilla del bot hasta que tu plantilla cumpla esto:",
+        "freeLockCanvas": "El lienzo tiene que medir al menos el {{pct}} % del ancho y del alto de la plantilla del bot.",
+        "freeLockTitle": "Un texto con el título de la pieza, de {{title}} px o más, encendido, dentro del lienzo, con opacidad de {{opacity}} % o más y sin parpadeo.",
+        "freeLockLink": "Un QR de {{qr}} px o más, o un texto con el enlace de {{link}} px o más, encendido, dentro del lienzo, con opacidad de {{opacity}} % o más y sin parpadeo."
       }
     }
   }

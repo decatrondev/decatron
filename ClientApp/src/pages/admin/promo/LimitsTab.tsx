@@ -89,6 +89,22 @@ export function LimitsTab({ limits, onChanged, notify }: { limits: PromoLimits; 
                         <Input type="number" min={8} max={96} value={v.ownTplMaxKb} onChange={e => setV({ ...v, ownTplMaxKb: Number(e.target.value) || 64 })} />
                     </Field>
                 </div>
+                <h4 className="font-bold text-ds-text text-sm 3xl:text-base pt-2">{t('admin.limits.freeLockTitle')}</h4>
+                <p className="text-sm 3xl:text-base text-ds-soft -mt-2">{t('admin.limits.freeLockHint')}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Field label={t('admin.limits.freeLockCanvas')} hint={t('admin.limits.freeLockCanvasHint')}>
+                        <Input type="number" min={10} max={100} value={v.freeLockCanvasPercent} onChange={e => setV({ ...v, freeLockCanvasPercent: Number(e.target.value) || 60 })} />
+                    </Field>
+                    <Field label={t('admin.limits.freeLockTitlePx')}>
+                        <Input type="number" min={6} max={200} value={v.freeLockTitlePx} onChange={e => setV({ ...v, freeLockTitlePx: Number(e.target.value) || 20 })} />
+                    </Field>
+                    <Field label={t('admin.limits.freeLockQrPx')}>
+                        <Input type="number" min={16} max={600} value={v.freeLockQrPx} onChange={e => setV({ ...v, freeLockQrPx: Number(e.target.value) || 64 })} />
+                    </Field>
+                    <Field label={t('admin.limits.freeLockLinkPx')}>
+                        <Input type="number" min={6} max={200} value={v.freeLockLinkPx} onChange={e => setV({ ...v, freeLockLinkPx: Number(e.target.value) || 16 })} />
+                    </Field>
+                </div>
                 <Button loading={saving} onClick={save}>{t('admin.limits.save')}</Button>
             </div>
         </ConfigCard>

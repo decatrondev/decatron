@@ -16,6 +16,7 @@ import { PositionTab } from './promo-extension/PositionTab';
 import { DesignTab } from './promo-extension/DesignTab';
 import { StatsTab } from './promo-extension/StatsTab';
 import { OwnTemplatesTab } from './promo-extension/OwnTemplatesTab';
+import { useMediaResolve } from './promo-extension/mediaResolve';
 import type { SlotValues } from '../../components/promo-overlay/slots';
 import { OwnCardsSection } from './promo-extension/OwnCardsSection';
 import { ShowNowButton } from './promo-extension/ShowNowButton';
@@ -23,7 +24,7 @@ import { ThirdPartyStatus, type AudienceStatus } from './promo-extension/ThirdPa
 import { TriggersCard, type Triggers } from './promo-extension/TriggersCard';
 import { CommandsCard } from './promo-extension/CommandsCard';
 import { VariablesCard } from './promo-extension/VariablesCard';
-import { isEmptyPieceOv, isPinnedLocked, emptyPieceOv, type CommandsInfo, type FreeMinimum, type Limits, type VariablesInfo, type OwnCard, type OwnTemplate, type MediaImages, type Piece, type PieceOv, type Template, type Zone, type ZoneOv } from './promo-extension/types';
+import { designWithVars, freeLockErrors, isEmptyPieceOv, isPinnedLocked, emptyPieceOv, type CommandsInfo, type FreeMinimum, type Limits, type VariablesInfo, type OwnCard, type OwnTemplate, type MediaImages, type Piece, type PieceOv, type Template, type Zone, type ZoneOv } from './promo-extension/types';
 
 // Promociones, panel del streamer (.dev/plans/overlay-promo/PLAN.md, fase 2): una pestaña Guía primera con el enlace de OBS y
 // su estado, y otra con las piezas que se están mostrando. La personalización por streamer llega en la fase siguiente.
@@ -67,6 +68,7 @@ export default function PromoConfig() {
     const { status, loaded } = useOverlayStatus('/promo-panel/status');
     const [tab, setTab] = useState<TabId>(() => { try { return (sessionStorage.getItem('promo-tab') as TabId) || 'guide'; } catch { return 'guide'; } });
     const [catalog, setCatalog] = useState<Catalog | null>(null);
+    const mediaResolve = useMediaResolve(catalog?.mediaImages ?? {});
     const [error, setError] = useState<string | null>(null);
     const [mine, setMine] = useState<Mine | null>(null);
     const [pieceOv, setPieceOv] = useState<Record<number, PieceOv>>({});
@@ -91,7 +93,7 @@ export default function PromoConfig() {
     useEffect(() => {
         api.get('/promo-panel/catalog').then(r => {
             const c: Catalog = r.data;
-            const p: Record<number, PieceOv> = {}; c.pieceOverrides.forEach(o => { p[o.pieceId] = { durationSeconds: o.durationSeconds, templateId: o.templateId, scalePercent: o.scalePercent }; });
+            const p: Record<number, PieceOv> = {}; c.pieceOverrides.forEach(o => { p[o.pieceId] = { durationSeconds: o.durationSeconds, templateId: o.templateId, scalePercent: o.scalePercent, ownTemplateId: o.ownTemplateId ?? null }; });
             const z: Record<string, ZoneOv> = {}; c.zoneOverrides.forEach(o => { z[o.zoneKey] = { anchor: o.anchor, marginX: o.marginX, marginY: o.marginY }; });
             const st: Record<number, SlotValues> = {}; (c.templateOverrides ?? []).forEach(o => { if (Object.keys(o.values).length) st[o.templateId] = o.values; });
             saved.current = { pieces: p, zones: z, styles: st };
@@ -139,7 +141,7 @@ export default function PromoConfig() {
             setMessage({ ok: true, text: t('panel.settings.saved') });
         } catch (e: any) {
             const code = e?.response?.data?.errors?.[0];
-            setMessage({ ok: false, text: ['cmdInvalid', 'cmdReserved', 'cmdCustom'].includes(code) ? t(`panel.command.${code}`) : ['triggerPieceInvalid', 'pinnedFloor', 'durationRange', 'scaleRange', 'templateInvalid', 'anchorInvalid', 'marginRange', 'slotUnknown', 'slotValueInvalid', 'slotValuesInvalid'].includes(code) ? t(`panel.errors.${code}`) : t('panel.settings.saveFailed') });
+            setMessage({ ok: false, text: ['cmdInvalid', 'cmdReserved', 'cmdCustom'].includes(code) ? t(`panel.command.${code}`) : ['triggerPieceInvalid', 'pinnedFloor', 'ownTemplateInvalid', 'freeLockTitle', 'freeLockLink', 'freeLockCanvas', 'durationRange', 'scaleRange', 'templateInvalid', 'anchorInvalid', 'marginRange', 'slotUnknown', 'slotValueInvalid', 'slotValuesInvalid'].includes(code) ? t(`panel.errors.${code}`) : t('panel.settings.saveFailed') });
         }
         setSaving(false);
         window.setTimeout(() => setMessage(null), 4000);
@@ -220,7 +222,11 @@ export default function PromoConfig() {
                         {catalog && catalog.pieces.length === 0 && <p className="text-ds-soft">{t('panel.pieces.empty')}</p>}
                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
                             {catalog?.pieces.map(p => {
-                                const tpl = catalog.templates.find(x => x.id === p.templateId) ?? catalog.templates.find(x => x.zone === p.zone);
+                                const botTpl = catalog.templates.find(x => x.id === (pieceOv[p.id]?.templateId ?? p.templateId)) ?? catalog.templates.find(x => x.zone === p.zone);
+                                // Si eligió una plantilla propia que sirve (y, en la pieza obligatoria del plan gratis, que pasa el candado), se ve esa, como en OBS.
+                                const ownSel = p.origin === 'tercero' ? undefined : (catalog.ownTemplates ?? []).find(x => x.id === pieceOv[p.id]?.ownTemplateId && x.zone === p.zone && !x.hiddenByAdmin);
+                                const ownOk = ownSel && (!isPinnedLocked(p, !!catalog.freeMinimum?.active) || !botTpl || freeLockErrors(ownSel.design, botTpl.design.canvas, catalog.limits).length === 0);
+                                const tpl = ownOk ? { ...ownSel, design: designWithVars(ownSel.design, catalog.variables?.values ?? {}) } : botTpl;
                                 const zone = catalog.zones.find(z => z.key === p.zone);
                                 const locked = isPinnedLocked(p, !!catalog.freeMinimum?.active);
                                 const content: PromoContent = {
@@ -231,7 +237,7 @@ export default function PromoConfig() {
                                     <div key={p.id} className={`rounded-lg border border-ds-border bg-ds-raised/40 p-3 space-y-3 min-w-0 ${!locked && mine?.disabledPieces.includes(p.id) ? 'opacity-50' : ''}`}>
                                         <Toggle checked={locked || !mine?.disabledPieces.includes(p.id)} disabled={locked} onChange={on => toggle(p.id, on)} label={content.title || p.titleEs}
                                             hint={locked ? t('panel.pieces.pinnedFree', { n: catalog.freeMinimum?.intervalMinutes ?? 15, s: catalog.freeMinimum?.durationSeconds ?? 10 }) : mine?.disabledPieces.includes(p.id) ? t('panel.pieces.off') : t('panel.pieces.on')} />
-                                        {tpl && <PromoZoom design={tpl.design} content={content} resolveImage={resolve}
+                                        {tpl && <PromoZoom design={tpl.design} content={content} resolveImage={mediaResolve}
                                             vars={{ channel, commands: catalog.commands?.text ?? '', link: (p.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') }} />}
                                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs 3xl:text-sm text-ds-soft">
                                             <span>{t('panel.pieces.zone')}: {zone ? (lang === 'en' ? zone.nameEn : zone.nameEs) || p.zone : p.zone}</span>
@@ -267,12 +273,19 @@ export default function PromoConfig() {
                         lang={lang} channel={channel} onChange={changeZone} onReset={resetZone} />
                 )}
                 {tab === 'design' && catalog && (
-                    <DesignTab pieces={catalog.pieces} freeLocked={!!catalog.freeMinimum?.active} commandsText={catalog.commands?.text ?? ''} templates={catalog.templates} zones={zonesNow} limits={catalog.limits} overrides={pieceOv} styles={styleOv} lang={lang} channel={channel} onChange={changePiece} onStyleChange={changeStyle} />
+                    <DesignTab pieces={catalog.pieces} freeLocked={!!catalog.freeMinimum?.active} commandsText={catalog.commands?.text ?? ''} templates={catalog.templates}
+                        ownTemplates={catalog.ownTemplates ?? []} media={catalog.mediaImages ?? {}} customVars={catalog.variables?.values ?? {}} zones={zonesNow} limits={catalog.limits} overrides={pieceOv} styles={styleOv} lang={lang} channel={channel} onChange={changePiece} onStyleChange={changeStyle} />
                 )}
                 {tab === 'templates' && catalog && (
                     <OwnTemplatesTab own={catalog.ownTemplates ?? []} max={catalog.ownTemplateQuota?.max ?? 10} templates={catalog.templates} styles={styleOv} zones={zonesNow} limits={catalog.limits} lang={lang}
-                        customVars={catalog.variables?.values ?? {}} media={catalog.mediaImages ?? {}} cards={catalog.ownCards}
-                        onChange={ownTemplates => setCatalog(c => (c ? { ...c, ownTemplates } : c))}
+                        customVars={catalog.variables?.values ?? {}} media={catalog.mediaImages ?? {}} cards={catalog.ownCards} pieces={catalog.pieces} pieceOv={pieceOv}
+                        onChange={ownTemplates => {
+                            setCatalog(c => (c ? { ...c, ownTemplates } : c));
+                            // Una plantilla borrada deja de estar en las piezas (la base pone la referencia en null): se quita también aquí y en lo guardado.
+                            const ids = new Set(ownTemplates.map(x => x.id));
+                            const strip = (m: Record<number, PieceOv>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.ownTemplateId != null && !ids.has(v.ownTemplateId) ? { ...v, ownTemplateId: null } : v]));
+                            setPieceOv(m => strip(m)); saved.current = { ...saved.current, pieces: strip(saved.current.pieces) };
+                        }}
                         onMedia={(ref, image) => setCatalog(c => (c ? { ...c, mediaImages: { ...c.mediaImages, [ref]: image } } : c))} />
                 )}
                 {tab === 'stats' && catalog && <StatsTab pieces={catalog.pieces} cards={catalog.ownCards} lang={lang} />}

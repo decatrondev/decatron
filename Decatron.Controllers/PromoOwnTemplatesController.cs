@@ -98,7 +98,8 @@ namespace Decatron.Controllers
                 var allowedAssets = PromoOwnTemplates.AssetRefs(snap.Templates.Select(t => t.Design).Append(row?.Design));
                 var customVars = PromoVariables.Parse(await _db.PromoChannelSettings.AsNoTracking().Where(c => c.UserId == principalId).Select(c => c.CustomVariables).FirstOrDefaultAsync());
                 var errors = PromoOwnTemplates.Validate(name, zone, design, snap.Limits, snap.Zones, customVars.Keys.ToList(), owned, allowedAssets);
-                if (row != null && row.Zone != zone && await _db.PromoOwnCards.AnyAsync(c => c.UserId == principalId && c.OwnTemplateId == row.Id)) errors.Add("ownTemplateZoneInUse");
+                if (row != null && row.Zone != zone && (await _db.PromoOwnCards.AnyAsync(c => c.UserId == principalId && c.OwnTemplateId == row.Id)
+                    || await _db.PromoPieceOverrides.AnyAsync(o => o.UserId == principalId && o.OwnTemplateId == row.Id))) errors.Add("ownTemplateZoneInUse");
                 if (errors.Count > 0) return BadRequest(new { success = false, errors });
 
                 var before = PromoDesignValidator.MediaIds(row?.Design);
@@ -120,7 +121,7 @@ namespace Decatron.Controllers
             }
         }
 
-        /// <summary>Borra una plantilla propia. Sus promos vuelven a la plantilla del bot (la columna queda en null por la clave foránea).</summary>
+        /// <summary>Borra una plantilla propia. Sus promos y las piezas del bot que la usaban vuelven a la plantilla del bot (las columnas quedan en null por la clave foránea).</summary>
         [HttpDelete("{id:long}")]
         [RequirePermission("overlays")]
         public async Task<IActionResult> Delete(long id)

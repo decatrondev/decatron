@@ -35,6 +35,8 @@ export interface PromoLimits {
     minDurationSeconds: number; maxDurationSeconds: number; minScalePercent: number; maxScalePercent: number; maxZoneMargin: number; botPerOwn: number; ownMinIntervalMinutes: number; oneAtATime: boolean; freeMinIntervalMinutes: number; freeMinDurationSeconds: number; commandsAutoCount: number; commandsExcluded: string;
     /** Topes del editor de plantillas propias del streamer (F11a). */
     ownTplMaxWidth: number; ownTplMaxHeight: number; ownTplMaxElements: number; ownTplMaxKb: number;
+    /** Candado del plan gratis para la pieza obligatoria con plantilla propia (F11b). */
+    freeLockCanvasPercent: number; freeLockTitlePx: number; freeLockQrPx: number; freeLockLinkPx: number;
 }
 
 export interface PromoOptions {
@@ -65,4 +67,10 @@ export const EMPTY_ZONE: PromoZone = { id: 0, key: '', nameEs: '', nameEn: '', a
 export interface PromoOwnCardAdmin {
     id: number; userId: number; login: string; tenantId: number; title: string; body: string; icon: string | null; linkUrl: string | null;
     showQr: boolean; zone: string; isEnabled: boolean; hiddenByAdmin: boolean; createdAt: string; imageUrl: string | null;
+}
+
+/** Plantilla propia de un streamer, como la ve el dueño (F11b): dónde se usa y si está oculta. */
+export interface PromoOwnTemplateAdmin {
+    id: number; userId: number; login: string; name: string; zone: string; hiddenByAdmin: boolean; createdAt: string; updatedAt: string;
+    cardsUsing: number; piecesUsing: number; design: import('../../../components/promo-overlay/types').PromoDesign;
 }

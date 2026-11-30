@@ -260,6 +260,19 @@ public class PromoOverlayLimits
     [Column("own_tpl_max_kb")]
     public int OwnTplMaxKb { get; set; } = 64;
 
+    /// <summary>Candado del plan gratis para la pieza obligatoria con plantilla propia (F11b): lienzo mínimo en % de la plantilla del bot, letra mínima del título, lado mínimo del QR y letra mínima del enlace.</summary>
+    [Column("free_lock_canvas_percent")]
+    public int FreeLockCanvasPercent { get; set; } = 60;
+
+    [Column("free_lock_title_px")]
+    public int FreeLockTitlePx { get; set; } = 20;
+
+    [Column("free_lock_qr_px")]
+    public int FreeLockQrPx { get; set; } = 64;
+
+    [Column("free_lock_link_px")]
+    public int FreeLockLinkPx { get; set; } = 16;
+
     [Column("updated_at")]
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
@@ -452,6 +465,10 @@ public class PromoPieceOverride
 
     [Column("scale_percent")]
     public int? ScalePercent { get; set; }
+
+    /// <summary>Plantilla propia del streamer para esta pieza del bot (F11b). Si sirve (suya, de la zona, no oculta y, en la pieza obligatoria del plan gratis, con el candado), manda sobre <see cref="TemplateId"/>.</summary>
+    [Column("own_template_id")]
+    public long? OwnTemplateId { get; set; }
 
     [Column("updated_at")]
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

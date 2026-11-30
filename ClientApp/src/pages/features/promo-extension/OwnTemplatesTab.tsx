@@ -9,7 +9,7 @@ import { PROMO_DESIGN_VERSION, type PromoContent, type PromoDesign } from '../..
 import { fadeAnimation, newShape, newText, gradient, border } from '../../../components/promo-overlay/defaults';
 import { OwnTemplateEditor, ownTplErrorText } from './OwnTemplateEditor';
 import { useMediaResolve } from './mediaResolve';
-import { designWithVars, mediaRefs, templateLabel, type Limits, type MediaImages, type OwnCard, type OwnTemplate, type Template, type Zone } from './types';
+import { designWithVars, mediaRefs, pieceTitle, templateLabel, type Limits, type MediaImages, type OwnCard, type OwnTemplate, type Piece, type PieceOv, type Template, type Zone } from './types';
 
 /** Un diseño para empezar de cero: fondo, título y texto, al tamaño típico de la zona (esquina o banner) y dentro de los topes del dueño. */
 function blankDesign(zone: string, limits: Limits, names: { bg: string; title: string; body: string }): PromoDesign {
@@ -37,9 +37,9 @@ function copyOf(tpl: Template, values: SlotValues | undefined): PromoDesign {
  * Pestaña «Mis plantillas» (F11a, PLAN.md §14.8): las plantillas propias del streamer, con vista previa y dónde se usan. Se crean desde cero o duplicando
  * una del bot, se editan con el mismo editor del dueño y se usan en sus promos (Qué se muestra → Mis promos). Cada una se guarda al instante.
  */
-export function OwnTemplatesTab({ own, max, templates, styles, zones, limits, lang, customVars, media, cards, onChange, onMedia }: {
+export function OwnTemplatesTab({ own, max, templates, styles, zones, limits, lang, customVars, media, cards, pieces = [], pieceOv = {}, onChange, onMedia }: {
     own: OwnTemplate[]; max: number; templates: Template[]; styles: Record<number, SlotValues>; zones: Zone[]; limits: Limits; lang: string;
-    customVars: Record<string, string>; media: MediaImages; cards: OwnCard[];
+    customVars: Record<string, string>; media: MediaImages; cards: OwnCard[]; pieces?: Piece[]; pieceOv?: Record<number, PieceOv>;
     onChange: (list: OwnTemplate[]) => void; onMedia: (ref: string, image: { url: string; name: string }) => void;
 }) {
     const { t } = useTranslation('promo');
@@ -50,7 +50,8 @@ export function OwnTemplatesTab({ own, max, templates, styles, zones, limits, la
     const resolveImage = useMediaResolve(media);
     const full = own.length >= max;
     const zoneName = (key: string) => { const z = zones.find(x => x.key === key); return z ? (lang === 'en' ? z.nameEn : z.nameEs) || key : key; };
-    const usedIn = (tpl: OwnTemplate) => cards.filter(c => c.ownTemplateId === tpl.id);
+    // Dónde se usa: sus promos y las piezas del bot donde la eligió (F11b).
+    const usedIn = (tpl: OwnTemplate) => [...cards.filter(c => c.ownTemplateId === tpl.id).map(c => c.title || c.body), ...pieces.filter(p => pieceOv[p.id]?.ownTemplateId === tpl.id).map(p => pieceTitle(p, lang))];
     const content: PromoContent = { title: t('admin.preview.sampleTitle'), body: t('admin.preview.sampleBody'), link: 'https://decatron.net', imageUrl: null, icon: 'megaphone', showQr: true };
     const vars = { channel: t('admin.preview.sampleChannel'), commands: t('admin.preview.sampleCommands'), link: t('admin.preview.sampleLink') };
 
@@ -125,7 +126,7 @@ export function OwnTemplatesTab({ own, max, templates, styles, zones, limits, la
                                     </div>
                                     <PromoZoom design={designWithVars(tpl.design, customVars)} content={content} vars={vars} resolveImage={resolveImage} />
                                     <div className="text-xs 3xl:text-sm text-ds-soft space-y-1">
-                                        <p>{used.length ? t('panel.ownTpl.usedIn', { n: used.length, names: used.map(c => c.title || c.body).join(', ') }) : t('panel.ownTpl.unused')}</p>
+                                        <p>{used.length ? t('panel.ownTpl.usedIn', { n: used.length, names: used.join(', ') }) : t('panel.ownTpl.unused')}</p>
                                         {tpl.hiddenByAdmin && <p className="text-ds-warn font-bold">{t('panel.ownTpl.hidden')}</p>}
                                         {missing > 0 && <p className="text-ds-warn font-bold">{t('panel.ownTpl.missingImages', { n: missing })}</p>}
                                     </div>

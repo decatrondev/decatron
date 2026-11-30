@@ -19,6 +19,8 @@ export interface Limits {
     minDurationSeconds: number; maxDurationSeconds: number; minScalePercent: number; maxScalePercent: number; maxZoneMargin: number; botPerOwn: number; ownMinIntervalMinutes: number; oneAtATime: boolean; freeMinIntervalMinutes: number; freeMinDurationSeconds: number;
     /** Topes del editor de plantillas propias (F11a). */
     ownTplMaxWidth: number; ownTplMaxHeight: number; ownTplMaxElements: number; ownTplMaxKb: number;
+    /** Candado del plan gratis para la pieza obligatoria con plantilla propia (F11b). */
+    freeLockCanvasPercent: number; freeLockTitlePx: number; freeLockQrPx: number; freeLockLinkPx: number;
 }
 /** Tarjeta propia del streamer (solo texto). */
 export interface OwnCard {
@@ -28,12 +30,12 @@ export interface OwnCard {
     durationSeconds: number; intervalMinutes: number; isEnabled: boolean; hiddenByAdmin: boolean; imageUrl: string | null;
 }
 /** Lo que el streamer cambió de una pieza; null = usa el valor del dueño. */
-export interface PieceOv { durationSeconds: number | null; templateId: number | null; scalePercent: number | null }
+export interface PieceOv { durationSeconds: number | null; templateId: number | null; scalePercent: number | null; /** Plantilla propia (F11b). */ ownTemplateId?: number | null }
 /** Dónde puso el streamer una zona; si no hay entrada, usa la del dueño. */
 export interface ZoneOv { anchor: ZonePlacement['anchor']; marginX: number; marginY: number }
 
-export const emptyPieceOv: PieceOv = { durationSeconds: null, templateId: null, scalePercent: null };
-export const isEmptyPieceOv = (o: PieceOv | undefined) => !o || (o.durationSeconds == null && o.templateId == null && o.scalePercent == null);
+export const emptyPieceOv: PieceOv = { durationSeconds: null, templateId: null, scalePercent: null, ownTemplateId: null };
+export const isEmptyPieceOv = (o: PieceOv | undefined) => !o || (o.durationSeconds == null && o.templateId == null && o.scalePercent == null && o.ownTemplateId == null);
 
 export interface PieceChange { piece: Piece; ov: PieceOv | undefined; set: (patch: Partial<PieceOv>) => void; reset: () => void }
 
@@ -80,3 +82,31 @@ export const designWithVars = (d: PromoDesign, vars: Record<string, string>): Pr
 
 /** Referencias "media:<id>" que usa un diseño. */
 export const mediaRefs = (d: PromoDesign) => d.elements.flatMap(e => (e.kind === 'image' && e.source === 'library' && e.ref.startsWith('media:') ? [e.ref] : []));
+
+/** Opacidad mínima que exige el candado (fija, igual que PromoOwnTemplates.FreeLockMinOpacity). */
+export const FREE_LOCK_MIN_OPACITY = 70;
+
+/**
+ * Igual que el servidor (PromoOwnTemplates.FreeLock): qué le falta a una plantilla propia para usarse en la pieza obligatoria del plan gratis.
+ * Códigos: freeLockCanvas (lienzo menor que el % de la del bot), freeLockTitle (sin título visible), freeLockLink (sin QR ni enlace visibles).
+ */
+export function freeLockErrors(d: PromoDesign, bot: { width: number; height: number }, l: Limits): string[] {
+    const e: string[] = [];
+    const { width: cw, height: ch } = d.canvas;
+    if (cw * 100 < bot.width * l.freeLockCanvasPercent - 0.5 || ch * 100 < bot.height * l.freeLockCanvasPercent - 0.5) e.push('freeLockCanvas');
+    const visible = (el: PromoDesign['elements'][number]) => el.enabled && el.opacity >= FREE_LOCK_MIN_OPACITY && el.loop?.type !== 'blink'
+        && el.x >= 0 && el.y >= 0 && el.width > 0 && el.height > 0 && el.x + el.width <= cw + 0.5 && el.y + el.height <= ch + 0.5;
+    const has = (text: string, v: string) => [...text.matchAll(VAR_RX)].some(m => m[1].toLowerCase() === v);
+    let title = false, link = false;
+    for (const el of d.elements) {
+        if (!visible(el)) continue;
+        if (el.kind === 'qr' && el.width >= l.freeLockQrPx && el.height >= l.freeLockQrPx) link = true;
+        if (el.kind !== 'text') continue;
+        const t = el as TextElement;
+        if (has(t.template, 'title') && t.fontSize >= l.freeLockTitlePx) title = true;
+        if (has(t.template, 'link') && t.fontSize >= l.freeLockLinkPx) link = true;
+    }
+    if (!title) e.push('freeLockTitle');
+    if (!link) e.push('freeLockLink');
+    return e;
+}

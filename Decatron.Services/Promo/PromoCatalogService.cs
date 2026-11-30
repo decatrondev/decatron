@@ -212,6 +212,31 @@ namespace Decatron.Services.Promo
         public async Task<string?> ClearOwnCardImageAsync(long id)
             => (await _db.Database.SqlQueryRaw<string?>(@"SELECT promo_own_card_clear_image({0}) AS ""Value""", id).ToListAsync()).FirstOrDefault();
 
+        // ─── Plantillas propias de todos los canales (solo el dueño, F11b) ───
+
+        public record OwnTemplateAdminRow(long Id, long UserId, string Login, long TenantId, string Name, string Zone, string Design, bool HiddenByAdmin,
+            DateTime CreatedAt, DateTime UpdatedAt, int CardsUsing, int PiecesUsing);
+
+        /// <summary>promo_own_templates tiene RLS y el admin corre como tenant 1: la lectura cruza tenants solo por la función promo_own_templates_all.</summary>
+        public Task<List<OwnTemplateAdminRow>> GetAllOwnTemplatesAsync() => _db.Database.SqlQueryRaw<OwnTemplateAdminRow>(
+            @"SELECT id AS ""Id"", user_id AS ""UserId"", login AS ""Login"", tenant_id AS ""TenantId"", name AS ""Name"", zone AS ""Zone"", design AS ""Design"",
+                     hidden_by_admin AS ""HiddenByAdmin"", created_at AS ""CreatedAt"", updated_at AS ""UpdatedAt"", cards_using AS ""CardsUsing"", pieces_using AS ""PiecesUsing""
+              FROM promo_own_templates_all()").ToListAsync();
+
+        public async Task<bool> SetOwnTemplateHiddenAsync(long id, bool hidden)
+            => (await _db.Database.SqlQueryRaw<bool>(@"SELECT promo_own_template_set_hidden({0}, {1}) AS ""Value""", id, hidden).ToListAsync()).FirstOrDefault();
+
+        public record MediaPublicRow(int Id, string FilePath, string OriginalFileName);
+
+        /// <summary>Imágenes de la galería (de cualquier canal) para la vista previa del dueño: "media:&lt;id&gt;" → dirección y nombre (función promo_media_public).</summary>
+        public async Task<Dictionary<string, PromoMedia.Image>> MediaPublicAsync(IReadOnlyCollection<int> ids)
+        {
+            if (ids.Count == 0) return new();
+            var rows = await _db.Database.SqlQueryRaw<MediaPublicRow>(
+                @"SELECT id AS ""Id"", file_path AS ""FilePath"", original_file_name AS ""OriginalFileName"" FROM promo_media_public({0})", ids.ToArray()).ToListAsync();
+            return rows.ToDictionary(r => $"media:{r.Id}", r => new PromoMedia.Image(Decatron.Core.Helpers.MediaPathHelpers.ToPublicPath(r.FilePath), r.OriginalFileName));
+        }
+
         public async Task<bool> SetOwnCardHiddenAsync(long id, bool hidden)
             => (await _db.Database.SqlQueryRaw<bool>(@"SELECT promo_own_card_set_hidden({0}, {1}) AS ""Value""", id, hidden).ToListAsync()).FirstOrDefault();
 
@@ -433,6 +458,10 @@ namespace Decatron.Services.Promo
             s.OwnTplMaxHeight = req.OwnTplMaxHeight;
             s.OwnTplMaxElements = req.OwnTplMaxElements;
             s.OwnTplMaxKb = req.OwnTplMaxKb;
+            s.FreeLockCanvasPercent = req.FreeLockCanvasPercent;
+            s.FreeLockTitlePx = req.FreeLockTitlePx;
+            s.FreeLockQrPx = req.FreeLockQrPx;
+            s.FreeLockLinkPx = req.FreeLockLinkPx;
             s.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
             Invalidate();

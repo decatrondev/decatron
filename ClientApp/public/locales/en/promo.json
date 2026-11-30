@@ -9,6 +9,7 @@
       "limits": "Limits",
       "zones": "Zones",
       "ownCards": "My promos (streamers)",
+      "ownTemplates": "Streamer templates",
       "stats": "Statistics"
     },
     "preview": {
@@ -192,7 +193,14 @@
       "ownTplMaxElements": "Elements per template",
       "ownTplMaxElementsHint": "From 1 to 60.",
       "ownTplMaxKb": "Maximum design weight (KB)",
-      "ownTplMaxKbHint": "From 8 to 96. Stops abusive designs without bothering anyone."
+      "ownTplMaxKbHint": "From 8 to 96. Stops abusive designs without bothering anyone.",
+      "freeLockTitle": "Free plan lock (mandatory piece with an own template)",
+      "freeLockHint": "Only for the pinned piece on free accounts: if the streamer gives it their template, the title and the QR or link must show. Minimum opacity is 70% (fixed). If it does not comply, the bot template is used.",
+      "freeLockCanvas": "Minimum canvas (%)",
+      "freeLockCanvasHint": "Of the width and height of the bot template of that piece. From 10 to 100.",
+      "freeLockTitlePx": "Minimum title font (px)",
+      "freeLockQrPx": "Minimum QR side (px)",
+      "freeLockLinkPx": "Minimum link font (px)"
     },
     "errors": {
       "unknown": "It could not be saved. Try again.",
@@ -259,7 +267,11 @@
       "commandsExcludedTooMany": "The excluded command list allows up to 200 names.",
       "ownTplCanvasRange": "The maximum canvas of own templates must be between 100×40 and 3840×2160.",
       "ownTplElementsRange": "Elements per own template go from 1 to 60.",
-      "ownTplKbRange": "The maximum weight goes from 8 to 96 KB."
+      "ownTplKbRange": "The maximum weight goes from 8 to 96 KB.",
+      "freeLockCanvasRange": "The lock minimum canvas goes from 10 to 100%.",
+      "freeLockTextRange": "The lock minimum fonts go from 6 to 200 px.",
+      "freeLockQrRange": "The minimum QR side goes from 16 to 600 px.",
+      "ownTemplateNotFound": "That template no longer exists."
     },
     "design": {
       "back": "Back to templates",
@@ -542,6 +554,18 @@
         "unknown": "No recent data",
         "notRequired": "Not applicable"
       }
+    },
+    "ownTemplates": {
+      "hint": "Own templates of every channel, with sample data. If one breaks the rules, hide it: its promos and pieces use the bot template and the streamer sees a notice.",
+      "empty": "No channel has own templates yet.",
+      "hiddenBadge": "Hidden",
+      "meta": "Channel {{login}} · {{zone}} · {{cards}} promo(s) · {{pieces}} piece(s)",
+      "show": "Show",
+      "hide": "Hide",
+      "toast": {
+        "shown": "Template visible again.",
+        "hidden": "Template hidden."
+      }
     }
   },
   "panel": {
@@ -699,7 +723,11 @@
       "slotValueInvalid": "A value is not valid (color, font or text).",
       "slotValuesInvalid": "Too many settings.",
       "triggerPieceInvalid": "That piece is no longer available.",
-      "pinnedFloor": "On the free plan this piece is fixed: it cannot be shorter or smaller than Decatron's value."
+      "pinnedFloor": "On the free plan this piece is fixed: it cannot be shorter or smaller than Decatron's value.",
+      "ownTemplateInvalid": "That own template cannot be used on this piece.",
+      "freeLockTitle": "On the free plan, this piece template must show the title at a visible size.",
+      "freeLockLink": "On the free plan, this piece template must show the QR or the link at a visible size.",
+      "freeLockCanvas": "On the free plan, this piece template cannot be that small."
     },
     "style": {
       "title": "Colors, texts and fonts",
@@ -918,17 +946,17 @@
       "edit": "Edit",
       "delete": "Delete",
       "quota": "You reached the template limit of your plan ({{max}}).",
-      "howToUse": "To use a template, pick it in one of your promos (What is shown → My promos → Template). Each template belongs to one zone and only appears in promos of that zone.",
+      "howToUse": "To use a template, pick it in one of your promos (What is shown → My promos → Template) or in a bot piece (Design tab). Each template belongs to one zone and only appears in promos and pieces of that zone. It cannot be used on third-party ads.",
       "empty": "You have no templates yet. Start from scratch or duplicate one of the bot and change it to your liking.",
       "pickTitle": "Pick a bot template to duplicate",
       "pickHint": "The copy keeps the colors, texts and fonts you already chose for it. Change it as you like from there; if Decatron changes theirs, your copy stays the same.",
       "copyName": "Copy of {{name}}",
-      "usedIn": "Used in {{n}} promo(s): {{names}}",
-      "unused": "No promo uses it yet.",
+      "usedIn": "Used in {{n}} place(s): {{names}}",
+      "unused": "No promo or piece uses it yet.",
       "hidden": "Hidden by Decatron: your promos use the bot template while it stays hidden.",
       "missingImages": "{{n}} image(s) are no longer in your gallery and are not drawn.",
       "confirmDelete": "Delete this template?",
-      "confirmDeleteUsed": "This template is used in {{n}} promo(s). If you delete it, those promos go back to the bot template. Delete it?",
+      "confirmDeleteUsed": "This template is used in {{n}} promo(s) or piece(s). If you delete it, they go back to the bot template. Delete it?",
       "back": "Back to my templates",
       "save": "Save template",
       "tabs": {
@@ -950,7 +978,7 @@
       "full": "You reached the maximum of {{n}} elements.",
       "previewTitle": "Preview",
       "previewHint": "With sample data and your variables. Below, in its place on the 1920×1080 canvas.",
-      "liveNote": "This template is used in {{n}} promo(s): the change shows in OBS as soon as you save.",
+      "liveNote": "This template is used in {{n}} place(s): the change shows in OBS as soon as you save.",
       "groupBot": "From the bot",
       "groupOwn": "My templates",
       "hiddenInCard": "Your template is hidden by Decatron: this promo uses the bot template while it stays hidden.",
@@ -982,6 +1010,13 @@
         "designTooManyElements": "The template has more elements than allowed.",
         "designTooLarge": "The template is too heavy: remove some elements or long texts.",
         "designUnknownVariable": "A text uses a variable that does not exist. Use the system ones or yours (My variables)."
+      },
+      "hiddenInPiece": "Your template is hidden by Decatron: this piece uses the bot template while it stays hidden.",
+      "freeLock": {
+        "title": "On the free plan, this piece uses the bot template until your template meets this:",
+        "freeLockCanvas": "The canvas must be at least {{pct}}% of the width and height of the bot template.",
+        "freeLockTitle": "A text with the piece title, {{title}} px or larger, on, inside the canvas, with {{opacity}}% opacity or more and no blinking.",
+        "freeLockLink": "A QR of {{qr}} px or more, or a text with the link of {{link}} px or more, on, inside the canvas, with {{opacity}}% opacity or more and no blinking."
       }
     }
   }

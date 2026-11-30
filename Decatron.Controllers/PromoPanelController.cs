@@ -139,9 +139,10 @@ namespace Decatron.Controllers
                         snap.Limits.MinGapSeconds, snap.Limits.HourlyCapSeconds, snap.Limits.MinDurationSeconds, snap.Limits.MaxDurationSeconds,
                         snap.Limits.MinScalePercent, snap.Limits.MaxScalePercent, snap.Limits.MaxZoneMargin, snap.Limits.BotPerOwn, snap.Limits.OwnMinIntervalMinutes, snap.Limits.OneAtATime, snap.Limits.FreeMinIntervalMinutes, snap.Limits.FreeMinDurationSeconds, snap.Limits.CommandsAutoCount,
                         snap.Limits.OwnTplMaxWidth, snap.Limits.OwnTplMaxHeight, snap.Limits.OwnTplMaxElements, snap.Limits.OwnTplMaxKb,
+                        snap.Limits.FreeLockCanvasPercent, snap.Limits.FreeLockTitlePx, snap.Limits.FreeLockQrPx, snap.Limits.FreeLockLinkPx,
                     },
                     pieceOverrides = await _db.PromoPieceOverrides.AsNoTracking().Where(o => o.UserId == principalId)
-                        .Select(o => new { o.PieceId, o.DurationSeconds, o.TemplateId, o.ScalePercent }).ToListAsync(),
+                        .Select(o => new { o.PieceId, o.DurationSeconds, o.TemplateId, o.ScalePercent, o.OwnTemplateId }).ToListAsync(),
                     ownCards = (await _db.PromoOwnCards.AsNoTracking().Where(c => c.UserId == principalId).OrderBy(c => c.Id).ToListAsync())
                         .Select(c => new { c.Id, c.Title, c.Body, c.Icon, c.LinkUrl, c.ShowQr, c.Zone, c.TemplateId, c.OwnTemplateId, c.DurationSeconds, c.IntervalMinutes, c.IsEnabled, c.HiddenByAdmin, imageUrl = c.ImageMediaId != null ? c.ImageUrl : null }),
                     ownQuota = new { max = PromoOwnCards.MaxCards(tier) },
@@ -172,6 +173,24 @@ namespace Decatron.Controllers
                 _logger.LogError(ex, "Error obteniendo el catálogo de promociones del streamer");
                 return StatusCode(500, new { success = false, message = "Error interno del servidor" });
             }
+        }
+
+        /// <summary>La plantilla del bot que usaría una pieza: la que eligió el streamer si sirve, la de la pieza o la primera de su zona.</summary>
+        public static PromoTemplate? BotTemplateOf(PromoCatalogService.PublishedSnapshot snap, PromoPiece piece, long? chosen) =>
+            (chosen is long c ? snap.Templates.FirstOrDefault(t => t.Id == c && t.IsEnabled && t.Zone == piece.Zone) : null)
+            ?? (piece.TemplateId != null ? snap.Templates.FirstOrDefault(t => t.Id == piece.TemplateId) : null)
+            ?? snap.Templates.FirstOrDefault(t => t.Zone == piece.Zone);
+
+        /// <summary>Tamaño del lienzo de un diseño (0×0 si no se puede leer).</summary>
+        public static (int w, int h) CanvasOf(string design)
+        {
+            try
+            {
+                using var d = System.Text.Json.JsonDocument.Parse(design);
+                var c = d.RootElement.GetProperty("canvas");
+                return ((int)c.GetProperty("width").GetDouble(), (int)c.GetProperty("height").GetDouble());
+            }
+            catch (Exception) { return (0, 0); }
         }
 
         /// <summary>Una plantilla propia como la lee el panel (el diseño ya como objeto).</summary>
@@ -251,7 +270,7 @@ namespace Decatron.Controllers
             }
         }
 
-        public record PieceOverrideRequest(int? DurationSeconds, long? TemplateId, int? ScalePercent);
+        public record PieceOverrideRequest(int? DurationSeconds, long? TemplateId, int? ScalePercent, long? OwnTemplateId = null);
         public record ZoneOverrideRequest(string Anchor, int MarginX, int MarginY);
         public record OwnCardRequest(string? Title, string? Body, string? Icon, string? LinkUrl, bool ShowQr, string? Zone, long? TemplateId, int DurationSeconds, int IntervalMinutes, bool IsEnabled, long? OwnTemplateId = null);
 
@@ -486,11 +505,23 @@ namespace Decatron.Controllers
                 if (piece.IsPinned && PromoFreeMinimum.IsFree(await TierResolver.GetEffectiveTierAsync(_db, account.Principal.UserId))
                     && (req.DurationSeconds is int pd && pd < piece.DurationSeconds || req.ScalePercent is int ps && ps < 100))
                     errors.Add("pinnedFloor");
-                if (errors.Count > 0) return BadRequest(new { success = false, errors });
-
                 var principalId = account.Principal.UserId;
                 var row = await _db.PromoPieceOverrides.FirstOrDefaultAsync(o => o.UserId == principalId && o.PieceId == pieceId);
-                if (req.DurationSeconds == null && req.TemplateId == null && req.ScalePercent == null)
+                // Plantilla propia (F11b): suya, de la zona de la pieza, no oculta (salvo que ya la tuviera) y nunca en piezas de terceros. En la pieza
+                // obligatoria del plan gratis, además, el candado: tiene que verse el título y el enlace al tamaño mínimo (PromoOwnTemplates.FreeLock).
+                if (req.OwnTemplateId is long ot)
+                {
+                    var own = await _db.PromoOwnTemplates.AsNoTracking().FirstOrDefaultAsync(x => x.Id == ot && x.UserId == principalId);
+                    if (piece.Origin == "tercero" || own == null || own.Zone != piece.Zone || (own.HiddenByAdmin && row?.OwnTemplateId != ot)) errors.Add("ownTemplateInvalid");
+                    else if (piece.IsPinned && PromoFreeMinimum.IsFree(await TierResolver.GetEffectiveTierAsync(_db, principalId)))
+                    {
+                        var bot = BotTemplateOf(snap, piece, req.TemplateId);
+                        if (bot != null) errors.AddRange(PromoOwnTemplates.FreeLock(own.Design, CanvasOf(bot.Design).w, CanvasOf(bot.Design).h, snap.Limits));
+                    }
+                }
+                if (errors.Count > 0) return BadRequest(new { success = false, errors });
+
+                if (req.DurationSeconds == null && req.TemplateId == null && req.ScalePercent == null && req.OwnTemplateId == null)
                 {
                     if (row != null) { _db.PromoPieceOverrides.Remove(row); await _db.SaveChangesAsync(); }
                     return Ok(new { success = true });
@@ -499,6 +530,7 @@ namespace Decatron.Controllers
                 row.DurationSeconds = req.DurationSeconds;
                 row.TemplateId = req.TemplateId;
                 row.ScalePercent = req.ScalePercent;
+                row.OwnTemplateId = req.OwnTemplateId;
                 row.UpdatedAt = DateTime.UtcNow;
                 await _db.SaveChangesAsync();
                 return Ok(new { success = true });
