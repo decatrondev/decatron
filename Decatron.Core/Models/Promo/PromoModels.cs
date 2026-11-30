@@ -247,6 +247,19 @@ public class PromoOverlayLimits
     [Column("commands_excluded")]
     public string CommandsExcluded { get; set; } = "[]";
 
+    /// <summary>Topes del editor de plantillas propias del streamer (F11a): lienzo máximo, cantidad de elementos y peso del diseño en KB.</summary>
+    [Column("own_tpl_max_width")]
+    public int OwnTplMaxWidth { get; set; } = 1920;
+
+    [Column("own_tpl_max_height")]
+    public int OwnTplMaxHeight { get; set; } = 1080;
+
+    [Column("own_tpl_max_elements")]
+    public int OwnTplMaxElements { get; set; } = 30;
+
+    [Column("own_tpl_max_kb")]
+    public int OwnTplMaxKb { get; set; } = 64;
+
     [Column("updated_at")]
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
@@ -522,6 +535,10 @@ public class PromoOwnCard
     [Column("template_id")]
     public long? TemplateId { get; set; }
 
+    /// <summary>Plantilla propia del streamer (F11a). Si existe, no está oculta y es de la misma zona, manda sobre <see cref="TemplateId"/>.</summary>
+    [Column("own_template_id")]
+    public long? OwnTemplateId { get; set; }
+
     [Column("duration_seconds")]
     public int DurationSeconds { get; set; } = 8;
 
@@ -543,6 +560,43 @@ public class PromoOwnCard
     /// <summary>Ruta pública de la imagen (WebP ya reprocesado); solo vale si <see cref="ImageMediaId"/> no es null.</summary>
     [Column("image_url"), MaxLength(300)]
     public string? ImageUrl { get; set; }
+
+    [Column("created_at")]
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    [Column("updated_at")]
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>
+/// Plantilla propia de un streamer (F11a, PLAN.md §14.8): un diseño hecho con el mismo editor del dueño, atado a una zona, que solo sale en SU canal.
+/// Tabla de tenant con RLS. Lo valida <c>PromoDesignValidator</c> con los topes del streamer.
+/// </summary>
+[Table("promo_own_templates")]
+public class PromoOwnTemplate
+{
+    [Key, Column("id")]
+    public long Id { get; set; }
+
+    [Column("user_id")]
+    public long UserId { get; set; }
+
+    [Column("name"), MaxLength(60)]
+    public string Name { get; set; } = "";
+
+    [Column("zone"), MaxLength(40)]
+    public string Zone { get; set; } = "corner";
+
+    [Column("design", TypeName = "jsonb")]
+    public string Design { get; set; } = "{}";
+
+    /// <summary>Plantilla del dueño de la que se duplicó (solo referencia).</summary>
+    [Column("source_template_id")]
+    public long? SourceTemplateId { get; set; }
+
+    /// <summary>La oculta el dueño: el streamer la ve, pero sus promos vuelven a la plantilla del bot.</summary>
+    [Column("hidden_by_admin")]
+    public bool HiddenByAdmin { get; set; }
 
     [Column("created_at")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

@@ -411,6 +411,7 @@ namespace Decatron.Services.Promo
             errors.AddRange(PromoOverrides.ValidateLimits(req));
             var excluded = PromoCommandsText.ParseList(req.CommandsExcluded);
             errors.AddRange(PromoCommandsText.ValidateOwner(req.CommandsAutoCount, excluded));
+            errors.AddRange(PromoOwnTemplates.ValidateLimits(req));
             if (errors.Count > 0) return new Result<PromoOverlayLimits>(null, errors);
             var s = await _db.PromoLimits.FirstOrDefaultAsync(x => x.Id == 1);
             if (s == null) { s = new PromoOverlayLimits { Id = 1 }; _db.PromoLimits.Add(s); }
@@ -428,6 +429,10 @@ namespace Decatron.Services.Promo
             s.FreeMinDurationSeconds = req.FreeMinDurationSeconds;
             s.CommandsAutoCount = req.CommandsAutoCount;
             s.CommandsExcluded = PromoCommandsText.ToJson(excluded);
+            s.OwnTplMaxWidth = req.OwnTplMaxWidth;
+            s.OwnTplMaxHeight = req.OwnTplMaxHeight;
+            s.OwnTplMaxElements = req.OwnTplMaxElements;
+            s.OwnTplMaxKb = req.OwnTplMaxKb;
             s.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
             Invalidate();

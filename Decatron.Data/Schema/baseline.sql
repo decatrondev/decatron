@@ -5906,6 +5906,7 @@ CREATE TABLE public.promo_own_cards (
     tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
     image_media_id integer,
     image_url character varying(300),
+    own_template_id bigint,
     CONSTRAINT promo_own_cards_duration_seconds_check CHECK (((duration_seconds >= 3) AND (duration_seconds <= 60))),
     CONSTRAINT promo_own_cards_interval_minutes_check CHECK (((interval_minutes >= 1) AND (interval_minutes <= 240)))
 );
@@ -6062,6 +6063,14 @@ CREATE TABLE public.promo_settings (
     free_min_duration_seconds integer DEFAULT 10 NOT NULL,
     commands_auto_count integer DEFAULT 5 NOT NULL,
     commands_excluded text DEFAULT '["dstart","dpause","dplay","dreset","dstop","dtimer","so","raffle","setrango","rankup","rankdown","win","loss"]'::text NOT NULL,
+    own_tpl_max_width integer DEFAULT 1920 NOT NULL,
+    own_tpl_max_height integer DEFAULT 1080 NOT NULL,
+    own_tpl_max_elements integer DEFAULT 30 NOT NULL,
+    own_tpl_max_kb integer DEFAULT 64 NOT NULL,
+    CONSTRAINT promo_settings_own_tpl_max_elements_check CHECK (((own_tpl_max_elements >= 1) AND (own_tpl_max_elements <= 60))),
+    CONSTRAINT promo_settings_own_tpl_max_height_check CHECK (((own_tpl_max_height >= 40) AND (own_tpl_max_height <= 2160))),
+    CONSTRAINT promo_settings_own_tpl_max_kb_check CHECK (((own_tpl_max_kb >= 8) AND (own_tpl_max_kb <= 96))),
+    CONSTRAINT promo_settings_own_tpl_max_width_check CHECK (((own_tpl_max_width >= 100) AND (own_tpl_max_width <= 3840))),
     CONSTRAINT promo_settings_bot_per_own_check CHECK (((bot_per_own >= 0) AND (bot_per_own <= 10))),
     CONSTRAINT promo_settings_commands_auto_count_check CHECK (((commands_auto_count >= 1) AND (commands_auto_count <= 10))),
     CONSTRAINT promo_settings_free_min_duration_seconds_check CHECK (((free_min_duration_seconds >= 3) AND (free_min_duration_seconds <= 60))),
@@ -26433,3 +26442,106 @@ GRANT SELECT,USAGE ON SEQUENCE public.tournament_call_contributions_id_seq TO de
 
 GRANT SELECT,INSERT,REFERENCES,TRIGGER,UPDATE ON TABLE public.tournament_call_donation_intents TO decatron_user;
 GRANT SELECT,INSERT,UPDATE ON TABLE public.tournament_call_donation_intents TO decatron_app;
+
+
+--
+-- Promociones F11a (2026-11-30, Migrations/Add_Promo_Own_Templates.sql): plantillas propias del streamer.
+--
+
+--
+-- Name: promo_own_templates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.promo_own_templates (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    name character varying(60) DEFAULT ''::character varying NOT NULL,
+    zone character varying(40) DEFAULT 'corner'::character varying NOT NULL,
+    design jsonb DEFAULT '{}'::jsonb NOT NULL,
+    source_template_id bigint,
+    hidden_by_admin boolean DEFAULT false NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL
+);
+
+
+--
+-- Name: promo_own_templates_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.promo_own_templates_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: promo_own_templates_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.promo_own_templates_id_seq OWNED BY public.promo_own_templates.id;
+
+
+--
+-- Name: promo_own_templates id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_templates ALTER COLUMN id SET DEFAULT nextval('public.promo_own_templates_id_seq'::regclass);
+
+
+--
+-- Name: promo_own_templates promo_own_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_templates
+    ADD CONSTRAINT promo_own_templates_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ix_promo_own_templates_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_promo_own_templates_user ON public.promo_own_templates USING btree (user_id);
+
+
+--
+-- Name: promo_own_templates promo_own_templates_source_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_templates
+    ADD CONSTRAINT promo_own_templates_source_template_id_fkey FOREIGN KEY (source_template_id) REFERENCES public.promo_templates(id) ON DELETE SET NULL;
+
+
+--
+-- Name: promo_own_templates promo_own_templates_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_templates
+    ADD CONSTRAINT promo_own_templates_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: promo_own_templates; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.promo_own_templates ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: promo_own_templates tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.promo_own_templates USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+
+ALTER TABLE ONLY public.promo_own_cards
+    ADD CONSTRAINT promo_own_cards_own_template_id_fkey FOREIGN KEY (own_template_id) REFERENCES public.promo_own_templates(id) ON DELETE SET NULL;
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.promo_own_templates TO decatron_user;
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.promo_own_templates TO decatron_app;
+GRANT SELECT,USAGE ON SEQUENCE public.promo_own_templates_id_seq TO decatron_user;
+GRANT SELECT,USAGE ON SEQUENCE public.promo_own_templates_id_seq TO decatron_app;

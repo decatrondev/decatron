@@ -17,6 +17,15 @@ namespace Decatron.Services.Promo
         public const int MaxBytes = 96 * 1024;
         public const int MaxElements = 60;
 
+        /// <summary>
+        /// Reglas de quien edita. Por defecto, las del dueño. Para una plantilla propia del streamer (F11a): topes más chicos que fija el dueño, sin ajustes
+        /// personalizables (slots), imágenes de su galería (<c>media:&lt;id&gt;</c>; que sean suyas lo comprueba quien llama) y sus variables propias en los textos.
+        /// </summary>
+        public sealed record Rules(int MaxWidth = 3840, int MaxHeight = 2160, int MaxElements = PromoDesignValidator.MaxElements, int MaxBytes = PromoDesignValidator.MaxBytes,
+            bool AllowSlots = true, bool AllowMedia = false, IReadOnlyCollection<string>? CustomVariables = null);
+
+        public static readonly Rules Owner = new();
+
         /// <summary>Tipografías y los pesos que cada una realmente tiene. Misma lista que fonts.ts (una prueba lo comprueba).</summary>
         public static readonly Dictionary<string, int[]> Fonts = new()
         {
@@ -58,6 +67,7 @@ namespace Decatron.Services.Promo
             @"^(#[0-9a-fA-F]{3,8}|transparent|rgba?\(\s*\d{1,3}(\.\d+)?\s*,\s*\d{1,3}(\.\d+)?\s*,\s*\d{1,3}(\.\d+)?\s*(,\s*(0|1|0?\.\d+|\d{1,3}%))?\s*\))$", RegexOptions.Compiled);
         private static readonly Regex IdRx = new(@"^[A-Za-z0-9_-]{1,40}$", RegexOptions.Compiled);
         private static readonly Regex RefRx = new(@"^(asset|builtin):[A-Za-z0-9_-]{1,40}$", RegexOptions.Compiled);
+        public static readonly Regex MediaRefRx = new(@"^media:([0-9]{1,10})$", RegexOptions.Compiled);
         private static readonly Regex VarRx = new(@"\{\{\s*([A-Za-z_]+)\s*\}\}", RegexOptions.Compiled);
 
         public static readonly string[] TextVariables = { "title", "body", "channel", "commands", "link" };
@@ -65,14 +75,17 @@ namespace Decatron.Services.Promo
         private sealed class Ctx
         {
             public readonly HashSet<string> Errors = new();
+            public Rules Rules = Owner;
             public void Bad(string code) => Errors.Add(code);
         }
 
-        public static List<string> Validate(string? json)
+        public static List<string> Validate(string? json) => Validate(json, Owner);
+
+        public static List<string> Validate(string? json, Rules rules)
         {
-            var c = new Ctx();
+            var c = new Ctx { Rules = rules };
             if (string.IsNullOrWhiteSpace(json)) { c.Bad("designInvalid"); return c.Errors.ToList(); }
-            if (System.Text.Encoding.UTF8.GetByteCount(json) > MaxBytes) { c.Bad("designTooLarge"); return c.Errors.ToList(); }
+            if (System.Text.Encoding.UTF8.GetByteCount(json) > rules.MaxBytes) { c.Bad("designTooLarge"); return c.Errors.ToList(); }
             JsonDocument doc;
             try { doc = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 16 }); }
             catch (JsonException) { c.Bad("designInvalid"); return c.Errors.ToList(); }
@@ -85,15 +98,16 @@ namespace Decatron.Services.Promo
                 if (!root.TryGetProperty("canvas", out var canvas) || canvas.ValueKind != JsonValueKind.Object) c.Bad("designCanvasRange");
                 else
                 {
-                    if (!Num(canvas, "width", 100, 3840, out _)) c.Bad("designCanvasRange");
-                    if (!Num(canvas, "height", 40, 2160, out _)) c.Bad("designCanvasRange");
+                    if (!Num(canvas, "width", 100, rules.MaxWidth, out _)) c.Bad("designCanvasRange");
+                    if (!Num(canvas, "height", 40, rules.MaxHeight, out _)) c.Bad("designCanvasRange");
                 }
 
                 if (root.TryGetProperty("animation", out var a)) Animation(c, a); else c.Bad("designValueInvalid");
-                PromoSlots.ValidateDeclaration(root, c.Bad);
+                if (rules.AllowSlots) PromoSlots.ValidateDeclaration(root, c.Bad);
+                else if (root.TryGetProperty("slots", out var sl) && sl.ValueKind == JsonValueKind.Array && sl.GetArrayLength() > 0) c.Bad("designSlotsNotAllowed");
 
                 if (!root.TryGetProperty("elements", out var els) || els.ValueKind != JsonValueKind.Array) c.Bad("designInvalid");
-                else if (els.GetArrayLength() > MaxElements) c.Bad("designTooManyElements");
+                else if (els.GetArrayLength() > rules.MaxElements) c.Bad("designTooManyElements");
                 else
                 {
                     var ids = new HashSet<string>();
@@ -106,6 +120,26 @@ namespace Decatron.Services.Promo
             }
             return c.Errors.ToList();
         }
+
+        /// <summary>Las referencias de imagen de biblioteca (<c>ref</c> de los elementos de imagen) que usa un diseño, sin repetir. Un JSON roto devuelve vacío.</summary>
+        public static HashSet<string> ImageRefs(string? json)
+        {
+            var refs = new HashSet<string>(StringComparer.Ordinal);
+            if (string.IsNullOrWhiteSpace(json)) return refs;
+            try
+            {
+                using var doc = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 16 });
+                if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("elements", out var els) || els.ValueKind != JsonValueKind.Array) return refs;
+                foreach (var e in els.EnumerateArray())
+                    if (Str(e, "kind") == "image" && Str(e, "source") == "library" && Str(e, "ref") is { Length: > 0 } r) refs.Add(r);
+            }
+            catch (JsonException) { }
+            return refs;
+        }
+
+        /// <summary>Ids de la galería (<c>media:&lt;id&gt;</c>) que usa un diseño.</summary>
+        public static HashSet<int> MediaIds(string? json) =>
+            ImageRefs(json).Select(r => MediaRefRx.Match(r)).Where(m => m.Success && int.TryParse(m.Groups[1].Value, out _)).Select(m => int.Parse(m.Groups[1].Value)).ToHashSet();
 
         // ── helpers ────────────────────────────────────────────────────────
 
@@ -207,7 +241,7 @@ namespace Decatron.Services.Promo
                     var src = Str(e, "source");
                     if (src != "library" && src != "piece") c.Bad("designValueInvalid");
                     var r = Str(e, "ref");
-                    if (r == null || (r.Length > 0 && !RefRx.IsMatch(r))) c.Bad("designImageRefInvalid");
+                    if (r == null || (r.Length > 0 && !RefRx.IsMatch(r) && !(c.Rules.AllowMedia && MediaRefRx.IsMatch(r)))) c.Bad("designImageRefInvalid");
                     if (!OneOf(e, "fit", Fits) || !Num(e, "radius", 0, 2000, out _)) c.Bad("designValueInvalid");
                     break;
                 case "icon":
@@ -222,7 +256,13 @@ namespace Decatron.Services.Promo
                     Fill(c, e, "fill"); Border(c, e, "border"); Color(c, e, "color"); Color(c, e, "glowColor");
                     var tpl = Str(e, "template");
                     Text(c, tpl, 400);
-                    if (tpl != null && VarRx.Matches(tpl).Any(m => !TextVariables.Contains(m.Groups[1].Value.ToLowerInvariant()))) c.Bad("designUnknownVariable");
+                    if (c.Rules.CustomVariables == null)
+                    {
+                        if (tpl != null && VarRx.Matches(tpl).Any(m => !TextVariables.Contains(m.Groups[1].Value.ToLowerInvariant()))) c.Bad("designUnknownVariable");
+                    }
+                    // Plantilla propia: además de las del sistema, las variables propias que el streamer ya definió (con números en el nombre).
+                    else if (tpl != null && PromoValidator.VariableRx.Matches(tpl).Select(m => m.Groups[1].Value.ToLowerInvariant())
+                        .Any(v => !TextVariables.Contains(v) && !c.Rules.CustomVariables.Contains(v))) c.Bad("designUnknownVariable");
                     var ff = Str(e, "fontFamily");
                     if (ff == null || !Fonts.ContainsKey(ff)) c.Bad("designFontInvalid");
                     if (!Num(e, "fontSize", 6, 400, out _) || !Num(e, "fontWeight", 100, 900, out _) || !Num(e, "lineHeight", 0.6, 3, out _) || !Num(e, "letterSpacing", -10, 40, out _)

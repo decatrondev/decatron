@@ -3799,6 +3799,7 @@
               "Timing: how many seconds each piece stays on screen, within the range Decatron sets.",
               "Position: drag each card on your scene canvas (or set corner and gap with numbers). It shows up in OBS in about 20 seconds, without reloading.",
               "Design: pick each piece's template among those of its zone and its size. Every setting has an «Owner's value» button to go back to the original. If the template allows it, you can also change its colors, fixed texts and font (shown in a separate card, with a preview and a warning if some text has low contrast); it only changes your channel.",
+              "My templates: your own designs with the same editor Decatron uses, from scratch or duplicating a bot template (the copy keeps the colors and texts you already chose). Each one belongs to a zone; images come from your media gallery (the same as Timer and Event Alerts, with your plan storage) and their texts can use your variables. To use one, pick it in one of your promos (My promos → Template). Use the editor on a tablet or computer; from your phone you can view, duplicate and delete. If Decatron hides one of your templates, your promos go back to the bot one while it stays hidden. What you change shows in OBS when you save. How many you can have depends on your plan.",
               "Statistics: deliveries, time on screen and QR clicks per day (7, 30 or 90 days), plus a ranking of the bot's pieces and your own promos. The chart shows the exact figure on hover and can be viewed as a table.",
               "Settings: pause all promotions, a longer pause between pieces and fewer seconds per hour. Changes apply from the next piece, without touching OBS. Commands on screen is there too: which commands the commands variable shows in pieces and in your promos. On Automatic, the first ones anyone in chat can use show up, without the ones hidden on your commands page or the Timer and moderation ones; on The ones I pick, only the ones you mark show up, up to 8 and in your order. Below you see how it looks."
             ]
@@ -3809,13 +3810,14 @@
           },
           {
             "t": "p",
-            "x": "My promos and My variables are free; the plan only changes how many you can have:"
+            "x": "My promos, My variables and My templates are free; the plan only changes how many you can have:"
           },
           {
             "t": "limits",
             "rows": [
               "promoOwnCards",
-              "promoVariables"
+              "promoVariables",
+              "promoOwnTemplates"
             ]
           }
         ]

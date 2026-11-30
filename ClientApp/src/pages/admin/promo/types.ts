@@ -33,6 +33,8 @@ export interface PromoZone {
 export interface PromoLimits {
     minGapSeconds: number; hourlyCapSeconds: number;
     minDurationSeconds: number; maxDurationSeconds: number; minScalePercent: number; maxScalePercent: number; maxZoneMargin: number; botPerOwn: number; ownMinIntervalMinutes: number; oneAtATime: boolean; freeMinIntervalMinutes: number; freeMinDurationSeconds: number; commandsAutoCount: number; commandsExcluded: string;
+    /** Topes del editor de plantillas propias del streamer (F11a). */
+    ownTplMaxWidth: number; ownTplMaxHeight: number; ownTplMaxElements: number; ownTplMaxKb: number;
 }
 
 export interface PromoOptions {

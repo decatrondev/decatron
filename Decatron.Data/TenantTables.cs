@@ -113,6 +113,7 @@ public static class TenantTables
         "promo_channel_settings",
         "promo_own_card_counts",
         "promo_own_cards",
+        "promo_own_templates",
         "promo_piece_overrides",
         "promo_template_overrides",
         "promo_view_counts",

@@ -9,7 +9,7 @@ import { useBrand } from '../brand/BrandContext';
 
 interface Zone extends ZonePlacement { key: string }
 interface Emergency { pieceId: number; zone: string; design: PromoDesign; content: PromoContent; channel: string }
-interface Shown { pieceId: number; seconds: number; scale: number; sponsored: boolean; design: PromoDesign; content: PromoContent; vars: PromoVars }
+interface Shown { pieceId: number; seconds: number; scale: number; sponsored: boolean; design: PromoDesign; content: PromoContent; vars: PromoVars; images: Record<string, string> }
 
 /** Cuánto se deja correr la animación de salida antes de quitar la ficha y pedir la siguiente. */
 const EXIT_MS = 1200;
@@ -41,7 +41,7 @@ function ZoneSlot({ zone, alias, source, language, stopped }: { zone: Zone; alia
                         // {{commands}} llega armado por el servidor (lo que eligió el streamer o los filtros de Decatron).
                         const vars: PromoVars = { channel: d.channel, link, commands: d.commandsText ?? '' };
                         setPhase('enter');
-                        setShown({ pieceId: d.pieceId, seconds: d.seconds, scale: typeof d.scale === 'number' ? d.scale : 1, sponsored: d.sponsored === true, design: applySlotValues(d.design, d.style), content: d.content, vars });
+                        setShown({ pieceId: d.pieceId, seconds: d.seconds, scale: typeof d.scale === 'number' ? d.scale : 1, sponsored: d.sponsored === true, design: applySlotValues(d.design, d.style), content: d.content, vars, images: d.images ?? {} });
                         await sleep(d.seconds * 1000);
                         if (!alive) return;
                         setPhase('exit');
@@ -63,7 +63,8 @@ function ZoneSlot({ zone, alias, source, language, stopped }: { zone: Zone; alia
     const pos = placeInZone(zone, shown.design.canvas.width * shown.scale, shown.design.canvas.height * shown.scale);
     return (
         <div key={shown.pieceId} style={{ position: 'absolute', left: pos.x, top: pos.y, transform: shown.scale === 1 ? undefined : `scale(${shown.scale})`, transformOrigin: 'top left' }}>
-            <PromoDesignRenderer design={shown.design} content={shown.content} vars={shown.vars} resolveImage={resolve} phase={phase} />
+            <PromoDesignRenderer design={shown.design} content={shown.content} vars={shown.vars} phase={phase}
+                resolveImage={ref => (ref?.startsWith('media:') ? (shown.images[ref] ? { url: shown.images[ref] } : null) : resolve(ref))} />
             {shown.sponsored && <SponsoredTag language={language} phase={phase} />}
         </div>
     );

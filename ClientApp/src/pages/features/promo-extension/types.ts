@@ -1,4 +1,4 @@
-import type { PromoDesign } from '../../../components/promo-overlay/types';
+import type { PromoDesign, TextElement } from '../../../components/promo-overlay/types';
 import type { ZonePlacement } from '../../../components/promo-overlay/PromoPreview';
 
 export interface Piece {
@@ -17,10 +17,14 @@ export interface Zone extends ZonePlacement { key: string; nameEs: string; nameE
 export interface Limits {
     minGapSeconds: number; hourlyCapSeconds: number;
     minDurationSeconds: number; maxDurationSeconds: number; minScalePercent: number; maxScalePercent: number; maxZoneMargin: number; botPerOwn: number; ownMinIntervalMinutes: number; oneAtATime: boolean; freeMinIntervalMinutes: number; freeMinDurationSeconds: number;
+    /** Topes del editor de plantillas propias (F11a). */
+    ownTplMaxWidth: number; ownTplMaxHeight: number; ownTplMaxElements: number; ownTplMaxKb: number;
 }
 /** Tarjeta propia del streamer (solo texto). */
 export interface OwnCard {
     id: number; title: string; body: string; icon: string | null; linkUrl: string | null; showQr: boolean; zone: string; templateId: number | null;
+    /** Plantilla propia (F11a); si sirve (de la zona, no oculta), manda sobre templateId. */
+    ownTemplateId: number | null;
     durationSeconds: number; intervalMinutes: number; isEnabled: boolean; hiddenByAdmin: boolean; imageUrl: string | null;
 }
 /** Lo que el streamer cambió de una pieza; null = usa el valor del dueño. */
@@ -58,3 +62,21 @@ export const usedVariables = (texts: (string | null | undefined)[]) =>
 /** Igual que el servidor (PromoVariables.Apply): reemplaza las propias, deja las del sistema y borra las que no existen. */
 export const applyCustomVars = (text: string, vars: Record<string, string>) =>
     text.replace(VAR_RX, (all, k: string) => { const key = k.toLowerCase(); return SYSTEM_VARS.includes(key) ? all : vars[key] ?? ''; });
+
+/** Plantilla propia del streamer (F11a): diseño hecho con el editor del dueño, atado a una zona, solo para su canal. */
+export interface OwnTemplate { id: number; name: string; zone: string; design: PromoDesign; sourceTemplateId: number | null; hiddenByAdmin: boolean; updatedAt: string }
+
+/** Imágenes de su galería que usan sus plantillas: "media:<id>" → { url, name }. */
+export type MediaImages = Record<string, { url: string; name: string }>;
+
+/** La plantilla propia que dibuja una promo, si sirve (de su zona y no oculta por el dueño); si no, la del bot. */
+export const ownTemplateFor = (c: Pick<OwnCard, 'ownTemplateId' | 'zone'>, own: OwnTemplate[]) =>
+    own.find(x => x.id === c.ownTemplateId && x.zone === c.zone && !x.hiddenByAdmin);
+
+/** Igual que el servidor (PromoOwnTemplates.ApplyCustomVariables): las variables propias ya reemplazadas en los textos fijos del diseño. */
+export const designWithVars = (d: PromoDesign, vars: Record<string, string>): PromoDesign => ({
+    ...d, elements: d.elements.map(e => (e.kind === 'text' ? { ...e, template: applyCustomVars((e as TextElement).template, vars) } : e)),
+});
+
+/** Referencias "media:<id>" que usa un diseño. */
+export const mediaRefs = (d: PromoDesign) => d.elements.flatMap(e => (e.kind === 'image' && e.source === 'library' && e.ref.startsWith('media:') ? [e.ref] : []));

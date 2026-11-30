@@ -184,7 +184,15 @@
       "commandsAutoCount": "Automatic {{v}}: how many commands it shows",
       "commandsAutoCountHint": "On channels that leave {{v}} on automatic, the first commands anyone in chat can use show up, up to this number (1 to 10). The streamer can pick their own in Settings.",
       "commandsExcluded": "Automatic {{v}}: commands that never show",
-      "commandsExcludedHint": "Names without «!», separated by commas. The bot's default commands don't say who can use them, so the Timer, moderation and similar ones go here. If a streamer picks one by hand, it does show."
+      "commandsExcludedHint": "Names without «!», separated by commas. The bot's default commands don't say who can use them, so the Timer, moderation and similar ones go here. If a streamer picks one by hand, it does show.",
+      "ownTplTitle": "Streamer own templates",
+      "ownTplHint": "Limits of the My templates editor. Lowering them does not delete what is already saved: it just cannot be saved again until adjusted.",
+      "ownTplMaxWidth": "Maximum canvas width (px)",
+      "ownTplMaxHeight": "Maximum canvas height (px)",
+      "ownTplMaxElements": "Elements per template",
+      "ownTplMaxElementsHint": "From 1 to 60.",
+      "ownTplMaxKb": "Maximum design weight (KB)",
+      "ownTplMaxKbHint": "From 8 to 96. Stops abusive designs without bothering anyone."
     },
     "errors": {
       "unknown": "It could not be saved. Try again.",
@@ -248,7 +256,10 @@
       "freeMinIntervalRange": "The free plan interval must be between 5 and 240 minutes.",
       "freeMinDurationRange": "The free plan duration must be between 3 and 60 seconds.",
       "commandsAutoCountRange": "The number of automatic commands must be between 1 and 10.",
-      "commandsExcludedTooMany": "The excluded command list allows up to 200 names."
+      "commandsExcludedTooMany": "The excluded command list allows up to 200 names.",
+      "ownTplCanvasRange": "The maximum canvas of own templates must be between 100×40 and 3840×2160.",
+      "ownTplElementsRange": "Elements per own template go from 1 to 60.",
+      "ownTplKbRange": "The maximum weight goes from 8 to 96 KB."
     },
     "design": {
       "back": "Back to templates",
@@ -546,6 +557,7 @@
       "timing": "Timing",
       "position": "Position",
       "design": "Design",
+      "templates": "My templates",
       "stats": "Statistics"
     },
     "guide": {
@@ -739,7 +751,8 @@
         "zoneInvalid": "That zone is not valid.",
         "durationRange": "The duration is outside the allowed range.",
         "intervalRange": "The interval is outside the allowed range.",
-        "templateInvalid": "That template does not fit that zone."
+        "templateInvalid": "That template does not fit that zone.",
+        "ownTemplateInvalid": "That template does not fit this zone or no longer exists."
       },
       "image": {
         "label": "Promo image",
@@ -894,6 +907,81 @@
         "varValueTooLong": "The value can have up to 120 characters.",
         "noAngleBrackets": "The value cannot contain the < or > signs.",
         "varValueHasVariable": "The value cannot contain another variable."
+      }
+    },
+    "ownTpl": {
+      "title": "My templates",
+      "description": "Your own designs for your promos, made with the same editor Decatron uses. They only show on your channel. You have {{count}} of {{max}}.",
+      "new": "New",
+      "duplicateBot": "Duplicate one of the bot",
+      "duplicate": "Duplicate",
+      "edit": "Edit",
+      "delete": "Delete",
+      "quota": "You reached the template limit of your plan ({{max}}).",
+      "howToUse": "To use a template, pick it in one of your promos (What is shown → My promos → Template). Each template belongs to one zone and only appears in promos of that zone.",
+      "empty": "You have no templates yet. Start from scratch or duplicate one of the bot and change it to your liking.",
+      "pickTitle": "Pick a bot template to duplicate",
+      "pickHint": "The copy keeps the colors, texts and fonts you already chose for it. Change it as you like from there; if Decatron changes theirs, your copy stays the same.",
+      "copyName": "Copy of {{name}}",
+      "usedIn": "Used in {{n}} promo(s): {{names}}",
+      "unused": "No promo uses it yet.",
+      "hidden": "Hidden by Decatron: your promos use the bot template while it stays hidden.",
+      "missingImages": "{{n}} image(s) are no longer in your gallery and are not drawn.",
+      "confirmDelete": "Delete this template?",
+      "confirmDeleteUsed": "This template is used in {{n}} promo(s). If you delete it, those promos go back to the bot template. Delete it?",
+      "back": "Back to my templates",
+      "save": "Save template",
+      "tabs": {
+        "general": "Details",
+        "design": "Design",
+        "animation": "Animation",
+        "preview": "Preview"
+      },
+      "newTitle": "New template",
+      "editTitle": "Edit template",
+      "generalHint": "Give it a name and pick its zone. Maximum canvas size: {{w}}×{{h}} px, up to {{n}} elements.",
+      "name": "Name",
+      "zone": "Zone",
+      "zoneHint": "The template only appears in promos of this zone.",
+      "phoneTitle": "Use the editor on a tablet or computer",
+      "phoneBody": "Moving and resizing each element needs a bigger screen. From your phone you can change the name, the zone and the animation, and see how it looks.",
+      "canvasTitle": "Canvas",
+      "canvasHint": "Drag and resize each element. Maximum {{w}}×{{h}} px and {{n}} elements (you have {{count}}).",
+      "full": "You reached the maximum of {{n}} elements.",
+      "previewTitle": "Preview",
+      "previewHint": "With sample data and your variables. Below, in its place on the 1920×1080 canvas.",
+      "liveNote": "This template is used in {{n}} promo(s): the change shows in OBS as soon as you save.",
+      "groupBot": "From the bot",
+      "groupOwn": "My templates",
+      "hiddenInCard": "Your template is hidden by Decatron: this promo uses the bot template while it stays hidden.",
+      "cardUses": "Template: {{name}}",
+      "layer": {
+        "bg": "Background",
+        "title": "Title",
+        "body": "Text"
+      },
+      "gallery": {
+        "title": "Pick an image from your gallery",
+        "hint": "It is the same gallery as Timer and Event Alerts, with your plan storage. You can upload a new one from here.",
+        "close": "Close",
+        "missing": "Image no longer in your gallery"
+      },
+      "errors": {
+        "unknown": "Could not save. Try again.",
+        "ownTemplateQuota": "You reached the template limit of your plan.",
+        "ownTemplateNotFound": "That template no longer exists.",
+        "tplNameRequired": "Give the template a name.",
+        "tplNameTooLong": "The name can have up to 60 characters.",
+        "noAngleBrackets": "Do not use the < or > signs.",
+        "zoneInvalid": "Pick a valid zone.",
+        "designMediaNotOwned": "One of the images is not from your gallery (or you deleted it).",
+        "designAssetNotAllowed": "One of the images cannot be used: pick another from your gallery.",
+        "designSlotsNotAllowed": "The template has customizable settings, which only Decatron uses.",
+        "ownTemplateZoneInUse": "You cannot change the zone while a promo uses it: first change the template of those promos.",
+        "designCanvasRange": "The canvas is larger than allowed.",
+        "designTooManyElements": "The template has more elements than allowed.",
+        "designTooLarge": "The template is too heavy: remove some elements or long texts.",
+        "designUnknownVariable": "A text uses a variable that does not exist. Use the system ones or yours (My variables)."
       }
     }
   }

@@ -184,7 +184,15 @@
       "commandsAutoCount": "{{v}} automático: cuántos comandos muestra",
       "commandsAutoCountHint": "En los canales que dejan {{v}} en automático, salen los primeros comandos que puede usar cualquiera del chat, hasta esta cantidad (1 a 10). El streamer puede elegir los suyos en Ajustes.",
       "commandsExcluded": "{{v}} automático: comandos que nunca salen",
-      "commandsExcludedHint": "Nombres sin «!», separados por comas. Los comandos por defecto del bot no dicen quién puede usarlos, así que aquí van los del Timer, moderación y similares. Si un streamer los elige a mano, sí salen."
+      "commandsExcludedHint": "Nombres sin «!», separados por comas. Los comandos por defecto del bot no dicen quién puede usarlos, así que aquí van los del Timer, moderación y similares. Si un streamer los elige a mano, sí salen.",
+      "ownTplTitle": "Plantillas propias de los streamers",
+      "ownTplHint": "Topes del editor de Mis plantillas. Lo que ya está guardado no se borra si los bajas: solo no se podrá guardar de nuevo hasta ajustarlo.",
+      "ownTplMaxWidth": "Ancho máximo del lienzo (px)",
+      "ownTplMaxHeight": "Alto máximo del lienzo (px)",
+      "ownTplMaxElements": "Elementos por plantilla",
+      "ownTplMaxElementsHint": "De 1 a 60.",
+      "ownTplMaxKb": "Peso máximo del diseño (KB)",
+      "ownTplMaxKbHint": "De 8 a 96. Corta diseños abusivos sin molestar a nadie."
     },
     "errors": {
       "unknown": "No se pudo guardar. Inténtalo de nuevo.",
@@ -248,7 +256,10 @@
       "freeMinIntervalRange": "El intervalo del plan gratis debe estar entre 5 y 240 minutos.",
       "freeMinDurationRange": "La duración del plan gratis debe estar entre 3 y 60 segundos.",
       "commandsAutoCountRange": "La cantidad de comandos en automático debe estar entre 1 y 10.",
-      "commandsExcludedTooMany": "La lista de comandos excluidos admite hasta 200 nombres."
+      "commandsExcludedTooMany": "La lista de comandos excluidos admite hasta 200 nombres.",
+      "ownTplCanvasRange": "El lienzo máximo de las plantillas propias tiene que estar entre 100×40 y 3840×2160.",
+      "ownTplElementsRange": "Los elementos por plantilla propia van de 1 a 60.",
+      "ownTplKbRange": "El peso máximo va de 8 a 96 KB."
     },
     "design": {
       "back": "Volver a las plantillas",
@@ -546,6 +557,7 @@
       "timing": "Tiempos",
       "position": "Posición",
       "design": "Diseño",
+      "templates": "Mis plantillas",
       "stats": "Estadísticas"
     },
     "guide": {
@@ -739,7 +751,8 @@
         "zoneInvalid": "Esa zona no es válida.",
         "durationRange": "La duración está fuera del rango permitido.",
         "intervalRange": "El intervalo está fuera del rango permitido.",
-        "templateInvalid": "Esa plantilla no sirve para esa zona."
+        "templateInvalid": "Esa plantilla no sirve para esa zona.",
+        "ownTemplateInvalid": "Esa plantilla no sirve para esta zona o ya no existe."
       },
       "image": {
         "label": "Imagen de la promo",
@@ -894,6 +907,81 @@
         "varValueTooLong": "El valor puede tener hasta 120 caracteres.",
         "noAngleBrackets": "El valor no puede llevar los signos < ni >.",
         "varValueHasVariable": "El valor no puede contener otra variable."
+      }
+    },
+    "ownTpl": {
+      "title": "Mis plantillas",
+      "description": "Diseños tuyos para tus promos, hechos con el mismo editor que usa Decatron. Salen solo en tu canal. Tienes {{count}} de {{max}}.",
+      "new": "Nueva",
+      "duplicateBot": "Duplicar una del bot",
+      "duplicate": "Duplicar",
+      "edit": "Editar",
+      "delete": "Borrar",
+      "quota": "Llegaste al máximo de plantillas de tu plan ({{max}}).",
+      "howToUse": "Para usar una plantilla, elígela en una de tus promos (Qué se muestra → Mis promos → Plantilla). Cada plantilla es de una zona y solo aparece en las promos de esa zona.",
+      "empty": "Todavía no tienes plantillas. Empieza de cero o duplica una del bot y cámbiala a tu gusto.",
+      "pickTitle": "Elige una plantilla del bot para duplicar",
+      "pickHint": "La copia trae los colores, textos y tipografías que ya elegiste para ella. Desde ahí la cambias como quieras; si Decatron cambia la suya, tu copia no cambia.",
+      "copyName": "Copia de {{name}}",
+      "usedIn": "Se usa en {{n}} promo(s): {{names}}",
+      "unused": "Todavía no la usa ninguna promo.",
+      "hidden": "Oculta por Decatron: tus promos salen con la plantilla del bot mientras siga oculta.",
+      "missingImages": "{{n}} imagen(es) ya no están en tu galería y no se dibujan.",
+      "confirmDelete": "¿Borrar esta plantilla?",
+      "confirmDeleteUsed": "Esta plantilla se usa en {{n}} promo(s). Si la borras, esas promos vuelven a la plantilla del bot. ¿Borrarla?",
+      "back": "Volver a mis plantillas",
+      "save": "Guardar plantilla",
+      "tabs": {
+        "general": "Datos",
+        "design": "Diseño",
+        "animation": "Animación",
+        "preview": "Vista previa"
+      },
+      "newTitle": "Plantilla nueva",
+      "editTitle": "Editar plantilla",
+      "generalHint": "Ponle un nombre y elige su zona. Tamaño máximo del lienzo: {{w}}×{{h}} px, hasta {{n}} elementos.",
+      "name": "Nombre",
+      "zone": "Zona",
+      "zoneHint": "La plantilla solo aparece en las promos de esta zona.",
+      "phoneTitle": "El editor se usa en tablet o computadora",
+      "phoneBody": "Mover y cambiar el tamaño de cada elemento necesita una pantalla más grande. Desde el celular puedes cambiar el nombre, la zona y la animación, y ver cómo queda.",
+      "canvasTitle": "Lienzo",
+      "canvasHint": "Arrastra y cambia el tamaño de cada elemento. Máximo {{w}}×{{h}} px y {{n}} elementos (tienes {{count}}).",
+      "full": "Llegaste al máximo de {{n}} elementos.",
+      "previewTitle": "Vista previa",
+      "previewHint": "Con datos de ejemplo y tus variables. Abajo, en su lugar del lienzo de 1920×1080.",
+      "liveNote": "Esta plantilla se usa en {{n}} promo(s): el cambio sale en OBS en cuanto guardes.",
+      "groupBot": "Del bot",
+      "groupOwn": "Mis plantillas",
+      "hiddenInCard": "Tu plantilla está oculta por Decatron: esta promo sale con la del bot mientras siga oculta.",
+      "cardUses": "Plantilla: {{name}}",
+      "layer": {
+        "bg": "Fondo",
+        "title": "Título",
+        "body": "Texto"
+      },
+      "gallery": {
+        "title": "Elige una imagen de tu galería",
+        "hint": "Es la misma galería de Timer y Event Alerts, con el espacio de tu plan. Puedes subir una nueva desde aquí.",
+        "close": "Cerrar",
+        "missing": "Imagen que ya no está en tu galería"
+      },
+      "errors": {
+        "unknown": "No se pudo guardar. Intenta de nuevo.",
+        "ownTemplateQuota": "Llegaste al máximo de plantillas de tu plan.",
+        "ownTemplateNotFound": "Esa plantilla ya no existe.",
+        "tplNameRequired": "Ponle un nombre a la plantilla.",
+        "tplNameTooLong": "El nombre puede tener hasta 60 caracteres.",
+        "noAngleBrackets": "No uses los signos < ni >.",
+        "zoneInvalid": "Elige una zona válida.",
+        "designMediaNotOwned": "Una de las imágenes no es de tu galería (o ya la borraste).",
+        "designAssetNotAllowed": "Una de las imágenes no se puede usar: elige otra de tu galería.",
+        "designSlotsNotAllowed": "La plantilla trae ajustes personalizables, que solo usa Decatron.",
+        "ownTemplateZoneInUse": "No puedes cambiar la zona mientras alguna promo la usa: primero cámbiale la plantilla a esas promos.",
+        "designCanvasRange": "El lienzo se pasa del tamaño permitido.",
+        "designTooManyElements": "La plantilla tiene más elementos de los permitidos.",
+        "designTooLarge": "La plantilla es demasiado pesada: quita algunos elementos o textos largos.",
+        "designUnknownVariable": "Un texto usa una variable que no existe. Usa las del sistema o las tuyas (Mis variables)."
       }
     }
   }

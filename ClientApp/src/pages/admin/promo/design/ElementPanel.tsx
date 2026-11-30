@@ -96,10 +96,17 @@ interface Props {
     onMove: (dir: -1 | 1) => void;
     canUp: boolean;
     canDown: boolean;
+    /**
+     * Otro selector de imágenes en vez de la biblioteca de /admin/brand (el streamer elige de SU galería, F11a). Recibe la referencia actual y devuelve el
+     * selector ya abierto; sin esto se usa la biblioteca del dueño.
+     */
+    pickImage?: (current: string, onPick: (ref: string) => void, onClose: () => void) => ReactNode;
+    /** Nombre visible de una referencia de imagen (por ejemplo las "media:<id>" de la galería); si devuelve null, se usa la biblioteca del dueño. */
+    imageName?: (ref: string) => string | null;
 }
 
 /** Todo lo que se puede cambiar de un elemento: nombre, apariencia según su tipo, animaciones. */
-export default function ElementPanel({ el, icons, onChange, onDuplicate, onDelete, onMove, canUp, canDown }: Props) {
+export default function ElementPanel({ el, icons, onChange, onDuplicate, onDelete, onMove, canUp, canDown, pickImage, imageName }: Props) {
     const { t } = useTranslation(['promo', 'overlays']);
     const { data, resolve, reload } = useBrand();
     const [picking, setPicking] = useState(false);
@@ -141,7 +148,7 @@ export default function ElementPanel({ el, icons, onChange, onDuplicate, onDelet
                     {el.source === 'library' && (
                         <div className="space-y-1">
                             <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => setPicking(true)}><ImageIcon className="w-4 h-4" /> {t(el.ref ? 'admin.design.image.change' : 'admin.design.image.choose')}</button>
-                            <p className="text-xs 3xl:text-sm text-ds-soft">{el.ref ? (resolve(el.ref)?.name ?? el.ref) : t('admin.design.image.none')}</p>
+                            <p className="text-xs 3xl:text-sm text-ds-soft">{el.ref ? (imageName?.(el.ref) ?? resolve(el.ref)?.name ?? el.ref) : t('admin.design.image.none')}</p>
                             {pickError && <p className="text-xs text-ds-danger">{pickError}</p>}
                         </div>
                     )}
@@ -244,7 +251,8 @@ export default function ElementPanel({ el, icons, onChange, onDuplicate, onDelet
                 <LoopFields value={el.loop} onChange={l => onChange({ loop: l })} />
             </Group>
 
-            {picking && (
+            {picking && pickImage && pickImage(imageRef, ref => { onChange({ ref }); setPicking(false); }, () => setPicking(false))}
+            {picking && !pickImage && (
                 <AssetPicker assets={data?.assets ?? []} current={imageRef || null} onClose={() => setPicking(false)}
                     onPick={ref => { onChange({ ref }); setPicking(false); }}
                     onUploaded={() => { void reload(); }} onError={setPickError} />

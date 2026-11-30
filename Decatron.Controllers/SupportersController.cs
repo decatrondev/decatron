@@ -181,6 +181,7 @@ namespace Decatron.Controllers
                 Add("gamesHidePromo",    t => Decatron.Services.GameData.GameOverlayTierLimits.ForTier(t).CanHidePromo ? 1 : 0);
                 Add("promoOwnCards",    t => Decatron.Services.Promo.PromoOwnCards.MaxCards(t));
                 Add("promoVariables",   t => Decatron.Services.Promo.PromoVariables.MaxCount(t));
+                Add("promoOwnTemplates", t => Decatron.Services.Promo.PromoOwnTemplates.MaxTemplates(t));
                 Add("multiviewSlots",    t => Decatron.Services.Multiview.MultiviewTierLimits.ForTier(t).MaxSlots);
                 Add("multiviewLayouts",  t => Decatron.Services.Multiview.MultiviewTierLimits.ForTier(t).MaxLayouts);
                 Add("translationListeners", t => Decatron.Services.LiveTranslation.LiveTranslationTierLimits.ForTier(t).MaxListeners);

@@ -5,13 +5,13 @@ import api from '../../../services/api';
 import { Card, Field, Select, Slider, Toggle, inputClass } from '../../../components/overlay-editor/ui';
 import { PromoZoom } from '../../../components/promo-overlay/PromoPreview';
 import { PROMO_ICONS } from '../../../components/promo/icons';
-import { useBrand } from '../../../brand/BrandContext';
 import type { PromoContent } from '../../../components/promo-overlay/types';
 import { ShowNowButton } from './ShowNowButton';
-import { applyCustomVars, hasPieceImage, templateLabel, type Limits, type OwnCard, type Template, type Zone } from './types';
+import { useMediaResolve } from './mediaResolve';
+import { applyCustomVars, designWithVars, hasPieceImage, ownTemplateFor, templateLabel, type Limits, type MediaImages, type OwnCard, type OwnTemplate, type Template, type Zone } from './types';
 
 const blank = (zone: string, limits: Limits): OwnCard => ({
-    id: 0, title: '', body: '', icon: null, linkUrl: null, showQr: false, zone, templateId: null,
+    id: 0, title: '', body: '', icon: null, linkUrl: null, showQr: false, zone, templateId: null, ownTemplateId: null,
     durationSeconds: Math.min(Math.max(8, limits.minDurationSeconds), limits.maxDurationSeconds), intervalMinutes: Math.max(10, limits.ownMinIntervalMinutes), isEnabled: true, hiddenByAdmin: false, imageUrl: null,
 });
 
@@ -19,12 +19,12 @@ const blank = (zone: string, limits: Limits): OwnCard => ({
  * Tarjetas propias del streamer (solo texto): salen únicamente en su canal, después de una pieza del bot. Se guardan al instante, cada
  * una por su cuenta (no con el botón Guardar de las demás pestañas).
  */
-export function OwnCardsSection({ cards, max, templates, zones, limits, lang, channel, onChanged, customVars, commandsText }: {
-    cards: OwnCard[]; max: number; templates: Template[]; zones: Zone[]; limits: Limits; lang: string; channel: string; onChanged: () => Promise<void>;
+export function OwnCardsSection({ cards, max, templates, ownTemplates, media, zones, limits, lang, channel, onChanged, customVars, commandsText }: {
+    cards: OwnCard[]; max: number; templates: Template[]; ownTemplates: OwnTemplate[]; media: MediaImages; zones: Zone[]; limits: Limits; lang: string; channel: string; onChanged: () => Promise<void>;
     customVars: Record<string, string>; commandsText: string;
 }) {
     const { t } = useTranslation('promo');
-    const { resolve } = useBrand();
+    const resolve = useMediaResolve(media);
     const [draft, setDraft] = useState<OwnCard | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export function OwnCardsSection({ cards, max, templates, zones, limits, lang, ch
     const save = async (c: OwnCard) => {
         setBusy(true); setError(null);
         try {
-            await api.put(`/promo-panel/card/${c.id}`, { title: c.title, body: c.body, icon: c.icon, linkUrl: c.linkUrl, showQr: c.showQr, zone: c.zone, templateId: c.templateId, durationSeconds: c.durationSeconds, intervalMinutes: c.intervalMinutes, isEnabled: c.isEnabled });
+            await api.put(`/promo-panel/card/${c.id}`, { title: c.title, body: c.body, icon: c.icon, linkUrl: c.linkUrl, showQr: c.showQr, zone: c.zone, templateId: c.templateId, ownTemplateId: c.ownTemplateId, durationSeconds: c.durationSeconds, intervalMinutes: c.intervalMinutes, isEnabled: c.isEnabled });
             await onChanged(); setDraft(null);
         } catch (e) { setError(errorText(e)); }
         setBusy(false);
@@ -69,7 +69,11 @@ export function OwnCardsSection({ cards, max, templates, zones, limits, lang, ch
 
     // Como en OBS: las variables propias ya reemplazadas (una que no existe sale vacía) y {{commands}} con el texto real del canal.
     const contentOf = (c: OwnCard): PromoContent => ({ title: applyCustomVars(c.title, customVars), body: applyCustomVars(c.body, customVars), link: c.linkUrl, imageUrl: c.imageUrl, icon: c.icon, showQr: c.showQr });
-    const tplFor = (c: OwnCard) => templates.find(x => x.id === c.templateId && x.zone === c.zone) ?? templates.find(x => x.zone === c.zone);
+    const botTplFor = (c: OwnCard) => templates.find(x => x.id === c.templateId && x.zone === c.zone) ?? templates.find(x => x.zone === c.zone);
+    // Su plantilla propia manda si sirve (de la zona y no oculta por el dueño); si no, la del bot. Sus textos fijos llevan las variables propias, como en OBS.
+    const tplFor = (c: OwnCard) => { const o = ownTemplateFor(c, ownTemplates); return o ? { ...o, design: designWithVars(o.design, customVars) } : botTplFor(c); };
+    const chosenHidden = (c: OwnCard) => c.ownTemplateId != null && !!ownTemplates.find(x => x.id === c.ownTemplateId && x.hiddenByAdmin);
+    const ownForZone = (zone: string) => ownTemplates.filter(x => x.zone === zone && (!x.hiddenByAdmin || x.id === draft?.ownTemplateId));
     const varsOf = (c: OwnCard) => ({ channel, commands: commandsText, link: (c.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') });
     const zoneName = (key: string) => { const z = zones.find(x => x.key === key); return z ? (lang === 'en' ? z.nameEn : z.nameEs) || key : key; };
 
@@ -96,12 +100,23 @@ export function OwnCardsSection({ cards, max, templates, zones, limits, lang, ch
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <Field label={t('panel.cards.fields.zone')}>
-                                <Select value={draft.zone} onChange={v => set({ zone: v, templateId: null })} options={zones.map(z => ({ value: z.key, label: zoneName(z.key) }))} />
+                                <Select value={draft.zone} onChange={v => set({ zone: v, templateId: null, ownTemplateId: null })} options={zones.map(z => ({ value: z.key, label: zoneName(z.key) }))} />
                             </Field>
-                            {templates.filter(x => x.zone === draft.zone).length > 1 && (
-                                <Field label={t('panel.cards.fields.template')}>
-                                    <Select value={String(draft.templateId ?? templates.find(x => x.zone === draft.zone)?.id ?? '')} onChange={v => set({ templateId: Number(v) })}
-                                        options={templates.filter(x => x.zone === draft.zone).map((x, i) => ({ value: String(x.id), label: templateLabel(x, lang, t('panel.design.templateN', { n: i + 1 })) }))} />
+                            {(templates.filter(x => x.zone === draft.zone).length > 1 || ownForZone(draft.zone).length > 0) && (
+                                <Field label={t('panel.cards.fields.template')} hint={chosenHidden(draft) ? t('panel.ownTpl.hiddenInCard') : undefined}>
+                                    {/* Dos grupos: las del bot y las suyas (Mis plantillas). "bot:<id>" / "own:<id>". */}
+                                    <select className={inputClass}
+                                        value={draft.ownTemplateId != null ? `own:${draft.ownTemplateId}` : `bot:${draft.templateId ?? templates.find(x => x.zone === draft.zone)?.id ?? ''}`}
+                                        onChange={e => { const [kind, id] = e.target.value.split(':'); set(kind === 'own' ? { ownTemplateId: Number(id) } : { ownTemplateId: null, templateId: Number(id) }); }}>
+                                        <optgroup label={t('panel.ownTpl.groupBot')}>
+                                            {templates.filter(x => x.zone === draft.zone).map((x, i) => <option key={`b${x.id}`} value={`bot:${x.id}`}>{templateLabel(x, lang, t('panel.design.templateN', { n: i + 1 }))}</option>)}
+                                        </optgroup>
+                                        {ownForZone(draft.zone).length > 0 && (
+                                            <optgroup label={t('panel.ownTpl.groupOwn')}>
+                                                {ownForZone(draft.zone).map(x => <option key={`o${x.id}`} value={`own:${x.id}`}>{x.name}</option>)}
+                                            </optgroup>
+                                        )}
+                                    </select>
                                 </Field>
                             )}
                             <Field label={t('panel.cards.fields.duration')}><Slider value={draft.durationSeconds} min={limits.minDurationSeconds} max={limits.maxDurationSeconds} suffix=" s" onChange={v => set({ durationSeconds: v })} /></Field>
@@ -141,6 +156,8 @@ export function OwnCardsSection({ cards, max, templates, zones, limits, lang, ch
                                 <span>{t('panel.pieces.zone')}: {zoneName(c.zone)}</span>
                                 <span>{t('panel.pieces.seconds', { n: c.durationSeconds })}</span>
                                 <span>{t('panel.cards.every', { n: c.intervalMinutes })}</span>
+                                {ownTemplateFor(c, ownTemplates) && <span>{t('panel.ownTpl.cardUses', { name: ownTemplateFor(c, ownTemplates)!.name })}</span>}
+                                {chosenHidden(c) && <span className="text-ds-warn font-bold">{t('panel.ownTpl.hiddenInCard')}</span>}
                             </div>
                             {!c.hiddenByAdmin && <ShowNowButton pieceId={-c.id} />}
                             <div className="flex gap-2">

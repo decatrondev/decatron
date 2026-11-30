@@ -15,6 +15,7 @@ import { TimingTab } from './promo-extension/TimingTab';
 import { PositionTab } from './promo-extension/PositionTab';
 import { DesignTab } from './promo-extension/DesignTab';
 import { StatsTab } from './promo-extension/StatsTab';
+import { OwnTemplatesTab } from './promo-extension/OwnTemplatesTab';
 import type { SlotValues } from '../../components/promo-overlay/slots';
 import { OwnCardsSection } from './promo-extension/OwnCardsSection';
 import { ShowNowButton } from './promo-extension/ShowNowButton';
@@ -22,13 +23,13 @@ import { ThirdPartyStatus, type AudienceStatus } from './promo-extension/ThirdPa
 import { TriggersCard, type Triggers } from './promo-extension/TriggersCard';
 import { CommandsCard } from './promo-extension/CommandsCard';
 import { VariablesCard } from './promo-extension/VariablesCard';
-import { isEmptyPieceOv, isPinnedLocked, emptyPieceOv, type CommandsInfo, type FreeMinimum, type Limits, type VariablesInfo, type OwnCard, type Piece, type PieceOv, type Template, type Zone, type ZoneOv } from './promo-extension/types';
+import { isEmptyPieceOv, isPinnedLocked, emptyPieceOv, type CommandsInfo, type FreeMinimum, type Limits, type VariablesInfo, type OwnCard, type OwnTemplate, type MediaImages, type Piece, type PieceOv, type Template, type Zone, type ZoneOv } from './promo-extension/types';
 
 // Promociones, panel del streamer (.dev/plans/overlay-promo/PLAN.md, fase 2): una pestaña Guía primera con el enlace de OBS y
 // su estado, y otra con las piezas que se están mostrando. La personalización por streamer llega en la fase siguiente.
 
-type TabId = 'guide' | 'pieces' | 'timing' | 'position' | 'design' | 'stats' | 'settings';
-const TABS: { id: TabId; icon: string }[] = [{ id: 'guide', icon: '📚' }, { id: 'pieces', icon: '🖼️' }, { id: 'timing', icon: '⏱️' }, { id: 'position', icon: '📍' }, { id: 'design', icon: '🎨' }, { id: 'stats', icon: '📊' }, { id: 'settings', icon: '⚙️' }];
+type TabId = 'guide' | 'pieces' | 'timing' | 'position' | 'design' | 'templates' | 'stats' | 'settings';
+const TABS: { id: TabId; icon: string }[] = [{ id: 'guide', icon: '📚' }, { id: 'pieces', icon: '🖼️' }, { id: 'timing', icon: '⏱️' }, { id: 'position', icon: '📍' }, { id: 'design', icon: '🎨' }, { id: 'templates', icon: '🧩' }, { id: 'stats', icon: '📊' }, { id: 'settings', icon: '⚙️' }];
 
 interface Catalog {
     pieces: Piece[];
@@ -41,6 +42,10 @@ interface Catalog {
     templateOverrides: { templateId: number; values: SlotValues }[];
     ownCards: OwnCard[];
     ownQuota: { max: number };
+    /** Plantillas propias (F11a), cuántas permite su plan y las imágenes de su galería que usan. */
+    ownTemplates: OwnTemplate[];
+    ownTemplateQuota: { max: number };
+    mediaImages: MediaImages;
     freeMinimum?: FreeMinimum;
     commands?: CommandsInfo;
     variables?: VariablesInfo;
@@ -248,7 +253,7 @@ export default function PromoConfig() {
                     </Card>
                 )}
                 {tab === 'pieces' && catalog && mine && (
-                    <OwnCardsSection cards={catalog.ownCards} max={catalog.ownQuota.max} templates={catalog.templates} zones={zonesNow} limits={catalog.limits} lang={lang} channel={channel} onChanged={reloadCatalog}
+                    <OwnCardsSection cards={catalog.ownCards} max={catalog.ownQuota.max} templates={catalog.templates} ownTemplates={catalog.ownTemplates ?? []} media={catalog.mediaImages ?? {}} zones={zonesNow} limits={catalog.limits} lang={lang} channel={channel} onChanged={reloadCatalog}
                         customVars={catalog.variables?.values ?? {}} commandsText={catalog.commands?.text ?? ''} />
                 )}
                 {tab === 'pieces' && catalog?.variables && (
@@ -263,6 +268,12 @@ export default function PromoConfig() {
                 )}
                 {tab === 'design' && catalog && (
                     <DesignTab pieces={catalog.pieces} freeLocked={!!catalog.freeMinimum?.active} commandsText={catalog.commands?.text ?? ''} templates={catalog.templates} zones={zonesNow} limits={catalog.limits} overrides={pieceOv} styles={styleOv} lang={lang} channel={channel} onChange={changePiece} onStyleChange={changeStyle} />
+                )}
+                {tab === 'templates' && catalog && (
+                    <OwnTemplatesTab own={catalog.ownTemplates ?? []} max={catalog.ownTemplateQuota?.max ?? 10} templates={catalog.templates} styles={styleOv} zones={zonesNow} limits={catalog.limits} lang={lang}
+                        customVars={catalog.variables?.values ?? {}} media={catalog.mediaImages ?? {}} cards={catalog.ownCards}
+                        onChange={ownTemplates => setCatalog(c => (c ? { ...c, ownTemplates } : c))}
+                        onMedia={(ref, image) => setCatalog(c => (c ? { ...c, mediaImages: { ...c.mediaImages, [ref]: image } } : c))} />
                 )}
                 {tab === 'stats' && catalog && <StatsTab pieces={catalog.pieces} cards={catalog.ownCards} lang={lang} />}
                 {tab === 'settings' && mine && catalog && (

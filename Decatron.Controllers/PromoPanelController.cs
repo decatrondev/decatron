@@ -117,6 +117,7 @@ namespace Decatron.Controllers
                 var tier = await TierResolver.GetEffectiveTierAsync(_db, principalId);
                 var pinnedLocked = PromoFreeMinimum.IsFree(tier); // plan gratis: piezas fijas obligatorias (PromoFreeMinimum)
                 var mine = logins.Select(l => l.ToLowerInvariant()).ToHashSet();
+                var ownTemplates = await _db.PromoOwnTemplates.AsNoTracking().Where(t => t.UserId == principalId).OrderBy(t => t.Id).ToListAsync();
                 var pieces = snap.Pieces
                     .Where(p => p.Kind != PromoPlayback.EmergencyKind)
                     .Where(p => p.Origin != "tercero" || (prefs?.AcceptThirdParty ?? false))
@@ -137,12 +138,17 @@ namespace Decatron.Controllers
                     {
                         snap.Limits.MinGapSeconds, snap.Limits.HourlyCapSeconds, snap.Limits.MinDurationSeconds, snap.Limits.MaxDurationSeconds,
                         snap.Limits.MinScalePercent, snap.Limits.MaxScalePercent, snap.Limits.MaxZoneMargin, snap.Limits.BotPerOwn, snap.Limits.OwnMinIntervalMinutes, snap.Limits.OneAtATime, snap.Limits.FreeMinIntervalMinutes, snap.Limits.FreeMinDurationSeconds, snap.Limits.CommandsAutoCount,
+                        snap.Limits.OwnTplMaxWidth, snap.Limits.OwnTplMaxHeight, snap.Limits.OwnTplMaxElements, snap.Limits.OwnTplMaxKb,
                     },
                     pieceOverrides = await _db.PromoPieceOverrides.AsNoTracking().Where(o => o.UserId == principalId)
                         .Select(o => new { o.PieceId, o.DurationSeconds, o.TemplateId, o.ScalePercent }).ToListAsync(),
                     ownCards = (await _db.PromoOwnCards.AsNoTracking().Where(c => c.UserId == principalId).OrderBy(c => c.Id).ToListAsync())
-                        .Select(c => new { c.Id, c.Title, c.Body, c.Icon, c.LinkUrl, c.ShowQr, c.Zone, c.TemplateId, c.DurationSeconds, c.IntervalMinutes, c.IsEnabled, c.HiddenByAdmin, imageUrl = c.ImageMediaId != null ? c.ImageUrl : null }),
+                        .Select(c => new { c.Id, c.Title, c.Body, c.Icon, c.LinkUrl, c.ShowQr, c.Zone, c.TemplateId, c.OwnTemplateId, c.DurationSeconds, c.IntervalMinutes, c.IsEnabled, c.HiddenByAdmin, imageUrl = c.ImageMediaId != null ? c.ImageUrl : null }),
                     ownQuota = new { max = PromoOwnCards.MaxCards(tier) },
+                    ownTemplates = ownTemplates.Select(OwnTemplateDto),
+                    ownTemplateQuota = new { max = PromoOwnTemplates.MaxTemplates(tier) },
+                    // Imágenes de su galería que usan sus plantillas ("media:<id>" → dirección); una borrada de la galería no aparece y el panel avisa.
+                    mediaImages = await PromoMedia.ImagesAsync(_db, await MediaChannelNameAsync(principalId), ownTemplates.SelectMany(t => PromoDesignValidator.MediaIds(t.Design)).Distinct().ToList()),
                     freeMinimum = new { active = pinnedLocked, intervalMinutes = snap.Limits.FreeMinIntervalMinutes, durationSeconds = snap.Limits.FreeMinDurationSeconds },
                     commands = await CommandsDtoAsync(principalId, prefs, snap.Limits),
                     variables = new { values = PromoVariables.Parse(prefs?.CustomVariables), max = PromoVariables.MaxCount(tier) },
@@ -167,6 +173,13 @@ namespace Decatron.Controllers
                 return StatusCode(500, new { success = false, message = "Error interno del servidor" });
             }
         }
+
+        /// <summary>Una plantilla propia como la lee el panel (el diseño ya como objeto).</summary>
+        public static object OwnTemplateDto(PromoOwnTemplate t) => new
+        {
+            t.Id, t.Name, t.Zone, t.SourceTemplateId, t.HiddenByAdmin, t.UpdatedAt,
+            design = System.Text.Json.JsonDocument.Parse(t.Design).RootElement,
+        };
 
         /// <summary>Estado de la publicidad de terceros del canal (directo, espectadores, contenido de marca). Al pedirlo, se muestrea la cuenta si el dato venció.</summary>
         [HttpGet("audience")]
@@ -240,7 +253,7 @@ namespace Decatron.Controllers
 
         public record PieceOverrideRequest(int? DurationSeconds, long? TemplateId, int? ScalePercent);
         public record ZoneOverrideRequest(string Anchor, int MarginX, int MarginY);
-        public record OwnCardRequest(string? Title, string? Body, string? Icon, string? LinkUrl, bool ShowQr, string? Zone, long? TemplateId, int DurationSeconds, int IntervalMinutes, bool IsEnabled);
+        public record OwnCardRequest(string? Title, string? Body, string? Icon, string? LinkUrl, bool ShowQr, string? Zone, long? TemplateId, int DurationSeconds, int IntervalMinutes, bool IsEnabled, long? OwnTemplateId = null);
 
         /// <summary>Crea (id = 0) o edita una tarjeta propia del streamer. Solo texto; sale únicamente en su canal.</summary>
         [HttpPut("card/{id:long}")]
@@ -274,11 +287,14 @@ namespace Decatron.Controllers
                 var customVars = PromoVariables.Parse(await _db.PromoChannelSettings.AsNoTracking().Where(c => c.UserId == principalId).Select(c => c.CustomVariables).FirstOrDefaultAsync());
                 var errors = PromoOwnCards.Validate(draft, snap.Limits, snap.Zones, customVars.Keys.ToList());
                 if (draft.TemplateId is long t && !snap.Templates.Any(x => x.Id == t && x.IsEnabled && x.Zone == draft.Zone)) errors.Add("templateInvalid");
+                // Plantilla propia (F11a): tiene que ser suya, de la misma zona y no estar oculta por el dueño.
+                // Si ya la tenía elegida y el dueño la ocultó después, se puede guardar igual (la promo sale con la del bot mientras siga oculta).
+                if (req.OwnTemplateId is long ot && !await _db.PromoOwnTemplates.AnyAsync(x => x.Id == ot && x.UserId == principalId && x.Zone == draft.Zone && (!x.HiddenByAdmin || (row != null && row.OwnTemplateId == ot)))) errors.Add("ownTemplateInvalid");
                 if (errors.Count > 0) return BadRequest(new { success = false, errors });
 
                 if (row == null) { row = new PromoOwnCard { UserId = principalId }; _db.PromoOwnCards.Add(row); }
                 row.Title = draft.Title; row.Body = draft.Body; row.Icon = draft.Icon; row.LinkUrl = draft.LinkUrl; row.ShowQr = draft.ShowQr; row.Zone = draft.Zone;
-                row.TemplateId = draft.TemplateId; row.DurationSeconds = draft.DurationSeconds; row.IntervalMinutes = draft.IntervalMinutes; row.IsEnabled = draft.IsEnabled;
+                row.TemplateId = draft.TemplateId; row.OwnTemplateId = req.OwnTemplateId; row.DurationSeconds = draft.DurationSeconds; row.IntervalMinutes = draft.IntervalMinutes; row.IsEnabled = draft.IsEnabled;
                 row.UpdatedAt = DateTime.UtcNow;
                 await _db.SaveChangesAsync();
                 return Ok(new { success = true, id = row.Id });
@@ -319,15 +335,7 @@ namespace Decatron.Controllers
         }
 
         /// <summary>Mismo nombre de canal con el que la biblioteca de medios guarda los archivos de la cuenta (Twitch si lo hay, si no Kick).</summary>
-        private async Task<string?> MediaChannelNameAsync(long userId)
-        {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
-            if (user == null) return null;
-            var linked = user.AccountId != null ? await _db.Users.Where(u => u.AccountId == user.AccountId).ToListAsync() : new System.Collections.Generic.List<Decatron.Core.Models.User> { user };
-            var twitch = linked.FirstOrDefault(u => u.TwitchId != null);
-            if (twitch != null) return twitch.Login?.ToLower();
-            return linked.FirstOrDefault(u => u.KickUsername != null)?.KickUsername?.ToLower() ?? user.Login?.ToLower();
-        }
+        private Task<string?> MediaChannelNameAsync(long userId) => PromoMedia.ChannelNameAsync(_db, userId);
 
         /// <summary>
         /// Sube o reemplaza la imagen de una tarjeta propia. PNG, JPG o WebP reales, hasta 1 MB y 1024 px; se reprocesa a WebP (sin metadatos), con nombre aleatorio,

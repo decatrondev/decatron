@@ -714,7 +714,8 @@
       "multiviewLayouts": "Layouts guardados",
       "translationListeners": "Oyentes simultáneos",
       "promoOwnCards": "Mis promos (Promociones)",
-      "promoVariables": "Mis variables (Promociones)"
+      "promoVariables": "Mis variables (Promociones)",
+      "promoOwnTemplates": "Mis plantillas (Promociones)"
     },
     "unlimited": "Sin tope",
     "yes": "Sí",

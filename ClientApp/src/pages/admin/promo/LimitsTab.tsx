@@ -73,6 +73,22 @@ export function LimitsTab({ limits, onChanged, notify }: { limits: PromoLimits; 
                 <Field label={t('admin.limits.commandsExcluded', { v: '{{commands}}', interpolation: { escapeValue: false } })} hint={t('admin.limits.commandsExcludedHint')}>
                     <Textarea className="font-mono" rows={3} value={excludedText} onChange={e => setExcludedText(e.target.value)} />
                 </Field>
+                <h4 className="font-bold text-ds-text text-sm 3xl:text-base pt-2">{t('admin.limits.ownTplTitle')}</h4>
+                <p className="text-sm 3xl:text-base text-ds-soft -mt-2">{t('admin.limits.ownTplHint')}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Field label={t('admin.limits.ownTplMaxWidth')}>
+                        <Input type="number" min={100} max={3840} value={v.ownTplMaxWidth} onChange={e => setV({ ...v, ownTplMaxWidth: Number(e.target.value) || 1920 })} />
+                    </Field>
+                    <Field label={t('admin.limits.ownTplMaxHeight')}>
+                        <Input type="number" min={40} max={2160} value={v.ownTplMaxHeight} onChange={e => setV({ ...v, ownTplMaxHeight: Number(e.target.value) || 1080 })} />
+                    </Field>
+                    <Field label={t('admin.limits.ownTplMaxElements')} hint={t('admin.limits.ownTplMaxElementsHint')}>
+                        <Input type="number" min={1} max={60} value={v.ownTplMaxElements} onChange={e => setV({ ...v, ownTplMaxElements: Number(e.target.value) || 30 })} />
+                    </Field>
+                    <Field label={t('admin.limits.ownTplMaxKb')} hint={t('admin.limits.ownTplMaxKbHint')}>
+                        <Input type="number" min={8} max={96} value={v.ownTplMaxKb} onChange={e => setV({ ...v, ownTplMaxKb: Number(e.target.value) || 64 })} />
+                    </Field>
+                </div>
                 <Button loading={saving} onClick={save}>{t('admin.limits.save')}</Button>
             </div>
         </ConfigCard>

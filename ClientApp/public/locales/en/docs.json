@@ -714,7 +714,8 @@
       "multiviewLayouts": "Saved layouts",
       "translationListeners": "Simultaneous listeners",
       "promoOwnCards": "My promos (Promotions)",
-      "promoVariables": "My variables (Promotions)"
+      "promoVariables": "My variables (Promotions)",
+      "promoOwnTemplates": "My templates (Promotions)"
     },
     "unlimited": "No limit",
     "yes": "Yes",

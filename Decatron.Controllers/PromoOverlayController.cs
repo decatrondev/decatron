@@ -276,6 +276,8 @@ namespace Decatron.Controllers
             var title = en && piece.TitleEn != "" ? piece.TitleEn : piece.TitleEs;
             var body = en && piece.BodyEn != "" ? piece.BodyEn : piece.BodyEs;
             PromoChannelSettings? prefs = null;
+            var design = template.Design;
+            var images = new System.Collections.Generic.Dictionary<string, PromoMedia.Image>();
             // Mis promos: las variables propias del streamer se reemplazan aquí (una que ya no existe sale vacía). Las piezas del bot y de terceros no las usan.
             if (PromoOwnCards.IsOwnPieceId(piece.Id))
             {
@@ -283,10 +285,21 @@ namespace Decatron.Controllers
                 var vars = PromoVariables.Parse(prefs?.CustomVariables);
                 title = PromoVariables.Apply(title, vars);
                 body = PromoVariables.Apply(body, vars);
+                // Plantilla propia (F11a): si la promo usa una que sirve (suya, de la zona, no oculta por el dueño), manda sobre la del bot. Sus textos fijos
+                // también llevan las variables propias, y sus imágenes salen de su galería (una borrada no se dibuja).
+                var card = await _db.PromoOwnCards.AsNoTracking().FirstOrDefaultAsync(c => c.Id == -piece.Id && c.UserId == principalId);
+                var ownTpl = card?.OwnTemplateId is long otId
+                    ? await _db.PromoOwnTemplates.AsNoTracking().FirstOrDefaultAsync(t => t.Id == otId && t.UserId == principalId) : null;
+                if (card != null && PromoOwnTemplates.Usable(ownTpl, card.Zone))
+                {
+                    design = PromoOwnTemplates.ApplyCustomVariables(ownTpl!.Design, vars);
+                    style = new System.Collections.Generic.Dictionary<string, string>();
+                    images = await PromoMedia.ImagesAsync(_db, await PromoMedia.ChannelNameAsync(_db, principalId), PromoDesignValidator.MediaIds(design).ToList());
+                }
             }
             // {{commands}} se arma en el servidor con lo que eligió el streamer o con los filtros del dueño (F10). Solo si la pieza o su plantilla lo usan.
             string? commandsText = null;
-            if ((title + body + piece.TitleEs + piece.TitleEn + piece.BodyEs + piece.BodyEn + template.Design).Contains("{{commands", StringComparison.OrdinalIgnoreCase))
+            if ((title + body + piece.TitleEs + piece.TitleEn + piece.BodyEs + piece.BodyEn + design).Contains("{{commands", StringComparison.OrdinalIgnoreCase))
             {
                 prefs ??= await _db.PromoChannelSettings.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == principalId);
                 commandsText = await CommandsTextAsync(principalId, prefs, snap.Limits);
@@ -301,8 +314,10 @@ namespace Decatron.Controllers
                 scale = scalePercent / 100.0,
                 // Publicidad de un tercero: el overlay dibuja la etiqueta «Publicidad» por su cuenta; ninguna plantilla puede quitarla.
                 sponsored = piece.Origin == "tercero",
-                design = JsonDocument.Parse(template.Design).RootElement,
+                design = JsonDocument.Parse(design).RootElement,
                 style,
+                // Imágenes de la galería del streamer que usa su plantilla propia ("media:<id>" → dirección pública).
+                images = images.ToDictionary(kv => kv.Key, kv => kv.Value.Url),
                 content = new
                 {
                     title,
