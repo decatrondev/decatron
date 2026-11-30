@@ -51,8 +51,6 @@ export function TemplateEditor({ initial, zones, options, lang, onLang, onBack, 
     const editorElements: EditorElement[] = design.elements.map(e => ({ id: e.id, label: e.name, enabled: e.enabled, x: e.x, y: e.y, width: e.width, height: e.height }));
     const content = sampleContent(tl);
     const vars = sampleVars(tl, content.link);
-    const sel = design.elements.find(e => e.id === selected);
-    const selIndex = design.elements.findIndex(e => e.id === selected);
 
     return (
         <div className="space-y-4">
@@ -102,7 +100,11 @@ export function TemplateEditor({ initial, zones, options, lang, onLang, onBack, 
                         ))}
                     </div>
                 }
-                selectedExtra={() => sel ? (
+                selectedExtra={id => {
+                    // La capa elegida la decide el editor de lienzo (clic en la lista o en el lienzo): el panel sigue a esa, no a la primera.
+                    const sel = design.elements.find(e => e.id === id);
+                    const selIndex = design.elements.findIndex(e => e.id === id);
+                    return sel ? (
                     <ElementPanel
                         key={sel.id}
                         el={sel}
@@ -114,7 +116,8 @@ export function TemplateEditor({ initial, zones, options, lang, onLang, onBack, 
                         canUp={selIndex < design.elements.length - 1}
                         canDown={selIndex > 0}
                     />
-                ) : <p className="text-sm text-ds-soft">{t('admin.design.noElements')}</p>}
+                ) : <p className="text-sm text-ds-soft">{t('admin.design.noElements')}</p>;
+                }}
             >
                 <PromoDesignRenderer design={design} content={content} vars={vars} resolveImage={resolveImage} editing />
             </OverlayCanvasEditor>

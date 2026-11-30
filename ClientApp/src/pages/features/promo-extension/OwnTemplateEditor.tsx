@@ -82,8 +82,6 @@ export function OwnTemplateEditor({ initial, usedIn = 0, zones, limits, lang, cu
     const vars = { channel: t('admin.preview.sampleChannel'), commands: t('admin.preview.sampleCommands'), link: t('admin.preview.sampleLink') };
     const shown = designWithVars(design, customVars);
     const editorElements: EditorElement[] = design.elements.map(e => ({ id: e.id, label: e.name, enabled: e.enabled, x: e.x, y: e.y, width: e.width, height: e.height }));
-    const sel = design.elements.find(e => e.id === selected);
-    const selIndex = design.elements.findIndex(e => e.id === selected);
     const zone = zones.find(z => z.key === draft.zone);
     const tabs = [['general', t('panel.ownTpl.tabs.general')], ['design', t('panel.ownTpl.tabs.design')], ['animation', t('panel.ownTpl.tabs.animation')], ['preview', t('panel.ownTpl.tabs.preview')]] as const;
 
@@ -139,7 +137,11 @@ export function OwnTemplateEditor({ initial, usedIn = 0, zones, limits, lang, cu
                                 ))}
                             </div>
                         }
-                        selectedExtra={() => sel ? (
+                        selectedExtra={id => {
+                    // La capa elegida la decide el editor de lienzo (clic en la lista o en el lienzo): el panel sigue a esa, no a la primera.
+                    const sel = design.elements.find(e => e.id === id);
+                    const selIndex = design.elements.findIndex(e => e.id === id);
+                    return sel ? (
                             <ElementPanel
                                 key={sel.id}
                                 el={sel}
@@ -155,7 +157,8 @@ export function OwnTemplateEditor({ initial, usedIn = 0, zones, limits, lang, cu
                                     <MediaImagePicker onClose={onClose} onPick={(ref, image) => { onMedia(ref, image); onPick(ref); }} />
                                 )}
                             />
-                        ) : <p className="text-sm text-ds-soft">{t('admin.design.noElements')}</p>}
+                        ) : <p className="text-sm text-ds-soft">{t('admin.design.noElements')}</p>;
+                }}
                     >
                         <PromoDesignRenderer design={shown} content={content} vars={vars} resolveImage={resolveImage} editing />
                     </OverlayCanvasEditor>
