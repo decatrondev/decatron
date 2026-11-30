@@ -29,7 +29,7 @@ const fillCss = (f: Fill): string | undefined =>
 
 /** Variables {{x}} de una plantilla; las desconocidas quedan como están. */
 export function fillTemplate(template: string, values: Record<string, string>): string {
-    return template.replace(/\{\{\s*([A-Za-z_]+)\s*\}\}/g, (all, key: string) => (key.toLowerCase() in values ? values[key.toLowerCase()] : all));
+    return template.replace(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g, (all, key: string) => (key.toLowerCase() in values ? values[key.toLowerCase()] : all));
 }
 
 /** Los valores de las variables: título y texto de la pieza (ya con sus variables) más canal, comandos y enlace. */

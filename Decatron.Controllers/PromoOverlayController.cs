@@ -1,3 +1,4 @@
+using Decatron.Services;
 using Decatron.Core.Helpers;
 using Microsoft.Extensions.Caching.Memory;
 using System;
@@ -35,11 +36,14 @@ namespace Decatron.Controllers
         private readonly PromoAudienceService _audience;
         private readonly ILogger<PromoOverlayController> _logger;
         private readonly IMemoryCache _cache;
+        private readonly PublicCommandListService _commandList;
 
         public PromoOverlayController(PromoCatalogService catalog, AccountChannelResolver accounts, DecatronDbContext db,
-            IOptionsMonitor<PromoOverlaySettings> settings, ITenantResolver tenants, PromoAudienceService audience, ILogger<PromoOverlayController> logger, IMemoryCache cache)
+            IOptionsMonitor<PromoOverlaySettings> settings, ITenantResolver tenants, PromoAudienceService audience, ILogger<PromoOverlayController> logger, IMemoryCache cache,
+            PublicCommandListService commandList)
         {
             _cache = cache;
+            _commandList = commandList;
             _catalog = catalog;
             _accounts = accounts;
             _db = db;
@@ -268,6 +272,25 @@ namespace Decatron.Controllers
             var styleRow = await _db.PromoTemplateOverrides.AsNoTracking().FirstOrDefaultAsync(o => o.UserId == resolved.Account.Principal.UserId && o.TemplateId == template.Id);
             var style = styleRow == null ? new System.Collections.Generic.Dictionary<string, string>() : PromoSlots.Sanitize(template.Design, PromoSlots.ParseStyle(styleRow.Style));
             var en = await LanguageOfAsync(resolved.Account.Principal.UserId) == "en";
+            var principalId = resolved.Account.Principal.UserId;
+            var title = en && piece.TitleEn != "" ? piece.TitleEn : piece.TitleEs;
+            var body = en && piece.BodyEn != "" ? piece.BodyEn : piece.BodyEs;
+            PromoChannelSettings? prefs = null;
+            // Mis promos: las variables propias del streamer se reemplazan aquí (una que ya no existe sale vacía). Las piezas del bot y de terceros no las usan.
+            if (PromoOwnCards.IsOwnPieceId(piece.Id))
+            {
+                prefs = await _db.PromoChannelSettings.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == principalId);
+                var vars = PromoVariables.Parse(prefs?.CustomVariables);
+                title = PromoVariables.Apply(title, vars);
+                body = PromoVariables.Apply(body, vars);
+            }
+            // {{commands}} se arma en el servidor con lo que eligió el streamer o con los filtros del dueño (F10). Solo si la pieza o su plantilla lo usan.
+            string? commandsText = null;
+            if ((title + body + piece.TitleEs + piece.TitleEn + piece.BodyEs + piece.BodyEn + template.Design).Contains("{{commands", StringComparison.OrdinalIgnoreCase))
+            {
+                prefs ??= await _db.PromoChannelSettings.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == principalId);
+                commandsText = await CommandsTextAsync(principalId, prefs, snap.Limits);
+            }
             return new
             {
                 success = true,
@@ -282,8 +305,8 @@ namespace Decatron.Controllers
                 style,
                 content = new
                 {
-                    title = en && piece.TitleEn != "" ? piece.TitleEn : piece.TitleEs,
-                    body = en && piece.BodyEn != "" ? piece.BodyEn : piece.BodyEs,
+                    title,
+                    body,
                     link = piece.LinkUrl,
                     imageUrl = piece.ImageUrl,
                     icon = piece.Icon,
@@ -292,8 +315,24 @@ namespace Decatron.Controllers
                     qrLink = piece.ShowQr && !string.IsNullOrWhiteSpace(piece.LinkUrl) ? PromoLinks.ShortUrl(piece.Id, resolved.Account.Principal.UserId) : null,
                 },
                 channel = resolved.Account.Principal.Login,
-                needsCommands = (piece.BodyEs + piece.BodyEn + piece.TitleEs + piece.TitleEn).Contains("{{commands}}", StringComparison.OrdinalIgnoreCase),
+                needsCommands = commandsText != null,
+                commandsText = commandsText ?? "",
             };
+        }
+
+        /// <summary>Texto de {{commands}} para un canal, con caché de 1 min (la lista de comandos hace varias consultas).</summary>
+        private async Task<string> CommandsTextAsync(long principalId, PromoChannelSettings? prefs, PromoOverlayLimits limits)
+        {
+            var mode = prefs?.CommandsMode ?? "auto";
+            var pick = PromoCommandsText.ParseList(prefs?.CommandsPick);
+            var key = $"promo:cmds:{principalId}:{mode}:{string.Join(',', pick)}:{limits.CommandsAutoCount}:{limits.CommandsExcluded}";
+            return await _cache.GetOrCreateAsync(key, async e =>
+            {
+                e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1);
+                var items = (await _commandList.BuildAsync(principalId, applyHiddenFilter: mode != "pick"))
+                    .Select(i => new PromoCommandsText.Item(i.name, i.restriction));
+                return PromoCommandsText.Build(items, mode, pick, PromoCommandsText.ParseList(limits.CommandsExcluded), limits.CommandsAutoCount);
+            }) ?? "";
         }
 
         /// <summary>¿La cuenta está en el plan gratis? Con caché de un minuto: el overlay pregunta cada pocos segundos.</summary>

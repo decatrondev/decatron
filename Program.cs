@@ -702,6 +702,7 @@ try
     builder.Services.AddScoped<Decatron.Services.GameData.GameSessionService>();
     builder.Services.AddScoped<Decatron.Services.GameData.GameOverlayConfigService>();
     builder.Services.AddScoped<Decatron.Services.GameData.GameOverlayPromoService>();
+    builder.Services.AddScoped<Decatron.Services.PublicCommandListService>(); // Lista de comandos de un canal (vista pública /commands y {{commands}} de Promociones)
     builder.Services.AddScoped<Decatron.Services.Promo.PromoCatalogService>(); // Overlay de Promociones: catálogo global administrado desde /admin/promo
     builder.Services.AddScoped<Decatron.Services.Brand.BrandService>(); // Logos de la marca editables desde /admin/brand
     builder.Services.AddScoped<Decatron.Services.Tournament.TournamentCallApplicationService>();

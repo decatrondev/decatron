@@ -40,11 +40,14 @@ namespace Decatron.Controllers
         private readonly PromoAudienceService _audience;
         private readonly ILogger<PromoPanelController> _logger;
         private readonly Microsoft.AspNetCore.Hosting.IWebHostEnvironment _env;
+        private readonly PublicCommandListService _commandList;
 
         public PromoPanelController(AccountChannelResolver accounts, PromoCatalogService catalog,
             IOptionsMonitor<PromoOverlaySettings> settings, DecatronDbContext db, CommandService commands,
-            PromoCommandService promoCommand, PromoAudienceService audience, ILogger<PromoPanelController> logger, Microsoft.AspNetCore.Hosting.IWebHostEnvironment env)
+            PromoCommandService promoCommand, PromoAudienceService audience, ILogger<PromoPanelController> logger, Microsoft.AspNetCore.Hosting.IWebHostEnvironment env,
+            PublicCommandListService commandList)
         {
+            _commandList = commandList;
             _env = env;
             _audience = audience;
             _accounts = accounts;
@@ -133,7 +136,7 @@ namespace Decatron.Controllers
                     limits = new
                     {
                         snap.Limits.MinGapSeconds, snap.Limits.HourlyCapSeconds, snap.Limits.MinDurationSeconds, snap.Limits.MaxDurationSeconds,
-                        snap.Limits.MinScalePercent, snap.Limits.MaxScalePercent, snap.Limits.MaxZoneMargin, snap.Limits.BotPerOwn, snap.Limits.OwnMinIntervalMinutes, snap.Limits.OneAtATime, snap.Limits.FreeMinIntervalMinutes, snap.Limits.FreeMinDurationSeconds,
+                        snap.Limits.MinScalePercent, snap.Limits.MaxScalePercent, snap.Limits.MaxZoneMargin, snap.Limits.BotPerOwn, snap.Limits.OwnMinIntervalMinutes, snap.Limits.OneAtATime, snap.Limits.FreeMinIntervalMinutes, snap.Limits.FreeMinDurationSeconds, snap.Limits.CommandsAutoCount,
                     },
                     pieceOverrides = await _db.PromoPieceOverrides.AsNoTracking().Where(o => o.UserId == principalId)
                         .Select(o => new { o.PieceId, o.DurationSeconds, o.TemplateId, o.ScalePercent }).ToListAsync(),
@@ -141,6 +144,8 @@ namespace Decatron.Controllers
                         .Select(c => new { c.Id, c.Title, c.Body, c.Icon, c.LinkUrl, c.ShowQr, c.Zone, c.TemplateId, c.DurationSeconds, c.IntervalMinutes, c.IsEnabled, c.HiddenByAdmin, imageUrl = c.ImageMediaId != null ? c.ImageUrl : null }),
                     ownQuota = new { max = PromoOwnCards.MaxCards(tier) },
                     freeMinimum = new { active = pinnedLocked, intervalMinutes = snap.Limits.FreeMinIntervalMinutes, durationSeconds = snap.Limits.FreeMinDurationSeconds },
+                    commands = await CommandsDtoAsync(principalId, prefs, snap.Limits),
+                    variables = new { values = PromoVariables.Parse(prefs?.CustomVariables), max = PromoVariables.MaxCount(tier) },
                     templateOverrides = (await _db.PromoTemplateOverrides.AsNoTracking().Where(o => o.UserId == principalId).ToListAsync())
                         .Select(o => new { o.TemplateId, values = PromoSlots.Sanitize(snap.Templates.FirstOrDefault(t => t.Id == o.TemplateId)?.Design, PromoSlots.ParseStyle(o.Style)) }),
                     zoneOverrides = await _db.PromoZoneOverrides.AsNoTracking().Where(o => o.UserId == principalId)
@@ -266,7 +271,8 @@ namespace Decatron.Controllers
                     TemplateId = req.TemplateId, DurationSeconds = req.DurationSeconds, IntervalMinutes = req.IntervalMinutes, IsEnabled = req.IsEnabled,
                 };
                 PromoOwnCards.Normalize(draft);
-                var errors = PromoOwnCards.Validate(draft, snap.Limits, snap.Zones);
+                var customVars = PromoVariables.Parse(await _db.PromoChannelSettings.AsNoTracking().Where(c => c.UserId == principalId).Select(c => c.CustomVariables).FirstOrDefaultAsync());
+                var errors = PromoOwnCards.Validate(draft, snap.Limits, snap.Zones, customVars.Keys.ToList());
                 if (draft.TemplateId is long t && !snap.Templates.Any(x => x.Id == t && x.IsEnabled && x.Zone == draft.Zone)) errors.Add("templateInvalid");
                 if (errors.Count > 0) return BadRequest(new { success = false, errors });
 
@@ -551,6 +557,89 @@ namespace Decatron.Controllers
         }
 
         private static object TriggerDto((bool Enabled, long? PieceId, int DelaySeconds) t) => new { enabled = t.Enabled, pieceId = t.PieceId, delaySeconds = t.DelaySeconds };
+
+        /// <summary>{{commands}} del streamer: lo que eligió, las opciones (sus comandos activos) y cómo queda el texto ahora.</summary>
+        private async Task<object> CommandsDtoAsync(long principalId, PromoChannelSettings? prefs, PromoOverlayLimits limits)
+        {
+            var all = await _commandList.BuildAsync(principalId, applyHiddenFilter: false);
+            var mode = prefs?.CommandsMode ?? "auto";
+            var pick = PromoCommandsText.ParseList(prefs?.CommandsPick);
+            var items = all.Select(i => new PromoCommandsText.Item(i.name, i.restriction)).ToList();
+            // En automático solo cuentan los que no ocultó de su página pública (igual que el overlay); para elegir se ofrecen todos los activos.
+            var autoItems = all.Where(i => !i.hidden).Select(i => new PromoCommandsText.Item(i.name, i.restriction)).ToList();
+            var excluded = PromoCommandsText.ParseList(limits.CommandsExcluded);
+            return new
+            {
+                mode,
+                pick,
+                maxPick = PromoCommandsText.MaxPick,
+                options = all.GroupBy(i => PromoCommandsText.Key(i.name)).Select(g => g.First())
+                    .Select(i => new { name = i.name.Trim().TrimStart('!'), i.category, forEveryone = PromoCommandsText.ForEveryone(i.restriction), excluded = excluded.Contains(PromoCommandsText.Key(i.name)), i.hidden }),
+                text = mode == "pick" ? PromoCommandsText.Build(items, mode, pick, excluded, limits.CommandsAutoCount) : PromoCommandsText.Build(autoItems, mode, pick, excluded, limits.CommandsAutoCount),
+                autoText = PromoCommandsText.Build(autoItems, "auto", pick, excluded, limits.CommandsAutoCount),
+            };
+        }
+
+        public record CommandsChoiceRequest(string? Mode, string?[]? Pick);
+
+        /// <summary>PUT /api/promo-panel/commands: cómo se arma {{commands}} en este canal (automático o los elegidos, hasta 8, en orden).</summary>
+        [HttpPut("commands")]
+        [RequirePermission("overlays")]
+        public async Task<IActionResult> SaveCommands([FromBody] CommandsChoiceRequest req)
+        {
+            if (!_settings.CurrentValue.Enabled) return NotFound();
+            try
+            {
+                var account = await _accounts.ResolveByUserIdAsync(GetChannelOwnerId());
+                if (account == null) return NotFound(new { success = false, message = "Canal no encontrado" });
+                var errors = PromoCommandsText.ValidateChoice(req.Mode, req.Pick);
+                if (errors.Count > 0) return BadRequest(new { success = false, errors });
+                var principalId = account.Principal.UserId;
+                var row = await _db.PromoChannelSettings.FirstOrDefaultAsync(c => c.UserId == principalId);
+                if (row == null) { row = new PromoChannelSettings { UserId = principalId }; _db.PromoChannelSettings.Add(row); }
+                row.CommandsMode = req.Mode!;
+                row.CommandsPick = PromoCommandsText.ToJson(PromoCommandsText.Clean(req.Pick ?? Array.Empty<string?>()));
+                row.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync();
+                var snap = await _catalog.GetPublishedAsync();
+                return Ok(new { success = true, commands = await CommandsDtoAsync(principalId, row, snap.Limits) });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error guardando los comandos de Promociones del streamer");
+                return StatusCode(500, new { success = false, message = "Error interno del servidor" });
+            }
+        }
+
+        public record VariablesRequest(System.Collections.Generic.Dictionary<string, string?>? Variables);
+
+        /// <summary>PUT /api/promo-panel/variables: reemplaza las variables propias del streamer (cantidad por tier; solo para sus promos).</summary>
+        [HttpPut("variables")]
+        [RequirePermission("overlays")]
+        public async Task<IActionResult> SaveVariables([FromBody] VariablesRequest req)
+        {
+            if (!_settings.CurrentValue.Enabled) return NotFound();
+            try
+            {
+                var account = await _accounts.ResolveByUserIdAsync(GetChannelOwnerId());
+                if (account == null) return NotFound(new { success = false, message = "Canal no encontrado" });
+                var principalId = account.Principal.UserId;
+                var max = PromoVariables.MaxCount(await TierResolver.GetEffectiveTierAsync(_db, principalId));
+                var errors = PromoVariables.Validate(req.Variables, max, out var clean);
+                if (errors.Count > 0) return BadRequest(new { success = false, errors });
+                var row = await _db.PromoChannelSettings.FirstOrDefaultAsync(c => c.UserId == principalId);
+                if (row == null) { row = new PromoChannelSettings { UserId = principalId }; _db.PromoChannelSettings.Add(row); }
+                row.CustomVariables = PromoVariables.ToJson(clean);
+                row.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync();
+                return Ok(new { success = true, variables = new { values = clean, max } });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error guardando las variables de Promociones del streamer");
+                return StatusCode(500, new { success = false, message = "Error interno del servidor" });
+            }
+        }
 
         public record CommandRequest(bool Enabled, string? Name, int? CooldownSeconds, string? MinRole);
         public record TriggerRequest(bool Enabled, long? PieceId, int DelaySeconds);

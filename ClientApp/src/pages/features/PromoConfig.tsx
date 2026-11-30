@@ -20,7 +20,9 @@ import { OwnCardsSection } from './promo-extension/OwnCardsSection';
 import { ShowNowButton } from './promo-extension/ShowNowButton';
 import { ThirdPartyStatus, type AudienceStatus } from './promo-extension/ThirdPartyStatus';
 import { TriggersCard, type Triggers } from './promo-extension/TriggersCard';
-import { isEmptyPieceOv, isPinnedLocked, emptyPieceOv, type FreeMinimum, type Limits, type OwnCard, type Piece, type PieceOv, type Template, type Zone, type ZoneOv } from './promo-extension/types';
+import { CommandsCard } from './promo-extension/CommandsCard';
+import { VariablesCard } from './promo-extension/VariablesCard';
+import { isEmptyPieceOv, isPinnedLocked, emptyPieceOv, type CommandsInfo, type FreeMinimum, type Limits, type VariablesInfo, type OwnCard, type Piece, type PieceOv, type Template, type Zone, type ZoneOv } from './promo-extension/types';
 
 // Promociones, panel del streamer (.dev/plans/overlay-promo/PLAN.md, fase 2): una pestaña Guía primera con el enlace de OBS y
 // su estado, y otra con las piezas que se están mostrando. La personalización por streamer llega en la fase siguiente.
@@ -40,6 +42,8 @@ interface Catalog {
     ownCards: OwnCard[];
     ownQuota: { max: number };
     freeMinimum?: FreeMinimum;
+    commands?: CommandsInfo;
+    variables?: VariablesInfo;
     /** Estado de la publicidad de terceros del canal (contenido de marca, directo, espectadores). */
     audience?: AudienceStatus;
     /** Veces que salió cada pieza en este canal en los últimos 30 días. */
@@ -223,7 +227,7 @@ export default function PromoConfig() {
                                         <Toggle checked={locked || !mine?.disabledPieces.includes(p.id)} disabled={locked} onChange={on => toggle(p.id, on)} label={content.title || p.titleEs}
                                             hint={locked ? t('panel.pieces.pinnedFree', { n: catalog.freeMinimum?.intervalMinutes ?? 15, s: catalog.freeMinimum?.durationSeconds ?? 10 }) : mine?.disabledPieces.includes(p.id) ? t('panel.pieces.off') : t('panel.pieces.on')} />
                                         {tpl && <PromoZoom design={tpl.design} content={content} resolveImage={resolve}
-                                            vars={{ channel, commands: '!title · !game', link: (p.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') }} />}
+                                            vars={{ channel, commands: catalog.commands?.text ?? '', link: (p.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') }} />}
                                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs 3xl:text-sm text-ds-soft">
                                             <span>{t('panel.pieces.zone')}: {zone ? (lang === 'en' ? zone.nameEn : zone.nameEs) || p.zone : p.zone}</span>
                                             <span>{t('panel.pieces.seconds', { n: p.durationSeconds })}</span>
@@ -244,7 +248,11 @@ export default function PromoConfig() {
                     </Card>
                 )}
                 {tab === 'pieces' && catalog && mine && (
-                    <OwnCardsSection cards={catalog.ownCards} max={catalog.ownQuota.max} templates={catalog.templates} zones={zonesNow} limits={catalog.limits} lang={lang} channel={channel} onChanged={reloadCatalog} />
+                    <OwnCardsSection cards={catalog.ownCards} max={catalog.ownQuota.max} templates={catalog.templates} zones={zonesNow} limits={catalog.limits} lang={lang} channel={channel} onChanged={reloadCatalog}
+                        customVars={catalog.variables?.values ?? {}} commandsText={catalog.commands?.text ?? ''} />
+                )}
+                {tab === 'pieces' && catalog?.variables && (
+                    <VariablesCard info={catalog.variables} cards={catalog.ownCards} onSaved={variables => setCatalog(c => (c ? { ...c, variables } : c))} />
                 )}
                 {tab === 'timing' && catalog && (
                     <TimingTab pieces={catalog.pieces} freeLocked={!!catalog.freeMinimum?.active} limits={catalog.limits} overrides={pieceOv} lang={lang} onChange={changePiece} />
@@ -254,7 +262,7 @@ export default function PromoConfig() {
                         lang={lang} channel={channel} onChange={changeZone} onReset={resetZone} />
                 )}
                 {tab === 'design' && catalog && (
-                    <DesignTab pieces={catalog.pieces} freeLocked={!!catalog.freeMinimum?.active} templates={catalog.templates} zones={zonesNow} limits={catalog.limits} overrides={pieceOv} styles={styleOv} lang={lang} channel={channel} onChange={changePiece} onStyleChange={changeStyle} />
+                    <DesignTab pieces={catalog.pieces} freeLocked={!!catalog.freeMinimum?.active} commandsText={catalog.commands?.text ?? ''} templates={catalog.templates} zones={zonesNow} limits={catalog.limits} overrides={pieceOv} styles={styleOv} lang={lang} channel={channel} onChange={changePiece} onStyleChange={changeStyle} />
                 )}
                 {tab === 'stats' && catalog && <StatsTab pieces={catalog.pieces} cards={catalog.ownCards} lang={lang} />}
                 {tab === 'settings' && mine && catalog && (
@@ -280,6 +288,7 @@ export default function PromoConfig() {
                         <Toggle checked={mine.acceptThirdParty} onChange={v => change({ acceptThirdParty: v })} label={t('panel.thirdParty.accept')} hint={t('panel.thirdParty.acceptHint')} />
                         {mine.acceptThirdParty && <div className="mt-4"><ThirdPartyStatus initial={catalog.audience ?? null} /></div>}
                     </Card>
+                    {catalog.commands && <CommandsCard info={catalog.commands} onSaved={commands => setCatalog(c => (c ? { ...c, commands } : c))} />}
                     <TriggersCard triggers={mine.triggers} pieces={catalog.pieces} ownCards={catalog.ownCards} lang={lang} onChange={triggers => change({ triggers })} />
                     <Card title={t('panel.command.title')} description={t('panel.command.description')}>
                         <div className="space-y-6">

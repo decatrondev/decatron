@@ -3795,12 +3795,12 @@
             "t": "ul",
             "items": [
               "Guía: enlace de OBS con su estado de conexión, pasos y avisos si dos fuentes se pisan.",
-              "Qué se muestra: las piezas activas dibujadas como salen en pantalla, con un interruptor para apagar las que no quieras en tu canal. En el plan gratis, la pieza que Decatron marca como fija no se puede apagar (ni acortar o achicar por debajo de su valor) y sale como mínimo cada 15 minutos durante 10 segundos, aunque hayas puesto más pausa o menos segundos por hora; si pausas las promociones, tampoco sale. Con cualquier plan puedes apagarla como las demás. Debajo están Mis promos: mensajes propios (título, texto, icono, imagen opcional y enlace con QR) que salen solo en tu canal, aunque no tengas piezas del bot encendidas en esa zona. La cantidad depende de tu plan.",
+              "Qué se muestra: las piezas activas dibujadas como salen en pantalla, con un interruptor para apagar las que no quieras en tu canal. En el plan gratis, la pieza que Decatron marca como fija no se puede apagar (ni acortar o achicar por debajo de su valor) y sale como mínimo cada 15 minutos durante 10 segundos, aunque hayas puesto más pausa o menos segundos por hora; si pausas las promociones, tampoco sale. Con cualquier plan puedes apagarla como las demás. Debajo están Mis promos: mensajes propios (título, texto, icono, imagen opcional y enlace con QR) que salen solo en tu canal, aunque no tengas piezas del bot encendidas en esa zona. La cantidad depende de tu plan. Debajo está Mis variables: textos que repites (por ejemplo, tu Discord o tu horario) con un nombre; en tus promos escribes ese nombre entre dobles llaves y, si cambias el valor, cambia en todas. Solo salen en tus promos, una variable que borres sale vacía (el panel te avisa) y la cantidad también depende de tu plan.",
               "Tiempos: cuántos segundos queda cada pieza en pantalla, dentro del rango que fija Decatron.",
               "Posición: arrastra cada tarjeta sobre el lienzo de tu escena (o ajusta esquina y separación con números). Se nota en OBS en unos 20 segundos, sin recargar.",
               "Diseño: elige la plantilla de cada pieza entre las de su zona y su tamaño. Cada ajuste tiene un botón «Valor del dueño» para volver al original. Si la plantilla lo permite, también puedes cambiar sus colores, textos fijos y tipografía (aparecen en una tarjeta aparte, con vista previa y un aviso si algún texto queda con poco contraste); solo cambia tu canal.",
               "Estadísticas: entregas, tiempo en pantalla y clics del QR por día (7, 30 o 90 días), y el ranking de las piezas del bot y de tus promos. El gráfico muestra la cifra exacta al pasar el cursor y puede verse como tabla.",
-              "Ajustes: pausar todas las promociones, más pausa entre piezas y menos segundos por hora. Los cambios se aplican en la siguiente pieza, sin tocar OBS."
+              "Ajustes: pausar todas las promociones, más pausa entre piezas y menos segundos por hora. Los cambios se aplican en la siguiente pieza, sin tocar OBS. Ahí también está Comandos en pantalla: qué comandos muestra la variable de comandos de las piezas y de tus promos. En Automático salen los primeros que puede usar cualquiera del chat, sin los ocultos de tu página de comandos ni los del Timer o de moderación; en Los que yo elija salen solo los que marques, hasta 8 y en tu orden. Debajo ves cómo queda."
             ]
           },
           {
@@ -3809,12 +3809,13 @@
           },
           {
             "t": "p",
-            "x": "Mis promos son gratis; el plan solo cambia cuántas puedes tener:"
+            "x": "Mis promos y Mis variables son gratis; el plan solo cambia cuántas puedes tener:"
           },
           {
             "t": "limits",
             "rows": [
-              "promoOwnCards"
+              "promoOwnCards",
+              "promoVariables"
             ]
           }
         ]

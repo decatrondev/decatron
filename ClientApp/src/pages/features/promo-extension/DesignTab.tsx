@@ -8,8 +8,8 @@ import type { PromoContent } from '../../../components/promo-overlay/types';
 import { isPinnedLocked, pieceTitle, templateLabel, type Limits, type Piece, type PieceOv, type Template, type Zone } from './types';
 
 /** Pestaña «Diseño»: qué plantilla usa cada pieza (entre las de su zona) y a qué tamaño sale, dentro de los límites del dueño. */
-export function DesignTab({ pieces, freeLocked, templates, zones, limits, overrides, styles, lang, channel, onChange, onStyleChange }: {
-    pieces: Piece[]; freeLocked: boolean; templates: Template[]; zones: Zone[]; limits: Limits; overrides: Record<number, PieceOv>; styles: Record<number, SlotValues>; lang: string; channel: string;
+export function DesignTab({ pieces, freeLocked, commandsText, templates, zones, limits, overrides, styles, lang, channel, onChange, onStyleChange }: {
+    pieces: Piece[]; freeLocked: boolean; commandsText: string; templates: Template[]; zones: Zone[]; limits: Limits; overrides: Record<number, PieceOv>; styles: Record<number, SlotValues>; lang: string; channel: string;
     onChange: (id: number, patch: Partial<PieceOv>) => void; onStyleChange: (templateId: number, values: SlotValues) => void;
 }) {
     const { t } = useTranslation('promo');
@@ -37,7 +37,7 @@ export function DesignTab({ pieces, freeLocked, templates, zones, limits, overri
                         <div key={p.id} className="rounded-lg border border-ds-border bg-ds-raised/40 p-3 space-y-3 min-w-0">
                             <h4 className="font-bold text-ds-text text-sm 3xl:text-base truncate">{pieceTitle(p, lang)}</h4>
                             {tpl && zone && <PromoStage design={tpl.design} content={content} zone={zone} pieceScale={scale / 100} resolveImage={resolve}
-                                vars={{ channel, commands: '!title · !game', link: (p.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') }} />}
+                                vars={{ channel, commands: commandsText, link: (p.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') }} />}
                             {options.length > 1 && (
                                 <Field label={t('panel.design.template')}>
                                     <div className="flex gap-2">
@@ -80,7 +80,7 @@ export function DesignTab({ pieces, freeLocked, templates, zones, limits, overri
                             <div key={tpl.id} className="rounded-lg border border-ds-border bg-ds-raised/40 p-3 space-y-3 min-w-0">
                                 <h4 className="font-bold text-ds-text text-sm 3xl:text-base truncate">{templateLabel(tpl, lang, t('panel.design.templateN', { n: i + 1 }))}</h4>
                                 {content && zone && <PromoStage design={applied} content={content} zone={zone} pieceScale={1} resolveImage={resolve}
-                                    vars={{ channel, commands: '!title · !game', link: (piece?.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') }} />}
+                                    vars={{ channel, commands: commandsText, link: (piece?.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') }} />}
                                 {hasLowContrast(applied) && <p className="text-xs 3xl:text-sm text-ds-warn">{t('panel.style.lowContrast')}</p>}
                                 {tpl.design.slots!.map(slot => {
                                     const current = values[slot.id] ?? slotDefault(tpl.design, slot);

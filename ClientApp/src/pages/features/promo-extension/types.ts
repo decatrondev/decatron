@@ -40,3 +40,21 @@ export const isPinnedLocked = (p: Piece, freeLocked: boolean) => !!p.isPinned &&
 export interface FreeMinimum { active: boolean; intervalMinutes: number; durationSeconds: number }
 
 export const pieceTitle = (p: Piece, lang: string) => (lang === 'en' && p.titleEn) || p.titleEs || p.bodyEs;
+
+/** {{commands}} del canal (F10): modo, elegidos (nombres en minúsculas, sin «!»), opciones y el texto que sale ahora. */
+export interface CommandOption { name: string; category: string; forEveryone: boolean; excluded: boolean; hidden: boolean }
+export interface CommandsInfo { mode: 'auto' | 'pick'; pick: string[]; maxPick: number; options: CommandOption[]; text: string; autoText: string }
+
+/** Variables propias del streamer (F10): nombre → valor y cuántas permite su plan. */
+export interface VariablesInfo { values: Record<string, string>; max: number }
+
+const SYSTEM_VARS = ['title', 'body', 'channel', 'commands', 'link'];
+const VAR_RX = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
+
+/** Nombres de variables propias (no del sistema) usadas en estos textos. */
+export const usedVariables = (texts: (string | null | undefined)[]) =>
+    new Set(texts.flatMap(x => [...(x ?? '').matchAll(VAR_RX)].map(m => m[1].toLowerCase())).filter(n => !SYSTEM_VARS.includes(n)));
+
+/** Igual que el servidor (PromoVariables.Apply): reemplaza las propias, deja las del sistema y borra las que no existen. */
+export const applyCustomVars = (text: string, vars: Record<string, string>) =>
+    text.replace(VAR_RX, (all, k: string) => { const key = k.toLowerCase(); return SYSTEM_VARS.includes(key) ? all : vars[key] ?? ''; });

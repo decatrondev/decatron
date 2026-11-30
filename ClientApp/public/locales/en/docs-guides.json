@@ -3795,12 +3795,12 @@
             "t": "ul",
             "items": [
               "Guide: OBS link with its connection status, steps and warnings if two sources overlap.",
-              "What is shown: the active pieces drawn as they appear on screen, with a switch to turn off the ones you don't want on your channel. On the free plan, the piece Decatron marks as fixed cannot be turned off (nor made shorter or smaller than its value) and shows at least every 15 minutes for 10 seconds, even if you set a longer gap or fewer seconds per hour; if you pause the promotions, it does not show either. With any plan you can turn it off like the others. Below are My promos: your own messages (title, text, icon, optional image and link with QR) that only play on your channel, even if you have no bot pieces on in that zone. How many you can have depends on your plan.",
+              "What is shown: the active pieces drawn as they appear on screen, with a switch to turn off the ones you don't want on your channel. On the free plan, the piece Decatron marks as fixed cannot be turned off (nor made shorter or smaller than its value) and shows at least every 15 minutes for 10 seconds, even if you set a longer gap or fewer seconds per hour; if you pause the promotions, it does not show either. With any plan you can turn it off like the others. Below are My promos: your own messages (title, text, icon, optional image and link with QR) that only play on your channel, even if you have no bot pieces on in that zone. How many you can have depends on your plan. Below is My variables: text you repeat (for example, your Discord or your schedule) under a name; in your promos you write that name between double braces and, if you change the value, it changes in all of them. They only show in your promos, a variable you delete shows empty (the panel warns you) and how many you can have also depends on your plan.",
               "Timing: how many seconds each piece stays on screen, within the range Decatron sets.",
               "Position: drag each card on your scene canvas (or set corner and gap with numbers). It shows up in OBS in about 20 seconds, without reloading.",
               "Design: pick each piece's template among those of its zone and its size. Every setting has an «Owner's value» button to go back to the original. If the template allows it, you can also change its colors, fixed texts and font (shown in a separate card, with a preview and a warning if some text has low contrast); it only changes your channel.",
               "Statistics: deliveries, time on screen and QR clicks per day (7, 30 or 90 days), plus a ranking of the bot's pieces and your own promos. The chart shows the exact figure on hover and can be viewed as a table.",
-              "Settings: pause all promotions, a longer pause between pieces and fewer seconds per hour. Changes apply from the next piece, without touching OBS."
+              "Settings: pause all promotions, a longer pause between pieces and fewer seconds per hour. Changes apply from the next piece, without touching OBS. Commands on screen is there too: which commands the commands variable shows in pieces and in your promos. On Automatic, the first ones anyone in chat can use show up, without the ones hidden on your commands page or the Timer and moderation ones; on The ones I pick, only the ones you mark show up, up to 8 and in your order. Below you see how it looks."
             ]
           },
           {
@@ -3809,12 +3809,13 @@
           },
           {
             "t": "p",
-            "x": "My promos are free; the plan only changes how many you can have:"
+            "x": "My promos and My variables are free; the plan only changes how many you can have:"
           },
           {
             "t": "limits",
             "rows": [
-              "promoOwnCards"
+              "promoOwnCards",
+              "promoVariables"
             ]
           }
         ]

@@ -1,21 +1,30 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Gauge } from 'lucide-react';
-import { Alert, Button, Field, Input } from '../../../components/ds';
+import { Alert, Button, Field, Input, Textarea } from '../../../components/ds';
 import { ConfigCard, ToggleRow } from '../../../components/dashboard/config';
 import { errorCodes, promoAdminApi } from './api';
 import { errorText } from './shared';
 import type { PromoLimits } from './types';
 
+/** Nombres sin «!», en minúsculas y sin repetir; acepta una lista JSON o texto separado por comas, espacios o saltos de línea. */
+function parseNames(raw: string): string[] {
+    let list: string[];
+    try { const j = JSON.parse(raw); list = Array.isArray(j) ? j.map(String) : raw.split(/[\s,]+/); } catch { list = raw.split(/[\s,]+/); }
+    return [...new Set(list.map(n => n.trim().replace(/^!+/, '').toLowerCase()).filter(Boolean))];
+}
+
 export function LimitsTab({ limits, onChanged, notify }: { limits: PromoLimits; onChanged: () => Promise<void>; notify: (ok: boolean, text: string) => void }) {
     const { t } = useTranslation('promo');
     const [v, setV] = useState<PromoLimits>(limits);
+    // Lista de exclusión de {{commands}} (F10): se edita como texto («dstart, dpause, so…») y se guarda como lista JSON.
+    const [excludedText, setExcludedText] = useState(() => parseNames(limits.commandsExcluded).join(', '));
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const save = async () => {
         setSaving(true); setError(null);
-        try { await promoAdminApi.updateLimits(v); await onChanged(); notify(true, t('admin.toast.saved')); }
+        try { await promoAdminApi.updateLimits({ ...v, commandsExcluded: JSON.stringify(parseNames(excludedText)) }); await onChanged(); notify(true, t('admin.toast.saved')); }
         catch (e) { setError(errorText(t, errorCodes(e))); }
         finally { setSaving(false); }
     };
@@ -57,6 +66,12 @@ export function LimitsTab({ limits, onChanged, notify }: { limits: PromoLimits; 
                 </Field>
                 <Field label={t('admin.limits.freeMinDuration')} hint={t('admin.limits.freeMinDurationHint')}>
                     <Input type="number" min={3} max={60} value={v.freeMinDurationSeconds} onChange={e => setV({ ...v, freeMinDurationSeconds: Number(e.target.value) || 10 })} />
+                </Field>
+                <Field label={t('admin.limits.commandsAutoCount', { v: '{{commands}}', interpolation: { escapeValue: false } })} hint={t('admin.limits.commandsAutoCountHint', { v: '{{commands}}', interpolation: { escapeValue: false } })}>
+                    <Input type="number" min={1} max={10} value={v.commandsAutoCount} onChange={e => setV({ ...v, commandsAutoCount: Number(e.target.value) || 5 })} />
+                </Field>
+                <Field label={t('admin.limits.commandsExcluded', { v: '{{commands}}', interpolation: { escapeValue: false } })} hint={t('admin.limits.commandsExcludedHint')}>
+                    <Textarea className="font-mono" rows={3} value={excludedText} onChange={e => setExcludedText(e.target.value)} />
                 </Field>
                 <Button loading={saving} onClick={save}>{t('admin.limits.save')}</Button>
             </div>

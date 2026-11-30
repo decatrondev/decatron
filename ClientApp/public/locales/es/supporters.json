@@ -194,6 +194,7 @@
   "tableDiscretion": "A discreción",
   "tGroupPromo": "Promociones",
   "rPromoOwnCards": "Mis promos (Promociones)",
+  "rPromoVariables": "Mis variables (Promociones)",
   "bPromoCards": "{{n}} promos propias en el overlay de Promociones",
   "tGroupTimer": "Timer"
 }

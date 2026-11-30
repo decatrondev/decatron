@@ -180,7 +180,11 @@
       "freeMinInterval": "Free plan: the fixed piece shows every (minutes)",
       "freeMinIntervalHint": "On free accounts that use the overlay, the fixed piece shows at least every this many minutes, even if the streamer set a longer gap or fewer seconds per hour. If the streamer pauses, it does not show. Between 5 and 240.",
       "freeMinDuration": "Free plan: seconds on screen for the fixed piece",
-      "freeMinDurationHint": "How long the fixed piece stays when it shows because of the free plan minimum (separate from the other pieces' minimum duration). Between 3 and 60."
+      "freeMinDurationHint": "How long the fixed piece stays when it shows because of the free plan minimum (separate from the other pieces' minimum duration). Between 3 and 60.",
+      "commandsAutoCount": "Automatic {{v}}: how many commands it shows",
+      "commandsAutoCountHint": "On channels that leave {{v}} on automatic, the first commands anyone in chat can use show up, up to this number (1 to 10). The streamer can pick their own in Settings.",
+      "commandsExcluded": "Automatic {{v}}: commands that never show",
+      "commandsExcludedHint": "Names without «!», separated by commas. The bot's default commands don't say who can use them, so the Timer, moderation and similar ones go here. If a streamer picks one by hand, it does show."
     },
     "errors": {
       "unknown": "It could not be saved. Try again.",
@@ -242,7 +246,9 @@
       "ownIntervalRange": "The minimum own-promo interval must be between 1 and 240 minutes.",
       "cardNotFound": "That promo no longer exists.",
       "freeMinIntervalRange": "The free plan interval must be between 5 and 240 minutes.",
-      "freeMinDurationRange": "The free plan duration must be between 3 and 60 seconds."
+      "freeMinDurationRange": "The free plan duration must be between 3 and 60 seconds.",
+      "commandsAutoCountRange": "The number of automatic commands must be between 1 and 10.",
+      "commandsExcludedTooMany": "The excluded command list allows up to 200 names."
     },
     "design": {
       "back": "Back to templates",
@@ -715,7 +721,8 @@
         "duration": "Duration",
         "interval": "Repeats every",
         "intervalHint": "At least {{min}} min (set by Decatron).",
-        "enabled": "On"
+        "enabled": "On",
+        "customHint": "And your variables: {{names}}."
       },
       "errors": {
         "unknown": "The promo could not be saved.",
@@ -836,6 +843,58 @@
       "offline": "Not streaming now",
       "checked": "checked at {{time}}",
       "refresh": "Refresh"
+    },
+    "commands": {
+      "title": "Commands on screen",
+      "description": "Which commands the {{v}} variable shows in pieces and in your promos.",
+      "mode": "How they are chosen",
+      "auto": "Automatic",
+      "pick": "The ones I pick",
+      "autoHint": "The first commands of your channel that anyone in chat can use show up, without the ones hidden on your commands page or the Timer and moderation ones.",
+      "pickHint": "Only the ones you pick show up, in this order (up to {{max}}). If you delete or turn off a command, it stops showing.",
+      "pickEmpty": "You haven't picked any yet: the variable shows empty.",
+      "gone": "No longer active",
+      "restricted": "Not everyone can use it",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "add": "Add a command",
+      "choose": "Pick a command",
+      "addButton": "Add",
+      "preview": "How it shows now",
+      "previewEmpty": "(empty)",
+      "errors": {
+        "unknown": "It could not be saved. Try again.",
+        "commandsModeInvalid": "Choose Automatic or The ones I pick.",
+        "commandsPickTooMany": "You can pick up to 8 commands.",
+        "commandsPickInvalid": "There is a command name that is not valid."
+      }
+    },
+    "variables": {
+      "title": "My variables",
+      "description": "Text you use in your promos by writing {{example}}: change the value here and it changes in all of them. They only show in your promos. You have {{count}} of {{max}}.",
+      "add": "New variable",
+      "empty": "You don't have variables yet. For example: discord → discord.gg/yourchannel.",
+      "name": "Name",
+      "namePlaceholder": "discord",
+      "value": "Value",
+      "valuePlaceholder": "discord.gg/yourchannel",
+      "usedIn": "Used in {{n}} promo(s)",
+      "remove": "Remove variable",
+      "orphans": "Your promos use {{names}}, which is not in the list: it will show empty on screen.",
+      "quota": "You reached the variable limit of your plan ({{max}}).",
+      "save": "Save variables",
+      "saved": "Saved",
+      "errors": {
+        "unknown": "It could not be saved. Try again.",
+        "varTooMany": "Your plan allows up to {{max}} variables.",
+        "varNameInvalid": "The name must start with a letter and have 2 to 24 letters, numbers or underscores.",
+        "varNameReserved": "Decatron already uses that name (title, body, channel, commands or link). Pick another one.",
+        "varValueEmpty": "Each variable needs a value.",
+        "varValueTooLong": "The value can have up to 120 characters.",
+        "noAngleBrackets": "The value cannot contain the < or > signs.",
+        "varValueHasVariable": "The value cannot contain another variable."
+      }
     }
   }
 }

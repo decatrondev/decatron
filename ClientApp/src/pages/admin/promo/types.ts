@@ -32,7 +32,7 @@ export interface PromoZone {
 
 export interface PromoLimits {
     minGapSeconds: number; hourlyCapSeconds: number;
-    minDurationSeconds: number; maxDurationSeconds: number; minScalePercent: number; maxScalePercent: number; maxZoneMargin: number; botPerOwn: number; ownMinIntervalMinutes: number; oneAtATime: boolean; freeMinIntervalMinutes: number; freeMinDurationSeconds: number;
+    minDurationSeconds: number; maxDurationSeconds: number; minScalePercent: number; maxScalePercent: number; maxZoneMargin: number; botPerOwn: number; ownMinIntervalMinutes: number; oneAtATime: boolean; freeMinIntervalMinutes: number; freeMinDurationSeconds: number; commandsAutoCount: number; commandsExcluded: string;
 }
 
 export interface PromoOptions {

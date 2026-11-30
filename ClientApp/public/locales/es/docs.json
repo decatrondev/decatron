@@ -713,7 +713,8 @@
       "multiviewSlots": "Casillas a la vez",
       "multiviewLayouts": "Layouts guardados",
       "translationListeners": "Oyentes simultáneos",
-      "promoOwnCards": "Mis promos (Promociones)"
+      "promoOwnCards": "Mis promos (Promociones)",
+      "promoVariables": "Mis variables (Promociones)"
     },
     "unlimited": "Sin tope",
     "yes": "Sí",

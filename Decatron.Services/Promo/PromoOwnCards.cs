@@ -42,7 +42,7 @@ namespace Decatron.Services.Promo
         }
 
         /// <summary>Códigos de error al guardar (fuera de rango = se rechaza, no se recorta en silencio).</summary>
-        public static List<string> Validate(PromoOwnCard c, PromoOverlayLimits limits, IReadOnlyCollection<PromoZone> zones)
+        public static List<string> Validate(PromoOwnCard c, PromoOverlayLimits limits, IReadOnlyCollection<PromoZone> zones, IReadOnlyCollection<string>? customVariables = null)
         {
             var e = new List<string>();
             if (c.Title.Length > MaxTitle) e.Add("titleTooLong");
@@ -51,7 +51,8 @@ namespace Decatron.Services.Promo
             var texts = new[] { c.Title, c.Body };
             if (texts.Any(t => t.Contains('<') || t.Contains('>'))) e.Add("noAngleBrackets");
             var used = texts.SelectMany(t => PromoValidator.VariableRx.Matches(t).Select(m => m.Groups[1].Value.ToLowerInvariant())).ToList();
-            if (used.Any(v => !PromoValidator.Variables.Contains(v))) e.Add("unknownVariable");
+            // Además de las del sistema, las variables propias que el streamer ya definió (F10).
+            if (used.Any(v => !PromoValidator.Variables.Contains(v) && !(customVariables?.Contains(v) ?? false))) e.Add("unknownVariable");
             if (used.Contains("link") && c.LinkUrl == null) e.Add("linkVariableNeedsLink");
             if (c.LinkUrl != null && !PromoValidator.IsHttpsUrl(c.LinkUrl)) e.Add("linkInvalid");
             if (c.ShowQr && c.LinkUrl == null) e.Add("qrNeedsLink");

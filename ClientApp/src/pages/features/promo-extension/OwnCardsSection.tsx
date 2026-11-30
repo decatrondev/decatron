@@ -8,7 +8,7 @@ import { PROMO_ICONS } from '../../../components/promo/icons';
 import { useBrand } from '../../../brand/BrandContext';
 import type { PromoContent } from '../../../components/promo-overlay/types';
 import { ShowNowButton } from './ShowNowButton';
-import { hasPieceImage, templateLabel, type Limits, type OwnCard, type Template, type Zone } from './types';
+import { applyCustomVars, hasPieceImage, templateLabel, type Limits, type OwnCard, type Template, type Zone } from './types';
 
 const blank = (zone: string, limits: Limits): OwnCard => ({
     id: 0, title: '', body: '', icon: null, linkUrl: null, showQr: false, zone, templateId: null,
@@ -19,8 +19,9 @@ const blank = (zone: string, limits: Limits): OwnCard => ({
  * Tarjetas propias del streamer (solo texto): salen únicamente en su canal, después de una pieza del bot. Se guardan al instante, cada
  * una por su cuenta (no con el botón Guardar de las demás pestañas).
  */
-export function OwnCardsSection({ cards, max, templates, zones, limits, lang, channel, onChanged }: {
+export function OwnCardsSection({ cards, max, templates, zones, limits, lang, channel, onChanged, customVars, commandsText }: {
     cards: OwnCard[]; max: number; templates: Template[]; zones: Zone[]; limits: Limits; lang: string; channel: string; onChanged: () => Promise<void>;
+    customVars: Record<string, string>; commandsText: string;
 }) {
     const { t } = useTranslation('promo');
     const { resolve } = useBrand();
@@ -66,9 +67,10 @@ export function OwnCardsSection({ cards, max, templates, zones, limits, lang, ch
         setBusy(false);
     };
 
-    const contentOf = (c: OwnCard): PromoContent => ({ title: c.title, body: c.body, link: c.linkUrl, imageUrl: c.imageUrl, icon: c.icon, showQr: c.showQr });
+    // Como en OBS: las variables propias ya reemplazadas (una que no existe sale vacía) y {{commands}} con el texto real del canal.
+    const contentOf = (c: OwnCard): PromoContent => ({ title: applyCustomVars(c.title, customVars), body: applyCustomVars(c.body, customVars), link: c.linkUrl, imageUrl: c.imageUrl, icon: c.icon, showQr: c.showQr });
     const tplFor = (c: OwnCard) => templates.find(x => x.id === c.templateId && x.zone === c.zone) ?? templates.find(x => x.zone === c.zone);
-    const varsOf = (c: OwnCard) => ({ channel, commands: '!title · !game', link: (c.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') });
+    const varsOf = (c: OwnCard) => ({ channel, commands: commandsText, link: (c.linkUrl || 'https://decatron.net').replace(/^https:\/\//, '') });
     const zoneName = (key: string) => { const z = zones.find(x => x.key === key); return z ? (lang === 'en' ? z.nameEn : z.nameEs) || key : key; };
 
     return (
@@ -87,7 +89,7 @@ export function OwnCardsSection({ cards, max, templates, zones, limits, lang, ch
                                 <Select value={draft.icon ?? ''} onChange={v => set({ icon: v || null })} options={[{ value: '', label: t('panel.cards.fields.noIcon') }, ...Object.keys(PROMO_ICONS).map(k => ({ value: k, label: k }))]} />
                             </Field>
                         </div>
-                        <Field label={t('panel.cards.fields.body')} hint={t('panel.cards.fields.bodyHint', { channel: '{{channel}}', commands: '{{commands}}', link: '{{link}}', interpolation: { escapeValue: false } })}><textarea className={inputClass} rows={3} maxLength={200} value={draft.body} onChange={e => set({ body: e.target.value })} /></Field>
+                        <Field label={t('panel.cards.fields.body')} hint={t('panel.cards.fields.bodyHint', { channel: '{{channel}}', commands: '{{commands}}', link: '{{link}}', interpolation: { escapeValue: false } }) + (Object.keys(customVars).length ? ' ' + t('panel.cards.fields.customHint', { names: Object.keys(customVars).map(n => `{{${n}}}`).join(', '), interpolation: { escapeValue: false } }) : '')}><textarea className={inputClass} rows={3} maxLength={200} value={draft.body} onChange={e => set({ body: e.target.value })} /></Field>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <Field label={t('panel.cards.fields.link')} hint={t('panel.cards.fields.linkHint')}><input className={inputClass} maxLength={500} placeholder="https://" value={draft.linkUrl ?? ''} onChange={e => set({ linkUrl: e.target.value || null })} /></Field>
                             <Toggle checked={draft.showQr} onChange={v => set({ showQr: v })} label={t('panel.cards.fields.qr')} />

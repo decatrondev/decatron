@@ -713,7 +713,8 @@
       "multiviewSlots": "Tiles at once",
       "multiviewLayouts": "Saved layouts",
       "translationListeners": "Simultaneous listeners",
-      "promoOwnCards": "My promos (Promotions)"
+      "promoOwnCards": "My promos (Promotions)",
+      "promoVariables": "My variables (Promotions)"
     },
     "unlimited": "No limit",
     "yes": "Yes",

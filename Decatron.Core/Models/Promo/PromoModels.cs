@@ -240,6 +240,13 @@ public class PromoOverlayLimits
     [Column("free_min_duration_seconds")]
     public int FreeMinDurationSeconds { get; set; } = 10;
 
+    /// <summary>{{commands}} en modo automático: cuántos comandos muestra y cuáles nunca (JSON de nombres sin «!»). Etapa 2, F10.</summary>
+    [Column("commands_auto_count")]
+    public int CommandsAutoCount { get; set; } = 5;
+
+    [Column("commands_excluded")]
+    public string CommandsExcluded { get; set; } = "[]";
+
     [Column("updated_at")]
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
@@ -306,6 +313,17 @@ public class PromoChannelSettings
 
     [Column("trigger_raid_delay_seconds")]
     public int TriggerRaidDelaySeconds { get; set; } = 10;
+
+    /// <summary>{{commands}}: "auto" (los del canal con los filtros del dueño) o "pick" (los que eligió el streamer, en orden; JSON de nombres). Etapa 2, F10.</summary>
+    [Column("commands_mode")]
+    public string CommandsMode { get; set; } = "auto";
+
+    [Column("commands_pick")]
+    public string CommandsPick { get; set; } = "[]";
+
+    /// <summary>Variables propias del streamer para sus promos: JSON {nombre: valor}. Cantidad por tier (PromoVariables.MaxCount).</summary>
+    [Column("custom_variables")]
+    public string CustomVariables { get; set; } = "{}";
 
     [Column("updated_at")]
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

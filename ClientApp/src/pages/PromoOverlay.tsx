@@ -15,17 +15,6 @@ interface Shown { pieceId: number; seconds: number; scale: number; sponsored: bo
 const EXIT_MS = 1200;
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-/** Primeros comandos públicos del canal para la variable {{commands}} (los que el streamer no ocultó). */
-async function loadCommands(channel: string): Promise<string> {
-    try {
-        const r = await fetch(`/api/public/commands/${encodeURIComponent(channel)}`);
-        const j = await r.json();
-        // Sin alias de una o dos letras (t, g): son atajos de otro comando y no dicen nada en pantalla.
-        const names = [...new Set<string>((j.items ?? []).map((i: { name: string }) => (i.name ?? '').replace(/^!/, '')).filter((n: string) => n.length > 2))];
-        return names.slice(0, 5).map(n => `!${n}`).join(' · ');
-    } catch { return ''; }
-}
-
 /**
  * Una zona del lienzo: pide al servidor la siguiente pieza, la muestra el tiempo que dice, la retira y vuelve a pedir.
  * El servidor decide qué sale y cuándo (prioridad, peso, vigencia, mínimo entre piezas, tope por hora); aquí solo se dibuja.
@@ -49,7 +38,8 @@ function ZoneSlot({ zone, alias, source, language, stopped }: { zone: Zone; alia
                     if (d?.found && d.wait === 0 && alive) {
                         // Texto visible sin «https://», igual que la vista previa del panel y del admin (el QR usa content.link aparte).
                         const link = (d.content.link || 'https://decatron.net').replace(/^https:\/\//, '');
-                        const vars: PromoVars = { channel: d.channel, link, commands: d.needsCommands ? await loadCommands(d.channel) : '' };
+                        // {{commands}} llega armado por el servidor (lo que eligió el streamer o los filtros de Decatron).
+                        const vars: PromoVars = { channel: d.channel, link, commands: d.commandsText ?? '' };
                         setPhase('enter');
                         setShown({ pieceId: d.pieceId, seconds: d.seconds, scale: typeof d.scale === 'number' ? d.scale : 1, sponsored: d.sponsored === true, design: applySlotValues(d.design, d.style), content: d.content, vars });
                         await sleep(d.seconds * 1000);
