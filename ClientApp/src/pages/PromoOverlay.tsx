@@ -47,7 +47,8 @@ function ZoneSlot({ zone, alias, source, language, stopped }: { zone: Zone; alia
                     const res = await fetch(`/api/promo/next/${encodeURIComponent(alias)}?${q}`);
                     const d = await res.json();
                     if (d?.found && d.wait === 0 && alive) {
-                        const link = d.content.link || 'https://decatron.net';
+                        // Texto visible sin «https://», igual que la vista previa del panel y del admin (el QR usa content.link aparte).
+                        const link = (d.content.link || 'https://decatron.net').replace(/^https:\/\//, '');
                         const vars: PromoVars = { channel: d.channel, link, commands: d.needsCommands ? await loadCommands(d.channel) : '' };
                         setPhase('enter');
                         setShown({ pieceId: d.pieceId, seconds: d.seconds, scale: typeof d.scale === 'number' ? d.scale : 1, sponsored: d.sponsored === true, design: applySlotValues(d.design, d.style), content: d.content, vars });
@@ -206,7 +207,7 @@ export default function PromoOverlay() {
                 {emergency && (() => {
                     const zone = zones.find(z => z.key === emergency.zone) ?? zones[0];
                     const pos = placeInZone(zone, emergency.design.canvas.width, emergency.design.canvas.height);
-                    const link = emergency.content.link || 'https://decatron.net';
+                    const link = (emergency.content.link || 'https://decatron.net').replace(/^https:\/\//, '');
                     return (
                         <div key={`e${emergency.pieceId}`} style={{ position: 'absolute', left: pos.x, top: pos.y }}>
                             <PromoDesignRenderer design={emergency.design} content={emergency.content} vars={{ channel: emergency.channel, link, commands: '' }} resolveImage={resolve} phase="enter" />
