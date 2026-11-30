@@ -1,3 +1,5 @@
+using Decatron.Core.Helpers;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Linq;
 using System.Text.Json;
@@ -32,10 +34,12 @@ namespace Decatron.Controllers
         private readonly ITenantResolver _tenants;
         private readonly PromoAudienceService _audience;
         private readonly ILogger<PromoOverlayController> _logger;
+        private readonly IMemoryCache _cache;
 
         public PromoOverlayController(PromoCatalogService catalog, AccountChannelResolver accounts, DecatronDbContext db,
-            IOptionsMonitor<PromoOverlaySettings> settings, ITenantResolver tenants, PromoAudienceService audience, ILogger<PromoOverlayController> logger)
+            IOptionsMonitor<PromoOverlaySettings> settings, ITenantResolver tenants, PromoAudienceService audience, ILogger<PromoOverlayController> logger, IMemoryCache cache)
         {
+            _cache = cache;
             _catalog = catalog;
             _accounts = accounts;
             _db = db;
@@ -106,7 +110,8 @@ namespace Decatron.Controllers
                 var limits = PromoPlayback.EffectiveLimits(snap.Limits, mine);
                 var state = PromoPlayback.StateOf(resolved.Account.OverlayKey);
                 var ownCards = await _db.PromoOwnCards.AsNoTracking().Where(c => c.UserId == principalId).ToListAsync();
-                var pinnedLocked = PromoOwnCards.InUse(ownCards); // con tarjetas propias en uso, las piezas fijas no se pueden apagar ni acortar
+                // Plan gratis: las piezas fijas no se pueden apagar ni achicar y salen cada N minutos (PromoFreeMinimum). En los planes de pago, nada es obligatorio.
+                var pinnedLocked = await IsFreeAsync(principalId);
 
                 // «Una pieza a la vez»: mientras otra zona tiene una pieza en pantalla, esta espera (también lo pedido con el comando o un disparador).
                 if (limits.OneAtATime)
@@ -149,6 +154,26 @@ namespace Decatron.Controllers
                 var now = DateTime.UtcNow;
                 var logins = resolved.Account.Members.Select(m => m.Login).ToList();
                 var pieceOver = await _db.PromoPieceOverrides.AsNoTracking().Where(o => o.UserId == principalId).ToListAsync();
+
+                // Mínimo del plan gratis: si a la pieza fija de esta zona ya le toca, sale ahora con su duración del mínimo, sin esperar la pausa entre
+                // piezas ni el tope por hora del streamer («una a la vez» ya se respetó arriba). Cuenta como entrega igual que las demás.
+                if (pinnedLocked)
+                {
+                    var pinnedHere = snap.Pieces.Where(p => p.IsPinned && p.Kind != PromoPlayback.EmergencyKind && PromoPlayback.IsEligible(p, zone, variant, logins, now, thirdOk)).ToList();
+                    PromoPiece? due;
+                    lock (state.Gate) due = PromoFreeMinimum.Due(pinnedHere, state.PinnedLastShown, snap.Limits.FreeMinIntervalMinutes, now);
+                    if (due != null)
+                    {
+                        var merged = PromoOverrides.ApplyToPiece(due, pieceOver.FirstOrDefault(o => o.PieceId == due.Id), snap.Limits, snap.Templates, true);
+                        var mandatory = PromoFreeMinimum.AsMandatory(merged.Piece, snap.Limits);
+                        if (TemplateFor(snap, mandatory) != null)
+                        {
+                            lock (state.Gate) PromoPlayback.MarkShown(state, mandatory, limits, now);
+                            await _catalog.CountViewAsync(principalId, mandatory.Id, mandatory.DurationSeconds, liveNow, viewersNow);
+                            return Ok(await BuildNextAsync(resolved, mandatory, snap, merged.ScalePercent));
+                        }
+                    }
+                }
                 var scales = new Dictionary<long, int>();
                 var eligible = new List<PromoPiece>();
                 foreach (var raw in snap.Pieces.Where(p => PromoPlayback.IsEligible(p, zone, variant, logins, now, thirdOk) && p.Kind != PromoPlayback.EmergencyKind && !disabled.Contains(p.Id)))
@@ -158,8 +183,7 @@ namespace Decatron.Controllers
                     eligible.Add(merged.Piece);
                     scales[raw.Id] = merged.ScalePercent;
                 }
-                if (eligible.Count == 0) return Ok(new { success = true, found = true, wait = 60 });
-
+                // Sin piezas del bot en esta zona igual pueden salir las tarjetas propias (antes se esperaba para siempre); si tampoco hay, Pick da null y se espera 60 s.
                 PromoPiece? piece;
                 int wait;
                 lock (state.Gate)
@@ -271,6 +295,14 @@ namespace Decatron.Controllers
                 needsCommands = (piece.BodyEs + piece.BodyEn + piece.TitleEs + piece.TitleEn).Contains("{{commands}}", StringComparison.OrdinalIgnoreCase),
             };
         }
+
+        /// <summary>¿La cuenta está en el plan gratis? Con caché de un minuto: el overlay pregunta cada pocos segundos.</summary>
+        private async Task<bool> IsFreeAsync(long principalId) =>
+            await _cache.GetOrCreateAsync($"promo:free:{principalId}", async e =>
+            {
+                e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1);
+                return PromoFreeMinimum.IsFree(await TierResolver.GetEffectiveTierAsync(_db, principalId));
+            });
 
         private Task<PromoPieceOverride?> PieceOverrideAsync(long principalId, long pieceId) =>
             _db.PromoPieceOverrides.AsNoTracking().FirstOrDefaultAsync(o => o.UserId == principalId && o.PieceId == pieceId);

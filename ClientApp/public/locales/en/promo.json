@@ -8,7 +8,7 @@
       "templates": "Templates",
       "limits": "Limits",
       "zones": "Zones",
-      "ownCards": "Own cards",
+      "ownCards": "My promos (streamers)",
       "stats": "Statistics"
     },
     "preview": {
@@ -115,7 +115,7 @@
       "onlyChannelsHint": "Logins separated by commas. Empty = all channels.",
       "status": "Status",
       "pinned": "Fixed piece",
-      "pinnedHint": "While the channel uses its own cards, the streamer cannot turn it off or make it shorter or smaller than your value. Without own cards, nothing changes. Recommended: just one.",
+      "pinnedHint": "On the free plan the streamer cannot turn it off or make it shorter or smaller than your value, and it shows at least every so many minutes (set it in Limits). On paid plans it can be turned off. Recommended: just one.",
       "advertiser": "Advertiser (required)",
       "advertiserPlaceholder": "Name of whoever pays for the ad",
       "advertiserHint": "Who pays for this ad. The streamer sees it in their panel; the overlay only shows the «Ad» label.",
@@ -171,12 +171,16 @@
       "maxScaleHint": "They can't enlarge it above this.",
       "maxMargin": "Maximum zone margin (pixels)",
       "maxMarginHint": "How far the streamer can move a zone from the edge of the 1920×1080 canvas.",
-      "botPerOwn": "Bot pieces per own card",
-      "botPerOwnHint": "How many bot pieces play before each of the streamer's own cards. 1 = they alternate. With no active bot pieces, no own card plays.",
-      "ownInterval": "Minimum minutes between repeats of an own card",
-      "ownIntervalHint": "No own card can repeat more often than this, even if the streamer sets less.",
+      "botPerOwn": "Bot pieces per own promo",
+      "botPerOwnHint": "How many bot pieces play before each of the streamer's own promos. 0 = no ratio (recommended: on the free plan the fixed piece already shows every so many minutes). If a zone has no bot piece left, the own promo plays anyway.",
+      "ownInterval": "Minimum minutes between repeats of an own promo",
+      "ownIntervalHint": "No own promo can repeat more often than this, even if the streamer sets less.",
       "oneAtATime": "One piece at a time across all zones",
-      "oneAtATimeHint": "On: while one zone shows a piece, the others wait. This keeps the overlay from overwhelming the stream, even if the streamer places two zones on top of each other. Off: each zone runs on its own."
+      "oneAtATimeHint": "On: while one zone shows a piece, the others wait. This keeps the overlay from overwhelming the stream, even if the streamer places two zones on top of each other. Off: each zone runs on its own.",
+      "freeMinInterval": "Free plan: the fixed piece shows every (minutes)",
+      "freeMinIntervalHint": "On free accounts that use the overlay, the fixed piece shows at least every this many minutes, even if the streamer set a longer gap or fewer seconds per hour. If the streamer pauses, it does not show. Between 5 and 240.",
+      "freeMinDuration": "Free plan: seconds on screen for the fixed piece",
+      "freeMinDurationHint": "How long the fixed piece stays when it shows because of the free plan minimum (separate from the other pieces' minimum duration). Between 3 and 60."
     },
     "errors": {
       "unknown": "It could not be saved. Try again.",
@@ -234,9 +238,11 @@
       "scaleLimitsRange": "Size limits must be between 20% and 300% and the minimum can't exceed the maximum.",
       "zoneMarginLimitRange": "The maximum zone margin must be between 0 and 1000 pixels.",
       "designSlotsInvalid": "The streamer settings are not valid.",
-      "botPerOwnRange": "Bot pieces per own card must be between 1 and 10.",
-      "ownIntervalRange": "The minimum own-card interval must be between 1 and 240 minutes.",
-      "cardNotFound": "That card no longer exists."
+      "botPerOwnRange": "Bot pieces per own promo must be between 0 and 10.",
+      "ownIntervalRange": "The minimum own-promo interval must be between 1 and 240 minutes.",
+      "cardNotFound": "That promo no longer exists.",
+      "freeMinIntervalRange": "The free plan interval must be between 5 and 240 minutes.",
+      "freeMinDurationRange": "The free plan duration must be between 3 and 60 seconds."
     },
     "design": {
       "back": "Back to templates",
@@ -462,8 +468,8 @@
       }
     },
     "ownCards": {
-      "hint": "Cards that streamers write for their own channel. Hide the ones that break the rules: the streamer still sees it, but it does not appear in their overlay.",
-      "empty": "No streamer has created own cards yet.",
+      "hint": "Promos that streamers write for their own channel. Hide the ones that break the rules: the streamer still sees it, but it does not appear in their overlay.",
+      "empty": "No streamer has created own promos yet.",
       "noTitle": "(no title)",
       "hiddenBadge": "Hidden",
       "off": "Off",
@@ -471,8 +477,8 @@
       "hide": "Hide",
       "show": "Show",
       "toast": {
-        "hidden": "Card hidden.",
-        "shown": "Card visible again.",
+        "hidden": "Promo hidden.",
+        "shown": "Promo visible again.",
         "imageRemoved": "Image removed."
       },
       "hasImage": "Image",
@@ -579,8 +585,9 @@
       "on": "On",
       "off": "Off: it won't show on your channel",
       "shown": "Shown {{n}} times in 30 days",
-      "pinned": "Fixed while you use your own cards",
-      "waitingBranded": "Waiting: «Branded content» is off in Twitch"
+      "pinned": "Fixed on the free plan",
+      "waitingBranded": "Waiting: «Branded content» is off in Twitch",
+      "pinnedFree": "Required on the free plan: it shows every {{n}} min for {{s}} s. With a plan you can turn it off."
     },
     "thirdParty": {
       "title": "Third-party advertising",
@@ -633,7 +640,7 @@
       "custom": "Changed (owner uses {{n}} s)",
       "default": "Default value",
       "unit": "seconds",
-      "pinned": "Fixed: cannot be shorter than Decatron's {{n}} s while you use your own cards"
+      "pinned": "Fixed on the free plan: cannot be shorter than Decatron's {{n}} s"
     },
     "position": {
       "title": "Position",
@@ -662,7 +669,7 @@
       "template": "Template",
       "templateN": "Template {{n}}",
       "scale": "Size",
-      "pinned": "Fixed: cannot go below 100 % while you use your own cards"
+      "pinned": "Fixed on the free plan: cannot go below 100 %"
     },
     "errors": {
       "durationRange": "The duration is outside the allowed range.",
@@ -674,7 +681,7 @@
       "slotValueInvalid": "A value is not valid (color, font or text).",
       "slotValuesInvalid": "Too many settings.",
       "triggerPieceInvalid": "That piece is no longer available.",
-      "pinnedFloor": "This piece is fixed while you use your own cards: it cannot be shorter or smaller than Decatron's value."
+      "pinnedFloor": "On the free plan this piece is fixed: it cannot be shorter or smaller than Decatron's value."
     },
     "style": {
       "title": "Colors, texts and fonts",
@@ -682,17 +689,16 @@
       "lowContrast": "Some text has low contrast against the background and may be hard to read."
     },
     "cards": {
-      "title": "Your cards",
-      "description": "Cards with your own message. They only play on your channel, after a bot piece. You have {{count}} of {{max}}.",
-      "add": "New card",
+      "title": "My promos",
+      "description": "Promos with your own message. They only play on your channel. You have {{count}} of {{max}}.",
+      "add": "New promo",
       "edit": "Edit",
       "delete": "Delete",
-      "save": "Save card",
+      "save": "Save promo",
       "cancel": "Cancel",
-      "confirmDelete": "Delete this card?",
-      "empty": "You have no own cards yet.",
-      "quota": "You reached the card limit of your plan ({{max}}).",
-      "needsBot": "Your cards only play if you have at least one bot piece on. Turn one on in the list above.",
+      "confirmDelete": "Delete this promo?",
+      "empty": "You have no own promos yet.",
+      "quota": "You reached the promo limit of your plan ({{max}}).",
       "hidden": "Hidden by Decatron",
       "every": "At least every {{n}} min",
       "fields": {
@@ -712,8 +718,8 @@
         "enabled": "On"
       },
       "errors": {
-        "unknown": "The card could not be saved.",
-        "cardQuota": "You reached the card limit of your plan.",
+        "unknown": "The promo could not be saved.",
+        "cardQuota": "You reached the promo limit of your plan.",
         "titleTooLong": "The title is too long.",
         "bodyTooLong": "The text is too long.",
         "titleOrBodyRequired": "Write a title or a text.",
@@ -729,9 +735,9 @@
         "templateInvalid": "That template does not fit that zone."
       },
       "image": {
-        "label": "Card image",
+        "label": "Promo image",
         "hint": "PNG, JPG or WebP, up to 1 MB. It is reduced to 1024 px and saved in your media library (it counts against your storage). It only shows on your channel and in templates that have an image slot.",
-        "saveFirst": "Save the card first, then you can add an image.",
+        "saveFirst": "Save the promo first, then you can add an image.",
         "upload": "Upload image",
         "change": "Change image",
         "remove": "Remove image",
@@ -756,9 +762,9 @@
       "title": "Triggers",
       "description": "Make a piece show up at specific moments of your stream, hands-free. Works on Twitch.",
       "next": "The next one in the rotation",
-      "ownPrefix": "Your card",
+      "ownPrefix": "My promo",
       "piece": "What shows",
-      "pieceHint": "Pick a piece or one of your cards, or let the next one from the normal rotation show.",
+      "pieceHint": "Pick a piece or one of your promos, or let the next one from the normal rotation show.",
       "delay": "Wait before it shows (seconds)",
       "delayHint": "Between 0 and 120 s. Gives your audience time to arrive.",
       "start": {
@@ -796,11 +802,11 @@
       "colViews": "Deliveries",
       "colTime": "Time",
       "pieces": "Bot pieces",
-      "cards": "Your cards",
+      "cards": "My promos",
       "piece": "Piece",
-      "card": "Card",
+      "card": "Promo",
       "removedPiece": "Removed piece",
-      "removedCard": "Deleted card",
+      "removedCard": "Deleted promo",
       "emptyAll": "No data yet. Once the overlay shows a piece in OBS, it will appear here.",
       "emptyList": "No deliveries in this period.",
       "loadFailed": "Could not load the statistics.",

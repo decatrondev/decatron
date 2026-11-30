@@ -222,9 +222,9 @@ public class PromoOverlayLimits
     [Column("max_zone_margin")]
     public int MaxZoneMargin { get; set; } = 600;
 
-    /// <summary>Tarjetas propias: cuántas piezas del bot salen antes de cada una propia (1 = alternan) y cada cuántos minutos puede repetirse una misma tarjeta, como mínimo.</summary>
+    /// <summary>Tarjetas propias: cuántas piezas del bot salen antes de cada una propia (0 = sin proporción, el valor por defecto desde 2026-11-29; 1 = alternan) y cada cuántos minutos puede repetirse una misma tarjeta, como mínimo.</summary>
     [Column("bot_per_own")]
-    public int BotPerOwn { get; set; } = 1;
+    public int BotPerOwn { get; set; } = 0;
 
     [Column("own_min_interval_minutes")]
     public int OwnMinIntervalMinutes { get; set; } = 5;
@@ -232,6 +232,13 @@ public class PromoOverlayLimits
     /// <summary>true = una sola pieza a la vez entre TODAS las zonas (el overlay no abruma aunque las zonas queden una sobre otra). false = cada zona va por su cuenta.</summary>
     [Column("one_at_a_time")]
     public bool OneAtATime { get; set; } = true;
+
+    /// <summary>Mínimo del plan gratis: la pieza fija sale cada estos minutos (si no salió antes por la rotación normal) y durante estos segundos.</summary>
+    [Column("free_min_interval_minutes")]
+    public int FreeMinIntervalMinutes { get; set; } = 15;
+
+    [Column("free_min_duration_seconds")]
+    public int FreeMinDurationSeconds { get; set; } = 10;
 
     [Column("updated_at")]
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

@@ -23,11 +23,11 @@ namespace Decatron.Services.Promo
         /// <summary>Cuántas tarjetas propias puede tener una cuenta por tier (solo cantidades: todas las funciones son gratis). Bajar de tier no borra: solo impide crear más.</summary>
         public static int MaxCards(string? tier) => tier switch
         {
-            "supporter" => 10,
-            "premium" => 25,
-            "patrocinador" => 50,
+            "supporter" => 20,
+            "premium" => 40,
+            "patrocinador" => 80,
             "fundador" or "admin" => 200,
-            _ => 3,
+            _ => 10,
         };
 
         private static readonly Regex ControlRx = new(@"[\p{Cc}]", RegexOptions.Compiled);
@@ -82,13 +82,14 @@ namespace Decatron.Services.Promo
                 && (!lastShown.TryGetValue(c.Id, out var at) || (now - at).TotalMinutes >= Math.Max(c.IntervalMinutes, limits.OwnMinIntervalMinutes))).ToList();
 
         /// <summary>
-        /// ¿Toca una tarjeta propia? Solo si salió al menos <c>BotPerOwn</c> pieza(s) del bot desde la última propia (la cuenta empieza en 0: la primera
-        /// siempre es del bot) y hay una pieza del bot disponible. Así quien no tiene nada del bot activo no muestra tarjetas propias.
+        /// ¿Toca una tarjeta propia? Con <c>BotPerOwn</c> = 0 (por defecto desde 2026-11-29) siempre que haya una lista. Con un valor mayor, solo si salieron
+        /// esas pieza(s) del bot desde la última propia; si en la zona no queda ninguna pieza del bot disponible, la propia sale igual (antes se quedaba esperando
+        /// para siempre). El mínimo del bot en el plan gratis lo asegura la pieza fija (<see cref="PromoFreeMinimum"/>), no esta proporción.
         /// </summary>
         public static bool OwnTurn(int botSinceOwn, int botEligibleCount, PromoOverlayLimits limits) =>
-            botEligibleCount > 0 && botSinceOwn >= Math.Max(1, limits.BotPerOwn);
+            limits.BotPerOwn <= 0 || botEligibleCount == 0 || botSinceOwn >= limits.BotPerOwn;
 
-        /// <summary>¿El canal usa tarjetas propias? Las que están encendidas y no ocultas por el dueño; con eso las piezas fijas dejan de poder apagarse.</summary>
+        /// <summary>¿El canal usa tarjetas propias? Las que están encendidas y no ocultas por el dueño.</summary>
         public static bool InUse(IEnumerable<PromoOwnCard> cards) => cards.Any(c => c.IsEnabled && !c.HiddenByAdmin);
 
         public static PromoOwnCard? Pick(IReadOnlyList<PromoOwnCard> eligible, long? lastPieceId, double roll)

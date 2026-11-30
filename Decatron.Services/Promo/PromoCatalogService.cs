@@ -422,6 +422,8 @@ namespace Decatron.Services.Promo
             s.BotPerOwn = req.BotPerOwn;
             s.OwnMinIntervalMinutes = req.OwnMinIntervalMinutes;
             s.OneAtATime = req.OneAtATime;
+            s.FreeMinIntervalMinutes = req.FreeMinIntervalMinutes;
+            s.FreeMinDurationSeconds = req.FreeMinDurationSeconds;
             s.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
             Invalidate();

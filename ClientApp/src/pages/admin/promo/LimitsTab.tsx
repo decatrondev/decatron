@@ -47,10 +47,16 @@ export function LimitsTab({ limits, onChanged, notify }: { limits: PromoLimits; 
                 </Field>
                 <ToggleRow title={t('admin.limits.oneAtATime')} description={t('admin.limits.oneAtATimeHint')} checked={v.oneAtATime} onChange={on => setV({ ...v, oneAtATime: on })} />
                 <Field label={t('admin.limits.botPerOwn')} hint={t('admin.limits.botPerOwnHint')}>
-                    <Input type="number" min={1} max={10} value={v.botPerOwn} onChange={e => setV({ ...v, botPerOwn: Number(e.target.value) || 1 })} />
+                    <Input type="number" min={0} max={10} value={v.botPerOwn} onChange={e => setV({ ...v, botPerOwn: Math.max(0, Number(e.target.value) || 0) })} />
                 </Field>
                 <Field label={t('admin.limits.ownInterval')} hint={t('admin.limits.ownIntervalHint')}>
                     <Input type="number" min={1} max={240} value={v.ownMinIntervalMinutes} onChange={e => setV({ ...v, ownMinIntervalMinutes: Number(e.target.value) || 1 })} />
+                </Field>
+                <Field label={t('admin.limits.freeMinInterval')} hint={t('admin.limits.freeMinIntervalHint')}>
+                    <Input type="number" min={5} max={240} value={v.freeMinIntervalMinutes} onChange={e => setV({ ...v, freeMinIntervalMinutes: Number(e.target.value) || 15 })} />
+                </Field>
+                <Field label={t('admin.limits.freeMinDuration')} hint={t('admin.limits.freeMinDurationHint')}>
+                    <Input type="number" min={3} max={60} value={v.freeMinDurationSeconds} onChange={e => setV({ ...v, freeMinDurationSeconds: Number(e.target.value) || 10 })} />
                 </Field>
                 <Button loading={saving} onClick={save}>{t('admin.limits.save')}</Button>
             </div>

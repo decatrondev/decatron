@@ -193,7 +193,7 @@
   "rCreditsOnce": "One-time bonus of the permanent plan",
   "tableDiscretion": "At our discretion",
   "tGroupPromo": "Promotions",
-  "rPromoOwnCards": "Own cards",
-  "bPromoCards": "{{n}} own cards on the Promotions overlay",
+  "rPromoOwnCards": "My promos (Promotions)",
+  "bPromoCards": "{{n}} own promos on the Promotions overlay",
   "tGroupTimer": "Timer"
 }

@@ -4,15 +4,15 @@ using Xunit;
 
 namespace Decatron.Tests;
 
-/// <summary>Piezas fijas: con tarjetas propias en uso el streamer no puede apagarlas ni dejarlas más cortas o más chicas que el valor del dueño.</summary>
+/// <summary>Piezas fijas: en el plan gratis el streamer no puede apagarlas ni dejarlas más cortas o más chicas que el valor del dueño (en los de pago, sí).</summary>
 public class PromoPinnedTests
 {
     private static PromoPiece P(long id, bool pinned) => new() { Id = id, IsPinned = pinned, DurationSeconds = 10, Zone = "corner", Status = "published", Weight = 1, TemplateId = 1 };
     private static readonly PromoOverlayLimits L = new() { MinDurationSeconds = 5, MaxDurationSeconds = 30, MinScalePercent = 60, MaxScalePercent = 150 };
     private static readonly PromoTemplate[] Tpls = { new() { Id = 1, Zone = "corner", IsEnabled = true } };
 
-    [Fact(DisplayName = "Con tarjetas propias en uso, lo apagado no incluye las piezas fijas; sin ellas todo se respeta")]
-    public void EffectiveDisabled_DropsPinnedOnlyWhenCardsInUse()
+    [Fact(DisplayName = "Con las fijas bloqueadas (plan gratis), lo apagado no incluye las piezas fijas; sin bloqueo todo se respeta")]
+    public void EffectiveDisabled_DropsPinnedOnlyWhenLocked()
     {
         var pieces = new[] { P(1, true), P(2, false) };
         var off = new HashSet<long> { 1, 2 };

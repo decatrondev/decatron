@@ -111,7 +111,8 @@ namespace Decatron.Controllers
                 var principalId = account.Principal.UserId;
                 var prefs = await _db.PromoChannelSettings.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == principalId);
                 var logins = account.Members.Select(m => m.Login).ToList();
-                var ownInUse = PromoOwnCards.InUse(await _db.PromoOwnCards.AsNoTracking().Where(c => c.UserId == principalId).ToListAsync());
+                var tier = await TierResolver.GetEffectiveTierAsync(_db, principalId);
+                var pinnedLocked = PromoFreeMinimum.IsFree(tier); // plan gratis: piezas fijas obligatorias (PromoFreeMinimum)
                 var mine = logins.Select(l => l.ToLowerInvariant()).ToHashSet();
                 var pieces = snap.Pieces
                     .Where(p => p.Kind != PromoPlayback.EmergencyKind)
@@ -132,20 +133,21 @@ namespace Decatron.Controllers
                     limits = new
                     {
                         snap.Limits.MinGapSeconds, snap.Limits.HourlyCapSeconds, snap.Limits.MinDurationSeconds, snap.Limits.MaxDurationSeconds,
-                        snap.Limits.MinScalePercent, snap.Limits.MaxScalePercent, snap.Limits.MaxZoneMargin, snap.Limits.BotPerOwn, snap.Limits.OwnMinIntervalMinutes, snap.Limits.OneAtATime,
+                        snap.Limits.MinScalePercent, snap.Limits.MaxScalePercent, snap.Limits.MaxZoneMargin, snap.Limits.BotPerOwn, snap.Limits.OwnMinIntervalMinutes, snap.Limits.OneAtATime, snap.Limits.FreeMinIntervalMinutes, snap.Limits.FreeMinDurationSeconds,
                     },
                     pieceOverrides = await _db.PromoPieceOverrides.AsNoTracking().Where(o => o.UserId == principalId)
                         .Select(o => new { o.PieceId, o.DurationSeconds, o.TemplateId, o.ScalePercent }).ToListAsync(),
                     ownCards = (await _db.PromoOwnCards.AsNoTracking().Where(c => c.UserId == principalId).OrderBy(c => c.Id).ToListAsync())
                         .Select(c => new { c.Id, c.Title, c.Body, c.Icon, c.LinkUrl, c.ShowQr, c.Zone, c.TemplateId, c.DurationSeconds, c.IntervalMinutes, c.IsEnabled, c.HiddenByAdmin, imageUrl = c.ImageMediaId != null ? c.ImageUrl : null }),
-                    ownQuota = new { max = PromoOwnCards.MaxCards(await TierResolver.GetEffectiveTierAsync(_db, principalId)) },
+                    ownQuota = new { max = PromoOwnCards.MaxCards(tier) },
+                    freeMinimum = new { active = pinnedLocked, intervalMinutes = snap.Limits.FreeMinIntervalMinutes, durationSeconds = snap.Limits.FreeMinDurationSeconds },
                     templateOverrides = (await _db.PromoTemplateOverrides.AsNoTracking().Where(o => o.UserId == principalId).ToListAsync())
                         .Select(o => new { o.TemplateId, values = PromoSlots.Sanitize(snap.Templates.FirstOrDefault(t => t.Id == o.TemplateId)?.Design, PromoSlots.ParseStyle(o.Style)) }),
                     zoneOverrides = await _db.PromoZoneOverrides.AsNoTracking().Where(o => o.UserId == principalId)
                         .Select(o => new { o.ZoneKey, o.Anchor, o.MarginX, o.MarginY }).ToListAsync(),
                     views = await _catalog.GetChannelViewsAsync(principalId),
                     audience = _audience.Status(principalId, account.TwitchId, account.KickId),
-                    mine = new { paused = prefs?.Paused ?? false, acceptThirdParty = prefs?.AcceptThirdParty ?? false, disabledPieces = PromoPlayback.EffectiveDisabled(PromoPlayback.DisabledIds(prefs), snap.Pieces, ownInUse), minGapSeconds = prefs?.MinGapSeconds, hourlyCapSeconds = prefs?.HourlyCapSeconds,
+                    mine = new { paused = prefs?.Paused ?? false, acceptThirdParty = prefs?.AcceptThirdParty ?? false, disabledPieces = PromoPlayback.EffectiveDisabled(PromoPlayback.DisabledIds(prefs), snap.Pieces, pinnedLocked), minGapSeconds = prefs?.MinGapSeconds, hourlyCapSeconds = prefs?.HourlyCapSeconds,
                     command = new { enabled = prefs?.CmdEnabled ?? false, name = prefs?.CmdName ?? PromoCommand.DefaultName, cooldownSeconds = prefs?.CmdCooldownSeconds ?? 10, minRole = prefs?.CmdMinRole ?? "moderator" },
                     triggers = new
                     {
@@ -467,7 +469,7 @@ namespace Decatron.Controllers
                 var piece = snap.Pieces.FirstOrDefault(p => p.Id == pieceId && p.Kind != PromoPlayback.EmergencyKind);
                 if (piece == null) return NotFound(new { success = false, message = "Pieza no encontrada" });
                 var errors = PromoOverrides.ValidatePiece(req.DurationSeconds, req.ScalePercent, req.TemplateId, piece, snap.Limits, snap.Templates);
-                if (piece.IsPinned && PromoOwnCards.InUse(await _db.PromoOwnCards.AsNoTracking().Where(c => c.UserId == account.Principal.UserId).ToListAsync())
+                if (piece.IsPinned && PromoFreeMinimum.IsFree(await TierResolver.GetEffectiveTierAsync(_db, account.Principal.UserId))
                     && (req.DurationSeconds is int pd && pd < piece.DurationSeconds || req.ScalePercent is int ps && ps < 100))
                     errors.Add("pinnedFloor");
                 if (errors.Count > 0) return BadRequest(new { success = false, errors });
@@ -574,9 +576,9 @@ namespace Decatron.Controllers
 
                 var known = snap.Pieces.Select(p => p.Id).ToHashSet();
                 var principalId = account.Principal.UserId;
-                // Con tarjetas propias en uso, las piezas fijas no se pueden apagar: se ignoran en lo que llega.
-                var ownInUse = PromoOwnCards.InUse(await _db.PromoOwnCards.AsNoTracking().Where(c => c.UserId == principalId).ToListAsync());
-                var pinned = ownInUse ? snap.Pieces.Where(p => p.IsPinned).Select(p => p.Id).ToHashSet() : new HashSet<long>();
+                // En el plan gratis las piezas fijas no se pueden apagar: se ignoran en lo que llega.
+                var pinnedOn = PromoFreeMinimum.IsFree(await TierResolver.GetEffectiveTierAsync(_db, principalId));
+                var pinned = pinnedOn ? snap.Pieces.Where(p => p.IsPinned).Select(p => p.Id).ToHashSet() : new HashSet<long>();
                 var disabled = (req.DisabledPieces ?? Array.Empty<long>()).Where(known.Contains).Where(id => !pinned.Contains(id)).Distinct().OrderBy(i => i).ToList();
 
                 string? cmdName = null;

@@ -28,6 +28,8 @@ namespace Decatron.Services.Promo
             public DateTime? RotateNowUntil { get; set; }
             /// <summary>Hasta cuándo está en pantalla la última pieza de cada zona (sin contar la pausa posterior). Sirve para «una pieza a la vez entre todas las zonas».</summary>
             public Dictionary<string, DateTime> ShownUntil { get; } = new();
+            /// <summary>Cuándo salió por última vez cada pieza fija (por la rotación o por el mínimo del plan gratis, ver <see cref="PromoFreeMinimum"/>).</summary>
+            public Dictionary<long, DateTime> PinnedLastShown { get; } = new();
         }
 
         private static readonly ConcurrentDictionary<string, State> States = new();
@@ -49,10 +51,10 @@ namespace Decatron.Services.Promo
             catch (System.Text.Json.JsonException) { return new(); }
         }
 
-        /// <summary>Lo apagado que realmente vale: si el canal usa tarjetas propias, las piezas fijas no se pueden apagar y se descuentan de la lista.</summary>
-        public static HashSet<long> EffectiveDisabled(HashSet<long> disabled, IEnumerable<PromoPiece> pieces, bool ownCardsInUse)
+        /// <summary>Lo apagado que realmente vale: en el plan gratis las piezas fijas no se pueden apagar y se descuentan de la lista (en los de pago, sí).</summary>
+        public static HashSet<long> EffectiveDisabled(HashSet<long> disabled, IEnumerable<PromoPiece> pieces, bool pinnedLocked)
         {
-            if (!ownCardsInUse) return disabled;
+            if (!pinnedLocked) return disabled;
             var pinned = pieces.Where(p => p.IsPinned).Select(p => p.Id).ToHashSet();
             return disabled.Where(id => !pinned.Contains(id)).ToHashSet();
         }
@@ -151,6 +153,7 @@ namespace Decatron.Services.Promo
             s.Shown.Add((now, p.DurationSeconds));
             if (PromoOwnCards.IsOwnPieceId(p.Id)) { s.BotSinceOwn = 0; s.OwnLastShown[-p.Id] = now; }
             else s.BotSinceOwn++;
+            if (p.IsPinned) s.PinnedLastShown[p.Id] = now;
         }
     }
 }

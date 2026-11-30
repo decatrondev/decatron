@@ -18,7 +18,7 @@ public class PromoOwnCardsTests
     private static PromoOwnCard Card(long id = 1) => new() { Id = id, Title = "Sígueme", Body = "Hola a todos", Zone = "corner", DurationSeconds = 8, IntervalMinutes = 10, IsEnabled = true };
 
     [Theory(DisplayName = "Promo tarjetas propias: cantidades por tier (solo cantidades)")]
-    [InlineData(null, 3)] [InlineData("free", 3)] [InlineData("supporter", 10)] [InlineData("premium", 25)] [InlineData("patrocinador", 50)] [InlineData("fundador", 200)] [InlineData("admin", 200)]
+    [InlineData(null, 10)] [InlineData("free", 10)] [InlineData("supporter", 20)] [InlineData("premium", 40)] [InlineData("patrocinador", 80)] [InlineData("fundador", 200)] [InlineData("admin", 200)]
     public void Cantidades(string? tier, int max) => Assert.Equal(max, PromoOwnCards.MaxCards(tier));
 
     [Fact(DisplayName = "Promo tarjetas propias: una tarjeta sana pasa la validación")]
@@ -52,10 +52,11 @@ public class PromoOwnCardsTests
         Assert.Null(PromoOwnCards.ToPiece(Card(), new List<PromoTemplate>(), L).TemplateId);
     }
 
-    [Theory(DisplayName = "Promo tarjetas propias: solo toca una propia después de las del bot que fija el dueño, y nunca sin pieza del bot")]
-    [InlineData(0, 3, 1, false)] // la primera siempre es del bot
+    [Theory(DisplayName = "Promo tarjetas propias: sin proporción (0) siempre pueden salir; con proporción, después de las del bot, salvo que en la zona no quede ninguna del bot")]
+    [InlineData(0, 3, 0, true)]  // valor por defecto desde 2026-11-29: sin proporción
+    [InlineData(0, 3, 1, false)] // con proporción 1, la primera es del bot
     [InlineData(1, 3, 1, true)]
-    [InlineData(1, 0, 1, false)] // sin nada del bot activo no hay propias
+    [InlineData(0, 0, 1, true)]  // sin piezas del bot en la zona, la propia sale igual (antes esperaba para siempre)
     [InlineData(2, 3, 3, false)]
     [InlineData(3, 3, 3, true)]
     public void Turno(int sinceOwn, int botCount, int ratio, bool turn) =>

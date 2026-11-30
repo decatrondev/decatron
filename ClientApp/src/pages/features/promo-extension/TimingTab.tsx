@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Card, NumberInput } from '../../../components/overlay-editor/ui';
-import { isPinnedLocked, pieceTitle, type Limits, type OwnCard, type Piece, type PieceOv } from './types';
+import { isPinnedLocked, pieceTitle, type Limits, type Piece, type PieceOv } from './types';
 
 /** Pestaña «Tiempos»: cuántos segundos queda cada pieza en pantalla, dentro del rango que fija el dueño. */
-export function TimingTab({ pieces, cards, limits, overrides, lang, onChange }: {
-    pieces: Piece[]; cards: OwnCard[]; limits: Limits; overrides: Record<number, PieceOv>; lang: string;
+export function TimingTab({ pieces, freeLocked, limits, overrides, lang, onChange }: {
+    pieces: Piece[]; freeLocked: boolean; limits: Limits; overrides: Record<number, PieceOv>; lang: string;
     onChange: (id: number, patch: Partial<PieceOv>) => void;
 }) {
     const { t } = useTranslation('promo');
@@ -14,7 +14,7 @@ export function TimingTab({ pieces, cards, limits, overrides, lang, onChange }: 
                 {pieces.map(p => {
                     const ov = overrides[p.id];
                     const mineSet = ov?.durationSeconds != null;
-                    const floor = isPinnedLocked(p, cards) ? p.durationSeconds : limits.minDurationSeconds;
+                    const floor = isPinnedLocked(p, freeLocked) ? p.durationSeconds : limits.minDurationSeconds;
                     return (
                         <div key={p.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-ds-border bg-ds-raised/40 p-3">
                             <div className="min-w-0 flex-1 basis-56">

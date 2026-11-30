@@ -16,7 +16,7 @@ export const hasPieceImage = (t: Template | undefined) => !!t && (t.design.eleme
 export interface Zone extends ZonePlacement { key: string; nameEs: string; nameEn: string }
 export interface Limits {
     minGapSeconds: number; hourlyCapSeconds: number;
-    minDurationSeconds: number; maxDurationSeconds: number; minScalePercent: number; maxScalePercent: number; maxZoneMargin: number; botPerOwn: number; ownMinIntervalMinutes: number; oneAtATime: boolean;
+    minDurationSeconds: number; maxDurationSeconds: number; minScalePercent: number; maxScalePercent: number; maxZoneMargin: number; botPerOwn: number; ownMinIntervalMinutes: number; oneAtATime: boolean; freeMinIntervalMinutes: number; freeMinDurationSeconds: number;
 }
 /** Tarjeta propia del streamer (solo texto). */
 export interface OwnCard {
@@ -33,7 +33,10 @@ export const isEmptyPieceOv = (o: PieceOv | undefined) => !o || (o.durationSecon
 
 export interface PieceChange { piece: Piece; ov: PieceOv | undefined; set: (patch: Partial<PieceOv>) => void; reset: () => void }
 
-/** Pieza fija con tarjetas propias en uso: el streamer no la puede apagar ni dejar por debajo de la duración y el tamaño del dueño. */
-export const isPinnedLocked = (p: Piece, cards: OwnCard[]) => !!p.isPinned && cards.some(c => c.isEnabled && !c.hiddenByAdmin);
+/** Pieza fija en el plan gratis: el streamer no la puede apagar ni dejar por debajo de la duración y el tamaño del dueño (en los planes de pago, sí). */
+export const isPinnedLocked = (p: Piece, freeLocked: boolean) => !!p.isPinned && freeLocked;
+
+/** Mínimo del plan gratis: la pieza fija sale cada `intervalMinutes` durante `durationSeconds` (solo si `active`). */
+export interface FreeMinimum { active: boolean; intervalMinutes: number; durationSeconds: number }
 
 export const pieceTitle = (p: Piece, lang: string) => (lang === 'en' && p.titleEn) || p.titleEs || p.bodyEs;

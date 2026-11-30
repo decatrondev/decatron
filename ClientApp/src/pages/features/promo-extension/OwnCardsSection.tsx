@@ -19,8 +19,8 @@ const blank = (zone: string, limits: Limits): OwnCard => ({
  * Tarjetas propias del streamer (solo texto): salen únicamente en su canal, después de una pieza del bot. Se guardan al instante, cada
  * una por su cuenta (no con el botón Guardar de las demás pestañas).
  */
-export function OwnCardsSection({ cards, max, templates, zones, limits, lang, channel, botActive, onChanged }: {
-    cards: OwnCard[]; max: number; templates: Template[]; zones: Zone[]; limits: Limits; lang: string; channel: string; botActive: boolean; onChanged: () => Promise<void>;
+export function OwnCardsSection({ cards, max, templates, zones, limits, lang, channel, onChanged }: {
+    cards: OwnCard[]; max: number; templates: Template[]; zones: Zone[]; limits: Limits; lang: string; channel: string; onChanged: () => Promise<void>;
 }) {
     const { t } = useTranslation('promo');
     const { resolve } = useBrand();
@@ -75,7 +75,6 @@ export function OwnCardsSection({ cards, max, templates, zones, limits, lang, ch
         <Card title={t('panel.cards.title')} description={t('panel.cards.description', { count: cards.length, max })}
             actions={!draft && cards.length < max && zones.length > 0 ? <button className="ds-btn ds-btn--primary ds-btn--sm" onClick={() => { setError(null); setDraft(blank(zones[0].key, limits)); }}><Plus className="w-4 h-4" />{t('panel.cards.add')}</button> : undefined}>
             <div className="space-y-4">
-                {!botActive && cards.length > 0 && <p className="text-sm 3xl:text-base text-ds-warn">{t('panel.cards.needsBot')}</p>}
                 {error && <p className="text-sm 3xl:text-base text-ds-danger" role="alert">{error}</p>}
                 {cards.length === 0 && !draft && <p className="text-ds-soft">{t('panel.cards.empty')}</p>}
                 {cards.length >= max && <p className="text-sm text-ds-soft">{t('panel.cards.quota', { max })}</p>}

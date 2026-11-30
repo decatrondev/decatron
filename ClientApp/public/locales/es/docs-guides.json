@@ -3795,11 +3795,11 @@
             "t": "ul",
             "items": [
               "Guía: enlace de OBS con su estado de conexión, pasos y avisos si dos fuentes se pisan.",
-              "Qué se muestra: las piezas activas dibujadas como salen en pantalla, con un interruptor para apagar las que no quieras en tu canal. Una pieza marcada como fija por Decatron no se puede apagar mientras uses tarjetas propias (ni acortar o achicar por debajo de su valor); si apagas o borras todas tus tarjetas, vuelve a ser tuya. Debajo están Tus tarjetas: mensajes propios (título, texto, icono, imagen opcional y enlace con QR) que salen solo en tu canal, siempre después de una pieza del bot, así que necesitas al menos una pieza del bot encendida. La cantidad depende de tu plan.",
+              "Qué se muestra: las piezas activas dibujadas como salen en pantalla, con un interruptor para apagar las que no quieras en tu canal. En el plan gratis, la pieza que Decatron marca como fija no se puede apagar (ni acortar o achicar por debajo de su valor) y sale como mínimo cada 15 minutos durante 10 segundos, aunque hayas puesto más pausa o menos segundos por hora; si pausas las promociones, tampoco sale. Con cualquier plan puedes apagarla como las demás. Debajo están Mis promos: mensajes propios (título, texto, icono, imagen opcional y enlace con QR) que salen solo en tu canal, aunque no tengas piezas del bot encendidas en esa zona. La cantidad depende de tu plan.",
               "Tiempos: cuántos segundos queda cada pieza en pantalla, dentro del rango que fija Decatron.",
               "Posición: arrastra cada tarjeta sobre el lienzo de tu escena (o ajusta esquina y separación con números). Se nota en OBS en unos 20 segundos, sin recargar.",
               "Diseño: elige la plantilla de cada pieza entre las de su zona y su tamaño. Cada ajuste tiene un botón «Valor del dueño» para volver al original. Si la plantilla lo permite, también puedes cambiar sus colores, textos fijos y tipografía (aparecen en una tarjeta aparte, con vista previa y un aviso si algún texto queda con poco contraste); solo cambia tu canal.",
-              "Estadísticas: entregas, tiempo en pantalla y clics del QR por día (7, 30 o 90 días), y el ranking de las piezas del bot y de tus tarjetas. El gráfico muestra la cifra exacta al pasar el cursor y puede verse como tabla.",
+              "Estadísticas: entregas, tiempo en pantalla y clics del QR por día (7, 30 o 90 días), y el ranking de las piezas del bot y de tus promos. El gráfico muestra la cifra exacta al pasar el cursor y puede verse como tabla.",
               "Ajustes: pausar todas las promociones, más pausa entre piezas y menos segundos por hora. Los cambios se aplican en la siguiente pieza, sin tocar OBS."
             ]
           },
@@ -3809,7 +3809,7 @@
           },
           {
             "t": "p",
-            "x": "Las tarjetas propias son gratis; el plan solo cambia cuántas puedes tener:"
+            "x": "Mis promos son gratis; el plan solo cambia cuántas puedes tener:"
           },
           {
             "t": "limits",
@@ -3847,7 +3847,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "En Qué se muestra, cada pieza y cada tarjeta tuya tiene un botón «Mostrar ahora»: sale en tu overlay en unos segundos, aunque la tengas apagada o esté en pausa."
+            "x": "En Qué se muestra, cada pieza y cada promo tuya tiene un botón «Mostrar ahora»: sale en tu overlay en unos segundos, aunque la tengas apagada o esté en pausa."
           },
           {
             "t": "p",
@@ -3862,7 +3862,7 @@
           },
           {
             "t": "p",
-            "x": "En cada uno eliges qué sale (una pieza, una tarjeta tuya o la siguiente de la rotación) y cuántos segundos espera, de 0 a 120. Funcionan en Twitch y respetan la pausa de Promociones."
+            "x": "En cada uno eliges qué sale (una pieza, una promo tuya o la siguiente de la rotación) y cuántos segundos espera, de 0 a 120. Funcionan en Twitch y respetan la pausa de Promociones."
           }
         ]
       },

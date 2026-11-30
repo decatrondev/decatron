@@ -3795,11 +3795,11 @@
             "t": "ul",
             "items": [
               "Guide: OBS link with its connection status, steps and warnings if two sources overlap.",
-              "What is shown: the active pieces drawn as they appear on screen, with a switch to turn off the ones you don't want on your channel. A piece Decatron marks as fixed cannot be turned off while you use your own cards (nor made shorter or smaller than its value); if you turn off or delete all your cards, it is yours to control again. Below are Your cards: your own messages (title, text, icon, optional image and link with QR) that only play on your channel, always after a bot piece, so you need at least one bot piece turned on. How many you can have depends on your plan.",
+              "What is shown: the active pieces drawn as they appear on screen, with a switch to turn off the ones you don't want on your channel. On the free plan, the piece Decatron marks as fixed cannot be turned off (nor made shorter or smaller than its value) and shows at least every 15 minutes for 10 seconds, even if you set a longer gap or fewer seconds per hour; if you pause the promotions, it does not show either. With any plan you can turn it off like the others. Below are My promos: your own messages (title, text, icon, optional image and link with QR) that only play on your channel, even if you have no bot pieces on in that zone. How many you can have depends on your plan.",
               "Timing: how many seconds each piece stays on screen, within the range Decatron sets.",
               "Position: drag each card on your scene canvas (or set corner and gap with numbers). It shows up in OBS in about 20 seconds, without reloading.",
               "Design: pick each piece's template among those of its zone and its size. Every setting has an «Owner's value» button to go back to the original. If the template allows it, you can also change its colors, fixed texts and font (shown in a separate card, with a preview and a warning if some text has low contrast); it only changes your channel.",
-              "Statistics: deliveries, time on screen and QR clicks per day (7, 30 or 90 days), plus a ranking of the bot's pieces and your own cards. The chart shows the exact figure on hover and can be viewed as a table.",
+              "Statistics: deliveries, time on screen and QR clicks per day (7, 30 or 90 days), plus a ranking of the bot's pieces and your own promos. The chart shows the exact figure on hover and can be viewed as a table.",
               "Settings: pause all promotions, a longer pause between pieces and fewer seconds per hour. Changes apply from the next piece, without touching OBS."
             ]
           },
@@ -3809,7 +3809,7 @@
           },
           {
             "t": "p",
-            "x": "Own cards are free; the plan only changes how many you can have:"
+            "x": "My promos are free; the plan only changes how many you can have:"
           },
           {
             "t": "limits",
@@ -3847,7 +3847,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "On What shows, each piece and each of your cards has a “Show now” button: it appears in your overlay within a few seconds, even if you turned it off or the overlay is paused."
+            "x": "On What shows, each piece and each of your promos has a “Show now” button: it appears in your overlay within a few seconds, even if you turned it off or the overlay is paused."
           },
           {
             "t": "p",
@@ -3862,7 +3862,7 @@
           },
           {
             "t": "p",
-            "x": "For each one you choose what shows (a piece, one of your cards or the next one in the rotation) and how many seconds it waits, from 0 to 120. They work on Twitch and respect the Promotions pause."
+            "x": "For each one you choose what shows (a piece, one of your promos or the next one in the rotation) and how many seconds it waits, from 0 to 120. They work on Twitch and respect the Promotions pause."
           }
         ]
       },
