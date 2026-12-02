@@ -1,0 +1,994 @@
+{
+ "goals": [
+  "identity",
+  "channel",
+  "stream",
+  "chat",
+  "moderation",
+  "community",
+  "monetization",
+  "points",
+  "clips",
+  "engagement",
+  "infra"
+ ],
+ "entries": [
+  {
+   "id": "twitch.get-users",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "users",
+   "goal": "identity",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/users#get-users"
+  },
+  {
+   "id": "twitch.get-channel-information",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "channels",
+   "goal": "channel",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/channels#get-channel-information"
+  },
+  {
+   "id": "twitch.modify-channel-information",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "PATCH",
+   "key": "channels",
+   "goal": "channel",
+   "scopes": [
+    "channel:manage:broadcast"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/channels#modify-channel-information"
+  },
+  {
+   "id": "twitch.get-channel-followers",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "channels/followers",
+   "goal": "community",
+   "scopes": [
+    "moderator:read:followers"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/channels#get-channel-followers"
+  },
+  {
+   "id": "twitch.get-vips",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "channels/vips",
+   "goal": "moderation",
+   "scopes": [
+    "channel:read:vips"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/moderation#get-vips"
+  },
+  {
+   "id": "twitch.add-channel-vip",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "channels/vips",
+   "goal": "moderation",
+   "scopes": [
+    "channel:manage:vips"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/moderation#add-channel-vip"
+  },
+  {
+   "id": "twitch.remove-channel-vip",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "DELETE",
+   "key": "channels/vips",
+   "goal": "moderation",
+   "scopes": [
+    "channel:manage:vips"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/moderation#remove-channel-vip"
+  },
+  {
+   "id": "twitch.search-categories",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "search/categories",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/search#search-categories"
+  },
+  {
+   "id": "twitch.get-top-games",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "games/top",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/games#get-top-games"
+  },
+  {
+   "id": "twitch.get-streams",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "streams",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/streams#get-streams"
+  },
+  {
+   "id": "twitch.create-stream-marker",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "streams/markers",
+   "goal": "stream",
+   "scopes": [
+    "channel:manage:broadcast"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/streams#create-stream-marker"
+  },
+  {
+   "id": "twitch.get-ad-schedule",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "channels/ads",
+   "goal": "monetization",
+   "scopes": [
+    "channel:read:ads"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/ads#get-ad-schedule"
+  },
+  {
+   "id": "twitch.start-commercial",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "channels/commercial",
+   "goal": "monetization",
+   "scopes": [
+    "channel:edit:commercial"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/ads#start-commercial"
+  },
+  {
+   "id": "twitch.get-broadcaster-subscriptions",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "subscriptions",
+   "goal": "monetization",
+   "scopes": [
+    "channel:read:subscriptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/subscriptions#get-broadcaster-subscriptions"
+  },
+  {
+   "id": "twitch.check-user-subscription",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "subscriptions/user",
+   "goal": "monetization",
+   "scopes": [
+    "user:read:subscriptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/subscriptions#check-user-subscription"
+  },
+  {
+   "id": "twitch.get-bits-leaderboard",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "bits/leaderboard",
+   "goal": "monetization",
+   "scopes": [
+    "bits:read"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/bits#get-bits-leaderboard"
+  },
+  {
+   "id": "twitch.get-cheermotes",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "bits/cheermotes",
+   "goal": "monetization",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/bits#get-cheermotes"
+  },
+  {
+   "id": "twitch.get-chatters",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "chat/chatters",
+   "goal": "chat",
+   "scopes": [
+    "moderator:read:chatters"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#get-chatters"
+  },
+  {
+   "id": "twitch.send-chat-message",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "chat/messages",
+   "goal": "chat",
+   "scopes": [
+    "user:write:chat"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#send-chat-message"
+  },
+  {
+   "id": "twitch.send-chat-announcement",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "chat/announcements",
+   "goal": "chat",
+   "scopes": [
+    "moderator:manage:announcements"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#send-chat-announcement"
+  },
+  {
+   "id": "twitch.send-a-shoutout",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "chat/shoutouts",
+   "goal": "community",
+   "scopes": [
+    "moderator:manage:shoutouts"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#send-a-shoutout"
+  },
+  {
+   "id": "twitch.get-chat-settings",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "chat/settings",
+   "goal": "chat",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#get-chat-settings"
+  },
+  {
+   "id": "twitch.update-chat-settings",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "PATCH",
+   "key": "chat/settings",
+   "goal": "chat",
+   "scopes": [
+    "moderator:manage:chat_settings"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#update-chat-settings"
+  },
+  {
+   "id": "twitch.get-channel-chat-badges",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "chat/badges",
+   "goal": "chat",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#get-channel-chat-badges"
+  },
+  {
+   "id": "twitch.get-global-chat-badges",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "chat/badges/global",
+   "goal": "chat",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#get-global-chat-badges"
+  },
+  {
+   "id": "twitch.get-channel-emotes",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "chat/emotes",
+   "goal": "chat",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/chat#get-channel-emotes"
+  },
+  {
+   "id": "twitch.get-moderators",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "moderation/moderators",
+   "goal": "moderation",
+   "scopes": [
+    "moderation:read"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/moderation#get-moderators"
+  },
+  {
+   "id": "twitch.ban-user",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "moderation/bans",
+   "goal": "moderation",
+   "scopes": [
+    "moderator:manage:banned_users"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/moderation#ban-user"
+  },
+  {
+   "id": "twitch.unban-user",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "DELETE",
+   "key": "moderation/bans",
+   "goal": "moderation",
+   "scopes": [
+    "moderator:manage:banned_users"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/moderation#unban-user"
+  },
+  {
+   "id": "twitch.delete-chat-messages",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "DELETE",
+   "key": "moderation/chat",
+   "goal": "moderation",
+   "scopes": [
+    "moderator:manage:chat_messages"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/moderation#delete-chat-messages"
+  },
+  {
+   "id": "twitch.warn-chat-user",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "moderation/warnings",
+   "goal": "moderation",
+   "scopes": [
+    "moderator:manage:warnings"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/moderation#warn-chat-user"
+  },
+  {
+   "id": "twitch.get-custom-reward",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "channel_points/custom_rewards",
+   "goal": "points",
+   "scopes": [
+    "channel:read:redemptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/channel-points#get-custom-reward"
+  },
+  {
+   "id": "twitch.create-custom-rewards",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "channel_points/custom_rewards",
+   "goal": "points",
+   "scopes": [
+    "channel:manage:redemptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/channel-points#create-custom-rewards"
+  },
+  {
+   "id": "twitch.update-redemption-status",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "PATCH",
+   "key": "channel_points/custom_rewards/redemptions",
+   "goal": "points",
+   "scopes": [
+    "channel:manage:redemptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/channel-points#update-redemption-status"
+  },
+  {
+   "id": "twitch.create-clip",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "clips",
+   "goal": "clips",
+   "scopes": [
+    "clips:edit"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/clips#create-clip"
+  },
+  {
+   "id": "twitch.get-clips",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "clips",
+   "goal": "clips",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/clips#get-clips"
+  },
+  {
+   "id": "twitch.create-poll",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "polls",
+   "goal": "engagement",
+   "scopes": [
+    "channel:manage:polls"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/polls#create-poll"
+  },
+  {
+   "id": "twitch.create-prediction",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "predictions",
+   "goal": "engagement",
+   "scopes": [
+    "channel:manage:predictions"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/predictions#create-prediction"
+  },
+  {
+   "id": "twitch.start-a-raid",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "raids",
+   "goal": "engagement",
+   "scopes": [
+    "channel:manage:raids"
+   ],
+   "url": "https://dev.twitch.tv/docs/api/reference/raids#start-a-raid"
+  },
+  {
+   "id": "twitch.create-eventsub-subscription",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "eventsub/subscriptions",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/eventsub#create-eventsub-subscription"
+  },
+  {
+   "id": "twitch.get-eventsub-subscriptions",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "eventsub/subscriptions",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/eventsub#get-eventsub-subscriptions"
+  },
+  {
+   "id": "twitch.delete-eventsub-subscription",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "DELETE",
+   "key": "eventsub/subscriptions",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/eventsub#delete-eventsub-subscription"
+  },
+  {
+   "id": "twitch.create-conduits",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "eventsub/conduits",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/conduits#create-conduits"
+  },
+  {
+   "id": "twitch.get-conduits",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "eventsub/conduits",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/conduits#get-conduits"
+  },
+  {
+   "id": "twitch.update-conduits",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "PATCH",
+   "key": "eventsub/conduits",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/conduits#update-conduits"
+  },
+  {
+   "id": "twitch.get-conduit-shards",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "eventsub/conduits/shards",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/conduits#get-conduit-shards"
+  },
+  {
+   "id": "twitch.update-conduit-shards",
+   "platform": "twitch",
+   "kind": "endpoint",
+   "method": "PATCH",
+   "key": "eventsub/conduits/shards",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/api/reference/conduits#update-conduit-shards"
+  },
+  {
+   "id": "twitch.event.channel.chat.message",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.chat.message",
+   "version": "1",
+   "goal": "chat",
+   "scopes": [
+    "user:read:chat"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/chat#channel-chat-message"
+  },
+  {
+   "id": "twitch.event.channel.chat.notification",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.chat.notification",
+   "version": "1",
+   "goal": "chat",
+   "scopes": [
+    "user:read:chat"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/chat#channel-chat-notification"
+  },
+  {
+   "id": "twitch.event.channel.follow",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.follow",
+   "version": "2",
+   "goal": "community",
+   "scopes": [
+    "moderator:read:followers"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-follow"
+  },
+  {
+   "id": "twitch.event.channel.raid",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.raid",
+   "version": "1",
+   "goal": "community",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-raid"
+  },
+  {
+   "id": "twitch.event.channel.shoutout.receive",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.shoutout.receive",
+   "version": "1",
+   "goal": "community",
+   "scopes": [
+    "moderator:read:shoutouts"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-shoutout-receive"
+  },
+  {
+   "id": "twitch.event.channel.subscribe",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.subscribe",
+   "version": "1",
+   "goal": "monetization",
+   "scopes": [
+    "channel:read:subscriptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-subscribe"
+  },
+  {
+   "id": "twitch.event.channel.subscription.message",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.subscription.message",
+   "version": "1",
+   "goal": "monetization",
+   "scopes": [
+    "channel:read:subscriptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-subscription-message"
+  },
+  {
+   "id": "twitch.event.channel.subscription.gift",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.subscription.gift",
+   "version": "1",
+   "goal": "monetization",
+   "scopes": [
+    "channel:read:subscriptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-subscription-gift"
+  },
+  {
+   "id": "twitch.event.channel.cheer",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.cheer",
+   "version": "1",
+   "goal": "monetization",
+   "scopes": [
+    "bits:read"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-cheer"
+  },
+  {
+   "id": "twitch.event.channel.ad_break.begin",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.ad_break.begin",
+   "version": "1",
+   "goal": "monetization",
+   "scopes": [
+    "channel:read:ads"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-ad-break-begin"
+  },
+  {
+   "id": "twitch.event.channel.hype_train.begin",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.hype_train.begin",
+   "version": "2",
+   "goal": "engagement",
+   "scopes": [
+    "channel:read:hype_train"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/hype-train#channel-hype-train-begin"
+  },
+  {
+   "id": "twitch.event.channel.hype_train.progress",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.hype_train.progress",
+   "version": "2",
+   "goal": "engagement",
+   "scopes": [
+    "channel:read:hype_train"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/hype-train#channel-hype-train-progress"
+  },
+  {
+   "id": "twitch.event.channel.hype_train.end",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.hype_train.end",
+   "version": "2",
+   "goal": "engagement",
+   "scopes": [
+    "channel:read:hype_train"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/hype-train#channel-hype-train-end"
+  },
+  {
+   "id": "twitch.event.channel.poll.begin",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.poll.begin",
+   "version": "1",
+   "goal": "engagement",
+   "scopes": [
+    "channel:read:polls"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/poll#channel-poll-begin"
+  },
+  {
+   "id": "twitch.event.channel.poll.end",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.poll.end",
+   "version": "1",
+   "goal": "engagement",
+   "scopes": [
+    "channel:read:polls"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/poll#channel-poll-end"
+  },
+  {
+   "id": "twitch.event.channel.prediction.begin",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.prediction.begin",
+   "version": "1",
+   "goal": "engagement",
+   "scopes": [
+    "channel:read:predictions"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/prediction#channel-prediction-begin"
+  },
+  {
+   "id": "twitch.event.channel.prediction.end",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.prediction.end",
+   "version": "1",
+   "goal": "engagement",
+   "scopes": [
+    "channel:read:predictions"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/prediction#channel-prediction-end"
+  },
+  {
+   "id": "twitch.event.channel.channel_points_custom_reward_redemption.add",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.channel_points_custom_reward_redemption.add",
+   "version": "1",
+   "goal": "points",
+   "scopes": [
+    "channel:read:redemptions"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel-points#channel-channel-points-custom-reward-redemption-add"
+  },
+  {
+   "id": "twitch.event.stream.online",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "stream.online",
+   "version": "1",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/stream#stream-online"
+  },
+  {
+   "id": "twitch.event.stream.offline",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "stream.offline",
+   "version": "1",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/stream#stream-offline"
+  },
+  {
+   "id": "twitch.event.channel.update",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.update",
+   "version": "2",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel#channel-update"
+  },
+  {
+   "id": "twitch.event.channel.ban",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.ban",
+   "version": "1",
+   "goal": "moderation",
+   "scopes": [
+    "channel:moderate"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-ban"
+  },
+  {
+   "id": "twitch.event.channel.moderate",
+   "platform": "twitch",
+   "kind": "event",
+   "method": "",
+   "key": "channel.moderate",
+   "version": "2",
+   "goal": "moderation",
+   "scopes": [
+    "moderator:read:banned_users"
+   ],
+   "url": "https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-moderate"
+  },
+  {
+   "id": "kick.endpoint.kick-users",
+   "platform": "kick",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "users",
+   "goal": "identity",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.endpoint.kick-livestreams",
+   "platform": "kick",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "livestreams",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.endpoint.kick-categories",
+   "platform": "kick",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "categories",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.endpoint.kick-chat",
+   "platform": "kick",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "chat",
+   "goal": "chat",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.endpoint.kick-rewards",
+   "platform": "kick",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "channels/rewards",
+   "goal": "points",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.endpoint.kick-public-key",
+   "platform": "kick",
+   "kind": "endpoint",
+   "method": "GET",
+   "key": "public-key",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.endpoint.kick-events-subscriptions",
+   "platform": "kick",
+   "kind": "endpoint",
+   "method": "POST",
+   "key": "events/subscriptions",
+   "goal": "infra",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.chat.message.sent",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "chat.message.sent",
+   "goal": "chat",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.channel.followed",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "channel.followed",
+   "goal": "community",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.channel.subscription.new",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "channel.subscription.new",
+   "goal": "monetization",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.channel.subscription.renewal",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "channel.subscription.renewal",
+   "goal": "monetization",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.channel.subscription.gifts",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "channel.subscription.gifts",
+   "goal": "monetization",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.kicks.gifted",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "kicks.gifted",
+   "goal": "monetization",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.livestream.status.updated",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "livestream.status.updated",
+   "goal": "stream",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.moderation.banned",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "moderation.banned",
+   "goal": "moderation",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  },
+  {
+   "id": "kick.event.channel.reward.redemption.updated",
+   "platform": "kick",
+   "kind": "event",
+   "method": "",
+   "key": "channel.reward.redemption.updated",
+   "goal": "points",
+   "scopes": [],
+   "url": "https://docs.kick.com"
+  }
+ ]
+}

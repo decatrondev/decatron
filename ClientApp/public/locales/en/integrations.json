@@ -1,0 +1,461 @@
+{
+ "goals": {
+  "identity": "Accounts and profiles",
+  "channel": "Channel",
+  "stream": "Stream and categories",
+  "chat": "Chat",
+  "moderation": "Moderation",
+  "community": "Community",
+  "monetization": "Subscriptions, bits and ads",
+  "points": "Channel points",
+  "clips": "Clips",
+  "engagement": "Audience engagement",
+  "infra": "Event infrastructure"
+ },
+ "entries": {
+  "twitch.get-users": {
+   "name": "Get users",
+   "desc": "Public data for one or more users: id, name, avatar and account type. With the email scope it also returns the authorized user's email."
+  },
+  "twitch.get-channel-information": {
+   "name": "Get channel information",
+   "desc": "Current title, category, language and tags of a channel."
+  },
+  "twitch.modify-channel-information": {
+   "name": "Modify channel information",
+   "desc": "Changes the channel title, category, language or tags."
+  },
+  "twitch.get-channel-followers": {
+   "name": "Get channel followers",
+   "desc": "List of a channel's followers, or check whether a specific user follows it."
+  },
+  "twitch.get-vips": {
+   "name": "Get VIPs",
+   "desc": "List of users with the VIP role in the channel."
+  },
+  "twitch.add-channel-vip": {
+   "name": "Add channel VIP",
+   "desc": "Gives the VIP role to a channel user."
+  },
+  "twitch.remove-channel-vip": {
+   "name": "Remove channel VIP",
+   "desc": "Removes the VIP role from a user."
+  },
+  "twitch.search-categories": {
+   "name": "Search categories",
+   "desc": "Searches games and categories by name."
+  },
+  "twitch.get-top-games": {
+   "name": "Get top games",
+   "desc": "The categories with the most viewers right now."
+  },
+  "twitch.get-streams": {
+   "name": "Get streams",
+   "desc": "Live streams with viewers, category and start time. Useful to know whether a channel is live."
+  },
+  "twitch.create-stream-marker": {
+   "name": "Create stream marker",
+   "desc": "Drops a marker in the live stream so the moment can be found later in the VOD."
+  },
+  "twitch.get-ad-schedule": {
+   "name": "Get ad schedule",
+   "desc": "When the channel's next ad break is and when the last one ran."
+  },
+  "twitch.start-commercial": {
+   "name": "Start commercial",
+   "desc": "Runs a 30 to 180 second ad break on the channel."
+  },
+  "twitch.get-broadcaster-subscriptions": {
+   "name": "Get broadcaster subscriptions",
+   "desc": "List of the channel's subscribers with their tier, or check a specific user."
+  },
+  "twitch.check-user-subscription": {
+   "name": "Check user subscription",
+   "desc": "Tells whether a user is subscribed to a channel and at which tier."
+  },
+  "twitch.get-bits-leaderboard": {
+   "name": "Get bits leaderboard",
+   "desc": "The users who gave the most bits to the channel in a period."
+  },
+  "twitch.get-cheermotes": {
+   "name": "Get cheermotes",
+   "desc": "The cheermotes available in a channel and their tiers."
+  },
+  "twitch.get-chatters": {
+   "name": "Get chatters",
+   "desc": "List of people connected to the channel chat."
+  },
+  "twitch.send-chat-message": {
+   "name": "Send chat message",
+   "desc": "Sends a message to a channel's chat, as a user or as a bot."
+  },
+  "twitch.send-chat-announcement": {
+   "name": "Send chat announcement",
+   "desc": "Posts a highlighted announcement in chat."
+  },
+  "twitch.send-a-shoutout": {
+   "name": "Send a shoutout",
+   "desc": "Sends a native shoutout to another channel, with a card in chat."
+  },
+  "twitch.get-chat-settings": {
+   "name": "Get chat settings",
+   "desc": "Slow mode, followers-only, subscribers-only and other chat settings."
+  },
+  "twitch.update-chat-settings": {
+   "name": "Update chat settings",
+   "desc": "Turns slow mode, followers-only, emote-only and other modes on or off."
+  },
+  "twitch.get-channel-chat-badges": {
+   "name": "Get channel chat badges",
+   "desc": "A channel's own chat badges."
+  },
+  "twitch.get-global-chat-badges": {
+   "name": "Get global chat badges",
+   "desc": "Twitch's global chat badges."
+  },
+  "twitch.get-channel-emotes": {
+   "name": "Get channel emotes",
+   "desc": "A channel's own emotes (subscriber, bits, follower)."
+  },
+  "twitch.get-moderators": {
+   "name": "Get moderators",
+   "desc": "List of the channel's moderators, or check whether a user is one."
+  },
+  "twitch.ban-user": {
+   "name": "Ban user",
+   "desc": "Bans a user or gives them a timeout of a set length."
+  },
+  "twitch.unban-user": {
+   "name": "Unban user",
+   "desc": "Lifts a user's ban or timeout."
+  },
+  "twitch.delete-chat-messages": {
+   "name": "Delete chat messages",
+   "desc": "Deletes a specific message or clears the whole chat."
+  },
+  "twitch.warn-chat-user": {
+   "name": "Warn chat user",
+   "desc": "Sends a warning the user must acknowledge before chatting again."
+  },
+  "twitch.get-custom-reward": {
+   "name": "Get custom reward",
+   "desc": "The channel points rewards created by the streamer."
+  },
+  "twitch.create-custom-rewards": {
+   "name": "Create custom rewards",
+   "desc": "Creates a channel points reward through the API."
+  },
+  "twitch.update-redemption-status": {
+   "name": "Update redemption status",
+   "desc": "Marks a redemption as fulfilled or cancels it and refunds the points."
+  },
+  "twitch.create-clip": {
+   "name": "Create clip",
+   "desc": "Creates a clip of the last seconds of the live stream."
+  },
+  "twitch.get-clips": {
+   "name": "Get clips",
+   "desc": "Clips of a channel, a game or by id, with date, views and link."
+  },
+  "twitch.create-poll": {
+   "name": "Create poll",
+   "desc": "Opens a poll in the channel with options and duration."
+  },
+  "twitch.create-prediction": {
+   "name": "Create prediction",
+   "desc": "Opens a channel points prediction with its possible outcomes."
+  },
+  "twitch.start-a-raid": {
+   "name": "Start a raid",
+   "desc": "Sends the live audience to another channel."
+  },
+  "twitch.create-eventsub-subscription": {
+   "name": "Create EventSub subscription",
+   "desc": "Subscribes to a real-time event (webhook, WebSocket or conduit)."
+  },
+  "twitch.get-eventsub-subscriptions": {
+   "name": "Get EventSub subscriptions",
+   "desc": "List of active EventSub subscriptions and their status."
+  },
+  "twitch.delete-eventsub-subscription": {
+   "name": "Delete EventSub subscription",
+   "desc": "Removes an EventSub subscription."
+  },
+  "twitch.create-conduits": {
+   "name": "Create conduits",
+   "desc": "Creates a conduit: an event delivery channel split into shards."
+  },
+  "twitch.get-conduits": {
+   "name": "Get conduits",
+   "desc": "List of the application's conduits."
+  },
+  "twitch.update-conduits": {
+   "name": "Update conduits",
+   "desc": "Changes how many shards a conduit has."
+  },
+  "twitch.get-conduit-shards": {
+   "name": "Get conduit shards",
+   "desc": "Status of each shard in a conduit."
+  },
+  "twitch.update-conduit-shards": {
+   "name": "Update conduit shards",
+   "desc": "Assigns the transport (WebSocket or webhook) of each shard."
+  },
+  "twitch.event.channel.chat.message": {
+   "name": "Chat message",
+   "desc": "Fires for every message written in the channel chat."
+  },
+  "twitch.event.channel.chat.notification": {
+   "name": "Chat notification",
+   "desc": "Subs, gifts, raids, announcements and other notices shown in chat."
+  },
+  "twitch.event.channel.follow": {
+   "name": "Channel follow",
+   "desc": "Someone starts following the channel."
+  },
+  "twitch.event.channel.raid": {
+   "name": "Channel raid",
+   "desc": "A channel raids another or receives a raid."
+  },
+  "twitch.event.channel.shoutout.receive": {
+   "name": "Shoutout received",
+   "desc": "The channel receives a shoutout from another one."
+  },
+  "twitch.event.channel.subscribe": {
+   "name": "Channel subscribe",
+   "desc": "Someone subscribes to the channel for the first time."
+  },
+  "twitch.event.channel.subscription.message": {
+   "name": "Subscription message",
+   "desc": "A subscriber renews and shares a message."
+  },
+  "twitch.event.channel.subscription.gift": {
+   "name": "Subscription gift",
+   "desc": "Someone gifts one or more subscriptions."
+  },
+  "twitch.event.channel.cheer": {
+   "name": "Cheer",
+   "desc": "Someone sends bits to the channel."
+  },
+  "twitch.event.channel.ad_break.begin": {
+   "name": "Ad break begin",
+   "desc": "An ad break starts in the channel."
+  },
+  "twitch.event.channel.hype_train.begin": {
+   "name": "Hype train begin",
+   "desc": "A hype train starts."
+  },
+  "twitch.event.channel.hype_train.progress": {
+   "name": "Hype train progress",
+   "desc": "The hype train levels up or adds points."
+  },
+  "twitch.event.channel.hype_train.end": {
+   "name": "Hype train end",
+   "desc": "The hype train ends."
+  },
+  "twitch.event.channel.poll.begin": {
+   "name": "Poll begin",
+   "desc": "A poll opens."
+  },
+  "twitch.event.channel.poll.end": {
+   "name": "Poll end",
+   "desc": "A poll ends with its results."
+  },
+  "twitch.event.channel.prediction.begin": {
+   "name": "Prediction begin",
+   "desc": "A prediction opens."
+  },
+  "twitch.event.channel.prediction.end": {
+   "name": "Prediction end",
+   "desc": "A prediction is resolved."
+  },
+  "twitch.event.channel.channel_points_custom_reward_redemption.add": {
+   "name": "Reward redemption",
+   "desc": "A viewer redeems a channel points reward."
+  },
+  "twitch.event.stream.online": {
+   "name": "Stream online",
+   "desc": "The channel goes live."
+  },
+  "twitch.event.stream.offline": {
+   "name": "Stream offline",
+   "desc": "The channel ends its stream."
+  },
+  "twitch.event.channel.update": {
+   "name": "Channel update",
+   "desc": "The channel changes its title, category, language or tags."
+  },
+  "twitch.event.channel.ban": {
+   "name": "Channel ban",
+   "desc": "Someone is banned or timed out."
+  },
+  "twitch.event.channel.moderate": {
+   "name": "Channel moderate",
+   "desc": "Any moderation action taken in the channel (scopes depend on the action)."
+  },
+  "kick.endpoint.kick-users": {
+   "name": "Users",
+   "desc": "Data of the authorized user and of other users by id."
+  },
+  "kick.endpoint.kick-livestreams": {
+   "name": "Livestreams",
+   "desc": "Live streams and their status."
+  },
+  "kick.endpoint.kick-categories": {
+   "name": "Categories",
+   "desc": "Search of categories and games."
+  },
+  "kick.endpoint.kick-chat": {
+   "name": "Send chat message",
+   "desc": "Sends a message to a channel's chat."
+  },
+  "kick.endpoint.kick-rewards": {
+   "name": "Channel rewards",
+   "desc": "The channel's points rewards."
+  },
+  "kick.endpoint.kick-public-key": {
+   "name": "Public key",
+   "desc": "Key used to verify the signature of Kick webhooks."
+  },
+  "kick.endpoint.kick-events-subscriptions": {
+   "name": "Event subscriptions",
+   "desc": "Creates, lists and deletes webhook event subscriptions."
+  },
+  "kick.event.chat.message.sent": {
+   "name": "Chat message",
+   "desc": "Fires for every chat message."
+  },
+  "kick.event.channel.followed": {
+   "name": "Channel followed",
+   "desc": "Someone starts following the channel."
+  },
+  "kick.event.channel.subscription.new": {
+   "name": "New subscription",
+   "desc": "Someone subscribes to the channel."
+  },
+  "kick.event.channel.subscription.renewal": {
+   "name": "Subscription renewal",
+   "desc": "A subscriber renews."
+  },
+  "kick.event.channel.subscription.gifts": {
+   "name": "Subscription gifts",
+   "desc": "Someone gifts subscriptions."
+  },
+  "kick.event.kicks.gifted": {
+   "name": "Kicks gifted",
+   "desc": "A viewer sends Kicks to the channel."
+  },
+  "kick.event.livestream.status.updated": {
+   "name": "Livestream status updated",
+   "desc": "The stream starts or ends."
+  },
+  "kick.event.moderation.banned": {
+   "name": "Moderation banned",
+   "desc": "Someone is banned or timed out."
+  },
+  "kick.event.channel.reward.redemption.updated": {
+   "name": "Reward redemption updated",
+   "desc": "A reward redemption changes state."
+  }
+ },
+ "ui": {
+  "nav": "Integrations",
+  "title": "What Twitch and Kick let you build, and what Decatron already uses",
+  "subtitle": "A catalog of each platform's APIs and events, with the status of each one in the bot. The texts are our own summary and every entry links to the official documentation.",
+  "stat": {
+   "total": "entries",
+   "used": "integrated",
+   "unused": "not integrated"
+  },
+  "search": "Search by name, path or scope",
+  "platform": {
+   "all": "All",
+   "twitch": "Twitch",
+   "kick": "Kick"
+  },
+  "kind": {
+   "all": "All",
+   "endpoint": "Endpoints",
+   "event": "Events"
+  },
+  "status": {
+   "all": "All",
+   "used": "Integrated",
+   "unused": "Not integrated"
+  },
+  "goal": "Topic",
+  "goalAll": "All topics",
+  "scopes": "Scopes",
+  "noScopes": "No special scopes",
+  "official": "Official documentation",
+  "empty": "Nothing matches those filters.",
+  "clear": "Clear filters",
+  "note": "The «Integrated» status comes from reading the bot's code, not from a hand-kept list.",
+  "back": "Back to Decatron",
+  "tabs": {
+   "catalog": "Catalog",
+   "requests": "Requests"
+  },
+  "requestThis": "Request this integration"
+ },
+ "req": {
+  "title": "Integration requests",
+  "intro": "Suggest something the bot could do with the Twitch or Kick APIs and back what others already asked for. Sorted by support, and every request has a status.",
+  "new": "New request",
+  "cancel": "Cancel",
+  "send": "Send request",
+  "sending": "Sending…",
+  "loginToAct": "Sign in to request or back an idea",
+  "login": "Sign in",
+  "form": {
+   "platform": "Platform",
+   "platformOther": "Other / general",
+   "about": "Which catalog entry is it about (optional)",
+   "aboutNone": "None in particular",
+   "title": "What should the bot do",
+   "titleHint": "Between 8 and 120 characters",
+   "body": "Details (optional)",
+   "bodyHint": "How you would use it. No links.",
+   "limit": "Up to {{n}} requests per day per account."
+  },
+  "sort": {
+   "votes": "Most backed",
+   "new": "Newest"
+  },
+  "status": {
+   "all": "All",
+   "received": "Received",
+   "planned": "Planned",
+   "done": "Done",
+   "declined": "Declined"
+  },
+  "vote": "Back it",
+  "voted": "Backed",
+  "unvote": "Remove support",
+  "votes_one": "{{count}} supporter",
+  "votes_other": "{{count}} supporters",
+  "by": "Requested by {{name}}",
+  "reply": "Reply from Decatron",
+  "aboutEntry": "About",
+  "delete": "Delete my request",
+  "empty": "No requests match those filters yet. Be the first to suggest something.",
+  "loading": "Loading requests…",
+  "loadError": "Requests could not be loaded.",
+  "more": "Show more",
+  "thanks": "Request sent. It's already in the list.",
+  "errors": {
+   "title_short": "The title needs at least 8 characters.",
+   "title_long": "The title is too long.",
+   "body_long": "The details are too long.",
+   "platform_invalid": "Pick a platform.",
+   "catalog_invalid": "The catalog entry is not valid.",
+   "links_not_allowed": "Links are not allowed in requests.",
+   "daily_limit": "You reached the daily limit. Try again tomorrow.",
+   "duplicate_title": "You already made a request with that title.",
+   "closed": "This request is already closed.",
+   "has_support": "It can't be deleted: it already has support or changed status.",
+   "author_vote": "Your support as the author can't be removed; you can delete the request.",
+   "generic": "The action could not be completed. Please try again."
+  }
+ }
+}

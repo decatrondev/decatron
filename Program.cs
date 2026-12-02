@@ -323,6 +323,24 @@ try
                 });
         });
 
+        // Pedidos y votos de /integraciones: escrituras por IP (el límite diario por cuenta está en el controlador).
+        options.AddPolicy("integration-requests", context =>
+        {
+            var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+            var clientIp = string.IsNullOrWhiteSpace(forwarded)
+                ? context.Connection.RemoteIpAddress?.ToString()
+                : forwarded.Split(',')[0].Trim();
+
+            return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: clientIp ?? "anon",
+                factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                {
+                    Window = TimeSpan.FromMinutes(10),
+                    PermitLimit = 30,
+                    QueueLimit = 0,
+                });
+        });
+
         options.AddPolicy("platform-waitlist", context =>
         {
             var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();

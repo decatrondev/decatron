@@ -621,6 +621,14 @@
     "personal-page-guide": {
       "title": "My page",
       "description": "How to create, design and publish your decatron.net/@name page"
+    },
+    "integrations-overview": {
+      "title": "Integrations",
+      "description": "Catalog of the Twitch and Kick APIs, what Decatron already uses, and integration requests"
+    },
+    "integrations-guide": {
+      "title": "Integrations",
+      "description": "How to request and back new bot integrations"
     }
   },
   "microCommands": {

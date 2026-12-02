@@ -26597,3 +26597,163 @@ REVOKE ALL ON FUNCTION public.promo_media_public(integer[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.promo_own_templates_all() TO decatron_user, decatron_app;
 GRANT EXECUTE ON FUNCTION public.promo_own_template_set_hidden(bigint, boolean) TO decatron_user, decatron_app;
 GRANT EXECUTE ON FUNCTION public.promo_media_public(integer[]) TO decatron_user, decatron_app;
+
+-- Pedidos de integración de /integraciones (Add_Integration_Requests.sql, 2026-12-01)
+--
+-- PostgreSQL database dump
+--
+
+
+-- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+-- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+
+
+
+--
+-- Name: integration_request_votes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.integration_request_votes (
+    request_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    voter_name character varying(100) DEFAULT ''::character varying NOT NULL,
+    voter_avatar character varying(500) DEFAULT ''::character varying NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: integration_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.integration_requests (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    author_name character varying(100) DEFAULT ''::character varying NOT NULL,
+    author_avatar character varying(500) DEFAULT ''::character varying NOT NULL,
+    platform character varying(12) DEFAULT 'other'::character varying NOT NULL,
+    catalog_id character varying(120),
+    title character varying(120) NOT NULL,
+    body character varying(1000) DEFAULT ''::character varying NOT NULL,
+    status character varying(12) DEFAULT 'received'::character varying NOT NULL,
+    admin_note character varying(500) DEFAULT ''::character varying NOT NULL,
+    hidden boolean DEFAULT false NOT NULL,
+    merged_into bigint,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT integration_requests_platform_check CHECK (((platform)::text = ANY ((ARRAY['twitch'::character varying, 'kick'::character varying, 'other'::character varying])::text[]))),
+    CONSTRAINT integration_requests_status_check CHECK (((status)::text = ANY ((ARRAY['received'::character varying, 'planned'::character varying, 'done'::character varying, 'declined'::character varying])::text[])))
+);
+
+
+--
+-- Name: integration_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.integration_requests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: integration_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.integration_requests_id_seq OWNED BY public.integration_requests.id;
+
+
+--
+-- Name: integration_requests id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_requests ALTER COLUMN id SET DEFAULT nextval('public.integration_requests_id_seq'::regclass);
+
+
+--
+-- Name: integration_request_votes integration_request_votes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_request_votes
+    ADD CONSTRAINT integration_request_votes_pkey PRIMARY KEY (request_id, user_id);
+
+
+--
+-- Name: integration_requests integration_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_requests
+    ADD CONSTRAINT integration_requests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ix_integration_request_votes_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_integration_request_votes_user ON public.integration_request_votes USING btree (user_id, created_at);
+
+
+--
+-- Name: ix_integration_requests_catalog; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_integration_requests_catalog ON public.integration_requests USING btree (catalog_id) WHERE (catalog_id IS NOT NULL);
+
+
+--
+-- Name: ix_integration_requests_list; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_integration_requests_list ON public.integration_requests USING btree (status, created_at DESC) WHERE ((hidden = false) AND (merged_into IS NULL));
+
+
+--
+-- Name: ix_integration_requests_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_integration_requests_user ON public.integration_requests USING btree (user_id, created_at);
+
+
+--
+-- Name: integration_request_votes integration_request_votes_request_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_request_votes
+    ADD CONSTRAINT integration_request_votes_request_id_fkey FOREIGN KEY (request_id) REFERENCES public.integration_requests(id) ON DELETE CASCADE;
+
+
+--
+-- Name: integration_request_votes integration_request_votes_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_request_votes
+    ADD CONSTRAINT integration_request_votes_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: integration_requests integration_requests_merged_into_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_requests
+    ADD CONSTRAINT integration_requests_merged_into_fkey FOREIGN KEY (merged_into) REFERENCES public.integration_requests(id) ON DELETE SET NULL;
+
+
+--
+-- Name: integration_requests integration_requests_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_requests
+    ADD CONSTRAINT integration_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- PostgreSQL database dump complete
+--
+
+
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.integration_requests, public.integration_request_votes TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.integration_requests_id_seq TO decatron_user, decatron_app;

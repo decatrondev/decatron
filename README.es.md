@@ -233,6 +233,7 @@ Consulta [docs/es/OVERLAYS.md](docs/es/OVERLAYS.md) para tamaños, opciones y el
 | [DESIGN_SYSTEM.md](docs/es/DESIGN_SYSTEM.md) | Tokens de diseño, librería de componentes, editor de tema en vivo |
 | [TOURNAMENT_CALL.md](docs/es/TOURNAMENT_CALL.md) | Convocatoria de streamers: contenido bilingüe, portada real, borrador y publicación, solicitudes, aportes directos de dinero y custodia de paVos, tarjetas y regalos |
 | [PERSONAL_PAGE.md](docs/es/PERSONAL_PAGE.md) | Página personal decatron.net/@nombre: modelo de datos, reglas del nombre (30 días, redirección, apelaciones), API, las cinco plantillas, escena por capas, videos, fotos y sonidos, en vivo y estadísticas, efectos, contenido +18, dominios, denuncias y configuración |
+| [INTEGRATIONS.md](docs/es/INTEGRATIONS.md) | Integraciones decatron.net/integraciones: catálogo público de las APIs de Twitch y Kick con estado leído del código, vigía semanal de dev.twitch.tv, tablero de pedidos y apoyos (modelo de datos, API, antispam) y admin |
 | [TROUBLESHOOTING.md](docs/es/TROUBLESHOOTING.md) | Problemas comunes y soluciones |
 
 Las versiones en inglés están en [docs/](docs/). La documentación de usuario vive en la propia aplicación, en `/docs` (pública) y `/dashboard/docs` (con sesión iniciada).

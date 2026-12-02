@@ -1,0 +1,192 @@
+{
+  "overview": {
+    "title": "Integraciones",
+    "subtitle": "Un catálogo en español de lo que permiten las APIs de Twitch y Kick, qué usa ya Decatron y un tablero para pedir lo que falta",
+    "cta": {
+      "to": "/integraciones",
+      "label": "Abrir Integraciones"
+    },
+    "sections": [
+      {
+        "id": "que-es",
+        "title": "Qué es",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "decatron.net/integraciones reúne en un solo lugar las APIs y los eventos que ofrecen Twitch y Kick, explicados en español e inglés, con el estado de cada uno dentro del bot: si Decatron ya lo usa o todavía no."
+          },
+          {
+            "t": "p",
+            "x": "Es una vista pública: se puede leer sin cuenta. Los textos son un resumen propio y cada entrada enlaza a la documentación oficial de la plataforma."
+          },
+          {
+            "t": "note",
+            "kind": "info",
+            "title": "El estado sale del código",
+            "x": "El estado «Integrado» no es una lista escrita a mano: se calcula leyendo el código del bot. Si Decatron empieza a usar algo nuevo, el estado cambia en la siguiente publicación."
+          }
+        ]
+      },
+      {
+        "id": "catalogo",
+        "title": "El catálogo",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Cada entrada es un endpoint de la API o un evento en tiempo real. Muestra su nombre, el método y la ruta o el tipo de evento, una descripción corta, los permisos (scopes) que pide y el enlace oficial."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Filtro",
+              "Para qué sirve"
+            ],
+            "rows": [
+              [
+                "Buscador",
+                "Busca por nombre, ruta, método o permiso."
+              ],
+              [
+                "Plataforma",
+                "Twitch, Kick o todas."
+              ],
+              [
+                "Tipo",
+                "Endpoints (lo que el bot pide a la plataforma) o eventos (lo que la plataforma avisa al bot)."
+              ],
+              [
+                "Estado",
+                "Integrado o sin integrar."
+              ],
+              [
+                "Tema",
+                "Chat, moderación, directo, suscripciones, puntos de canal y otros."
+              ]
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Las entradas de Kick son las que Decatron ya usa: Kick no publica un catálogo que se pueda leer de forma automática, así que ese lado crece a medida que el bot integra más."
+          }
+        ]
+      },
+      {
+        "id": "pedidos",
+        "title": "Pedidos de integración",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "En la pestaña Pedidos cualquiera puede proponer algo que el bot podría hacer con esas APIs y apoyar lo que otras personas ya pidieron. Se ordena por apoyo, así se ve qué interesa más."
+          },
+          {
+            "t": "p",
+            "x": "Ver los pedidos no exige cuenta. Pedir y apoyar sí: se inicia sesión con Twitch o Kick."
+          },
+          {
+            "t": "ol",
+            "items": [
+              "Entra a la pestaña Pedidos y pulsa Nuevo pedido, o pulsa Pedir integración en una entrada del catálogo que aún no está integrada.",
+              "Elige la plataforma, escribe un título de 8 a 120 caracteres y, si quieres, detalles de hasta 1000.",
+              "Envía el pedido. Aparece en la lista con el estado Recibido y tu apoyo cuenta como el primero.",
+              "Para apoyar el pedido de otra persona pulsa el botón de su tarjeta. Pulsa de nuevo para quitar tu apoyo."
+            ]
+          },
+          {
+            "t": "table",
+            "head": [
+              "Estado",
+              "Qué significa"
+            ],
+            "rows": [
+              [
+                "Recibido",
+                "Está en la lista y puede recibir apoyo."
+              ],
+              [
+                "Planificado",
+                "Decatron lo va a hacer. Puede traer una respuesta."
+              ],
+              [
+                "Hecho",
+                "Ya está disponible. Deja de recibir apoyo."
+              ],
+              [
+                "Descartado",
+                "No se hará, con la explicación en la respuesta. Deja de recibir apoyo."
+              ]
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Cada pedido muestra quién lo propuso y los avatares de quienes lo apoyan. Si Decatron responde, la respuesta se ve dentro de la tarjeta."
+          }
+        ]
+      },
+      {
+        "id": "reglas",
+        "title": "Reglas del tablero",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Por defecto, hasta 3 pedidos nuevos y 40 apoyos al día por cuenta. Son valores de configuración y pueden cambiar.",
+              "Un solo apoyo por persona y pedido. Quien propone no puede retirar su propio apoyo; si ya no lo quiere, puede borrar el pedido mientras siga en Recibido y nadie más lo haya apoyado.",
+              "No se permiten enlaces en el título ni en los detalles.",
+              "No se puede repetir el mismo título en dos pedidos de la misma cuenta.",
+              "Los pedidos duplicados se fusionan: los apoyos pasan al pedido principal y el duplicado se oculta.",
+              "Decatron puede ocultar pedidos que no correspondan."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "guide": {
+    "title": "Integraciones: pedir y apoyar",
+    "subtitle": "Cómo proponer una integración nueva y seguir lo que pasa con tu pedido",
+    "cta": {
+      "to": "/integraciones?tab=pedidos",
+      "label": "Abrir los pedidos"
+    },
+    "sections": [
+      {
+        "id": "pedir",
+        "title": "Pedir una integración",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Si te falta algo que el bot podría hacer con Twitch o Kick, la forma más rápida de pedirlo es el tablero público: otras personas lo ven y lo pueden apoyar."
+          },
+          {
+            "t": "ol",
+            "items": [
+              "Revisa primero el catálogo: tal vez ya esté integrado. El buscador filtra por nombre, ruta y permiso.",
+              "Si no lo está, pulsa Pedir integración en esa entrada. El pedido sale ya asociado a ella.",
+              "Escribe cómo lo usarías. Un título claro y un par de líneas valen más que un texto largo. Sin enlaces."
+            ]
+          },
+          {
+            "t": "link",
+            "to": "integrations-overview"
+          }
+        ]
+      },
+      {
+        "id": "seguimiento",
+        "title": "Seguir tu pedido",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Tu pedido aparece en la pestaña Pedidos con su estado y la cantidad de apoyos. Si Decatron lo planifica, lo hace o lo descarta, el estado cambia y puede aparecer una respuesta en la tarjeta."
+          },
+          {
+            "t": "note",
+            "kind": "tip",
+            "title": "Más apoyo, más visibilidad",
+            "x": "La lista se ordena por apoyo. Compartir el enlace de tu pedido con tu comunidad es la forma de subirlo."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -211,6 +211,8 @@ namespace Decatron.Data
         public DbSet<Core.Models.Brand.BrandAsset> BrandAssets { get; set; }
         public DbSet<Core.Models.Brand.BrandSlot> BrandSlots { get; set; }
         public DbSet<Core.Models.Design.DesignVersion> DesignVersions { get; set; }
+        public DbSet<Core.Models.Integrations.IntegrationRequest> IntegrationRequests { get; set; }
+        public DbSet<Core.Models.Integrations.IntegrationRequestVote> IntegrationRequestVotes { get; set; }
         public DbSet<Core.Models.Platform.PlatformWaitlistEntry> PlatformWaitlist { get; set; }
         public DbSet<Core.Models.Platform.PlatformWaitlistEmail> PlatformWaitlistEmails { get; set; }
         public DbSet<Core.Models.Platform.PlatformSignup> PlatformSignups { get; set; }
@@ -389,6 +391,7 @@ namespace Decatron.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Core.Models.Promo.PromoPieceDaily>().HasKey(x => new { x.PieceId, x.Day });
+            modelBuilder.Entity<Core.Models.Integrations.IntegrationRequestVote>().HasKey(x => new { x.RequestId, x.UserId });
             modelBuilder.Entity<PersonalPageDailyStat>().HasKey(x => new { x.PageId, x.Day });
             modelBuilder.Entity<PersonalPageClickStat>().HasKey(x => new { x.PageId, x.Day, x.Target });
             base.OnModelCreating(modelBuilder);

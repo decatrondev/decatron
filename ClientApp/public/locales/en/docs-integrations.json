@@ -1,0 +1,192 @@
+{
+  "overview": {
+    "title": "Integrations",
+    "subtitle": "A catalog of what the Twitch and Kick APIs allow, what Decatron already uses, and a board to request what is missing",
+    "cta": {
+      "to": "/integraciones",
+      "label": "Open Integrations"
+    },
+    "sections": [
+      {
+        "id": "que-es",
+        "title": "What it is",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "decatron.net/integraciones gathers in one place the APIs and events that Twitch and Kick offer, explained in Spanish and English, with the status of each one inside the bot: whether Decatron already uses it or not yet."
+          },
+          {
+            "t": "p",
+            "x": "It is a public view: you can read it without an account. The texts are our own summary and every entry links to the platform's official documentation."
+          },
+          {
+            "t": "note",
+            "kind": "info",
+            "title": "The status comes from the code",
+            "x": "The «Integrated» status is not a hand-written list: it is calculated by reading the bot's code. If Decatron starts using something new, the status changes with the next release."
+          }
+        ]
+      },
+      {
+        "id": "catalogo",
+        "title": "The catalog",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Each entry is an API endpoint or a real-time event. It shows its name, the method and path or the event type, a short description, the scopes it needs and the official link."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Filter",
+              "What it is for"
+            ],
+            "rows": [
+              [
+                "Search",
+                "Searches by name, path, method or scope."
+              ],
+              [
+                "Platform",
+                "Twitch, Kick or all."
+              ],
+              [
+                "Type",
+                "Endpoints (what the bot asks the platform) or events (what the platform tells the bot)."
+              ],
+              [
+                "Status",
+                "Integrated or not integrated."
+              ],
+              [
+                "Topic",
+                "Chat, moderation, stream, subscriptions, channel points and others."
+              ]
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Kick's entries are the ones Decatron already uses: Kick does not publish a catalog that can be read automatically, so that side grows as the bot integrates more."
+          }
+        ]
+      },
+      {
+        "id": "pedidos",
+        "title": "Integration requests",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "In the Requests tab anyone can suggest something the bot could do with those APIs and back what other people already asked for. It is sorted by support, so you can see what interests people most."
+          },
+          {
+            "t": "p",
+            "x": "Viewing requests does not need an account. Requesting and backing do: you sign in with Twitch or Kick."
+          },
+          {
+            "t": "ol",
+            "items": [
+              "Go to the Requests tab and press New request, or press Request this integration on a catalog entry that is not integrated yet.",
+              "Pick the platform, write a title of 8 to 120 characters and, if you want, details of up to 1000.",
+              "Send the request. It appears in the list with the Received status and your support counts as the first one.",
+              "To back someone else's request press the button on its card. Press again to remove your support."
+            ]
+          },
+          {
+            "t": "table",
+            "head": [
+              "Status",
+              "What it means"
+            ],
+            "rows": [
+              [
+                "Received",
+                "It is in the list and can receive support."
+              ],
+              [
+                "Planned",
+                "Decatron is going to do it. It may carry a reply."
+              ],
+              [
+                "Done",
+                "It is already available. It stops receiving support."
+              ],
+              [
+                "Declined",
+                "It will not be done, with the explanation in the reply. It stops receiving support."
+              ]
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Each request shows who proposed it and the avatars of the people backing it. If Decatron replies, the reply is shown inside the card."
+          }
+        ]
+      },
+      {
+        "id": "reglas",
+        "title": "Board rules",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "By default, up to 3 new requests and 40 backings per day per account. These are configuration values and may change.",
+              "One backing per person and request. The author cannot withdraw their own support; if they no longer want it, they can delete the request while it is still Received and nobody else has backed it.",
+              "Links are not allowed in the title or the details.",
+              "The same title cannot be used twice by the same account.",
+              "Duplicate requests are merged: the backings move to the main request and the duplicate is hidden.",
+              "Decatron may hide requests that do not belong."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "guide": {
+    "title": "Integrations: request and back",
+    "subtitle": "How to propose a new integration and follow what happens to your request",
+    "cta": {
+      "to": "/integraciones?tab=pedidos",
+      "label": "Open the requests"
+    },
+    "sections": [
+      {
+        "id": "pedir",
+        "title": "Request an integration",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "If something is missing that the bot could do with Twitch or Kick, the fastest way to ask is the public board: other people see it and can back it."
+          },
+          {
+            "t": "ol",
+            "items": [
+              "Check the catalog first: it may already be integrated. Search filters by name, path and scope.",
+              "If it is not, press Request this integration on that entry. The request is created already linked to it.",
+              "Write how you would use it. A clear title and a couple of lines are worth more than a long text. No links."
+            ]
+          },
+          {
+            "t": "link",
+            "to": "integrations-overview"
+          }
+        ]
+      },
+      {
+        "id": "seguimiento",
+        "title": "Follow your request",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Your request appears in the Requests tab with its status and the number of supporters. If Decatron plans it, does it or declines it, the status changes and a reply may appear in the card."
+          },
+          {
+            "t": "note",
+            "kind": "tip",
+            "title": "More support, more visibility",
+            "x": "The list is sorted by support. Sharing your request's link with your community is the way to move it up."
+          }
+        ]
+      }
+    ]
+  }
+}

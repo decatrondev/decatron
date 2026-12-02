@@ -1,0 +1,461 @@
+{
+ "goals": {
+  "identity": "Cuentas y perfiles",
+  "channel": "Canal",
+  "stream": "Directo y categorías",
+  "chat": "Chat",
+  "moderation": "Moderación",
+  "community": "Comunidad",
+  "monetization": "Suscripciones, bits y anuncios",
+  "points": "Puntos de canal",
+  "clips": "Clips",
+  "engagement": "Participación del público",
+  "infra": "Infraestructura de eventos"
+ },
+ "entries": {
+  "twitch.get-users": {
+   "name": "Obtener usuarios",
+   "desc": "Datos públicos de uno o varios usuarios: id, nombre, avatar y tipo de cuenta. Con el permiso de correo, también el email del usuario autorizado."
+  },
+  "twitch.get-channel-information": {
+   "name": "Obtener información del canal",
+   "desc": "Título, categoría, idioma y etiquetas actuales de un canal."
+  },
+  "twitch.modify-channel-information": {
+   "name": "Modificar información del canal",
+   "desc": "Cambia el título, la categoría, el idioma o las etiquetas del canal."
+  },
+  "twitch.get-channel-followers": {
+   "name": "Obtener seguidores del canal",
+   "desc": "Lista de seguidores de un canal, o comprobar si un usuario concreto lo sigue."
+  },
+  "twitch.get-vips": {
+   "name": "Obtener VIPs",
+   "desc": "Lista de usuarios con el rol VIP en el canal."
+  },
+  "twitch.add-channel-vip": {
+   "name": "Agregar VIP",
+   "desc": "Da el rol VIP a un usuario del canal."
+  },
+  "twitch.remove-channel-vip": {
+   "name": "Quitar VIP",
+   "desc": "Quita el rol VIP a un usuario."
+  },
+  "twitch.search-categories": {
+   "name": "Buscar categorías",
+   "desc": "Busca juegos y categorías por nombre."
+  },
+  "twitch.get-top-games": {
+   "name": "Obtener juegos más vistos",
+   "desc": "Las categorías con más espectadores en este momento."
+  },
+  "twitch.get-streams": {
+   "name": "Obtener directos",
+   "desc": "Directos en vivo, con espectadores, categoría y hora de inicio. Sirve para saber si un canal está en directo."
+  },
+  "twitch.create-stream-marker": {
+   "name": "Crear marcador de directo",
+   "desc": "Deja un marcador en el directo para encontrar el momento luego en el VOD."
+  },
+  "twitch.get-ad-schedule": {
+   "name": "Obtener horario de anuncios",
+   "desc": "Cuándo es el próximo bloque de anuncios del canal y cuándo fue el último."
+  },
+  "twitch.start-commercial": {
+   "name": "Iniciar anuncio",
+   "desc": "Lanza un bloque de anuncios de 30 a 180 segundos en el canal."
+  },
+  "twitch.get-broadcaster-subscriptions": {
+   "name": "Obtener suscriptores del canal",
+   "desc": "Lista de suscriptores del canal con su nivel, o comprobar a un usuario."
+  },
+  "twitch.check-user-subscription": {
+   "name": "Comprobar suscripción de un usuario",
+   "desc": "Indica si un usuario está suscrito a un canal y con qué nivel."
+  },
+  "twitch.get-bits-leaderboard": {
+   "name": "Ranking de bits",
+   "desc": "Los usuarios que más bits han dado al canal en un periodo."
+  },
+  "twitch.get-cheermotes": {
+   "name": "Obtener cheermotes",
+   "desc": "Los cheermotes disponibles en un canal y sus niveles."
+  },
+  "twitch.get-chatters": {
+   "name": "Obtener usuarios en el chat",
+   "desc": "Lista de las personas conectadas al chat del canal."
+  },
+  "twitch.send-chat-message": {
+   "name": "Enviar mensaje al chat",
+   "desc": "Envía un mensaje al chat de un canal, como usuario o como bot."
+  },
+  "twitch.send-chat-announcement": {
+   "name": "Enviar anuncio al chat",
+   "desc": "Publica un anuncio destacado en el chat."
+  },
+  "twitch.send-a-shoutout": {
+   "name": "Enviar shoutout",
+   "desc": "Hace un shoutout nativo a otro canal, con tarjeta en el chat."
+  },
+  "twitch.get-chat-settings": {
+   "name": "Obtener ajustes del chat",
+   "desc": "Modo lento, solo seguidores, solo suscriptores y otros ajustes del chat."
+  },
+  "twitch.update-chat-settings": {
+   "name": "Cambiar ajustes del chat",
+   "desc": "Activa o desactiva modo lento, solo seguidores, solo emotes y otros modos."
+  },
+  "twitch.get-channel-chat-badges": {
+   "name": "Obtener insignias del canal",
+   "desc": "Insignias propias del chat de un canal."
+  },
+  "twitch.get-global-chat-badges": {
+   "name": "Obtener insignias globales",
+   "desc": "Insignias globales de Twitch para el chat."
+  },
+  "twitch.get-channel-emotes": {
+   "name": "Obtener emotes del canal",
+   "desc": "Emotes propios de un canal (suscriptor, bits, seguidor)."
+  },
+  "twitch.get-moderators": {
+   "name": "Obtener moderadores",
+   "desc": "Lista de moderadores del canal, o comprobar si un usuario lo es."
+  },
+  "twitch.ban-user": {
+   "name": "Banear o dar timeout",
+   "desc": "Banea a un usuario o le da un timeout de duración definida."
+  },
+  "twitch.unban-user": {
+   "name": "Quitar ban o timeout",
+   "desc": "Levanta el ban o el timeout de un usuario."
+  },
+  "twitch.delete-chat-messages": {
+   "name": "Borrar mensajes del chat",
+   "desc": "Borra un mensaje concreto o limpia todo el chat."
+  },
+  "twitch.warn-chat-user": {
+   "name": "Advertir a un usuario",
+   "desc": "Envía una advertencia que el usuario debe aceptar antes de poder escribir."
+  },
+  "twitch.get-custom-reward": {
+   "name": "Obtener recompensas personalizadas",
+   "desc": "Las recompensas de puntos de canal creadas por el streamer."
+  },
+  "twitch.create-custom-rewards": {
+   "name": "Crear recompensa personalizada",
+   "desc": "Crea una recompensa de puntos de canal desde la API."
+  },
+  "twitch.update-redemption-status": {
+   "name": "Actualizar estado de un canje",
+   "desc": "Marca un canje como cumplido o lo cancela y devuelve los puntos."
+  },
+  "twitch.create-clip": {
+   "name": "Crear clip",
+   "desc": "Crea un clip de los últimos segundos del directo."
+  },
+  "twitch.get-clips": {
+   "name": "Obtener clips",
+   "desc": "Clips de un canal, un juego o por id, con su fecha, vistas y enlace."
+  },
+  "twitch.create-poll": {
+   "name": "Crear encuesta",
+   "desc": "Abre una encuesta en el canal con opciones y duración."
+  },
+  "twitch.create-prediction": {
+   "name": "Crear predicción",
+   "desc": "Abre una predicción con puntos de canal y sus resultados posibles."
+  },
+  "twitch.start-a-raid": {
+   "name": "Iniciar raid",
+   "desc": "Manda a la audiencia del directo hacia otro canal."
+  },
+  "twitch.create-eventsub-subscription": {
+   "name": "Crear suscripción de EventSub",
+   "desc": "Se suscribe a un evento en tiempo real (webhook, WebSocket o conduit)."
+  },
+  "twitch.get-eventsub-subscriptions": {
+   "name": "Obtener suscripciones de EventSub",
+   "desc": "Lista de suscripciones de EventSub activas y su estado."
+  },
+  "twitch.delete-eventsub-subscription": {
+   "name": "Borrar suscripción de EventSub",
+   "desc": "Elimina una suscripción de EventSub."
+  },
+  "twitch.create-conduits": {
+   "name": "Crear conduit",
+   "desc": "Crea un conduit: un canal de entrega de eventos repartido en shards."
+  },
+  "twitch.get-conduits": {
+   "name": "Obtener conduits",
+   "desc": "Lista de los conduits de la aplicación."
+  },
+  "twitch.update-conduits": {
+   "name": "Actualizar conduit",
+   "desc": "Cambia la cantidad de shards de un conduit."
+  },
+  "twitch.get-conduit-shards": {
+   "name": "Obtener shards de un conduit",
+   "desc": "Estado de cada shard de un conduit."
+  },
+  "twitch.update-conduit-shards": {
+   "name": "Actualizar shards de un conduit",
+   "desc": "Asigna el transporte (WebSocket o webhook) de cada shard."
+  },
+  "twitch.event.channel.chat.message": {
+   "name": "Mensaje en el chat",
+   "desc": "Se dispara con cada mensaje escrito en el chat del canal."
+  },
+  "twitch.event.channel.chat.notification": {
+   "name": "Aviso del chat",
+   "desc": "Suscripciones, regalos, raids, anuncios y otros avisos que aparecen en el chat."
+  },
+  "twitch.event.channel.follow": {
+   "name": "Nuevo seguidor",
+   "desc": "Alguien empieza a seguir el canal."
+  },
+  "twitch.event.channel.raid": {
+   "name": "Raid",
+   "desc": "Un canal entra en raid a otro o lo recibe."
+  },
+  "twitch.event.channel.shoutout.receive": {
+   "name": "Shoutout recibido",
+   "desc": "El canal recibe un shoutout de otro."
+  },
+  "twitch.event.channel.subscribe": {
+   "name": "Nueva suscripción",
+   "desc": "Alguien se suscribe al canal por primera vez."
+  },
+  "twitch.event.channel.subscription.message": {
+   "name": "Resuscripción con mensaje",
+   "desc": "Una persona renueva su suscripción y comparte un mensaje."
+  },
+  "twitch.event.channel.subscription.gift": {
+   "name": "Suscripciones regaladas",
+   "desc": "Alguien regala una o varias suscripciones."
+  },
+  "twitch.event.channel.cheer": {
+   "name": "Bits",
+   "desc": "Alguien envía bits al canal."
+  },
+  "twitch.event.channel.ad_break.begin": {
+   "name": "Inicio de anuncios",
+   "desc": "Empieza un bloque de anuncios en el canal."
+  },
+  "twitch.event.channel.hype_train.begin": {
+   "name": "Inicio del hype train",
+   "desc": "Empieza un hype train."
+  },
+  "twitch.event.channel.hype_train.progress": {
+   "name": "Progreso del hype train",
+   "desc": "El hype train avanza de nivel o suma puntos."
+  },
+  "twitch.event.channel.hype_train.end": {
+   "name": "Fin del hype train",
+   "desc": "El hype train termina."
+  },
+  "twitch.event.channel.poll.begin": {
+   "name": "Inicio de encuesta",
+   "desc": "Se abre una encuesta."
+  },
+  "twitch.event.channel.poll.end": {
+   "name": "Fin de encuesta",
+   "desc": "Una encuesta termina con sus resultados."
+  },
+  "twitch.event.channel.prediction.begin": {
+   "name": "Inicio de predicción",
+   "desc": "Se abre una predicción."
+  },
+  "twitch.event.channel.prediction.end": {
+   "name": "Fin de predicción",
+   "desc": "Una predicción se resuelve."
+  },
+  "twitch.event.channel.channel_points_custom_reward_redemption.add": {
+   "name": "Canje de puntos",
+   "desc": "Un espectador canjea una recompensa de puntos de canal."
+  },
+  "twitch.event.stream.online": {
+   "name": "Directo iniciado",
+   "desc": "El canal empieza el directo."
+  },
+  "twitch.event.stream.offline": {
+   "name": "Directo terminado",
+   "desc": "El canal termina el directo."
+  },
+  "twitch.event.channel.update": {
+   "name": "Cambio de título o categoría",
+   "desc": "El canal cambia de título, categoría, idioma o etiquetas."
+  },
+  "twitch.event.channel.ban": {
+   "name": "Ban en el canal",
+   "desc": "Alguien es baneado o recibe un timeout."
+  },
+  "twitch.event.channel.moderate": {
+   "name": "Acción de moderación",
+   "desc": "Cualquier acción de moderación hecha en el canal (el permiso depende de la acción)."
+  },
+  "kick.endpoint.kick-users": {
+   "name": "Usuarios",
+   "desc": "Datos del usuario autorizado y de otros usuarios por id."
+  },
+  "kick.endpoint.kick-livestreams": {
+   "name": "Directos",
+   "desc": "Directos en vivo y su estado."
+  },
+  "kick.endpoint.kick-categories": {
+   "name": "Categorías",
+   "desc": "Búsqueda de categorías y juegos."
+  },
+  "kick.endpoint.kick-chat": {
+   "name": "Enviar mensaje al chat",
+   "desc": "Envía un mensaje al chat de un canal."
+  },
+  "kick.endpoint.kick-rewards": {
+   "name": "Recompensas del canal",
+   "desc": "Recompensas de puntos del canal."
+  },
+  "kick.endpoint.kick-public-key": {
+   "name": "Clave pública",
+   "desc": "Clave para verificar la firma de los webhooks de Kick."
+  },
+  "kick.endpoint.kick-events-subscriptions": {
+   "name": "Suscripciones a eventos",
+   "desc": "Crea, lista y borra las suscripciones a eventos por webhook."
+  },
+  "kick.event.chat.message.sent": {
+   "name": "Mensaje en el chat",
+   "desc": "Se dispara con cada mensaje del chat."
+  },
+  "kick.event.channel.followed": {
+   "name": "Nuevo seguidor",
+   "desc": "Alguien empieza a seguir el canal."
+  },
+  "kick.event.channel.subscription.new": {
+   "name": "Nueva suscripción",
+   "desc": "Alguien se suscribe al canal."
+  },
+  "kick.event.channel.subscription.renewal": {
+   "name": "Renovación de suscripción",
+   "desc": "Un suscriptor renueva."
+  },
+  "kick.event.channel.subscription.gifts": {
+   "name": "Suscripciones regaladas",
+   "desc": "Alguien regala suscripciones."
+  },
+  "kick.event.kicks.gifted": {
+   "name": "Kicks regalados",
+   "desc": "Un espectador envía Kicks al canal."
+  },
+  "kick.event.livestream.status.updated": {
+   "name": "Estado del directo",
+   "desc": "El directo empieza o termina."
+  },
+  "kick.event.moderation.banned": {
+   "name": "Ban en el canal",
+   "desc": "Alguien es baneado o recibe un timeout."
+  },
+  "kick.event.channel.reward.redemption.updated": {
+   "name": "Canje de recompensa",
+   "desc": "Cambia el estado de un canje de recompensa."
+  }
+ },
+ "ui": {
+  "nav": "Integraciones",
+  "title": "Lo que Twitch y Kick permiten hacer, y qué usa ya Decatron",
+  "subtitle": "Un catálogo en español de las APIs y eventos de las plataformas, con el estado de cada uno en el bot. Los textos son un resumen propio y cada entrada enlaza a la documentación oficial.",
+  "stat": {
+   "total": "entradas",
+   "used": "integradas",
+   "unused": "sin integrar"
+  },
+  "search": "Buscar por nombre, ruta o permiso",
+  "platform": {
+   "all": "Todas",
+   "twitch": "Twitch",
+   "kick": "Kick"
+  },
+  "kind": {
+   "all": "Todo",
+   "endpoint": "Endpoints",
+   "event": "Eventos"
+  },
+  "status": {
+   "all": "Todos",
+   "used": "Integrado",
+   "unused": "Sin integrar"
+  },
+  "goal": "Tema",
+  "goalAll": "Todos los temas",
+  "scopes": "Permisos",
+  "noScopes": "Sin permisos especiales",
+  "official": "Documentación oficial",
+  "empty": "Nada coincide con esos filtros.",
+  "clear": "Limpiar filtros",
+  "note": "El estado «Integrado» sale de leer el código del bot, no de una lista a mano.",
+  "back": "Volver a Decatron",
+  "tabs": {
+   "catalog": "Catálogo",
+   "requests": "Pedidos"
+  },
+  "requestThis": "Pedir integración"
+ },
+ "req": {
+  "title": "Pedidos de integración",
+  "intro": "Propón algo que el bot podría hacer con las APIs de Twitch o Kick y apoya lo que otros ya pidieron. Se ordena por apoyo y cada pedido tiene un estado.",
+  "new": "Nuevo pedido",
+  "cancel": "Cancelar",
+  "send": "Enviar pedido",
+  "sending": "Enviando…",
+  "loginToAct": "Inicia sesión para pedir o apoyar",
+  "login": "Iniciar sesión",
+  "form": {
+   "platform": "Plataforma",
+   "platformOther": "Otra / general",
+   "about": "Sobre qué entrada del catálogo (opcional)",
+   "aboutNone": "Ninguna en concreto",
+   "title": "Qué quieres que haga el bot",
+   "titleHint": "Entre 8 y 120 caracteres",
+   "body": "Detalles (opcional)",
+   "bodyHint": "Cómo lo usarías. Sin enlaces.",
+   "limit": "Máximo {{n}} pedidos por día por cuenta."
+  },
+  "sort": {
+   "votes": "Más apoyados",
+   "new": "Más recientes"
+  },
+  "status": {
+   "all": "Todos",
+   "received": "Recibido",
+   "planned": "Planificado",
+   "done": "Hecho",
+   "declined": "Descartado"
+  },
+  "vote": "Apoyar",
+  "voted": "Apoyado",
+  "unvote": "Quitar apoyo",
+  "votes_one": "{{count}} apoyo",
+  "votes_other": "{{count}} apoyos",
+  "by": "Pedido por {{name}}",
+  "reply": "Respuesta de Decatron",
+  "aboutEntry": "Sobre",
+  "delete": "Borrar mi pedido",
+  "empty": "Todavía no hay pedidos con esos filtros. Sé la primera persona en proponer algo.",
+  "loading": "Cargando pedidos…",
+  "loadError": "No se pudieron cargar los pedidos.",
+  "more": "Ver más",
+  "thanks": "Pedido enviado. Ya aparece en la lista.",
+  "errors": {
+   "title_short": "El título necesita al menos 8 caracteres.",
+   "title_long": "El título es demasiado largo.",
+   "body_long": "Los detalles son demasiado largos.",
+   "platform_invalid": "Elige una plataforma.",
+   "catalog_invalid": "La entrada del catálogo no es válida.",
+   "links_not_allowed": "No se permiten enlaces en los pedidos.",
+   "daily_limit": "Llegaste al límite diario. Inténtalo mañana.",
+   "duplicate_title": "Ya hiciste un pedido con ese título.",
+   "closed": "Este pedido ya está cerrado.",
+   "has_support": "No se puede borrar: ya tiene apoyo o cambió de estado.",
+   "author_vote": "Tu apoyo como autor no se retira; puedes borrar el pedido.",
+   "generic": "No se pudo completar la acción. Inténtalo de nuevo."
+  }
+ }
+}

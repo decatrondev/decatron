@@ -748,6 +748,16 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `POST` | `/api/global-emotes/request` | JWT |
 | `GET` | `/api/public/global-emotes` | Público |
 
+### Integration Requests
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/integrations/requests` | Público |
+| `POST` | `/api/integrations/requests` | JWT |
+| `DELETE` | `/api/integrations/requests/{id}` | JWT |
+| `DELETE` | `/api/integrations/requests/{id}/vote` | JWT |
+| `POST` | `/api/integrations/requests/{id}/vote` | JWT |
+
 ### Kick Auth
 
 | Método | Ruta | Acceso |

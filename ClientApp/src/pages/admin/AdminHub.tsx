@@ -76,6 +76,7 @@ const GROUPS: AdminGroup[] = [
     },
     {
         id: 'internal', title: 'Interno', items: [
+            { id: 'integraciones', name: 'Integraciones', description: 'Pedidos de integración de los streamers y vigía semanal de las APIs de Twitch', icon: <FileText className={ic} />, route: '/admin/integraciones', ready: true },
             { id: 'dev-docs', name: 'Dev Docs', description: 'Documentación interna del proyecto, auditorías y planes', icon: <FileText className={ic} />, route: '/admin/dev-docs', ready: true },
             { id: 'project-analysis', name: 'Radiografía del proyecto', description: 'Tamaño, composición, crecimiento y dónde se concentra el riesgo', icon: <Activity className={ic} />, route: '/admin/project-analysis', ready: true },
         ],

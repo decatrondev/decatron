@@ -57,6 +57,7 @@ import AdminDonations from './pages/admin/Donations/index';
 import Finance from './pages/admin/Finance';
 import EmailManagement from './pages/admin/EmailManagement/index';
 import DevDocs from './pages/admin/DevDocs';
+import IntegrationsWatch from './pages/admin/IntegrationsWatch';
 import TtsLab from './pages/admin/TtsLab';
 import DesignGuide from './pages/admin/DesignGuide';
 import TtsCreditsAdmin from './pages/admin/TtsCreditsAdmin';
@@ -81,6 +82,7 @@ import SongRequestPlaylistPage from './pages/SongRequestPlaylistPage';
 import SongRequestOverlay from './pages/SongRequestOverlay';
 import SongRequestConfig from './pages/features/SongRequestConfig';
 import TranslatePublic from './pages/TranslatePublic';
+import IntegrationsPage from './pages/integrations/IntegrationsPage';
 import TournamentPublicPage from './pages/TournamentPublicPage';
 import TournamentCallPage from './pages/tournament-call/TournamentCallPage';
 import TournamentCallGuide from './pages/tournament-call/TournamentCallGuide';
@@ -219,6 +221,7 @@ import Multiview from './pages/Multiview';
 import ExtensionLogin from './pages/ExtensionLogin';
 import { MultiviewDoc } from './pages/docs/MultiviewDoc';
 import { PersonalPageDoc } from './pages/docs/PersonalPageDoc';
+import { IntegrationsDoc } from './pages/docs/IntegrationsDoc';
 import SpiritCollection from './pages/SpiritCollection';
 import MySpiritCollection from './pages/me/MySpiritCollection';
 import { PermissionsProvider } from './contexts/PermissionsContext';
@@ -252,6 +255,7 @@ function App() {
                 <Route path="/" element={isTenantHost() ? <Navigate to={localStorage.getItem('token') ? '/dashboard' : '/login'} replace /> : <Index />} />
                 <Route path="/login" element={isTenantHost() ? <Suspense fallback={null}><TenantLogin /></Suspense> : <Login />} />
                 <Route path="/panel/*" element={<Suspense fallback={null}><BuyerPanel /></Suspense>} />
+                <Route path="/integraciones" element={<SafeRoute name="Integraciones"><IntegrationsPage /></SafeRoute>} />
                 <Route path="/translate" element={<><PublicNav /><TranslatePublic /></>} />
 
                 {/* Overlay Routes - No layout for OBS */}
@@ -346,6 +350,7 @@ function App() {
                     <Route path="wheel" element={<WheelDoc page="overview" scope="public" />} />
                     <Route path="multiview" element={<MultiviewDoc scope="public" />} />
                     <Route path="personal-page" element={<PersonalPageDoc scope="public" />} />
+                    <Route path="integrations" element={<IntegrationsDoc scope="public" />} />
                     <Route path="tournaments" element={<TournamentDoc page="overview" scope="public" />} />
                     <Route path="moderation" element={<ModerationDoc page="overview" scope="public" />} />
                     <Route path="translation" element={<TranslationDoc page="overview" scope="public" />} />
@@ -411,6 +416,7 @@ function App() {
                     <Route path="admin/tcg" element={<SafeRoute name="TCG Admin"><AdminTcg /></SafeRoute>} />
                     <Route path="admin/tcg-art-queue" element={<SafeRoute name="TCG Art Queue"><AdminTcgArtQueue /></SafeRoute>} />
                     <Route path="admin/email" element={<SafeRoute name="Email"><EmailManagement /></SafeRoute>} />
+                    <Route path="admin/integraciones" element={<SafeRoute name="Integraciones"><IntegrationsWatch /></SafeRoute>} />
                     <Route path="admin/dev-docs" element={<SafeRoute name="Dev Docs"><DevDocs /></SafeRoute>} />
                     <Route path="admin/tts-lab" element={<SafeRoute name="TTS Lab"><TtsLab /></SafeRoute>} />
                     <Route path="admin/convocatorias" element={<SafeRoute name="Tournament Call Admin"><TournamentCallAdmin /></SafeRoute>} />
@@ -529,6 +535,7 @@ function App() {
                         <Route path="song-request/library" element={<SongRequestDoc page="library" scope="private" />} />
                         <Route path="multiview" element={<MultiviewDoc scope="private" />} />
                         <Route path="personal-page" element={<PersonalPageDoc scope="private" />} />
+                        <Route path="integrations" element={<IntegrationsDoc scope="private" />} />
                         <Route path="wheel/setup" element={<WheelDoc page="setup" scope="private" />} />
                         <Route path="wheel/prizes" element={<WheelDoc page="prizes" scope="private" />} />
                         <Route path="wheel/credits" element={<WheelDoc page="credits" scope="private" />} />
