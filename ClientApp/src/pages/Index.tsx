@@ -7,6 +7,7 @@ import decatronMascot from '../assets/decatron-mascot.png';
 import { BrandMark } from '../brand/BrandMark';
 import ChannelsCarousel from '../components/landing/ChannelsCarousel';
 import api from '../services/api';
+import { useLanguage } from '../contexts/LanguageContext';
 
 // Portada: siempre oscura, sobre la base común de las vistas públicas (tokens pub-* de tailwind.config).
 // El contenedor lleva "dark" para que los componentes con variantes dark: (carrusel de canales) también
@@ -124,7 +125,9 @@ function PlatformTerminal() {
 }
 
 export default function Index() {
-    const { t } = useTranslation('landing');
+    const { t, i18n } = useTranslation('landing');
+    const { changeLanguage } = useLanguage();
+    const lng = i18n.language?.startsWith('en') ? 'en' : 'es';
     // Cantidad real de spirits lanzados (el catálogo crece cada temporada); sin dato, texto sin número
     const [spiritCount, setSpiritCount] = useState<number | null>(null);
     useEffect(() => {
@@ -367,6 +370,11 @@ export default function Index() {
                         <Link to="/privacidad" className="hover:text-white transition-colors">{t('footerPrivacy')}</Link>
                         <Link to="/devoluciones" className="hover:text-white transition-colors">{t('footerRefunds')}</Link>
                         <Link to="/libro-reclamaciones" className="hover:text-white transition-colors">{t('footerClaims')}</Link>
+                        <span className="flex items-center gap-2" aria-label="Language">
+                            <a href="/" lang="es" hrefLang="es" onClick={e => { e.preventDefault(); void changeLanguage('es').catch(() => {}); }} className={`transition-colors ${lng === 'es' ? 'text-white' : 'hover:text-white'}`}>Español</a>
+                            <span aria-hidden="true">·</span>
+                            <a href="/en/" lang="en" hrefLang="en" onClick={e => { e.preventDefault(); void changeLanguage('en').catch(() => {}); }} className={`transition-colors ${lng === 'en' ? 'text-white' : 'hover:text-white'}`}>English</a>
+                        </span>
                     </div>
                 </div>
             </footer>

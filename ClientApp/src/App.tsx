@@ -101,6 +101,8 @@ import GameOverlayDemo from './pages/GameOverlayDemo';
 // three.js solo se carga en las rutas de mascotas
 import { isPlatformHost } from './platform/host';
 import { isTenantHost } from './platform/tenantHost';
+import { URL_BASE } from './seo/site';
+import RouteSeo from './seo/RouteSeo';
 const PlatformApp = lazy(() => import('./platform/PlatformApp'));
 const TenantLogin = lazy(() => import('./pages/platform/TenantLogin'));
 const BuyerPanel = lazy(() => import('./pages/platform/buyer/BuyerPanel'));
@@ -243,13 +245,14 @@ function App() {
     // decatron.top (plataforma) usa su propio árbol de rutas; decatron.net sigue exactamente igual.
     if (isPlatformHost()) return <Suspense fallback={null}><PlatformApp /></Suspense>;
     return (
-        <BrowserRouter>
+        <BrowserRouter basename={URL_BASE || undefined}>
             <BrandProvider>
             <ToastProvider>
                 <PermissionsProvider>
                 <PlanModulesProvider>
                     <LanguageProvider>
                         <PreviewBanner />
+                        <RouteSeo />
                         <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={isTenantHost() ? <Navigate to={localStorage.getItem('token') ? '/dashboard' : '/login'} replace /> : <Index />} />

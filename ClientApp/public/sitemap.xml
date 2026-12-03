@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://decatron.net/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/supporters</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/supporters"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/supporters"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/supporters"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/supporters</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/supporters"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/supporters"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/supporters"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/integraciones</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/integraciones"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/integraciones"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/integraciones"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/integraciones</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/integraciones"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/integraciones"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/integraciones"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/about</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/about"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/about</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/about"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/getting-started</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/getting-started"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/getting-started"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/getting-started"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/getting-started</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/getting-started"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/getting-started"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/getting-started"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/features</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/features"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/features"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/features</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/features"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/features"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/faq</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/faq"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/faq</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/faq"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/commands/default</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/default"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/default"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/default"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/commands/default</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/default"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/default"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/default"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/commands/custom</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/custom"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/custom"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/custom"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/commands/custom</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/custom"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/custom"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/custom"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/commands/microcommands</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/microcommands"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/microcommands"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/microcommands"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/commands/microcommands</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/microcommands"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/microcommands"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/microcommands"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/commands/scripting</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/scripting"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/scripting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/scripting"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/commands/scripting</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/scripting"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/scripting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/scripting"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/commands/clip</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/clip"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/clip"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/clip"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/commands/clip</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/commands/clip"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/commands/clip"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/commands/clip"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/variables</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/variables"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/variables"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/variables"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/variables</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/variables"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/variables"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/variables"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/overlays/shoutout</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/overlays/shoutout"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/overlays/shoutout"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/overlays/shoutout"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/overlays/shoutout</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/overlays/shoutout"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/overlays/shoutout"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/overlays/shoutout"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/overlays/gacha</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/overlays/gacha"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/overlays/gacha"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/overlays/gacha"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/overlays/gacha</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/overlays/gacha"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/overlays/gacha"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/overlays/gacha"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/api</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/api"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/api"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/api"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/api</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/api"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/api"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/api"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/song-request</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/song-request"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/song-request"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/song-request"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/song-request</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/song-request"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/song-request"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/song-request"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/wheel</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/wheel"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/wheel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/wheel"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/wheel</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/wheel"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/wheel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/wheel"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/multiview</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/multiview"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/multiview"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/multiview"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/multiview</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/multiview"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/multiview"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/multiview"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/personal-page</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/personal-page"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/personal-page"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/personal-page"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/personal-page</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/personal-page"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/personal-page"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/personal-page"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/integrations</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/integrations"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/integrations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/integrations"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/integrations</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/integrations"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/integrations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/integrations"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/tournaments</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/tournaments"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/tournaments</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/tournaments"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/moderation</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/moderation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/moderation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/moderation"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/moderation</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/moderation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/moderation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/moderation"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/translation</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/translation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/translation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/translation"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/translation</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/translation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/translation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/translation"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/discord</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/discord"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/discord"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/discord"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/discord</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/discord"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/discord"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/discord"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/spirits</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/spirits"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/spirits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/spirits"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/spirits</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/spirits"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/spirits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/spirits"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/chat</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/chat"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/chat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/chat"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/chat</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/chat"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/chat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/chat"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/speak-chat</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/speak-chat"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/speak-chat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/speak-chat"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/speak-chat</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/speak-chat"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/speak-chat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/speak-chat"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/credits</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/credits"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/credits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/credits"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/credits</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/credits"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/credits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/credits"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/plans</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/plans"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/plans"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/plans"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/plans</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/plans"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/plans"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/plans"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/kick</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/kick"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/kick"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/kick"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/kick</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/kick"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/kick"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/kick"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/game-accounts</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/game-accounts"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/game-accounts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/game-accounts"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/game-accounts</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/game-accounts"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/game-accounts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/game-accounts"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/lol-coach</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/lol-coach"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/lol-coach"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/lol-coach"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/lol-coach</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/lol-coach"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/lol-coach"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/lol-coach"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/account</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/account"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/account"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/account"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/account</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/account"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/account"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/account"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/docs/coins</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/coins"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/coins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/coins"/>
+  </url>
+  <url>
+    <loc>https://decatron.net/en/docs/coins</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decatron.net/docs/coins"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decatron.net/en/docs/coins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://decatron.net/docs/coins"/>
+  </url>
+  <url><loc>https://decatron.net/translate</loc></url>
+  <url><loc>https://decatron.net/sprites</loc></url>
+  <url><loc>https://decatron.net/emotes/global</loc></url>
+  <url><loc>https://decatron.net/convocatorias/fortnite-streamers</loc></url>
+  <url><loc>https://decatron.net/docs/convocatorias</loc></url>
+  <url><loc>https://decatron.net/terminos</loc></url>
+  <url><loc>https://decatron.net/privacidad</loc></url>
+  <url><loc>https://decatron.net/devoluciones</loc></url>
+  <url><loc>https://decatron.net/libro-reclamaciones</loc></url>
+</urlset>

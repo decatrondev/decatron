@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Language, LanguageContextType } from '../types/language';
 import { getUserLanguage, updateUserLanguage } from '../services/languageService';
 import { SUPPORTED_LANGUAGE_CODES, DEFAULT_LANGUAGE } from '../i18n/languages';
+import { URL_LANG, URL_BASE, isSeoPath, stripLang, withLang } from '../seo/site';
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
@@ -15,6 +16,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
 
   // Inicializar con idioma de localStorage inmediatamente (sin esperar API)
   const getInitialLanguage = (): Language => {
+    if (URL_LANG) return URL_LANG as Language;
     const lastLanguage = localStorage.getItem('lastLanguage') as Language | null;
     if (lastLanguage && SUPPORTED_LANGUAGE_CODES.includes(lastLanguage)) return lastLanguage;
     const browserLang = navigator.language.split('-')[0];
@@ -29,6 +31,12 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
    * Fetch user's preferred language from the backend
    */
   const refreshLanguage = useCallback(async () => {
+    // En /en/... el idioma lo manda la URL: ni la preferencia guardada ni la de la cuenta lo pisan.
+    if (URL_LANG) {
+      setCurrentLanguage(URL_LANG as Language);
+      if (i18n.language !== URL_LANG) await i18n.changeLanguage(URL_LANG);
+      return;
+    }
     try {
       const token = localStorage.getItem('token');
       if (!token) {
@@ -86,6 +94,12 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
 
       // Update local state
       setCurrentLanguage(newLanguage);
+
+      // Páginas públicas con una URL por idioma (/x ↔ /en/x): recargar hacia la URL del otro idioma
+      const here = window.location.pathname;
+      if (URL_BASE ? newLanguage !== 'en' : isSeoPath(here) && newLanguage === 'en') {
+        window.location.assign(withLang(stripLang(here), newLanguage) + window.location.search + window.location.hash);
+      }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);

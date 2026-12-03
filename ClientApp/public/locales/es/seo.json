@@ -1,0 +1,19 @@
+{
+  "home": {
+    "title": "Decatron — Bot para Twitch, Kick y YouTube",
+    "description": "Comandos, moderación, overlays y economía de chat en tiempo real. Un bot, todas tus plataformas: Twitch, Kick y próximamente YouTube. Gratis para siempre."
+  },
+  "supporters": {
+    "title": "Apoya a Decatron — Bot gratuito para Twitch y Kick",
+    "description": "Decatron es gratuito para todos. Apoya el desarrollo y los costos del servidor desde aquí y recibe beneficios exclusivos en el bot."
+  },
+  "integrations": {
+    "title": "Integraciones de Twitch y Kick que usa el bot Decatron",
+    "description": "Catálogo en español de las APIs y eventos de Twitch y Kick, con el estado de cada uno en Decatron. Cada entrada enlaza a la documentación oficial de la plataforma."
+  },
+  "docs": {
+    "homeTitle": "Documentación de Decatron — Bot para Twitch y Kick",
+    "titleTemplate": "{{name}} — Documentación de Decatron",
+    "descriptionSuffix": "Documentación oficial de Decatron, el bot para Twitch y Kick."
+  }
+}

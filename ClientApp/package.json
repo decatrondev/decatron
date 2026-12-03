@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node tools/prerender.mjs",
     "build:typecheck": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

@@ -467,6 +467,16 @@ ASPNETCORE_ENVIRONMENT=Production dotnet run --urls "http://localhost:7264"
 
 Aplica los scripts SQL **antes** de reiniciar el backend, para que el código nuevo nunca corra contra un esquema viejo. El frontend no necesita reinicio: nginx sirve el nuevo `dist` en cuanto termina la compilación.
 
+### SEO: páginas públicas prerenderizadas
+
+`npm run build` en `ClientApp` ejecuta `vite build` y después `tools/prerender.mjs`. El script abre en Chromium headless cada ruta de `ClientApp/src/seo/paths.json` (portada, `/supporters`, `/integraciones` y las páginas públicas de `/docs/*`), una vez en español y otra en inglés, y guarda el HTML ya dibujado en `dist/_seo/`. También escribe `sitemap.xml` con los pares `hreflang`. El script nunca rompe el build: si falta Chromium o una página falla, esa ruta se sirve con el `index.html` normal.
+
+- **URLs por idioma:** el español es `/x` y el inglés `/en/x`. `/en` es el `basename` del router (`src/seo/site.ts`), fijado al cargar la página. Cambiar de idioma en una de estas páginas recarga hacia la URL del otro idioma (`LanguageContext`).
+- **Etiquetas del head** (título, descripción, canonical, `hreflang`, Open Graph, JSON-LD en la portada) salen de `src/seo/RouteSeo.tsx`; el texto vive en `seo.json` y en `docs.json` → `pages.<id>`.
+- **nginx (solo decatron.net):** `location = /`, `= /en/` y `location /` usan `try_files $uri /_seo$uri/index.html /index.html`; `/_seo/` es `internal`. decatron.top comparte `dist` pero nunca debe recibir este HTML.
+- **Agregar una página pública al SEO:** sumar su ruta a `paths.json`, darle título y descripción (`seo.json` o una entrada del registro de docs) y recompilar. Revisar `[prerender] N/N` al final del build.
+- **Requiere** `playwright-core` y un Chromium headless (los de `.dev/tools/public_shots.mjs`). `PRERENDER_SKIP=1` lo omite; `PRERENDER_ONLY=/docs/faq` renderiza una sola ruta.
+
 ### Script de despliegue rápido
 
 Puedes crear un script como `/var/www/html/decatron/deploy.sh`:

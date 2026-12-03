@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import HttpBackend from 'i18next-http-backend';
 import { SUPPORTED_LANGUAGE_CODES, DEFAULT_LANGUAGE } from './languages';
+import { URL_LANG } from '../seo/site';
 
 // Lo inyecta vite.config.ts en cada build.
 declare const __BUILD_ID__: string;
@@ -12,6 +13,8 @@ export type SupportedLanguage = string;
 
 // Detectar idioma inicial de localStorage o navegador
 const getInitialLng = (): string => {
+  // /en/... fija el inglés; el resto sigue la preferencia del usuario (ver seo/site.ts)
+  if (URL_LANG) return URL_LANG;
   const last = localStorage.getItem('lastLanguage');
   if (last && SUPPORTED_LANGUAGE_CODES.includes(last)) return last;
   const browser = navigator.language.split('-')[0];
@@ -30,7 +33,7 @@ i18n
     lng: getInitialLng(),
 
     // Namespaces (translation files)
-    ns: ['common', 'settings', 'layout', 'dashboard', 'overlays', 'commands', 'analytics', 'login', 'landing', 'supporters', 'tips', 'features', 'spirits', 'games', 'emotes', 'docs', 'moderation', 'multiview', 'platform'],
+    ns: ['common', 'settings', 'layout', 'dashboard', 'overlays', 'commands', 'analytics', 'login', 'landing', 'supporters', 'tips', 'features', 'spirits', 'games', 'emotes', 'docs', 'moderation', 'multiview', 'platform', 'seo'],
     defaultNS: 'common',
 
     // Backend options for loading translations
@@ -53,5 +56,10 @@ i18n
     // Debug mode
     debug: false,
   });
+
+// <html lang> siempre igual al idioma de la interfaz (lectores de pantalla, traductor del navegador, buscadores)
+const syncHtmlLang = (lng: string) => { document.documentElement.lang = lng?.split('-')[0] || DEFAULT_LANGUAGE; };
+i18n.on('languageChanged', syncHtmlLang);
+syncHtmlLang(getInitialLng());
 
 export default i18n;
