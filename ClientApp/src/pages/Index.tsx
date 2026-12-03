@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Zap, Settings, Users, BarChart, Sparkles, MonitorPlay, Globe, Heart, Wrench, Gift, Trophy, Check, Clock3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import decatronHero from '../assets/decatron-hero.png';
-import decatronMascot from '../assets/decatron-mascot.png';
+import decatronHero from '../assets/decatron-hero.webp';
+import decatronMascot from '../assets/decatron-mascot.webp';
 import { BrandMark } from '../brand/BrandMark';
 import ChannelsCarousel from '../components/landing/ChannelsCarousel';
 import api from '../services/api';
@@ -222,8 +222,9 @@ export default function Index() {
                     />
                     <BrandMark
                         slot="landing-hero"
+                        priority
                         className="relative w-full max-w-[640px] 3xl:max-w-[760px] mx-auto select-none"
-                        fallback={<img src={decatronHero} alt="" className="relative w-full max-w-[640px] 3xl:max-w-[760px] mx-auto select-none" />}
+                        fallback={<img src={decatronHero} alt="" width={1337} height={1036} fetchPriority="high" decoding="async" className="relative w-full max-w-[640px] 3xl:max-w-[760px] mx-auto select-none" />}
                     />
                     <div className="relative mt-4 lg:mt-0 lg:absolute lg:-bottom-6 lg:-left-10 lg:w-[380px] 3xl:w-[440px]">
                         <PlatformTerminal />

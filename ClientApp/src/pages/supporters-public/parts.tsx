@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ExternalLink, Check, Heart, Server, Sparkles, Gift } from 'lucide-react';
 import api from '../../services/api';
-import decatronMascot from '../../assets/decatron-mascot.png';
+import decatronMascot from '../../assets/decatron-mascot.webp';
 
 // Piezas de /supporters (presentación). El cobro vive en SupportersPublic.tsx (TierCards y FreeDonation)
 // y no se toca desde aquí. Base común de las vistas públicas: tokens pub-* de tailwind.config.

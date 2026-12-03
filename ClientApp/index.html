@@ -3,8 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="google-adsense-account" content="ca-pub-4812745472014584" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4812745472014584"
-     crossorigin="anonymous"></script>
+    <script>
+      /* AdSense (anuncios automaticos) despues de la carga y con el navegador libre: no compite con el primer pintado. La meta google-adsense-account de arriba sigue verificando el sitio. */
+      (function(){function go(){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4812745472014584';document.head.appendChild(s)}
+      addEventListener('load',function(){setTimeout(function(){'requestIdleCallback' in window?requestIdleCallback(go,{timeout:4000}):go()},1500)})})();
+    </script>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -23,7 +26,9 @@
     <meta name="twitter:description" content="Comandos, moderación, overlays y economía de chat en tiempo real. Un bot, todas tus plataformas." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700;800&family=JetBrains+Mono:wght@500;700&family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600;700&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Fuentes sin bloquear el pintado (display=swap): primero se ve el texto con la fuente del sistema -->
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700;800&family=JetBrains+Mono:wght@500;700&family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600;700&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700;800&family=JetBrains+Mono:wght@500;700&family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600;700&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
     <script>
       (function(){var t=localStorage.getItem('decatron-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark')})();
     </script>

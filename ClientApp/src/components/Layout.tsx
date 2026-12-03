@@ -1,5 +1,5 @@
 import { Home, Zap, Target, Settings, LogOut, Menu, Clock, Book, Shield, Cpu, BarChart3, MessageSquare, User, Coins, Tv2, AtSign } from 'lucide-react';
-import decatronLockup from '../assets/decatron-lockup.png';
+import decatronLockup from '../assets/decatron-lockup.webp';
 import { BrandMark } from '../brand/BrandMark';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useMemo } from 'react';

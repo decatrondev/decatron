@@ -23,9 +23,11 @@ interface LayoutViewProps {
     alt?: string;
     className?: string;
     style?: CSSProperties;
+    /** Imagen principal de la página (LCP): el navegador la pide antes que lo demás. */
+    priority?: boolean;
 }
 
-function ElementView({ el, z, resolve, theme, alt }: { el: BrandElement; z: number; resolve: LayoutViewProps['resolve']; theme?: BrandTheme; alt: string }) {
+function ElementView({ el, z, resolve, theme, alt, priority }: { el: BrandElement; z: number; resolve: LayoutViewProps['resolve']; theme?: BrandTheme; alt: string; priority?: boolean }) {
     const box: CSSProperties = { position: 'absolute', left: el.x, top: el.y, width: el.w, height: el.h, zIndex: z, pointerEvents: 'none' };
 
     if (el.type === 'image') {
@@ -33,10 +35,10 @@ function ElementView({ el, z, resolve, theme, alt }: { el: BrandElement; z: numb
         if (!light) return null;
         const dark = el.refDark ? resolve(el.refDark) : null;
         const style: CSSProperties = { ...box, objectFit: el.keepAspect ? 'contain' : 'fill', maxWidth: 'none', userSelect: 'none' };
-        if (theme) return <img src={(theme === 'dark' ? (dark ?? light) : light).url} alt={alt} draggable={false} style={style} />;
-        if (!dark) return <img src={light.url} alt={alt} draggable={false} style={style} />;
+        if (theme) return <img src={(theme === 'dark' ? (dark ?? light) : light).url} alt={alt} draggable={false} decoding="async" fetchPriority={priority ? 'high' : undefined} style={style} />;
+        if (!dark) return <img src={light.url} alt={alt} draggable={false} decoding="async" fetchPriority={priority ? 'high' : undefined} style={style} />;
         return <>
-            <img src={light.url} alt={alt} draggable={false} style={style} className="dark:hidden" />
+            <img src={light.url} alt={alt} draggable={false} decoding="async" fetchPriority={priority ? 'high' : undefined} style={style} className="dark:hidden" />
             <img src={dark.url} alt={alt} draggable={false} style={style} className="hidden dark:block" />
         </>;
     }
@@ -56,10 +58,10 @@ function ElementView({ el, z, resolve, theme, alt }: { el: BrandElement; z: numb
 }
 
 /** Dibuja una caja de marca. La usan las vistas y el lienzo del editor, así se ven idénticas. */
-export function BrandLayoutView({ layout, resolve, theme, alt = 'Decatron', className, style }: LayoutViewProps) {
+export function BrandLayoutView({ layout, resolve, theme, alt = 'Decatron', className, style, priority }: LayoutViewProps) {
     return (
         <div className={className} style={{ position: 'relative', width: layout.width, height: layout.height, flexShrink: 0, ...style }}>
-            {layout.elements.map((el, i) => el.visible && <ElementView key={el.id} el={el} z={i + 1} resolve={resolve} theme={theme} alt={alt} />)}
+            {layout.elements.map((el, i) => el.visible && <ElementView key={el.id} el={el} z={i + 1} resolve={resolve} theme={theme} alt={alt} priority={priority} />)}
         </div>
     );
 }
@@ -75,10 +77,11 @@ interface BrandMarkProps {
     style?: CSSProperties;
     /** Config sin guardar (vista previa del editor). */
     configOverride?: BrandSlotConfig;
+    priority?: boolean;
 }
 
 /** Logo de Decatron en un lugar, según lo que diga /admin/brand. */
-export function BrandMark({ slot, fallback, variant, theme, className, style, configOverride }: BrandMarkProps) {
+export function BrandMark({ slot, fallback, variant, theme, className, style, configOverride, priority }: BrandMarkProps) {
     const { data, ready, resolve } = useBrand();
     const width = useViewportWidth();
     const def = SLOT_BY_KEY[slot];
@@ -97,5 +100,5 @@ export function BrandMark({ slot, fallback, variant, theme, className, style, co
     if (layout.elements.some(e => e.visible && e.type === 'image' && !resolve(e.ref))) return <>{fallback}</>;
 
     const forced = theme ?? (def.themes.length === 1 && def.themes[0] === 'dark' ? 'dark' : undefined);
-    return <BrandLayoutView layout={layout} resolve={resolve} theme={forced} className={className} style={style} />;
+    return <BrandLayoutView layout={layout} resolve={resolve} theme={forced} className={className} style={style} priority={priority} />;
 }

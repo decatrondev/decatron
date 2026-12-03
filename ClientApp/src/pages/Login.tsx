@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../services/api';
 import { localLoginReturn } from '../utils/loginReturn';
 import { notifyTokenChanged } from '../utils/tokenEvents';
-import decatronMascot from '../assets/decatron-mascot.png';
+import decatronMascot from '../assets/decatron-mascot.webp';
 
 // Acceso: base común de las vistas públicas (tokens pub-* de tailwind.config), siempre oscura.
 // Los tres botones de acceso son iguales; solo el logo de cada plataforma lleva su color.

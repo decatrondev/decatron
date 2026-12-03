@@ -1,7 +1,7 @@
-import decatronLockup from '../assets/decatron-lockup.png';
-import decatronMascot from '../assets/decatron-mascot.png';
-import decatronHero from '../assets/decatron-hero.png';
-import decatronMascotHd from '../assets/decatron-mascot-hd.png';
+import decatronLockup from '../assets/decatron-lockup.webp';
+import decatronMascot from '../assets/decatron-mascot.webp';
+import decatronHero from '../assets/decatron-hero.webp';
+import decatronMascotHd from '../assets/decatron-mascot-hd.webp';
 import type { ResolvedImage } from './types';
 
 /** Ícono Bot de lucide como imagen, para que las vistas que hoy lo usan puedan partir de él. */

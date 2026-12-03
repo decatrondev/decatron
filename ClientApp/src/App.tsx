@@ -1,6 +1,6 @@
 ﻿import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
-import decatronLockup from './assets/decatron-lockup.png';
+import decatronLockup from './assets/decatron-lockup.webp';
 import ThemeToggle from './components/ThemeToggle';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '../../brand/BrandMark';
 import { DsRoot, Button } from '../../components/ds';
-import decatronMascot from '../../assets/decatron-mascot.png';
+import decatronMascot from '../../assets/decatron-mascot.webp';
 import { BOT_SITE } from '../../platform/host';
 
 // Marco de la plataforma (decatron.top): siempre oscuro, con el ambiente del sistema de diseño.
