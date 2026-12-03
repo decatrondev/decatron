@@ -116,7 +116,9 @@ async function main() {
             const warn = [];
             if (info.h1 !== 1) warn.push(`${info.h1} h1`);
             if (info.keys) warn.push('claves de traducción sin resolver');
-            const html = '<!doctype html>\n' + await page.evaluate(() => document.documentElement.outerHTML);
+            let html = '<!doctype html>\n' + await page.evaluate(() => document.documentElement.outerHTML);
+            // La app inyecta un <style> de tokens al inicio del head: el charset debe quedar primero (dentro de los 1024 bytes)
+            html = html.replace(/<meta charset="[^"]*">/i, '').replace(/<head>/i, '<head><meta charset="UTF-8">');
             const out = outFor(p, lang);
             mkdirSync(dirname(out), { recursive: true });
             writeFileSync(out, html);

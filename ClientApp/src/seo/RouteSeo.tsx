@@ -57,6 +57,8 @@ export default function RouteSeo() {
         // Si el texto aún no cargó, t() devuelve la clave: no se publica una etiqueta con la clave cruda.
         if (!meta || /^(seo|docs):/.test(meta.title) || /^(seo|docs):/.test(meta.description)) return;
 
+        // El HTML prerenderizado ya trae estas etiquetas: se reemplazan, nunca se duplican
+        document.head.querySelectorAll('[data-seo]').forEach(n => n.remove());
         const prevTitle = document.title;
         const prevLang = document.documentElement.lang;
         document.title = meta.title;
