@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DOC_PAGES } from '../pages/docs/registry';
-import { SITE_ORIGIN, isSeoPath, stripLang, withLang } from './site';
+import { SITE_ORIGIN, URL_BASE, isSeoPath, stripLang, withLang } from './site';
 
 // Etiquetas del <head> de cada página pública indexable: título, descripción, canonical, hreflang es/en,
 // Open Graph, Twitter y datos estructurados. Un solo lugar para todas las rutas de paths.json; el texto sale
@@ -48,7 +48,9 @@ export default function RouteSeo() {
     const { pathname } = useLocation();
     const { t, i18n, ready } = useTranslation(['seo', 'docs']);
     const path = stripLang(pathname);
-    const lang = i18n.language?.startsWith('en') ? 'en' : 'es';
+    // El idioma de las etiquetas (canonical, hreflang, og:locale) es el de la URL, nunca el que adivine la interfaz
+    const lang = URL_BASE ? 'en' : 'es';
+    const textLang = i18n.language?.startsWith('en') ? 'en' : 'es';
     const enabled = isSeoPath(path);
 
     useEffect(() => {
@@ -60,9 +62,7 @@ export default function RouteSeo() {
         // El HTML prerenderizado ya trae estas etiquetas: se reemplazan, nunca se duplican
         document.head.querySelectorAll('[data-seo]').forEach(n => n.remove());
         const prevTitle = document.title;
-        const prevLang = document.documentElement.lang;
         document.title = meta.title;
-        document.documentElement.lang = lang;
         const canonical = `${SITE_ORIGIN}${withLang(path, lang)}`;
         setMeta('name', 'description', meta.description);
         setMeta('property', 'og:title', meta.title);
@@ -83,8 +83,8 @@ export default function RouteSeo() {
             ld.dataset.seo = '1';
             ld.textContent = JSON.stringify([
                 { '@context': 'https://schema.org', '@type': 'Organization', name: 'Decatron', url: SITE_ORIGIN, logo: `${SITE_ORIGIN}/apple-touch-icon.png` },
-                { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Decatron', url: SITE_ORIGIN, inLanguage: lang },
-                { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Decatron', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', url: SITE_ORIGIN, description: meta.description, inLanguage: lang },
+                { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Decatron', url: SITE_ORIGIN, inLanguage: textLang },
+                { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Decatron', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', url: SITE_ORIGIN, description: meta.description, inLanguage: textLang },
             ]);
             document.head.appendChild(ld);
         }
@@ -96,9 +96,8 @@ export default function RouteSeo() {
                 document.head.querySelector(`meta[${attr}="${key}"]`)?.setAttribute('content', v);
             });
             document.title = prevTitle;
-            document.documentElement.lang = prevLang;
         };
-    }, [enabled, ready, path, lang, t]);
+    }, [enabled, ready, path, lang, textLang, t]);
 
     return null;
 }

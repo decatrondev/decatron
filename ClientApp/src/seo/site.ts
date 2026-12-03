@@ -36,3 +36,10 @@ export function withLang(path: string, lang: string): string {
 const SEO_PATHS = new Set<string>(paths);
 /** ¿Esta ruta (sin prefijo de idioma) existe en las dos versiones? */
 export const isSeoPath = (path: string) => SEO_PATHS.has(stripLang(path));
+
+/**
+ * La URL en español de una página que también existe en inglés es siempre español: no se adivina el idioma
+ * por el navegador (Googlebot renderiza como en-US y vería otro idioma que el HTML que se le sirvió).
+ * Solo una elección explícita del visitante (idioma guardado o de su cuenta) la cambia.
+ */
+export const SPANISH_URL_PINNED: boolean = !URL_BASE && isSeoPath(window.location.pathname);

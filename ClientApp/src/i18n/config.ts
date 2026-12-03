@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import HttpBackend from 'i18next-http-backend';
 import { SUPPORTED_LANGUAGE_CODES, DEFAULT_LANGUAGE } from './languages';
-import { URL_LANG } from '../seo/site';
+import { URL_LANG, SPANISH_URL_PINNED } from '../seo/site';
 
 // Lo inyecta vite.config.ts en cada build.
 declare const __BUILD_ID__: string;
@@ -17,6 +17,7 @@ const getInitialLng = (): string => {
   if (URL_LANG) return URL_LANG;
   const last = localStorage.getItem('lastLanguage');
   if (last && SUPPORTED_LANGUAGE_CODES.includes(last)) return last;
+  if (SPANISH_URL_PINNED) return DEFAULT_LANGUAGE;
   const browser = navigator.language.split('-')[0];
   return SUPPORTED_LANGUAGE_CODES.includes(browser) ? browser : DEFAULT_LANGUAGE;
 };

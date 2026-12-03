@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Language, LanguageContextType } from '../types/language';
 import { getUserLanguage, updateUserLanguage } from '../services/languageService';
 import { SUPPORTED_LANGUAGE_CODES, DEFAULT_LANGUAGE } from '../i18n/languages';
-import { URL_LANG, URL_BASE, isSeoPath, stripLang, withLang } from '../seo/site';
+import { URL_LANG, URL_BASE, SPANISH_URL_PINNED, isSeoPath, stripLang, withLang } from '../seo/site';
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
@@ -19,7 +19,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     if (URL_LANG) return URL_LANG as Language;
     const lastLanguage = localStorage.getItem('lastLanguage') as Language | null;
     if (lastLanguage && SUPPORTED_LANGUAGE_CODES.includes(lastLanguage)) return lastLanguage;
-    const browserLang = navigator.language.split('-')[0];
+    const browserLang = SPANISH_URL_PINNED ? DEFAULT_LANGUAGE : navigator.language.split('-')[0];
     return (SUPPORTED_LANGUAGE_CODES.includes(browserLang) ? browserLang : DEFAULT_LANGUAGE) as Language;
   };
 
@@ -43,7 +43,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
         // User not logged in
         // Use last known language from localStorage, or browser language as fallback
         const lastLanguage = localStorage.getItem('lastLanguage') as Language | null;
-        const browserLang = navigator.language.split('-')[0];
+        const browserLang = SPANISH_URL_PINNED ? DEFAULT_LANGUAGE : navigator.language.split('-')[0];
         const lang = lastLanguage || (SUPPORTED_LANGUAGE_CODES.includes(browserLang) ? browserLang : DEFAULT_LANGUAGE);
         setCurrentLanguage(lang);
         await i18n.changeLanguage(lang);
