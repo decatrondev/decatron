@@ -16,14 +16,13 @@ function channelUrl(channel: CarouselChannel) {
         : `https://kick.com/${channel.login}`;
 }
 
-function ChannelCard({ channel }: { channel: CarouselChannel }) {
-    return (
-        <a
-            href={channelUrl(channel)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col items-center gap-3 w-36 3xl:w-44 4xl:w-52 shrink-0 rounded-lg border border-[#e2e8f0] dark:border-pub-border bg-white dark:bg-pub-surface p-5 3xl:p-6 4xl:p-7 hover:border-[#2f5fc6] hover:-translate-y-1 transition-all"
-        >
+// La segunda copia de la lista solo existe para que el movimiento sea continuo: funciona igual para quien la toca
+// (abre el canal) pero no es un enlace para buscadores ni lectores de pantalla, así cada canal cuenta una sola vez.
+function ChannelCard({ channel, copy = false }: { channel: CarouselChannel; copy?: boolean }) {
+    const url = channelUrl(channel);
+    const cls = `flex flex-col items-center gap-3 w-36 3xl:w-44 4xl:w-52 shrink-0 rounded-lg border border-[#e2e8f0] dark:border-pub-border bg-white dark:bg-pub-surface p-5 3xl:p-6 4xl:p-7 hover:border-[#2f5fc6] hover:-translate-y-1 transition-all${copy ? ' cursor-pointer' : ''}`;
+    const inner = (
+        <>
             <img
                 src={channel.avatarUrl}
                 alt={channel.displayName}
@@ -40,8 +39,12 @@ function ChannelCard({ channel }: { channel: CarouselChannel }) {
             >
                 {channel.platform}
             </span>
-        </a>
+        </>
     );
+    if (copy) {
+        return <div aria-hidden="true" className={cls} onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>{inner}</div>;
+    }
+    return <a href={url} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>;
 }
 
 export default function ChannelsCarousel() {
@@ -67,7 +70,7 @@ export default function ChannelsCarousel() {
             </h2>
             <div className="flex gap-6 3xl:gap-8 4xl:gap-10 w-max animate-marquee">
                 {track.map((channel, i) => (
-                    <ChannelCard key={`${channel.platform}-${channel.id}-${i}`} channel={channel} />
+                    <ChannelCard key={`${channel.platform}-${channel.id}-${i}`} channel={channel} copy={i >= channels.length} />
                 ))}
             </div>
         </section>

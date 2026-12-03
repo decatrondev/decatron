@@ -68,7 +68,7 @@ export function SupNav() {
     return (
         <header className={`relative z-10 ${wrap} py-5 flex items-center justify-between`}>
             <Link to="/" className="flex items-center gap-2.5">
-                <img src={decatronMascot} alt="" className="w-9 h-9" />
+                <img src={decatronMascot} alt={t('mascotAlt')} className="w-9 h-9" />
                 <span className="text-xl font-extrabold tracking-tight text-white">Decatron</span>
             </Link>
             {logged ? (

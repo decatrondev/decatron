@@ -180,7 +180,7 @@ export default function Index() {
 
             <header className={`relative z-10 ${wrap} py-5 flex items-center justify-between`}>
                 <Link to="/" className="flex items-center gap-2.5">
-                    <img src={decatronMascot} alt="" className="w-9 h-9" />
+                    <img src={decatronMascot} alt={t('mascotAlt')} className="w-9 h-9" />
                     <span className="text-xl font-extrabold tracking-tight text-white">Decatron</span>
                 </Link>
                 <nav className="hidden md:flex items-center gap-8 text-sm text-[#8b93a3]">
@@ -224,7 +224,7 @@ export default function Index() {
                         slot="landing-hero"
                         priority
                         className="relative w-full max-w-[640px] 3xl:max-w-[760px] mx-auto select-none"
-                        fallback={<img src={decatronHero} alt="" width={1337} height={1036} fetchPriority="high" decoding="async" className="relative w-full max-w-[640px] 3xl:max-w-[760px] mx-auto select-none" />}
+                        fallback={<img src={decatronHero} alt={t('heroImageAlt')} width={1337} height={1036} fetchPriority="high" decoding="async" className="relative w-full max-w-[640px] 3xl:max-w-[760px] mx-auto select-none" />}
                     />
                     <div className="relative mt-4 lg:mt-0 lg:absolute lg:-bottom-6 lg:-left-10 lg:w-[380px] 3xl:w-[440px]">
                         <PlatformTerminal />

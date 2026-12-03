@@ -197,5 +197,6 @@
   "rPromoVariables": "My variables (Promotions)",
   "rPromoOwnTemplates": "My templates (Promotions)",
   "bPromoCards": "{{n}} own promos on the Promotions overlay",
-  "tGroupTimer": "Timer"
+  "tGroupTimer": "Timer",
+  "mascotAlt": "Decatron mascot"
 }
