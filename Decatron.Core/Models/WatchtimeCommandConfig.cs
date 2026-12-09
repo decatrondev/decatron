@@ -73,6 +73,19 @@ namespace Decatron.Core.Models
         [Column("offline_message")]
         public string OfflineMessage { get; set; } = "@{user} el stream no está en vivo ahora mismo";
 
+        // Textos de "!watchtime top" y "!watchtime usuario". Vacío = el de Decatron en el idioma del canal (WatchtimeText).
+        [Column("top_message")]
+        public string TopMessage { get; set; } = "";
+
+        [Column("top_empty_message")]
+        public string TopEmptyMessage { get; set; } = "";
+
+        [Column("other_message")]
+        public string OtherMessage { get; set; } = "";
+
+        [Column("not_found_message")]
+        public string NotFoundMessage { get; set; } = "";
+
         [Column("created_at")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

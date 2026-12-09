@@ -59,7 +59,7 @@ On Kick, `!title`/`!t` and `!game`/`!g` work too, with the same rules as Twitch 
 | `!ia` | Ask Decatron AI | Set by the channel's AI configuration (per-channel and per-user cooldown) | `!ia give me a fun fact` |
 | `!raffle` | Chat raffle: `join`, `create <name>`, `close`, `draw`, `status` | Create, close, draw: streamer and moderators. Join and status: everyone | `!raffle join` |
 | `!join` | Join the active giveaway | Set by the giveaway configuration | `!join` |
-| `!watchtime` | Shows how long you have been watching the current stream (resets when the stream ends) | | `!watchtime` |
+| `!watchtime` | Shows your total watch time in the channel (it never resets). `top` lists the 5 people with the most time; a username shows theirs. Twitch only | Set by the channel (everyone by default) | `!watchtime`, `!watchtime top`, `!watchtime @user` |
 | `!commands` | Posts the link to the channel's public commands page (`/commands/{channel}`) | | `!commands` |
 
 On Kick, `!followage` and `!so` are not available: Kick's public API has no follower date or clips.

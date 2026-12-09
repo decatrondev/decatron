@@ -1338,6 +1338,31 @@ namespace Decatron.Services
         private static readonly TimeSpan ChattersStreamerRetry = TimeSpan.FromMinutes(30);
 
         /// <summary>
+        /// Si el token del streamer tiene un permiso (id.twitch.tv/oauth2/validate). null: no se pudo comprobar.
+        /// </summary>
+        public async Task<bool?> StreamerHasScopeAsync(string broadcasterId, string scopeName)
+        {
+            try
+            {
+                var token = await GetUserAccessTokenAsync(broadcasterId);
+                if (string.IsNullOrEmpty(token)) return false;
+                using var request = new HttpRequestMessage(HttpMethod.Get, "https://id.twitch.tv/oauth2/validate");
+                request.Headers.Add("Authorization", $"OAuth {token}");
+                using var response = await _httpClient.SendAsync(request);
+                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized) return false;
+                if (!response.IsSuccessStatusCode) return null;
+                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                return doc.RootElement.TryGetProperty("scopes", out var sc) && sc.ValueKind == JsonValueKind.Array
+                    && sc.EnumerateArray().Any(x => x.GetString() == scopeName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "No se pudieron validar los permisos del streamer {Broadcaster}", broadcasterId);
+                return null;
+            }
+        }
+
+        /// <summary>
         /// Lista completa de chatters de un canal (todas las páginas). Primero con el token del streamer
         /// (moderator:read:chatters, moderador = el propio canal); si no sirve, con la cuenta del bot como moderador.
         /// Source: "streamer", "bot" o null si ninguna credencial sirvió (Chatters = null).

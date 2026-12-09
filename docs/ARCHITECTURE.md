@@ -1140,8 +1140,7 @@ graph TD
         HappyHour["HappyHourWatcherService<br/>every 10 s"]
         GiveawayBG["GiveawayBackgroundService<br/>every 5 s"]
         NowPlayingBG["NowPlayingBackgroundService<br/>every 3 s"]
-        WatchTimeBG["WatchTimeBackgroundService<br/>every 60 s"]
-        Lurker["WatchtimeLurkerTrackingService<br/>every 90 s"]
+        WatchTimeBG["WatchtimeTickService<br/>every 60 s"]
         Ruleta["RuletaBackgroundService<br/>every 10 s"]
         Panic["PanicModeBackgroundService<br/>every 15 s"]
         SRStats["SongListenStatsCleanupService"]
@@ -1175,8 +1174,7 @@ graph TD
 | `HappyHourWatcherService` | 10 s | Tells the overlay when a Happy Hour starts or ends |
 | `GiveawayBackgroundService` | 5 s | Auto-ends timed giveaways, processes winner response timeouts, promotes backup winners |
 | `NowPlayingBackgroundService` | 3 s | Polls Spotify or Last.fm for each active channel and notifies the overlay |
-| `WatchTimeBackgroundService` | 60 s | Updates viewer watch times |
-| `WatchtimeLurkerTrackingService` | 90 s | Tracks lurkers by polling the chatters list |
+| `WatchtimeTickService` | 60 s | Adds watch time to viewers of live channels: chat activity plus Twitch's chatters list |
 | `RuletaBackgroundService` | 10 s | Restores the moderator when a `!ruleta` timeout against a moderator expires |
 | `ClipHistoryCleanupService` | 24 h | Deletes `!clip` history rows older than each channel's retention days (never the downloaded videos) |
 | `PanicModeBackgroundService` | 15 s | Ends expired panic modes and reloads active ones on startup |

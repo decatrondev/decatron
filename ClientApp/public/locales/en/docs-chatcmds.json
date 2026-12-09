@@ -1,7 +1,7 @@
 {
   "watchtime": {
     "title": "Watchtime (!watchtime)",
-    "subtitle": "How long each person has been watching the current stream",
+    "subtitle": "How long each person has watched your channel",
     "sections": [
       {
         "id": "que-es",
@@ -9,12 +9,39 @@
         "blocks": [
           {
             "t": "p",
-            "x": "`!watchtime` answers in the chat how long the person who types it has been watching today's stream. The counter is per broadcast: it resets when the stream ends."
+            "x": "`!watchtime` answers in the chat how long the person who types it has watched your channel. The total adds up stream after stream and does not reset."
           },
           {
             "t": "note",
             "kind": "warning",
             "x": "It only works on Twitch. On Kick the command answers that watch time is not available on that platform yet."
+          }
+        ]
+      },
+      {
+        "id": "uso",
+        "title": "How to use it",
+        "blocks": [
+          {
+            "t": "table",
+            "head": [
+              "Command",
+              "What it answers"
+            ],
+            "rows": [
+              [
+                "`!watchtime`",
+                "The total time of whoever types it."
+              ],
+              [
+                "`!watchtime top`",
+                "The 5 people with the most time in the channel."
+              ],
+              [
+                "`!watchtime @user`",
+                "Someone else's time, with or without @."
+              ]
+            ]
           }
         ]
       },
@@ -25,9 +52,16 @@
           {
             "t": "ul",
             "items": [
-              "It counts the time of whoever writes in the chat while the channel is live.",
-              "With Count lurkers on (it is by default) it also counts people watching without writing, using the list of viewers connected to the Twitch chat. The bots in your bot list do not add time."
+              "It only adds up while the channel is live. Anyone who types in chat counts as present for 15 minutes from their last message.",
+              "With \"Count people who don't type\" on (it is by default), the list of people connected to the Twitch chat is used, so people watching without typing add up too.",
+              "The channel itself and the bots in your bot list do not add time or appear in the ranking.",
+              "Time is counted even if you never saved these settings."
             ]
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "Reading the list of connected people needs a Twitch permission, accepted when signing in. If it is missing, the panel shows a notice with the link to sign in again; until then only people who type add up."
           },
           {
             "t": "p",
@@ -41,7 +75,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "It is in Commands → Watchtime."
+            "x": "It is in Commands → Watchtime, with four tabs: Guide, General, Messages and Ranking."
           },
           {
             "t": "table",
@@ -63,28 +97,32 @@
                 "Seconds between uses in the whole chat, from 0 to 60 (default 5)."
               ],
               [
-                "Per-user cooldown",
-                "Seconds each person must wait, from 0 to 300 (default 30)."
+                "Per-person cooldown",
+                "Seconds each person must wait, from 0 to 300 (default 30). Checking the top or someone else has its own wait."
               ],
               [
                 "Permissions",
                 "Minimum level to use it: everyone, subscribers, VIPs, moderators, Lead Moderators or the streamer only. Higher levels can always use it."
               ],
               [
-                "Count lurkers",
-                "Also records people who do not write."
+                "Count people who don't type",
+                "Also adds time to people who watch without typing."
               ],
               [
-                "Only when live",
-                "If the channel is not live it does not answer. Off by default. Before answering it checks Twitch in real time."
+                "Only while live",
+                "If the channel is not live, it does not give the time. Off by default. Before answering, it confirms with Twitch."
               ],
               [
                 "Show position",
-                "Adds the person's place in the ranking of the current stream (on by default)."
+                "Includes the position in the channel ranking (on by default)."
               ],
               [
                 "Minimum time to answer",
                 "From 0 to 30 minutes; with 0 it always answers."
+              ],
+              [
+                "Time format",
+                "How {total} and {stream} are written: minutes only, hours and minutes, or full with seconds."
               ]
             ]
           }
@@ -96,16 +134,20 @@
         "blocks": [
           {
             "t": "p",
-            "x": "There are four messages. The last three can be turned on or off:"
+            "x": "The first four messages answer `!watchtime`; the second to fourth can be turned on or off:"
           },
           {
             "t": "ul",
             "items": [
-              "Main message: the one sent normally. By default: \"@{user} you have been watching the stream for {hours} hour(s) {minutes} minute(s)\" (the default text is in Spanish; edit it to your language).",
-              "First time: if the person has not accumulated even a minute yet.",
-              "Not enough time: if they have not reached the minimum time to answer.",
-              "Stream offline: what is answered if you turned on \"Only when live\" and the channel is not streaming."
+              "Main message: the one sent normally. The default is in Spanish: \"@{user} llevas {total} viendo el canal ({position})\"; edit it to your language.",
+              "First time in the channel: for people with no time from previous streams.",
+              "Not enough time: if the person has not reached the minimum time to answer.",
+              "Offline: if you turned on \"Only while live\" and the channel is not streaming."
             ]
+          },
+          {
+            "t": "p",
+            "x": "Four other texts cover the top, the top with no data, someone else's time and a person with no recorded time. If you leave them empty, the bot uses its own in the channel's language."
           },
           {
             "t": "table",
@@ -116,21 +158,51 @@
             "rows": [
               [
                 "{user}",
-                "The user who typed the command."
+                "Whoever typed the command."
               ],
               [
-                "{hours}, {minutes}, {seconds}",
-                "The hours, minutes and seconds of the accumulated time (minutes and seconds go from 0 to 59)."
+                "{total}",
+                "The total time in the channel, in the chosen format."
               ],
               [
-                "{total_minutes}",
-                "The accumulated time, in minutes."
+                "{stream}",
+                "The time in the current stream, in the chosen format."
               ],
               [
                 "{position}",
-                "The place in the ranking, like #3."
+                "The position in the channel, like #3."
+              ],
+              [
+                "{position_stream}",
+                "The position in the current stream."
+              ],
+              [
+                "{hours}, {minutes}, {seconds}",
+                "The hours, minutes and seconds of the total (minutes and seconds go from 0 to 59)."
+              ],
+              [
+                "{total_minutes}",
+                "The total, in minutes."
+              ],
+              [
+                "{list}",
+                "Only in the top text: the list of people."
+              ],
+              [
+                "{target}",
+                "Only when checking someone else: their name."
               ]
             ]
+          }
+        ]
+      },
+      {
+        "id": "ranking",
+        "title": "Ranking",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "The Ranking tab shows everyone with their total time, position and the last time they were seen, with a search by name. The position is the same one the command gives."
           }
         ]
       }

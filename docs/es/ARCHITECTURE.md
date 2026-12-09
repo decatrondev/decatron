@@ -1141,8 +1141,7 @@ graph TD
         HappyHour["HappyHourWatcherService<br/>cada 10 s"]
         GiveawayBG["GiveawayBackgroundService<br/>cada 5 s"]
         NowPlayingBG["NowPlayingBackgroundService<br/>cada 3 s"]
-        WatchTimeBG["WatchTimeBackgroundService<br/>cada 60 s"]
-        Lurker["WatchtimeLurkerTrackingService<br/>cada 90 s"]
+        WatchTimeBG["WatchtimeTickService<br/>cada 60 s"]
         Ruleta["RuletaBackgroundService<br/>cada 10 s"]
         Panic["PanicModeBackgroundService<br/>cada 15 s"]
         SRStats["SongListenStatsCleanupService"]
@@ -1176,8 +1175,7 @@ graph TD
 | `HappyHourWatcherService` | 10 s | Avisa al overlay cuando una happy hour empieza o termina |
 | `GiveawayBackgroundService` | 5 s | Termina los sorteos con tiempo, procesa los tiempos de respuesta de los ganadores y promueve a los de respaldo |
 | `NowPlayingBackgroundService` | 3 s | Consulta Spotify o Last.fm de cada canal activo y avisa al overlay |
-| `WatchTimeBackgroundService` | 60 s | Actualiza el tiempo de visualización de los espectadores |
-| `WatchtimeLurkerTrackingService` | 90 s | Registra a los lurkers consultando la lista de chatters |
+| `WatchtimeTickService` | 60 s | Suma tiempo a los espectadores de los canales en vivo: actividad del chat más la lista de chatters de Twitch |
 | `RuletaBackgroundService` | 10 s | Restaura al moderador cuando vence un timeout de `!ruleta` contra un moderador |
 | `ClipHistoryCleanupService` | 24 h | Borra las filas del historial de `!clip` que pasaron los días de retención de cada canal (nunca los videos descargados) |
 | `PanicModeBackgroundService` | 15 s | Termina los modos pánico vencidos y recarga los activos al iniciar |

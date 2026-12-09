@@ -10971,7 +10971,11 @@ CREATE TABLE public.watchtime_command_configs (
     offline_message text DEFAULT '@{user} el stream no está en vivo ahora mismo'::text NOT NULL,
     created_at timestamp without time zone DEFAULT now() NOT NULL,
     updated_at timestamp without time zone DEFAULT now() NOT NULL,
-    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    top_message text DEFAULT ''::text NOT NULL,
+    top_empty_message text DEFAULT ''::text NOT NULL,
+    other_message text DEFAULT ''::text NOT NULL,
+    not_found_message text DEFAULT ''::text NOT NULL
 );
 
 

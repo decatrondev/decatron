@@ -1,12 +1,13 @@
 import type { Permission } from '../../../components/dashboard/PermissionPicker';
 
 export type TimeFormat = 'minutes' | 'hours_minutes' | 'full';
+export type BotLanguage = 'es' | 'en';
 
 export interface WatchtimeSettings {
     enabled: boolean;
     commandName: string;
-    globalCooldown: number;
-    userCooldown: number;
+    cooldownGlobal: number;
+    cooldownUser: number;
     permission: Permission;
     trackLurkers: boolean;
     minMinutesToRespond: number;
@@ -20,87 +21,74 @@ export interface WatchtimeSettings {
     notEnoughTimeMessage: string;
     useOfflineMessage: boolean;
     offlineMessage: string;
+    // Vacío = el texto de Decatron en el idioma del canal
+    topMessage: string;
+    topEmptyMessage: string;
+    otherMessage: string;
+    notFoundMessage: string;
 }
 
-export const DEFAULT_CONFIG: WatchtimeSettings = {
-    enabled: true,
-    commandName: '!watchtime',
-    globalCooldown: 5,
-    userCooldown: 30,
-    permission: 'everyone',
-    trackLurkers: true,
-    minMinutesToRespond: 0,
-    timeFormat: 'full',
-    showPosition: true,
-    onlyWhenLive: false,
-    customMessage: '@{user} llevas {hours} hora(s) {minutes} minuto(s) viendo el stream',
-    useFirstTimeMessage: true,
-    firstTimeMessage: '@{user} ¡es tu primera vez en el stream! Ya llevas {hours} hora(s) {minutes} minuto(s) — ¡bienvenido/a!',
-    useNotEnoughTimeMessage: true,
-    notEnoughTimeMessage: '@{user} aún llevas muy poco tiempo, ¡sigue viendo el stream!',
-    useOfflineMessage: false,
-    offlineMessage: '@{user} el stream no está en vivo ahora mismo',
-};
+/** Lo que manda el servidor además de los ajustes: idioma del bot y textos que usa cuando un campo queda vacío. */
+export interface WatchtimeExtras {
+    language: BotLanguage;
+    defaultMessages: { top: string; topEmpty: string; other: string; notFound: string };
+}
 
-export const TIME_FORMAT_OPTIONS: { value: TimeFormat; label: string; example: string }[] = [
-    { value: 'minutes', label: 'Solo minutos', example: 'ej: 90 minutos' },
-    { value: 'hours_minutes', label: 'Horas y minutos', example: 'ej: 1 hora 30 minutos' },
-    { value: 'full', label: 'Completo', example: 'ej: 1 hora 30 minutos 45 segundos' },
+const SETTING_KEYS: (keyof WatchtimeSettings)[] = [
+    'enabled', 'commandName', 'cooldownGlobal', 'cooldownUser', 'permission', 'trackLurkers', 'minMinutesToRespond', 'timeFormat', 'showPosition',
+    'onlyWhenLive', 'customMessage', 'useFirstTimeMessage', 'firstTimeMessage', 'useNotEnoughTimeMessage', 'notEnoughTimeMessage', 'useOfflineMessage',
+    'offlineMessage', 'topMessage', 'topEmptyMessage', 'otherMessage', 'notFoundMessage',
 ];
 
-export const MESSAGE_VARIABLES = ['{user}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}', '{position}'];
+export const pickSettings = (api: Record<string, unknown>) =>
+    Object.fromEntries(SETTING_KEYS.map(k => [k, api[k]])) as unknown as WatchtimeSettings;
 
-export function buildPreview(config: WatchtimeSettings): string {
-    const sample = config.customMessage
-        .replace('{user}', 'AnthonyDeca')
-        .replace('{hours}', '1')
-        .replace('{minutes}', '23')
-        .replace('{seconds}', '45')
-        .replace('{total_minutes}', '83')
-        .replace('{position}', '#2');
-    return sample;
+export const TIME_FORMATS: TimeFormat[] = ['minutes', 'hours_minutes', 'full'];
+export const MAX_MESSAGE = 500;
+
+/** Variables que tienen efecto en cada mensaje (mismo reparto que WatchtimeCommand.cs). */
+export const VARS = {
+    main: ['{user}', '{total}', '{stream}', '{position}', '{position_stream}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
+    time: ['{user}', '{total}', '{stream}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
+    user: ['{user}'],
+    top: ['{user}', '{list}'],
+    other: ['{user}', '{target}', '{total}', '{position}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
+    notFound: ['{user}', '{target}'],
+};
+
+/** Igual que WatchtimeText.FormatDuration del backend. */
+export function formatDuration(seconds: number, format: TimeFormat, lang: string): string {
+    const en = lang.startsWith('en');
+    const unit = (n: number, es: string, eng: string) => `${n} ${en ? eng : es}${n === 1 ? '' : 's'}`;
+    const min = (n: number) => unit(n, 'minuto', 'minute');
+    const hour = (n: number) => unit(n, 'hora', 'hour');
+    const s = Math.max(0, Math.floor(seconds));
+    const totalMin = Math.floor(s / 60);
+    const h = Math.floor(totalMin / 60), m = totalMin % 60;
+    if (format === 'minutes') return min(totalMin);
+    if (format === 'hours_minutes') return h === 0 ? min(m) : m === 0 ? hour(h) : `${hour(h)} ${min(m)}`;
+    const parts: string[] = [];
+    if (h > 0) parts.push(hour(h));
+    if (m > 0) parts.push(min(m));
+    if (s % 60 > 0 || !parts.length) parts.push(unit(s % 60, 'segundo', 'second'));
+    return parts.join(' ');
 }
 
-export function fromApi(apiConfig: any): WatchtimeSettings {
-    return {
-        enabled: apiConfig.enabled,
-        commandName: apiConfig.commandName,
-        globalCooldown: apiConfig.cooldownGlobal,
-        userCooldown: apiConfig.cooldownUser,
-        permission: apiConfig.permission,
-        trackLurkers: apiConfig.trackLurkers,
-        minMinutesToRespond: apiConfig.minMinutesToRespond,
-        timeFormat: apiConfig.timeFormat,
-        showPosition: apiConfig.showPosition,
-        onlyWhenLive: apiConfig.onlyWhenLive,
-        customMessage: apiConfig.customMessage,
-        useFirstTimeMessage: apiConfig.useFirstTimeMessage,
-        firstTimeMessage: apiConfig.firstTimeMessage,
-        useNotEnoughTimeMessage: apiConfig.useNotEnoughTimeMessage,
-        notEnoughTimeMessage: apiConfig.notEnoughTimeMessage,
-        useOfflineMessage: apiConfig.useOfflineMessage,
-        offlineMessage: apiConfig.offlineMessage,
+/** Vista previa con datos de ejemplo. Sin posición no quedan paréntesis vacíos, como en el chat. */
+export function buildPreview(template: string, config: WatchtimeSettings, lang: BotLanguage, opts: { total?: number; stream?: number; position?: boolean } = {}): string {
+    const total = opts.total ?? 45_296, stream = opts.stream ?? 5_040;
+    const position = opts.position !== false && config.showPosition;
+    const pos = (text: string, v: string, value: string) => position ? text.split(v).join(value) : text.split(`(${v})`).join('').split(v).join('');
+    const values: Record<string, string> = {
+        '{user}': 'ana', '{target}': 'luis',
+        '{list}': `1. ana (${formatDuration(45_240, 'hours_minutes', lang)}) · 2. luis (${formatDuration(30_600, 'hours_minutes', lang)})`,
+        '{total}': formatDuration(total, config.timeFormat, lang), '{stream}': formatDuration(stream, config.timeFormat, lang),
+        '{hours}': String(Math.floor(total / 3600)), '{minutes}': String(Math.floor(total / 60) % 60), '{seconds}': String(total % 60),
+        '{total_minutes}': String(Math.floor(total / 60)),
     };
-}
-
-export function toApi(config: WatchtimeSettings) {
-    return {
-        enabled: config.enabled,
-        commandName: config.commandName,
-        cooldownGlobal: config.globalCooldown,
-        cooldownUser: config.userCooldown,
-        permission: config.permission,
-        trackLurkers: config.trackLurkers,
-        minMinutesToRespond: config.minMinutesToRespond,
-        timeFormat: config.timeFormat,
-        showPosition: config.showPosition,
-        onlyWhenLive: config.onlyWhenLive,
-        customMessage: config.customMessage,
-        useFirstTimeMessage: config.useFirstTimeMessage,
-        firstTimeMessage: config.firstTimeMessage,
-        useNotEnoughTimeMessage: config.useNotEnoughTimeMessage,
-        notEnoughTimeMessage: config.notEnoughTimeMessage,
-        useOfflineMessage: config.useOfflineMessage,
-        offlineMessage: config.offlineMessage,
-    };
+    let text = template;
+    for (const [k, v] of Object.entries(values)) text = text.split(k).join(v);
+    text = pos(text, '{position_stream}', '#1');
+    text = pos(text, '{position}', '#2');
+    return text.replace(/ {2,}/g, ' ').trim();
 }

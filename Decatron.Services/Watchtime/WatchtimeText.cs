@@ -95,20 +95,29 @@ namespace Decatron.Services.Watchtime
             return text.Replace($"({variable})", "").Replace(variable, "");
         }
 
-        public static string NotFound(string user, string target, string? lang) => lang == "en"
-            ? $"@{user} {target} has no watch time in this channel yet."
-            : $"@{user} {target} todavía no tiene tiempo registrado en este canal.";
+        // Textos por defecto de top / otra persona; el streamer puede cambiarlos en el panel (vacío = estos).
+        public static string DefaultTop(string? lang) => lang == "en" ? "Watch time top: {list}" : "Top watchtime: {list}";
+        public static string DefaultTopEmpty(string? lang) => lang == "en" ? "No watch time recorded in this channel yet." : "Todavía no hay watchtime registrado en este canal.";
+        public static string DefaultOther(string? lang) => lang == "en"
+            ? "@{user} {target} has watched the channel for {total} ({position})"
+            : "@{user} {target} lleva {total} viendo el canal ({position})";
+        public static string DefaultNotFound(string? lang) => lang == "en"
+            ? "@{user} {target} has no watch time in this channel yet."
+            : "@{user} {target} todavía no tiene tiempo registrado en este canal.";
 
-        public static string Other(string user, string target, long totalSeconds, int position, string? format, string? lang) => lang == "en"
-            ? $"@{user} {target} has watched the channel for {FormatDuration(totalSeconds, format, lang)} (#{position})"
-            : $"@{user} {target} lleva {FormatDuration(totalSeconds, format, lang)} viendo el canal (#{position})";
+        private static string Or(string? template, string fallback) => string.IsNullOrWhiteSpace(template) ? fallback : template;
 
-        public static string Top(IReadOnlyList<(string Name, long Seconds)> rows, string? lang)
+        public static string NotFound(string? template, string user, string target, string? lang)
+            => Or(template, DefaultNotFound(lang)).Replace("{user}", user).Replace("{target}", target);
+
+        public static string Other(string? template, string user, string target, long totalSeconds, int? position, string? format, string? lang)
+            => Apply(Or(template, DefaultOther(lang)).Replace("{target}", target), user, totalSeconds, 0, position, null, format, lang);
+
+        public static string Top(string? template, string? emptyTemplate, string user, IReadOnlyList<(string Name, long Seconds)> rows, string? lang)
         {
-            if (rows.Count == 0)
-                return lang == "en" ? "No watch time recorded in this channel yet." : "Todavía no hay watchtime registrado en este canal.";
+            if (rows.Count == 0) return Or(emptyTemplate, DefaultTopEmpty(lang)).Replace("{user}", user);
             var list = string.Join(" · ", rows.Select((r, i) => $"{i + 1}. {r.Name} ({FormatDuration(r.Seconds, "hours_minutes", lang)})"));
-            return (lang == "en" ? "Watch time top: " : "Top watchtime: ") + list;
+            return Or(template, DefaultTop(lang)).Replace("{user}", user).Replace("{list}", list);
         }
     }
 }

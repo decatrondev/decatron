@@ -27,7 +27,7 @@ namespace Decatron.Services.Commands
         private static readonly ConcurrentDictionary<string, DateTime> _cooldowns = new();
 
         public string Name => "!watchtime";
-        public string Description => "Muestra cuánto tiempo llevas viendo el stream actual";
+        public string Description => "Muestra cuánto tiempo llevas viendo el canal";
 
         public WatchtimeCommand(ILogger<WatchtimeCommand> logger, IServiceScopeFactory serviceScopeFactory)
         {
@@ -134,19 +134,18 @@ namespace Decatron.Services.Commands
                 var tenant = Decatron.Core.Interfaces.TenantAmbient.Current ?? 1;
                 var currentStreamId = WatchtimeTickService.CurrentStreamId(tenant, channelId);
 
+                var excluded = await WatchtimeRanking.ExcludedLoginsAsync(scope.ServiceProvider.GetService<IBotListService>(), channelInfo.UserId, channelInfo.Login);
+
                 // ── !watchtime top ──
                 if (mode == WatchtimeText.Mode.Top)
                 {
-                    var excluded = await ExcludedLoginsAsync(scope, channelInfo.UserId, context.Channel);
-                    var candidates = await db.WatchtimeTotals.AsNoTracking()
-                        .Where(w => w.Platform == "twitch" && w.ChannelId == channelId && w.UserId != channelId)
-                        .OrderByDescending(w => w.TotalSeconds)
-                        .Take(WatchtimeText.TopCount + 20)
+                    var rows = await WatchtimeRanking.Query(db, channelId, excluded)
+                        .OrderByDescending(w => w.TotalSeconds).ThenBy(w => w.Id)
+                        .Take(WatchtimeText.TopCount)
                         .Select(w => new { w.Username, w.TotalSeconds })
                         .ToListAsync();
-                    var top = candidates.Where(r => !excluded.Contains(r.Username.ToLowerInvariant()))
-                        .Take(WatchtimeText.TopCount).Select(r => (r.Username, r.TotalSeconds)).ToList();
-                    await messageSender.SendMessageAsync(context.Channel, WatchtimeText.Top(top, language));
+                    var top = rows.Select(r => (r.Username, r.TotalSeconds)).ToList();
+                    await messageSender.SendMessageAsync(context.Channel, WatchtimeText.Top(config.TopMessage, config.TopEmptyMessage, context.Username, top, language));
                     return;
                 }
 
@@ -160,12 +159,12 @@ namespace Decatron.Services.Commands
                         .FirstOrDefaultAsync();
                     if (row == null || row.TotalSeconds <= 0)
                     {
-                        await messageSender.SendMessageAsync(context.Channel, WatchtimeText.NotFound(context.Username, target!, language));
+                        await messageSender.SendMessageAsync(context.Channel, WatchtimeText.NotFound(config.NotFoundMessage, context.Username, target!, language));
                         return;
                     }
-                    var otherPosition = await ComputePositionAsync(db, channelId, row.TotalSeconds);
+                    int? otherPosition = config.ShowPosition ? await WatchtimeRanking.PositionAsync(db, channelId, excluded, row.TotalSeconds) : null;
                     await messageSender.SendMessageAsync(context.Channel,
-                        WatchtimeText.Other(context.Username, row.Username, row.TotalSeconds, otherPosition, config.TimeFormat, language));
+                        WatchtimeText.Other(config.OtherMessage, context.Username, row.Username, row.TotalSeconds, otherPosition, config.TimeFormat, language));
                     return;
                 }
 
@@ -202,7 +201,7 @@ namespace Decatron.Services.Commands
                 int? position = null, positionStream = null;
                 if (config.ShowPosition)
                 {
-                    position = await ComputePositionAsync(db, channelId, totalSeconds);
+                    position = await WatchtimeRanking.PositionAsync(db, channelId, excluded, totalSeconds);
                     if (currentStreamId != null)
                         positionStream = await db.WatchtimeStreams.AsNoTracking()
                             .CountAsync(w => w.Platform == "twitch" && w.ChannelId == channelId && w.StreamId == currentStreamId && w.Seconds > streamSeconds) + 1;
@@ -218,26 +217,6 @@ namespace Decatron.Services.Commands
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────────
-
-        /// <summary>Puesto en el histórico del canal: cuántas personas tienen más tiempo, más uno.</summary>
-        private static async Task<int> ComputePositionAsync(DecatronDbContext db, string channelTwitchId, long mySeconds)
-        {
-            var ahead = await db.WatchtimeTotals
-                .AsNoTracking()
-                .CountAsync(w => w.Platform == "twitch" && w.ChannelId == channelTwitchId && w.TotalSeconds > mySeconds);
-            return ahead + 1;
-        }
-
-        /// <summary>Quién no entra al top: el propio canal y los bots que no cuentan (datos anteriores a la lista de bots).</summary>
-        private static async Task<HashSet<string>> ExcludedLoginsAsync(IServiceScope scope, long channelUserId, string channelLogin)
-        {
-            var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { channelLogin.ToLowerInvariant() };
-            var botList = scope.ServiceProvider.GetService<IBotListService>();
-            if (botList != null)
-                foreach (var kv in await botList.GetChannelBotsAsync(channelUserId))
-                    if (kv.Value.SkipCounting && kv.Key.StartsWith("twitch:")) excluded.Add(kv.Key["twitch:".Length..]);
-            return excluded;
-        }
 
         private static string GetUserLevel(CommandContext context)
         {

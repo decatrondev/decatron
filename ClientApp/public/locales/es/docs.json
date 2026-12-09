@@ -572,7 +572,7 @@
     },
     "commands-watchtime": {
       "title": "Watchtime",
-      "description": "Cuánto tiempo lleva cada persona viendo el stream"
+      "description": "Cuánto tiempo lleva cada persona viendo tu canal"
     },
     "commands-public": {
       "title": "Vista pública y !commands",

@@ -61,14 +61,25 @@ public class WatchtimeTextTests
     public void Top_Line()
     {
         Assert.Equal("Top watchtime: 1. ana (75 horas 42 minutos) · 2. luis (1 hora)",
-            Top(new List<(string, long)> { ("ana", 272_530), ("luis", 3_600) }, "es"));
-        Assert.Equal("Todavía no hay watchtime registrado en este canal.", Top(new List<(string, long)>(), "es"));
+            Top(null, "", "yo", new List<(string, long)> { ("ana", 272_530), ("luis", 3_600) }, "es"));
+        Assert.Equal("Todavía no hay watchtime registrado en este canal.", Top("", null, "yo", new List<(string, long)>(), "es"));
     }
 
     [Fact(DisplayName = "Watchtime: consulta de otra persona y persona sin datos")]
     public void Other_And_NotFound()
     {
-        Assert.Equal("@yo ana lleva 75 horas 42 minutos viendo el canal (#2)", Other("yo", "ana", 272_530, 2, "hours_minutes", "es"));
-        Assert.Equal("@yo nadie todavía no tiene tiempo registrado en este canal.", NotFound("yo", "nadie", "es"));
+        Assert.Equal("@yo ana lleva 75 horas 42 minutos viendo el canal (#2)", Other("", "yo", "ana", 272_530, 2, "hours_minutes", "es"));
+        Assert.Equal("@yo nadie todavía no tiene tiempo registrado en este canal.", NotFound(null, "yo", "nadie", "es"));
+    }
+
+    [Fact(DisplayName = "Watchtime F4: textos propios de top y de otra persona; sin posición no quedan paréntesis")]
+    public void Custom_Templates()
+    {
+        Assert.Equal("@yo mira: 1. ana (1 hora)", Top("@{user} mira: {list}", null, "yo", new List<(string, long)> { ("ana", 3_600) }, "es"));
+        Assert.Equal("@yo nadie aún", Top(null, "@{user} nadie aún", "yo", new List<(string, long)>(), "es"));
+        Assert.Equal("ana va #2 con 1 hora (pidió yo)", Other("{target} va {position} con {total} (pidió {user})", "yo", "ana", 3_600, 2, "hours_minutes", "es"));
+        Assert.Equal("@yo ana lleva 1 hora viendo el canal", Other("", "yo", "ana", 3_600, null, "hours_minutes", "es"));
+        Assert.Equal("¿quién es ana?", NotFound("¿quién es {target}?", "yo", "ana", "es"));
+        Assert.Equal("@yo ana has watched the channel for 1 hour (#1)", Other(null, "yo", "ana", 3_600, 1, "full", "en"));
     }
 }

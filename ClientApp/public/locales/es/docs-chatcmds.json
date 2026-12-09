@@ -1,7 +1,7 @@
 {
   "watchtime": {
     "title": "Watchtime (!watchtime)",
-    "subtitle": "Cuánto tiempo lleva cada persona viendo el stream actual",
+    "subtitle": "Cuánto tiempo lleva cada persona viendo tu canal",
     "sections": [
       {
         "id": "que-es",
@@ -9,12 +9,39 @@
         "blocks": [
           {
             "t": "p",
-            "x": "`!watchtime` responde en el chat cuánto tiempo lleva la persona que lo escribe viendo el stream de hoy. El contador es por transmisión: se reinicia cuando el stream termina."
+            "x": "`!watchtime` responde en el chat cuánto tiempo lleva la persona que lo escribe viendo tu canal. El total se acumula directo tras directo y no se reinicia."
           },
           {
             "t": "note",
             "kind": "warning",
             "x": "Solo funciona en Twitch. En Kick el comando responde que el tiempo de visualización todavía no está disponible en esa plataforma."
+          }
+        ]
+      },
+      {
+        "id": "uso",
+        "title": "Cómo se usa",
+        "blocks": [
+          {
+            "t": "table",
+            "head": [
+              "Comando",
+              "Qué responde"
+            ],
+            "rows": [
+              [
+                "`!watchtime`",
+                "El tiempo total de quien lo escribe."
+              ],
+              [
+                "`!watchtime top`",
+                "Las 5 personas con más tiempo en el canal."
+              ],
+              [
+                "`!watchtime @usuario`",
+                "El tiempo de otra persona, con o sin @."
+              ]
+            ]
           }
         ]
       },
@@ -25,9 +52,16 @@
           {
             "t": "ul",
             "items": [
-              "Cuenta el tiempo de quien escribe en el chat, solo mientras el canal está en vivo.",
-              "Con Contar lurkers activado (lo está por defecto) también cuenta a quienes miran sin escribir, usando la lista de espectadores conectados al chat de Twitch. Los bots de tu lista de bots no suman tiempo."
+              "Suma solo mientras el canal está en vivo. Quien escribe en el chat cuenta como presente durante 15 minutos desde su último mensaje.",
+              "Con «Contar a quienes no escriben» activado (lo está por defecto), se usa la lista de personas conectadas al chat de Twitch, así que también suma quien mira sin escribir.",
+              "El propio canal y los bots de tu lista de bots no suman tiempo ni aparecen en el ranking.",
+              "El tiempo se cuenta aunque nunca hayas guardado esta configuración."
             ]
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "Para leer la lista de conectados hace falta un permiso de Twitch que se acepta al iniciar sesión. Si falta, el panel muestra un aviso con el enlace para volver a iniciar sesión; mientras tanto solo suma quien escribe."
           },
           {
             "t": "p",
@@ -41,7 +75,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Está en Comandos → Watchtime."
+            "x": "Está en Comandos → Watchtime, con cuatro pestañas: Guía, General, Mensajes y Ranking."
           },
           {
             "t": "table",
@@ -63,28 +97,32 @@
                 "Segundos entre usos en todo el chat, de 0 a 60 (por defecto 5)."
               ],
               [
-                "Cooldown por usuario",
-                "Segundos que debe esperar cada persona, de 0 a 300 (por defecto 30)."
+                "Cooldown por persona",
+                "Segundos que debe esperar cada persona, de 0 a 300 (por defecto 30). Consultar el top o a otra persona lleva su propia espera."
               ],
               [
                 "Permisos",
                 "Nivel mínimo para usarlo: todos, suscriptores, VIPs, moderadores, Lead Moderators o solo el streamer. Los niveles superiores siempre pueden."
               ],
               [
-                "Contar lurkers",
-                "Registra también a quienes no escriben."
+                "Contar a quienes no escriben",
+                "Suma tiempo también a quienes miran sin escribir."
               ],
               [
-                "Solo en stream en vivo",
-                "Si el canal no está en vivo no responde. Apagado por defecto. Antes de responder, consulta a Twitch en tiempo real."
+                "Solo durante el directo",
+                "Si el canal no está en vivo, no da el tiempo. Apagado por defecto. Antes de responder, lo confirma con Twitch."
               ],
               [
                 "Mostrar posición",
-                "Agrega el puesto de la persona en el ranking del stream actual (activado por defecto)."
+                "Incluye el puesto en el ranking del canal (activado por defecto)."
               ],
               [
                 "Tiempo mínimo para responder",
                 "De 0 a 30 minutos; con 0 responde siempre."
+              ],
+              [
+                "Formato del tiempo",
+                "Cómo se escriben {total} y {stream}: solo minutos, horas y minutos, o completo con segundos."
               ]
             ]
           }
@@ -96,16 +134,20 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Hay cuatro mensajes. Los tres últimos se pueden encender o apagar:"
+            "x": "Los cuatro primeros mensajes responden a `!watchtime`; del segundo al cuarto se pueden encender o apagar:"
           },
           {
             "t": "ul",
             "items": [
-              "Mensaje principal: el que se envía normalmente. Por defecto: «@{user} llevas {hours} hora(s) {minutes} minuto(s) viendo el stream».",
-              "Primera vez: si la persona todavía no acumula ni un minuto.",
-              "Tiempo insuficiente: si no llegó al tiempo mínimo para responder.",
-              "Stream offline: lo que se responde si activaste «Solo en vivo» y el canal no está transmitiendo."
+              "Mensaje principal: el que se envía normalmente. Por defecto: «@{user} llevas {total} viendo el canal ({position})».",
+              "Primera vez en el canal: para quien no tiene tiempo de directos anteriores.",
+              "Tiempo insuficiente: si la persona no llegó al tiempo mínimo para responder.",
+              "Fuera del directo: si activaste «Solo durante el directo» y el canal no está transmitiendo."
             ]
+          },
+          {
+            "t": "p",
+            "x": "Otros cuatro textos cubren el top, el top sin datos, el tiempo de otra persona y la persona sin tiempo registrado. Si los dejas vacíos, el bot usa los suyos en el idioma del canal."
           },
           {
             "t": "table",
@@ -116,21 +158,51 @@
             "rows": [
               [
                 "{user}",
-                "El usuario que escribió el comando."
+                "Quien escribió el comando."
               ],
               [
-                "{hours}, {minutes}, {seconds}",
-                "Las horas, los minutos y los segundos del tiempo acumulado (minutos y segundos van de 0 a 59)."
+                "{total}",
+                "El tiempo total en el canal, con el formato elegido."
               ],
               [
-                "{total_minutes}",
-                "El tiempo acumulado, en minutos."
+                "{stream}",
+                "El tiempo en el directo actual, con el formato elegido."
               ],
               [
                 "{position}",
-                "El puesto en el ranking, como #3."
+                "El puesto en el canal, como #3."
+              ],
+              [
+                "{position_stream}",
+                "El puesto en el directo actual."
+              ],
+              [
+                "{hours}, {minutes}, {seconds}",
+                "Las horas, los minutos y los segundos del total (minutos y segundos van de 0 a 59)."
+              ],
+              [
+                "{total_minutes}",
+                "El total, en minutos."
+              ],
+              [
+                "{list}",
+                "Solo en el texto del top: la lista de personas."
+              ],
+              [
+                "{target}",
+                "Solo al consultar a otra persona: su nombre."
               ]
             ]
+          }
+        ]
+      },
+      {
+        "id": "ranking",
+        "title": "Ranking",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "La pestaña Ranking muestra a todas las personas con su tiempo total, su puesto y la última vez que se las vio, con un buscador por nombre. El puesto es el mismo que da el comando."
           }
         ]
       }

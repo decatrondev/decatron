@@ -1,5 +1,8 @@
+using Decatron.Core.Interfaces;
 using Decatron.Core.Models;
 using Decatron.Data;
+using Decatron.Services;
+using Decatron.Services.Watchtime;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,10 +18,17 @@ namespace Decatron.Controllers
     {
         private readonly DecatronDbContext _dbContext;
         private readonly ILogger<WatchtimeController> _logger;
+        private readonly TwitchApiService _twitch;
+        private readonly IBotListService _botList;
 
-        public WatchtimeController(DecatronDbContext dbContext, ILogger<WatchtimeController> logger)
+        private const int RankingPageSize = 25;
+        private const int MaxMessageLength = 500;
+
+        public WatchtimeController(DecatronDbContext dbContext, ILogger<WatchtimeController> logger, TwitchApiService twitch, IBotListService botList)
         {
             _dbContext = dbContext;
+            _twitch = twitch;
+            _botList = botList;
             _logger = logger;
         }
 
@@ -59,7 +69,7 @@ namespace Decatron.Controllers
                 return Ok(new
                 {
                     success = true,
-                    config = ToDto(config)
+                    config = ToDto(config, await LanguageAsync(channelOwnerId))
                 });
             }
             catch (Exception ex)
@@ -98,6 +108,30 @@ namespace Decatron.Controllers
                     return BadRequest(new { success = false, message = "Formato de tiempo inválido" });
                 }
 
+                if (string.IsNullOrWhiteSpace(request.CommandName) || request.CommandName.Trim().Length > 50)
+                {
+                    return BadRequest(new { success = false, message = "El nombre del comando debe tener entre 1 y 50 caracteres" });
+                }
+
+                var texts = new[]
+                {
+                    request.CustomMessage, request.FirstTimeMessage, request.NotEnoughTimeMessage, request.OfflineMessage,
+                    request.TopMessage, request.TopEmptyMessage, request.OtherMessage, request.NotFoundMessage,
+                };
+                if (texts.Any(m => m?.Length > MaxMessageLength))
+                {
+                    return BadRequest(new { success = false, message = $"Un mensaje no puede pasar de {MaxMessageLength} caracteres" });
+                }
+
+                // Un mensaje encendido y vacío no respondería nada en el chat
+                if (string.IsNullOrWhiteSpace(request.CustomMessage)
+                    || (request.UseFirstTimeMessage && string.IsNullOrWhiteSpace(request.FirstTimeMessage))
+                    || (request.UseNotEnoughTimeMessage && string.IsNullOrWhiteSpace(request.NotEnoughTimeMessage))
+                    || (request.UseOfflineMessage && string.IsNullOrWhiteSpace(request.OfflineMessage)))
+                {
+                    return BadRequest(new { success = false, message = "Un mensaje activado no puede quedar vacío" });
+                }
+
                 var config = await _dbContext.WatchtimeCommandConfigs
                     .FirstOrDefaultAsync(c => c.UserId == channelOwnerId);
 
@@ -108,7 +142,7 @@ namespace Decatron.Controllers
                 }
 
                 config.Enabled = request.Enabled;
-                config.CommandName = request.CommandName;
+                config.CommandName = request.CommandName.Trim();
                 config.CooldownGlobal = request.CooldownGlobal;
                 config.CooldownUser = request.CooldownUser;
                 config.Permission = request.Permission;
@@ -124,13 +158,18 @@ namespace Decatron.Controllers
                 config.NotEnoughTimeMessage = request.NotEnoughTimeMessage;
                 config.UseOfflineMessage = request.UseOfflineMessage;
                 config.OfflineMessage = request.OfflineMessage;
+                // null = una pantalla anterior a estos campos: no se borra lo guardado
+                config.TopMessage = request.TopMessage?.Trim() ?? config.TopMessage;
+                config.TopEmptyMessage = request.TopEmptyMessage?.Trim() ?? config.TopEmptyMessage;
+                config.OtherMessage = request.OtherMessage?.Trim() ?? config.OtherMessage;
+                config.NotFoundMessage = request.NotFoundMessage?.Trim() ?? config.NotFoundMessage;
                 config.UpdatedAt = DateTime.UtcNow;
 
                 await _dbContext.SaveChangesAsync();
 
                 _logger.LogInformation($"⏱️ [Watchtime] Configuración guardada para canal {channelOwnerId}");
 
-                return Ok(new { success = true, config = ToDto(config) });
+                return Ok(new { success = true, config = ToDto(config, await LanguageAsync(channelOwnerId)) });
             }
             catch (Exception ex)
             {
@@ -139,7 +178,74 @@ namespace Decatron.Controllers
             }
         }
 
-        private static object ToDto(WatchtimeCommandConfig config) => new
+        /// <summary>
+        /// Cómo se cuenta a quienes miran sin escribir: off (apagado en el panel), ok, needs_login (falta el permiso del streamer),
+        /// unknown (no se pudo comprobar) o unavailable (canal sin Twitch).
+        /// </summary>
+        [HttpGet("status")]
+        public async Task<IActionResult> GetStatus()
+        {
+            try
+            {
+                var channelOwnerId = GetChannelOwnerId();
+                var isOwner = channelOwnerId == GetUserId();
+                var twitchId = await _dbContext.Users.AsNoTracking().Where(u => u.Id == channelOwnerId).Select(u => u.TwitchId).FirstOrDefaultAsync();
+                if (string.IsNullOrEmpty(twitchId)) return Ok(new { success = true, lurkers = "unavailable", isOwner });
+
+                var off = await _dbContext.WatchtimeCommandConfigs.AsNoTracking().AnyAsync(c => c.UserId == channelOwnerId && !c.TrackLurkers);
+                if (off) return Ok(new { success = true, lurkers = "off", isOwner });
+
+                // En vivo y leyendo la lista (con la cuenta que sea): funciona, no hace falta preguntar por el permiso
+                if (WatchtimeTickService.LastChattersSource(TenantAmbient.Current ?? 1, twitchId) != null)
+                    return Ok(new { success = true, lurkers = "ok", isOwner });
+
+                var has = await _twitch.StreamerHasScopeAsync(twitchId, "moderator:read:chatters");
+                return Ok(new { success = true, lurkers = has == null ? "unknown" : has.Value ? "ok" : "needs_login", isOwner });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "⏱️ [Watchtime] Error obteniendo estado");
+                return StatusCode(500, new { success = false, message = "Error interno del servidor" });
+            }
+        }
+
+        /// <summary>Ranking histórico del canal, de a 25, con buscador por nombre. El puesto es el del ranking completo.</summary>
+        [HttpGet("ranking")]
+        public async Task<IActionResult> GetRanking([FromQuery] string? search = null, [FromQuery] int page = 1)
+        {
+            try
+            {
+                var channelOwnerId = GetChannelOwnerId();
+                page = Math.Clamp(page, 1, 100_000);
+                if (search?.Length > 100) search = search[..100];
+
+                var owner = await _dbContext.Users.AsNoTracking().Where(u => u.Id == channelOwnerId)
+                    .Select(u => new { u.TwitchId, u.Login }).FirstOrDefaultAsync();
+                if (owner == null || string.IsNullOrEmpty(owner.TwitchId))
+                    return Ok(new { success = true, total = 0, page, pageSize = RankingPageSize, items = Array.Empty<object>() });
+
+                var excluded = await WatchtimeRanking.ExcludedLoginsAsync(_botList, channelOwnerId, owner.Login);
+                var (rows, total) = await WatchtimeRanking.PageAsync(_dbContext, owner.TwitchId, excluded, search, page, RankingPageSize);
+                return Ok(new
+                {
+                    success = true,
+                    total,
+                    page,
+                    pageSize = RankingPageSize,
+                    items = rows.Select(r => new { position = r.Position, username = r.Username, seconds = r.Seconds, lastSeenAt = r.LastSeenAt }),
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "⏱️ [Watchtime] Error obteniendo ranking");
+                return StatusCode(500, new { success = false, message = "Error interno del servidor" });
+            }
+        }
+
+        private async Task<string> LanguageAsync(long userId)
+            => await _dbContext.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.PreferredLanguage).FirstOrDefaultAsync() == "en" ? "en" : "es";
+
+        private static object ToDto(WatchtimeCommandConfig config, string language) => new
         {
             enabled = config.Enabled,
             commandName = config.CommandName,
@@ -158,6 +264,19 @@ namespace Decatron.Controllers
             notEnoughTimeMessage = config.NotEnoughTimeMessage,
             useOfflineMessage = config.UseOfflineMessage,
             offlineMessage = config.OfflineMessage,
+            topMessage = config.TopMessage,
+            topEmptyMessage = config.TopEmptyMessage,
+            otherMessage = config.OtherMessage,
+            notFoundMessage = config.NotFoundMessage,
+            // Idioma en que responde el bot y los textos que usa cuando un campo queda vacío
+            language,
+            defaultMessages = new
+            {
+                top = WatchtimeText.DefaultTop(language),
+                topEmpty = WatchtimeText.DefaultTopEmpty(language),
+                other = WatchtimeText.DefaultOther(language),
+                notFound = WatchtimeText.DefaultNotFound(language),
+            },
         };
     }
 
@@ -180,5 +299,9 @@ namespace Decatron.Controllers
         public string NotEnoughTimeMessage { get; set; } = "";
         public bool UseOfflineMessage { get; set; } = false;
         public string OfflineMessage { get; set; } = "";
+        public string? TopMessage { get; set; }
+        public string? TopEmptyMessage { get; set; }
+        public string? OtherMessage { get; set; }
+        public string? NotFoundMessage { get; set; }
     }
 }

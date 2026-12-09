@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useState } from 'react';
+import api from '../../../services/api';
+import { pickSettings, type WatchtimeExtras, type WatchtimeSettings } from './config';
+
+export type LurkerStatus = 'off' | 'ok' | 'needs_login' | 'unknown' | 'unavailable';
+
+/** Carga y guarda la config de !watchtime (/api/watchtime). Con `skip` (sesión de Kick) no pide nada. */
+export function useWatchtimeConfig(skip: boolean) {
+    const [config, setConfig] = useState<WatchtimeSettings | null>(null);
+    const [baseline, setBaseline] = useState('');
+    const [extras, setExtras] = useState<WatchtimeExtras | null>(null);
+    const [status, setStatus] = useState<{ lurkers: LurkerStatus; isOwner: boolean } | null>(null);
+    const [loading, setLoading] = useState(!skip);
+    const [saving, setSaving] = useState(false);
+
+    const apply = (dto: Record<string, unknown>) => {
+        const next = pickSettings(dto);
+        setConfig(next);
+        setBaseline(JSON.stringify(next));
+        setExtras({ language: dto.language as WatchtimeExtras['language'], defaultMessages: dto.defaultMessages as WatchtimeExtras['defaultMessages'] });
+    };
+
+    const loadStatus = useCallback(async () => {
+        try {
+            const res = await api.get('/watchtime/status');
+            if (res.data?.success) setStatus({ lurkers: res.data.lurkers, isOwner: !!res.data.isOwner });
+        } catch { /* sin aviso */ }
+    }, []);
+
+    useEffect(() => {
+        if (skip) return;
+        (async () => {
+            try {
+                const res = await api.get('/watchtime/config');
+                if (res.data?.success) apply(res.data.config);
+            } catch { /* config queda en null: la pantalla avisa y no deja guardar encima */ } finally {
+                setLoading(false);
+            }
+        })();
+        loadStatus();
+    }, [skip, loadStatus]);
+
+    const set = useCallback(<K extends keyof WatchtimeSettings>(key: K, value: WatchtimeSettings[K]) => {
+        setConfig(prev => prev && { ...prev, [key]: value });
+    }, []);
+
+    /** null si se guardó. */
+    const save = async (): Promise<'empty' | 'failed' | null> => {
+        if (!config) return 'failed';
+        const blank = (s: string) => !s.trim();
+        if (blank(config.commandName) || blank(config.customMessage) || (config.useFirstTimeMessage && blank(config.firstTimeMessage))
+            || (config.useNotEnoughTimeMessage && blank(config.notEnoughTimeMessage)) || (config.useOfflineMessage && blank(config.offlineMessage))) return 'empty';
+        setSaving(true);
+        try {
+            const res = await api.post('/watchtime/config', config);
+            if (!res.data?.success) return 'failed';
+            apply(res.data.config);
+            loadStatus();
+            return null;
+        } catch {
+            return 'failed';
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return { config, extras, status, loading, saving, dirty: !!config && JSON.stringify(config) !== baseline, set, save };
+}
+
+export interface TabProps {
+    config: WatchtimeSettings;
+    extras: WatchtimeExtras;
+    set: <K extends keyof WatchtimeSettings>(key: K, value: WatchtimeSettings[K]) => void;
+}
