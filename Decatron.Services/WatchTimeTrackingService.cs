@@ -93,25 +93,15 @@ namespace Decatron.Services
         /// </summary>
         public async Task<int> GetWatchTimeMinutes(string channelId, string userId)
         {
+            // Desde F2 (.dev/plans/watchtime/PLAN.md) el watchtime vive en watchtime_totals (histórico, en segundos).
             try
             {
-                var watchTime = await _context.StreamWatchTimes
+                var seconds = await _context.WatchtimeTotals
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(w => w.ChannelId == channelId && w.UserId == userId);
-
-                if (watchTime == null)
-                {
-                    return 0;
-                }
-
-                // Si el usuario está activo, sumar el tiempo de la sesión actual
-                if (watchTime.IsActive && watchTime.SessionStartedAt.HasValue)
-                {
-                    var currentSessionMinutes = (int)(DateTime.UtcNow - watchTime.SessionStartedAt.Value).TotalMinutes;
-                    return watchTime.TotalMinutes + currentSessionMinutes;
-                }
-
-                return watchTime.TotalMinutes;
+                    .Where(w => w.Platform == "twitch" && w.ChannelId == channelId && w.UserId == userId)
+                    .Select(w => (long?)w.TotalSeconds)
+                    .FirstOrDefaultAsync() ?? 0;
+                return (int)Math.Min(seconds / 60, int.MaxValue);
             }
             catch (Exception ex)
             {

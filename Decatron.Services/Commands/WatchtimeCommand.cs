@@ -13,8 +13,8 @@ using System.Threading.Tasks;
 namespace Decatron.Services.Commands
 {
     /// <summary>
-    /// !watchtime — Muestra cuánto tiempo lleva un viewer viendo el stream actual.
-    /// Se resetea automáticamente cuando el stream termina (ver WatchTimeTrackingService.ResetStreamWatchTime).
+    /// !watchtime — Muestra cuánto tiempo lleva un viewer viendo el canal (histórico, watchtime_totals).
+    /// Lo cuenta WatchtimeTickService. Plan: .dev/plans/watchtime/PLAN.md
     /// </summary>
     public class WatchtimeCommand : ICommand
     {
@@ -49,13 +49,9 @@ namespace Decatron.Services.Commands
                     return;
                 }
 
-                // StreamWatchTimes se llena solo via TrackUserPresence, enganchado
-                // hoy unicamente al IRC de Twitch (TwitchBotService.cs) y al poll
-                // de chatters de Helix (WatchtimeLurkerTrackingService.cs) — Kick
-                // no tiene ninguna de las dos fuentes. Sin este chequeo, la
-                // consulta de mas abajo (w.ChannelId == channelInfo.TwitchId, que
-                // es null para Kick) nunca encuentra nada y el comando responde
-                // siempre "primera vez, 0 minutos" — una mentira, no un silencio.
+                // El watchtime se cuenta solo en Twitch (WatchtimeTickService: chat por EventSub + lista de
+                // chatters). Kick no tiene lista de chatters; sin este chequeo la consulta de más abajo
+                // (ChannelId == TwitchId, null en Kick) respondería siempre "primera vez, 0 minutos".
                 // Misma card marcada "No disponible en Kick" en el dashboard.
                 if (string.IsNullOrEmpty(channelInfo.TwitchId))
                 {
@@ -136,12 +132,13 @@ namespace Decatron.Services.Commands
                     }
                 }
 
-                // Watch time del row real (para poder calcular segundos, no solo minutos)
-                var watchTimeRow = await db.StreamWatchTimes
+                // Histórico (watchtime_totals, en segundos). F3 agrega el del directo y el formato.
+                var totalLong = await db.WatchtimeTotals
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(w => w.ChannelId == channelInfo.TwitchId && w.UserId == context.UserId);
-
-                var totalSeconds = ComputeTotalSeconds(watchTimeRow, now);
+                    .Where(w => w.Platform == "twitch" && w.ChannelId == channelInfo.TwitchId && w.UserId == context.UserId)
+                    .Select(w => (long?)w.TotalSeconds)
+                    .FirstOrDefaultAsync() ?? 0;
+                var totalSeconds = (int)Math.Min(totalLong, int.MaxValue);
                 var totalMinutes = totalSeconds / 60;
                 var hours = totalMinutes / 60;
                 var minutes = totalMinutes % 60;
@@ -170,7 +167,7 @@ namespace Decatron.Services.Commands
                 int? position = null;
                 if (config.ShowPosition)
                 {
-                    position = await ComputePositionAsync(db, channelInfo.TwitchId, context.UserId, now);
+                    position = await ComputePositionAsync(db, channelInfo.TwitchId, totalLong);
                 }
 
                 var message = ApplyVariables(config.CustomMessage, context.Username, hours, minutes, seconds, totalMinutes, position);
@@ -184,32 +181,13 @@ namespace Decatron.Services.Commands
 
         // ── Helpers ───────────────────────────────────────────────────────────────
 
-        private static int ComputeTotalSeconds(Core.Models.StreamWatchTime? row, DateTime now)
+        /// <summary>Puesto en el histórico del canal: cuántas personas tienen más tiempo, más uno.</summary>
+        private static async Task<int> ComputePositionAsync(DecatronDbContext db, string channelTwitchId, long mySeconds)
         {
-            if (row == null) return 0;
-
-            var seconds = row.TotalMinutes * 60;
-            if (row.IsActive && row.SessionStartedAt.HasValue)
-            {
-                seconds += (int)(now - row.SessionStartedAt.Value).TotalSeconds;
-            }
-            return Math.Max(0, seconds);
-        }
-
-        private static async Task<int> ComputePositionAsync(DecatronDbContext db, string channelTwitchId, string userId, DateTime now)
-        {
-            var rows = await db.StreamWatchTimes
+            var ahead = await db.WatchtimeTotals
                 .AsNoTracking()
-                .Where(w => w.ChannelId == channelTwitchId)
-                .ToListAsync();
-
-            var ranked = rows
-                .Select(r => new { r.UserId, Seconds = ComputeTotalSeconds(r, now) })
-                .OrderByDescending(r => r.Seconds)
-                .ToList();
-
-            var index = ranked.FindIndex(r => r.UserId == userId);
-            return index >= 0 ? index + 1 : ranked.Count + 1;
+                .CountAsync(w => w.Platform == "twitch" && w.ChannelId == channelTwitchId && w.TotalSeconds > mySeconds);
+            return ahead + 1;
         }
 
         private static string ApplyVariables(string template, string user, int hours, int minutes, int seconds, int totalMinutes, int? position)

@@ -570,6 +570,7 @@ try
         builder.Configuration.GetSection(Decatron.Services.Desktop.DesktopOptions.Section));
     builder.Services.AddScoped<Decatron.Services.Desktop.DesktopDeviceService>();
     builder.Services.AddScoped<IWatchTimeTrackingService, WatchTimeTrackingService>();
+    builder.Services.AddScoped<Decatron.Services.Watchtime.WatchtimeStore>();
     builder.Services.AddScoped<IChatActivityService, ChatActivityService>();
     builder.Services.AddScoped<GameSearchService>();
     builder.Services.AddScoped<DatabaseSeeder>();
@@ -645,8 +646,9 @@ try
     builder.Services.AddHostedService<EventSubBackgroundService>();
     builder.Services.AddHostedService<TimerStateRestorationService>(); // Restaura timers al iniciar
     builder.Services.AddHostedService<GiveawayBackgroundService>(); // Monitorea timeouts de giveaways
-    builder.Services.AddHostedService<WatchTimeBackgroundService>(); // Actualiza watch times cada minuto
-    builder.Services.AddHostedService<WatchtimeLurkerTrackingService>(); // Trackea lurkers vía polling de chatters
+    // Watchtime por ticks (F2, .dev/plans/watchtime/PLAN.md). Reemplaza a WatchTimeBackgroundService y
+    // WatchtimeLurkerTrackingService (apagados; su código se borra en F7 junto con stream_watch_times).
+    builder.Services.AddHostedService<Decatron.Services.Watchtime.WatchtimeTickService>();
     builder.Services.AddHostedService<HappyHourWatcherService>(); // Avisa al overlay cuando arranca o termina un Happy Hour
     builder.Services.AddHostedService<RuletaBackgroundService>(); // Restaura el mod cuando expira un timeout de !ruleta contra un moderador
     builder.Services.AddHostedService<StreamStatusHydrationService>(); // Hidrata estado en vivo al arrancar (IStreamStatusService es solo en memoria)

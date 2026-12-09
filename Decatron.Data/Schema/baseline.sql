@@ -26757,3 +26757,222 @@ ALTER TABLE ONLY public.integration_requests
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.integration_requests, public.integration_request_votes TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.integration_requests_id_seq TO decatron_user, decatron_app;
+
+-- Watchtime histórico y por directo (Add_Watchtime_Totals.sql, 2026-12-09)
+--
+-- PostgreSQL database dump
+--
+
+
+-- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+-- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+
+
+
+--
+-- Name: watchtime_streams; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.watchtime_streams (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
+    channel_id character varying(50) NOT NULL,
+    stream_id character varying(50) NOT NULL,
+    stream_started_at timestamp without time zone NOT NULL,
+    user_id character varying(50) NOT NULL,
+    username character varying(100) DEFAULT ''::character varying NOT NULL,
+    seconds integer DEFAULT 0 NOT NULL,
+    first_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    last_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    CONSTRAINT watchtime_streams_seconds_check CHECK ((seconds >= 0))
+);
+
+
+--
+-- Name: watchtime_streams_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.watchtime_streams_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: watchtime_streams_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.watchtime_streams_id_seq OWNED BY public.watchtime_streams.id;
+
+
+--
+-- Name: watchtime_totals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.watchtime_totals (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
+    channel_id character varying(50) NOT NULL,
+    user_id character varying(50) NOT NULL,
+    username character varying(100) DEFAULT ''::character varying NOT NULL,
+    total_seconds bigint DEFAULT 0 NOT NULL,
+    first_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    last_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    CONSTRAINT watchtime_totals_total_seconds_check CHECK ((total_seconds >= 0))
+);
+
+
+--
+-- Name: watchtime_totals_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.watchtime_totals_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: watchtime_totals_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.watchtime_totals_id_seq OWNED BY public.watchtime_totals.id;
+
+
+--
+-- Name: watchtime_streams id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_streams ALTER COLUMN id SET DEFAULT nextval('public.watchtime_streams_id_seq'::regclass);
+
+
+--
+-- Name: watchtime_totals id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_totals ALTER COLUMN id SET DEFAULT nextval('public.watchtime_totals_id_seq'::regclass);
+
+
+--
+-- Name: watchtime_streams watchtime_streams_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_streams
+    ADD CONSTRAINT watchtime_streams_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: watchtime_totals watchtime_totals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_totals
+    ADD CONSTRAINT watchtime_totals_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ix_watchtime_streams_month; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_streams_month ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_started_at);
+
+
+--
+-- Name: ix_watchtime_streams_rank; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_streams_rank ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_id, seconds DESC);
+
+
+--
+-- Name: ix_watchtime_streams_tenant_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_streams_tenant_id ON public.watchtime_streams USING btree (tenant_id);
+
+
+--
+-- Name: ix_watchtime_totals_rank; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_totals_rank ON public.watchtime_totals USING btree (tenant_id, platform, channel_id, total_seconds DESC);
+
+
+--
+-- Name: ix_watchtime_totals_tenant_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_totals_tenant_id ON public.watchtime_totals USING btree (tenant_id);
+
+
+--
+-- Name: ux_watchtime_streams; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_watchtime_streams ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_id, user_id);
+
+
+--
+-- Name: ux_watchtime_totals; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_watchtime_totals ON public.watchtime_totals USING btree (tenant_id, platform, channel_id, user_id);
+
+
+--
+-- Name: watchtime_streams watchtime_streams_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_streams
+    ADD CONSTRAINT watchtime_streams_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: watchtime_totals watchtime_totals_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_totals
+    ADD CONSTRAINT watchtime_totals_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: watchtime_streams tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.watchtime_streams USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: watchtime_totals tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.watchtime_totals USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: watchtime_streams; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.watchtime_streams ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: watchtime_totals; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.watchtime_totals ENABLE ROW LEVEL SECURITY;
+
+--
+-- PostgreSQL database dump complete
+--
+
+
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.watchtime_totals, public.watchtime_streams TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.watchtime_totals_id_seq, public.watchtime_streams_id_seq TO decatron_user, decatron_app;

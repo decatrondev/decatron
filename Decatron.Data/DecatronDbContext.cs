@@ -167,6 +167,10 @@ namespace Decatron.Data
         public DbSet<StreamWatchTime> StreamWatchTimes { get; set; }
         public DbSet<StreamChatActivity> StreamChatActivities { get; set; }
 
+        // Watchtime (histórico y por directo, en segundos) — .dev/plans/watchtime/PLAN.md
+        public DbSet<WatchtimeTotal> WatchtimeTotals { get; set; }
+        public DbSet<WatchtimeStream> WatchtimeStreams { get; set; }
+
         // Goals System
         public DbSet<GoalsConfig> GoalsConfigs { get; set; }
         public DbSet<GoalsProgressLog> GoalsProgressLogs { get; set; }

@@ -513,7 +513,7 @@ namespace Decatron.Services
 
         /// <summary>
         /// Suma un mensaje del chat a los contadores del canal: mensajes de los timers, presencia para watchtime
-        /// (solo en vivo) y actividad del chat. Lo llaman EventSub y el IRC; cada mensaje cuenta una sola vez.
+        /// (la cuenta el tick solo en vivo) y actividad del chat. Lo llaman EventSub y el IRC; cada mensaje cuenta una sola vez.
         /// </summary>
         private async Task CountChatMessageAsync(IServiceScope scope, string channel, string channelTwitchId,
             string userId, string username, string? messageId, string source)
@@ -528,11 +528,8 @@ namespace Decatron.Services
             if (timerService != null)
                 await timerService.IncrementMessageCountersAsync(channel);
 
-            // Solo acumula watchtime si el canal está realmente en vivo
-            var watchTimeService = scope.ServiceProvider.GetService<IWatchTimeTrackingService>();
-            var streamStatusService = scope.ServiceProvider.GetService<IStreamStatusService>();
-            if (watchTimeService != null && streamStatusService != null && streamStatusService.IsLive(channelTwitchId))
-                await watchTimeService.TrackUserPresence(channelTwitchId, userId, username);
+            // Watchtime: se marca la presencia y el tick de WatchtimeTickService la cuenta solo si Twitch confirma que está en vivo
+            Decatron.Services.Watchtime.WatchtimePresence.Mark(Decatron.Core.Interfaces.TenantAmbient.Current ?? 1, channelTwitchId, userId, username);
 
             var chatActivityService = scope.ServiceProvider.GetService<IChatActivityService>();
             if (chatActivityService != null)

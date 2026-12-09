@@ -31,6 +31,7 @@ public static class TwitchScopeCatalog
         new("moderation:read", "module.mod_commands", "Leer tu configuración de moderación y bloqueos.", "Read your moderation settings and bans."),
         new("user:manage:blocked_users", "module.mod_commands", "Gestionar usuarios bloqueados.", "Manage blocked users."),
         new("moderator:read:followers", "module.ov_event_alerts", "Ver seguidores nuevos para alertas y comandos.", "See new followers for alerts and commands."),
+        new("moderator:read:chatters", "module.cmd_watchtime", "Ver quién está conectado a tu chat para contar el watchtime de quienes miran sin escribir.", "See who is connected to your chat to count watch time for viewers who don't type."),
         new("channel:read:subscriptions", "module.ov_event_alerts", "Ver suscripciones para alertas y permisos.", "See subscriptions for alerts and permissions."),
         new("bits:read", "module.ov_event_alerts", "Ver bits para las alertas.", "See bits for alerts."),
         new("channel:read:hype_train", "module.ov_event_alerts", "Mostrar el Hype Train en overlays.", "Show the Hype Train in overlays."),

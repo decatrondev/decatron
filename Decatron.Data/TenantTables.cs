@@ -219,6 +219,8 @@ public static class TenantTables
         "users", // Fase A2: una fila por (tenant, persona de Twitch)
         "viewer_token_epoch",
         "watchtime_command_configs",
+        "watchtime_streams", // Watchtime rehecho F1 (2026-12-09)
+        "watchtime_totals",
         "wheel_pending_deliveries",
         "wheel_raffle_configs",
         "wheel_raffle_entries",

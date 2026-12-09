@@ -778,9 +778,11 @@ namespace Decatron.Services
                 .Select(u => u.TwitchId).FirstOrDefaultAsync();
             if (string.IsNullOrWhiteSpace(channelTwitchId)) return 0;
 
-            return await _db.StreamWatchTimes.AsNoTracking()
-                .Where(w => w.ChannelId == channelTwitchId && w.Username.ToLower() == viewer)
-                .SumAsync(w => (int?)w.TotalMinutes) ?? 0;
+            // Histórico de watchtime (watchtime_totals). Por nombre hasta F5, que lo pasa a user_id.
+            var seconds = await _db.WatchtimeTotals.AsNoTracking()
+                .Where(w => w.Platform == "twitch" && w.ChannelId == channelTwitchId && w.Username.ToLower() == viewer)
+                .SumAsync(w => (long?)w.TotalSeconds) ?? 0;
+            return (int)Math.Min(seconds / 60, int.MaxValue);
         }
 
         private async Task<string> TierDeSupporterAsync(long? userId)

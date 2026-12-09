@@ -1304,6 +1304,111 @@ namespace Decatron.Services
         }
 
         /// <summary>
+        /// Directos en curso de varios canales a la vez (Get Streams, token de app, hasta 100 por llamada).
+        /// Devuelve null si Twitch no respondió (así quien llama no confunde "no se pudo saber" con "nadie en vivo").
+        /// </summary>
+        public async Task<List<TwitchStreamData>?> GetLiveStreamsAsync(IReadOnlyCollection<string> userIds)
+        {
+            var result = new List<TwitchStreamData>();
+            foreach (var chunk in userIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().Chunk(100))
+            {
+                try
+                {
+                    var query = string.Join("&", chunk.Select(id => "user_id=" + Uri.EscapeDataString(id)));
+                    using var response = await SendWithAppTokenAsync(new HttpRequestMessage(HttpMethod.Get, $"{TwitchApiBaseUrl}/streams?first=100&{query}"));
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        _logger.LogWarning("Error in GetLiveStreamsAsync ({StatusCode})", response.StatusCode);
+                        return null;
+                    }
+                    var parsed = JsonSerializer.Deserialize<TwitchApiResponse<TwitchStreamData>>(await response.Content.ReadAsStringAsync());
+                    if (parsed?.data != null) result.AddRange(parsed.data.Where(s => s.type == "live" || string.IsNullOrEmpty(s.type)));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Error in GetLiveStreamsAsync");
+                    return null;
+                }
+            }
+            return result;
+        }
+
+        // Canales cuyo token no sirve para leer chatters (falta moderator:read:chatters o venció): no se reintenta en un rato.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> _chattersNoStreamerToken = new();
+        private static readonly TimeSpan ChattersStreamerRetry = TimeSpan.FromMinutes(30);
+
+        /// <summary>
+        /// Lista completa de chatters de un canal (todas las páginas). Primero con el token del streamer
+        /// (moderator:read:chatters, moderador = el propio canal); si no sirve, con la cuenta del bot como moderador.
+        /// Source: "streamer", "bot" o null si ninguna credencial sirvió (Chatters = null).
+        /// </summary>
+        public async Task<(List<TwitchChatterData>? Chatters, string? Source)> GetAllChattersAsync(string broadcasterId)
+        {
+            if (string.IsNullOrWhiteSpace(broadcasterId)) return (null, null);
+
+            var noStreamer = _chattersNoStreamerToken.TryGetValue(broadcasterId, out var until) && until > DateTime.UtcNow;
+            if (!noStreamer)
+            {
+                var userToken = await GetUserAccessTokenAsync(broadcasterId);
+                if (!string.IsNullOrEmpty(userToken))
+                {
+                    var (list, status) = await ReadChatterPagesAsync(broadcasterId, broadcasterId, userToken);
+                    if (list != null) { _chattersNoStreamerToken.TryRemove(broadcasterId, out _); return (list, "streamer"); }
+                    if (status is 401 or 403) _chattersNoStreamerToken[broadcasterId] = DateTime.UtcNow + ChattersStreamerRetry;
+                }
+                else _chattersNoStreamerToken[broadcasterId] = DateTime.UtcNow + ChattersStreamerRetry;
+            }
+
+            var botId = await GetBotTwitchIdAsync();
+            var botToken = await GetBotUserAccessTokenAsync();
+            if (!string.IsNullOrEmpty(botId) && !string.IsNullOrEmpty(botToken))
+            {
+                var (list, _) = await ReadChatterPagesAsync(broadcasterId, botId, botToken);
+                if (list != null) return (list, "bot");
+            }
+            return (null, null);
+        }
+
+        /// <summary>Lee todas las páginas de /chat/chatters. Devuelve la lista, o null y el código HTTP del fallo.</summary>
+        private async Task<(List<TwitchChatterData>? List, int Status)> ReadChatterPagesAsync(string broadcasterId, string moderatorId, string token)
+        {
+            var all = new List<TwitchChatterData>();
+            string? cursor = null;
+            try
+            {
+                for (var page = 0; page < 50; page++) // tope de 50.000 personas
+                {
+                    var url = $"{TwitchApiBaseUrl}/chat/chatters?broadcaster_id={Uri.EscapeDataString(broadcasterId)}&moderator_id={Uri.EscapeDataString(moderatorId)}&first=1000";
+                    if (cursor != null) url += "&after=" + Uri.EscapeDataString(cursor);
+                    using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                    request.Headers.Add("Client-ID", _credentials.GetTwitchApp().ClientId);
+                    request.Headers.Add("Authorization", $"Bearer {(token.StartsWith("oauth:") ? token[6..] : token)}");
+                    using var response = await _httpClient.SendAsync(request);
+                    if (!response.IsSuccessStatusCode) return (null, (int)response.StatusCode);
+
+                    using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                    if (doc.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array)
+                        foreach (var c in data.EnumerateArray())
+                            all.Add(new TwitchChatterData
+                            {
+                                user_id = c.TryGetProperty("user_id", out var id) ? id.GetString() ?? "" : "",
+                                user_login = c.TryGetProperty("user_login", out var lg) ? lg.GetString() ?? "" : "",
+                                user_name = c.TryGetProperty("user_name", out var nm) ? nm.GetString() ?? "" : "",
+                            });
+                    cursor = doc.RootElement.TryGetProperty("pagination", out var p) && p.ValueKind == JsonValueKind.Object
+                        && p.TryGetProperty("cursor", out var cur) ? cur.GetString() : null;
+                    if (string.IsNullOrEmpty(cursor)) break;
+                }
+                return (all, 200);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Error leyendo chatters de {Broadcaster}", broadcasterId);
+                return (null, 0);
+            }
+        }
+
+        /// <summary>
         /// Obtiene la lista de usuarios conectados en el chat (chatters)
         /// </summary>
         public async Task<List<string>> GetChattersAsync(string channelName)
