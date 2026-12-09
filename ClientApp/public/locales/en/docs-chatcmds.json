@@ -65,7 +65,7 @@
           },
           {
             "t": "p",
-            "x": "That time is also used by Giveaways (the \"watch time\" requirement and weight) and by the Wheel Raffle. In each one you choose whether all the time in the channel counts or only the current stream."
+            "x": "That time is also used by Giveaways (the \"watch time\" requirement and weight) and by the Wheel Raffle. In each one you choose whether all the time in the channel counts or only the current stream. Unless you choose, the Giveaways weight uses only the current stream; everything else, all the time."
           }
         ]
       },
@@ -203,6 +203,15 @@
           {
             "t": "p",
             "x": "The Ranking tab shows everyone with their total time, position and the last time they were seen, with a search by name. The position is the same one the command gives."
+          },
+          {
+            "t": "p",
+            "x": "You can also turn on the public page there, `decatron.net/watchtime/your-channel`, with three tabs: all time, this month (streams that started in the month) and the current stream or, if you are not live, the last one."
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "The page is off by default: when it is on, anyone with the link sees how long each person spends in your channel, including people who do not type."
           }
         ]
       }

@@ -1018,7 +1018,7 @@
             "items": [
               "Subscription: a multiplier for Sub Tier 1, Tier 2 and Tier 3 (default 2, 4 and 6).",
               "VIP: a multiplier for VIPs (default 1.5).",
-              "Watch time: a multiplier for each hour watched; it compounds (with 1.1×, three hours give 1.331×). You can count all the time in the channel (default) or only the current stream, which makes a more even giveaway.",
+              "Watch time: a multiplier for each hour watched; it compounds (with 1.1×, three hours give 1.331×). It counts only the current stream (default) or all the time in the channel, where those with the most hours almost always win.",
               "Follow age: a multiplier for each month following.",
               "Bits: a multiplier for each 100 bits donated during the giveaway.",
               "Sub streak: a multiplier for each month of streak."

@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Decatron.Services.Watchtime
 {
     /// <summary>
-    /// El ranking histórico de un canal, igual para el chat y para el panel: sin el propio canal ni los bots que no cuentan.
-    /// Plan: .dev/plans/watchtime/PLAN.md (F4).
+    /// El ranking de un canal, igual para el chat, el panel y la página pública: sin el propio canal ni los bots que no cuentan.
+    /// Plan: .dev/plans/watchtime/PLAN.md (F4 y F6).
     /// </summary>
     public static class WatchtimeRanking
     {
@@ -51,6 +51,63 @@ namespace Decatron.Services.Watchtime
                 .Select(w => new { w.Username, w.TotalSeconds, w.LastSeenAt, Ahead = all.Count(o => o.TotalSeconds > w.TotalSeconds) })
                 .ToListAsync();
             return (rows.Select(r => new Row(r.Username, r.TotalSeconds, DateTime.SpecifyKind(r.LastSeenAt, DateTimeKind.Utc), r.Ahead + 1)).ToList(), total);
+        }
+
+        /// <summary>Un ranking completo. From: desde cuándo cuenta (inicio del mes o del directo, en UTC); null en el histórico o sin directos.</summary>
+        public sealed record Board(List<BoardRow> Rows, DateTime? From);
+        public sealed record BoardRow(string Username, long Seconds, int Position);
+
+        /// <summary>
+        /// El ranking entero de una vista: total (histórico), month (directos que empezaron en el mes de <paramref name="nowUtc"/>)
+        /// o stream (<paramref name="liveStreamId"/> o, si el canal no está en vivo, su último directo). En los empates, mismo puesto.
+        /// </summary>
+        public static async Task<Board> BoardAsync(DecatronDbContext db, string channelId, List<string> excluded, string view, string? liveStreamId, DateTime nowUtc)
+        {
+            var people = Query(db, channelId, excluded);
+            var streams = db.WatchtimeStreams.AsNoTracking().Where(w => w.Platform == "twitch" && w.ChannelId == channelId);
+            DateTime? from = null;
+            List<(string Name, long Seconds)> list;
+
+            if (view is "month" or "stream")
+            {
+                if (view == "month")
+                {
+                    // Columnas "timestamp without time zone": fechas sin zona, siempre en UTC
+                    var start = new DateTime(nowUtc.Year, nowUtc.Month, 1);
+                    var end = start.AddMonths(1);
+                    streams = streams.Where(w => w.StreamStartedAt >= start && w.StreamStartedAt < end);
+                    from = start;
+                }
+                else
+                {
+                    var current = await streams.Where(w => liveStreamId == null || w.StreamId == liveStreamId)
+                        .OrderByDescending(w => w.StreamStartedAt).Select(w => new { w.StreamId, w.StreamStartedAt }).FirstOrDefaultAsync();
+                    if (current == null) return new Board(new List<BoardRow>(), null);
+                    streams = streams.Where(w => w.StreamId == current.StreamId);
+                    from = current.StreamStartedAt;
+                }
+                // Por persona, no por nombre: quien se cambió el nombre sale una vez y con el de hoy
+                var sums = streams.GroupBy(w => w.UserId).Select(g => new { UserId = g.Key, Seconds = g.Sum(x => (long)x.Seconds) });
+                list = (await sums.Join(people, s => s.UserId, p => p.UserId, (s, p) => new { p.Username, s.Seconds }).ToListAsync())
+                    .Where(x => x.Seconds > 0).Select(x => (x.Username, x.Seconds)).ToList();
+            }
+            else
+            {
+                list = (await people.Select(p => new { p.Username, p.TotalSeconds }).ToListAsync()).Select(x => (x.Username, x.TotalSeconds)).ToList();
+            }
+
+            var rows = new List<BoardRow>(list.Count);
+            foreach (var (name, seconds) in list.OrderByDescending(x => x.Seconds).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
+                rows.Add(new BoardRow(name, seconds, rows.Count > 0 && rows[^1].Seconds == seconds ? rows[^1].Position : rows.Count + 1));
+            return new Board(rows, from == null ? null : DateTime.SpecifyKind(from.Value, DateTimeKind.Utc));
+        }
+
+        /// <summary>Una página de un ranking ya armado, con buscador por nombre; cada quien conserva su puesto.</summary>
+        public static (List<BoardRow> Rows, int Total) Slice(List<BoardRow> rows, string? search, int page, int pageSize)
+        {
+            var s = (search ?? "").Trim().TrimStart('@');
+            var found = s.Length == 0 ? rows : rows.Where(r => r.Username.Contains(s, StringComparison.OrdinalIgnoreCase)).ToList();
+            return (found.Skip((page - 1) * pageSize).Take(pageSize).ToList(), found.Count);
         }
     }
 }

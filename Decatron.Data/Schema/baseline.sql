@@ -10975,7 +10975,8 @@ CREATE TABLE public.watchtime_command_configs (
     top_message text DEFAULT ''::text NOT NULL,
     top_empty_message text DEFAULT ''::text NOT NULL,
     other_message text DEFAULT ''::text NOT NULL,
-    not_found_message text DEFAULT ''::text NOT NULL
+    not_found_message text DEFAULT ''::text NOT NULL,
+    public_ranking boolean DEFAULT false NOT NULL
 );
 
 

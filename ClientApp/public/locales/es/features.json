@@ -945,7 +945,7 @@
       "total": "Todo el tiempo en el canal",
       "stream": "Solo el directo actual",
       "reqHint": "Con «Solo el directo actual», hay que haber visto esos minutos hoy.",
-      "weightHint": "Con todo el tiempo, quienes llevan muchas horas llegan al tope del multiplicador y casi siempre ganan. Para un sorteo más parejo, usa solo el directo actual."
+      "weightHint": "Con todo el tiempo, quienes llevan muchas horas llegan al tope del multiplicador y casi siempre ganan. Por eso, si no eliges, cuenta solo el directo actual."
     }
   },
   "followAlert": {

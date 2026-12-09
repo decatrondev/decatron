@@ -69,7 +69,8 @@ namespace Decatron.Controllers
                 return Ok(new
                 {
                     success = true,
-                    config = ToDto(config, await LanguageAsync(channelOwnerId))
+                    config = ToDto(config, await LanguageAsync(channelOwnerId)),
+                    channel = await LoginAsync(channelOwnerId)
                 });
             }
             catch (Exception ex)
@@ -163,13 +164,14 @@ namespace Decatron.Controllers
                 config.TopEmptyMessage = request.TopEmptyMessage?.Trim() ?? config.TopEmptyMessage;
                 config.OtherMessage = request.OtherMessage?.Trim() ?? config.OtherMessage;
                 config.NotFoundMessage = request.NotFoundMessage?.Trim() ?? config.NotFoundMessage;
+                config.PublicRanking = request.PublicRanking ?? config.PublicRanking;
                 config.UpdatedAt = DateTime.UtcNow;
 
                 await _dbContext.SaveChangesAsync();
 
                 _logger.LogInformation($"⏱️ [Watchtime] Configuración guardada para canal {channelOwnerId}");
 
-                return Ok(new { success = true, config = ToDto(config, await LanguageAsync(channelOwnerId)) });
+                return Ok(new { success = true, config = ToDto(config, await LanguageAsync(channelOwnerId)), channel = await LoginAsync(channelOwnerId) });
             }
             catch (Exception ex)
             {
@@ -245,6 +247,9 @@ namespace Decatron.Controllers
         private async Task<string> LanguageAsync(long userId)
             => await _dbContext.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.PreferredLanguage).FirstOrDefaultAsync() == "en" ? "en" : "es";
 
+        private Task<string?> LoginAsync(long userId)
+            => _dbContext.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => (string?)u.Login).FirstOrDefaultAsync();
+
         private static object ToDto(WatchtimeCommandConfig config, string language) => new
         {
             enabled = config.Enabled,
@@ -268,6 +273,7 @@ namespace Decatron.Controllers
             topEmptyMessage = config.TopEmptyMessage,
             otherMessage = config.OtherMessage,
             notFoundMessage = config.NotFoundMessage,
+            publicRanking = config.PublicRanking,
             // Idioma en que responde el bot y los textos que usa cuando un campo queda vacío
             language,
             defaultMessages = new
@@ -303,5 +309,6 @@ namespace Decatron.Controllers
         public string? TopEmptyMessage { get; set; }
         public string? OtherMessage { get; set; }
         public string? NotFoundMessage { get; set; }
+        public bool? PublicRanking { get; set; }
     }
 }

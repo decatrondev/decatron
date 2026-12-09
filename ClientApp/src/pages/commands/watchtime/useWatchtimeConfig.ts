@@ -13,11 +13,11 @@ export function useWatchtimeConfig(skip: boolean) {
     const [loading, setLoading] = useState(!skip);
     const [saving, setSaving] = useState(false);
 
-    const apply = (dto: Record<string, unknown>) => {
+    const apply = (dto: Record<string, unknown>, channel: string) => {
         const next = pickSettings(dto);
         setConfig(next);
         setBaseline(JSON.stringify(next));
-        setExtras({ language: dto.language as WatchtimeExtras['language'], defaultMessages: dto.defaultMessages as WatchtimeExtras['defaultMessages'] });
+        setExtras({ channel, language: dto.language as WatchtimeExtras['language'], defaultMessages: dto.defaultMessages as WatchtimeExtras['defaultMessages'] });
     };
 
     const loadStatus = useCallback(async () => {
@@ -32,7 +32,7 @@ export function useWatchtimeConfig(skip: boolean) {
         (async () => {
             try {
                 const res = await api.get('/watchtime/config');
-                if (res.data?.success) apply(res.data.config);
+                if (res.data?.success) apply(res.data.config, res.data.channel ?? '');
             } catch { /* config queda en null: la pantalla avisa y no deja guardar encima */ } finally {
                 setLoading(false);
             }
@@ -54,7 +54,7 @@ export function useWatchtimeConfig(skip: boolean) {
         try {
             const res = await api.post('/watchtime/config', config);
             if (!res.data?.success) return 'failed';
-            apply(res.data.config);
+            apply(res.data.config, res.data.channel ?? '');
             loadStatus();
             return null;
         } catch {
@@ -64,7 +64,10 @@ export function useWatchtimeConfig(skip: boolean) {
         }
     };
 
-    return { config, extras, status, loading, saving, dirty: !!config && JSON.stringify(config) !== baseline, set, save };
+    // Lo guardado, no lo que está en pantalla: la página pública solo existe después de guardar
+    const publicOn = !!baseline && !!(JSON.parse(baseline) as WatchtimeSettings).publicRanking;
+
+    return { config, extras, publicOn, status, loading, saving, dirty: !!config && JSON.stringify(config) !== baseline, set, save };
 }
 
 export interface TabProps {

@@ -86,6 +86,10 @@ namespace Decatron.Core.Models
         [Column("not_found_message")]
         public string NotFoundMessage { get; set; } = "";
 
+        /// <summary>Página pública del ranking (/watchtime/{canal}). Apagada hasta que el streamer la active.</summary>
+        [Column("public_ranking")]
+        public bool PublicRanking { get; set; } = false;
+
         [Column("created_at")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

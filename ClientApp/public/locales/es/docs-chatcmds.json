@@ -65,7 +65,7 @@
           },
           {
             "t": "p",
-            "x": "Ese tiempo lo usan también los Giveaways (requisito y peso de «tiempo viendo») y el Sorteo de la Rueda. En cada uno eliges si cuenta todo el tiempo en el canal o solo el directo actual."
+            "x": "Ese tiempo lo usan también los Giveaways (requisito y peso de «tiempo viendo») y el Sorteo de la Rueda. En cada uno eliges si cuenta todo el tiempo en el canal o solo el directo actual. Si no eliges, el peso de los Giveaways usa solo el directo actual; lo demás, todo el tiempo."
           }
         ]
       },
@@ -203,6 +203,15 @@
           {
             "t": "p",
             "x": "La pestaña Ranking muestra a todas las personas con su tiempo total, su puesto y la última vez que se las vio, con un buscador por nombre. El puesto es el mismo que da el comando."
+          },
+          {
+            "t": "p",
+            "x": "Ahí mismo puedes activar la página pública, `decatron.net/watchtime/tu-canal`, con tres pestañas: el histórico, este mes (los directos que empezaron en el mes) y el directo actual o, si no estás en vivo, el último."
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "La página viene apagada: con ella encendida, cualquiera con el enlace ve cuánto tiempo pasa cada persona en tu canal, también quienes no escriben."
           }
         ]
       }

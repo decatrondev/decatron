@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Trophy } from 'lucide-react';
+import { Check, Copy, ExternalLink, Globe, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Empty, Input, Spinner } from '../../../components/ds';
-import { ConfigCard } from '../../../components/dashboard/config';
+import { ConfigCard, ToggleRow } from '../../../components/dashboard/config';
 import api from '../../../services/api';
 import { formatDuration } from './config';
+import type { TabProps } from './useWatchtimeConfig';
 
 interface Row { position: number; username: string; seconds: number; lastSeenAt: string }
 
-export default function RankingTab() {
+export default function RankingTab({ config, extras, set, publicOn }: TabProps & { publicOn: boolean }) {
     const { t, i18n } = useTranslation('watchtime');
     const [search, setSearch] = useState('');
     const [query, setQuery] = useState({ search: '', page: 1 });
@@ -31,7 +32,24 @@ export default function RankingTab() {
 
     const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
+    const [copied, setCopied] = useState(false);
+    const url = `${window.location.origin}/watchtime/${extras.channel}`;
+    const copy = async () => {
+        try { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { /* sin permiso del portapapeles */ }
+    };
+
     return (
+        <div className="space-y-6">
+        <ConfigCard icon={<Globe />} title={t('publicCard.title')}>
+            <ToggleRow title={t('publicCard.toggle')} description={t('publicCard.hint')} checked={config.publicRanking} onChange={v => set('publicRanking', v)} />
+            {config.publicRanking && extras.channel && (publicOn ? (
+                <div className="flex flex-wrap items-center gap-2 mt-4">
+                    <code className="px-3 py-2 bg-ds-bg border border-ds-border rounded-lg text-sm font-mono text-ds-accent-text break-all">{url}</code>
+                    <Button variant="secondary" size="sm" onClick={copy}>{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{t(copied ? 'publicCard.copied' : 'publicCard.copy')}</Button>
+                    <a href={url} target="_blank" rel="noreferrer" className="ds-btn ds-btn--secondary ds-btn--sm"><ExternalLink className="w-4 h-4" />{t('publicCard.open')}</a>
+                </div>
+            ) : <p className="text-sm text-ds-soft mt-4">{t('publicCard.saveFirst')}</p>)}
+        </ConfigCard>
         <ConfigCard icon={<Trophy />} title={t('ranking.title')} hint={t('ranking.hint')}>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div className="w-full sm:w-80">
@@ -73,5 +91,6 @@ export default function RankingTab() {
                     )}
                 </>}
         </ConfigCard>
+        </div>
     );
 }

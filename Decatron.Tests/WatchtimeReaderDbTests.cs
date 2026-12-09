@@ -22,6 +22,14 @@ public class WatchtimeReaderDbTests
     public void Source_Default(string json, bool expected)
         => Assert.Equal(expected, WatchtimeReader.IsStream(JsonDocument.Parse(json).RootElement, "watchTimeSource"));
 
+    [Theory(DisplayName = "Watchtime F6: sin elegir, el peso usa el directo actual; con «total» elegido, se respeta")]
+    [InlineData("{}", true)]
+    [InlineData("null", true)]
+    [InlineData("{\"watchTimeSource\":\"stream\"}", true)]
+    [InlineData("{\"watchTimeSource\":\"total\"}", false)]
+    public void Source_WeightDefault(string json, bool expected)
+        => Assert.Equal(expected, WatchtimeReader.IsStream(JsonDocument.Parse(json).RootElement, "watchTimeSource", streamByDefault: true));
+
     [Fact(DisplayName = "Watchtime F5: minutos del total y del directo, y el id de quien usa hoy un nombre")]
     public async Task Minutes_TotalAndStream()
     {

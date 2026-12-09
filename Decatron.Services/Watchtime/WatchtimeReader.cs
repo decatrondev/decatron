@@ -16,10 +16,13 @@ namespace Decatron.Services.Watchtime
     {
         public const string Stream = "stream";
 
-        /// <summary>"stream" solo si la opción lo dice; cualquier otra cosa (o nada) es el total, como siempre fue.</summary>
-        public static bool IsStream(JsonElement settings, string key)
-            => settings.ValueKind == JsonValueKind.Object && settings.TryGetProperty(key, out var v)
-               && v.ValueKind == JsonValueKind.String && v.GetString() == Stream;
+        /// <summary>"stream" o "total" según la opción; sin elegir (o con otra cosa), lo que diga <paramref name="streamByDefault"/>.</summary>
+        public static bool IsStream(JsonElement settings, string key, bool streamByDefault = false)
+        {
+            var value = settings.ValueKind == JsonValueKind.Object && settings.TryGetProperty(key, out var v)
+                && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            return streamByDefault ? value != "total" : value == Stream;
+        }
 
         public static async Task<int> MinutesAsync(DecatronDbContext db, string channelTwitchId, string userTwitchId, bool stream)
         {

@@ -945,7 +945,7 @@
       "total": "All the time in the channel",
       "stream": "Only the current stream",
       "reqHint": "With \"Only the current stream\", they must have watched those minutes today.",
-      "weightHint": "With all the time, people with many hours reach the multiplier cap and almost always win. For a more even giveaway, use only the current stream."
+      "weightHint": "With all the time, people with many hours reach the multiplier cap and almost always win. That is why, unless you choose otherwise, only the current stream counts."
     }
   },
   "followAlert": {

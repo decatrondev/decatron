@@ -107,7 +107,7 @@ export default function WatchtimeConfig() {
             {tab === 'guide' && <GuideTab commandName={config.commandName} />}
             {tab === 'general' && <GeneralTab {...tabProps} />}
             {tab === 'messages' && <MessagesTab {...tabProps} />}
-            {tab === 'ranking' && <RankingTab />}
+            {tab === 'ranking' && <RankingTab {...tabProps} publicOn={cfg.publicOn} />}
         </div>
     );
 }

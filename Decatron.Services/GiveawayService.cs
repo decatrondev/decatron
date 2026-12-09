@@ -808,8 +808,9 @@ namespace Decatron.Services
                 IsModerator = GetBool(userMetadata, "isModerator"),
                 AccountCreatedAt = GetNullableDateTime(userMetadata, "accountCreatedAt"),
                 FollowedAt = GetNullableDateTime(userMetadata, "followedAt"),
-                // El tiempo que pesa en este sorteo: el total del canal o solo el del directo actual (opción de Pesos)
-                WatchTimeMinutes = GetInt(userMetadata, WatchTimeKey(JsonSerializer.Deserialize<JsonElement>(config.Weights))),
+                // El tiempo que pesa en este sorteo: el del directo actual, salvo que en Pesos se elija todo el tiempo del canal (con
+                // el histórico, el multiplicador por hora llega a su tope y ganan siempre los más antiguos)
+                WatchTimeMinutes = GetInt(userMetadata, WatchTimeKey(JsonSerializer.Deserialize<JsonElement>(config.Weights), streamByDefault: true)),
                 ChatMessagesCount = GetInt(userMetadata, "chatMessagesCount"),
                 BitsTotal = GetInt(userMetadata, "bitsTotal"),
                 SubStreak = GetInt(userMetadata, "subStreak"),
@@ -1659,9 +1660,9 @@ namespace Decatron.Services
         // HELPER METHODS
         // ========================================================================
 
-        /// <summary>Qué tiempo usa un requisito o un peso: el del directo actual si la opción lo dice; si no, el total.</summary>
-        private static string WatchTimeKey(JsonElement options)
-            => Watchtime.WatchtimeReader.IsStream(options, "watchTimeSource") ? "watchTimeStreamMinutes" : "watchTimeMinutes";
+        /// <summary>Qué tiempo usa un requisito o un peso. Sin elegir: el total en los requisitos y el del directo actual en los pesos.</summary>
+        private static string WatchTimeKey(JsonElement options, bool streamByDefault = false)
+            => Watchtime.WatchtimeReader.IsStream(options, "watchTimeSource", streamByDefault) ? "watchTimeStreamMinutes" : "watchTimeMinutes";
 
         private decimal CalculateWeight(GiveawayParticipant participant, GiveawayConfig config)
         {

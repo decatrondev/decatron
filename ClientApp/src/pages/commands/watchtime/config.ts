@@ -26,18 +26,22 @@ export interface WatchtimeSettings {
     topEmptyMessage: string;
     otherMessage: string;
     notFoundMessage: string;
+    /** Página pública /watchtime/{canal}. */
+    publicRanking: boolean;
 }
 
 /** Lo que manda el servidor además de los ajustes: idioma del bot y textos que usa cuando un campo queda vacío. */
 export interface WatchtimeExtras {
     language: BotLanguage;
+    /** Login del canal, para el enlace de la página pública. */
+    channel: string;
     defaultMessages: { top: string; topEmpty: string; other: string; notFound: string };
 }
 
 const SETTING_KEYS: (keyof WatchtimeSettings)[] = [
     'enabled', 'commandName', 'cooldownGlobal', 'cooldownUser', 'permission', 'trackLurkers', 'minMinutesToRespond', 'timeFormat', 'showPosition',
     'onlyWhenLive', 'customMessage', 'useFirstTimeMessage', 'firstTimeMessage', 'useNotEnoughTimeMessage', 'notEnoughTimeMessage', 'useOfflineMessage',
-    'offlineMessage', 'topMessage', 'topEmptyMessage', 'otherMessage', 'notFoundMessage',
+    'offlineMessage', 'topMessage', 'topEmptyMessage', 'otherMessage', 'notFoundMessage', 'publicRanking',
 ];
 
 export const pickSettings = (api: Record<string, unknown>) =>

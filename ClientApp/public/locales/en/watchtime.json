@@ -138,8 +138,42 @@
     "tab": {
       "general": "name, cooldowns, permissions, what is counted and time format.",
       "messages": "the bot's texts, with their variables and preview.",
-      "ranking": "everyone with their time, with search."
+      "ranking": "everyone with their time, with search, and the public page."
     },
     "docs": "See the full guide"
+  },
+  "publicCard": {
+    "title": "Public page",
+    "toggle": "Show the ranking on a public page",
+    "hint": "Anyone with the link can see how long each person spends in your channel, including people who don't type.",
+    "saveFirst": "Save the changes to turn the page on.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "open": "Open"
+  },
+  "public": {
+    "label": "Watchtime ranking",
+    "pageTitle": "{{name}}'s watchtime ranking · Decatron",
+    "live": "Live",
+    "loading": "Loading…",
+    "notFound": "We could not find the channel “{{channel}}”.",
+    "error": "The ranking could not be loaded. Try again in a moment.",
+    "disabled": "This channel does not have a public ranking.",
+    "person": "{{n}} person",
+    "tabs": {
+      "total": "All time",
+      "month": "This month",
+      "stream": "Stream"
+    },
+    "noteTotal": "All the time each person has spent watching the channel.",
+    "noteMonth": "Streams from {{month}}.",
+    "noteLive": "The current stream, since {{date}}.",
+    "noteLast": "The last stream, from {{date}}.",
+    "empty": {
+      "total": "No time recorded in this channel yet.",
+      "month": "No time recorded this month yet.",
+      "stream": "No time recorded in a stream yet."
+    },
+    "footer": "Time updates every minute during the stream."
   }
 }

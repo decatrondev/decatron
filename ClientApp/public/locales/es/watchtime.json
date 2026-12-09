@@ -138,8 +138,42 @@
     "tab": {
       "general": "nombre, cooldowns, permisos, qué se cuenta y formato del tiempo.",
       "messages": "los textos del bot, con sus variables y vista previa.",
-      "ranking": "todas las personas con su tiempo, con buscador."
+      "ranking": "todas las personas con su tiempo, con buscador, y la página pública."
     },
     "docs": "Ver la guía completa"
+  },
+  "publicCard": {
+    "title": "Página pública",
+    "toggle": "Mostrar el ranking en una página pública",
+    "hint": "Cualquiera con el enlace puede ver cuánto tiempo pasa cada persona en tu canal, también quienes no escriben.",
+    "saveFirst": "Guarda los cambios para que la página funcione.",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "open": "Abrir"
+  },
+  "public": {
+    "label": "Ranking de watchtime",
+    "pageTitle": "Ranking de watchtime de {{name}} · Decatron",
+    "live": "En vivo",
+    "loading": "Cargando…",
+    "notFound": "No encontramos el canal «{{channel}}».",
+    "error": "No se pudo cargar el ranking. Inténtalo de nuevo en un momento.",
+    "disabled": "Este canal no tiene su ranking público.",
+    "person": "{{n}} persona",
+    "tabs": {
+      "total": "Histórico",
+      "month": "Este mes",
+      "stream": "Directo"
+    },
+    "noteTotal": "Todo el tiempo que cada persona lleva viendo el canal.",
+    "noteMonth": "Directos de {{month}}.",
+    "noteLive": "El directo actual, desde el {{date}}.",
+    "noteLast": "El último directo, del {{date}}.",
+    "empty": {
+      "total": "Todavía no hay tiempo registrado en este canal.",
+      "month": "Todavía no hay tiempo registrado este mes.",
+      "stream": "Todavía no hay tiempo registrado en un directo."
+    },
+    "footer": "El tiempo se actualiza cada minuto durante el directo."
   }
 }
