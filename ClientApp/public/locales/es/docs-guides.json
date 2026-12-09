@@ -991,7 +991,7 @@
               "Debe seguir el canal: solo followers.",
               "Debe estar suscrito: solo suscriptores.",
               "Permitir VIPs y moderadores: si ellos pueden participar.",
-              "Tiempo mínimo viendo: minutos viendo el stream actual.",
+              "Tiempo mínimo viendo: minutos viendo el canal. Puedes contar todo el tiempo (por defecto) o solo el directo actual.",
               "Edad mínima de la cuenta: tiempo desde que se creó la cuenta de Twitch (en días, meses o años).",
               "Tiempo mínimo siguiendo: tiempo desde que sigue el canal.",
               "Mensajes mínimos en el chat: mensajes escritos en el stream actual.",
@@ -1018,7 +1018,7 @@
             "items": [
               "Suscripción: un multiplicador para Sub Tier 1, Tier 2 y Tier 3 (por defecto 2, 4 y 6).",
               "VIP: un multiplicador para VIPs (por defecto 1.5).",
-              "Tiempo viendo: un multiplicador por cada hora viendo; se aplica en cadena (con 1.1×, tres horas dan 1.331×).",
+              "Tiempo viendo: un multiplicador por cada hora viendo; se aplica en cadena (con 1.1×, tres horas dan 1.331×). Puedes contar todo el tiempo en el canal (por defecto) o solo el directo actual, que da un giveaway más parejo.",
               "Antigüedad de follow: un multiplicador por cada mes siguiendo.",
               "Bits: un multiplicador por cada 100 bits donados durante el giveaway.",
               "Racha de suscripción: un multiplicador por cada mes de racha."

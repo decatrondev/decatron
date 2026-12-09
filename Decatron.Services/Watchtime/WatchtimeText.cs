@@ -31,10 +31,11 @@ namespace Decatron.Services.Watchtime
         private static bool IsLogin(string s) => s.Length <= 25 && s.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
 
         /// <summary>
-        /// Formato del panel: minutes = "90 minutos"; hours_minutes = "1 hora 30 minutos"; full = "1 hora 30 minutos 45 segundos".
+        /// Formato del panel: minutes = "90 minutos"; hours_minutes = "1 hora 30 minutos"; full = detallado como !followage
+        /// ("1 mes, 1 semana, 3 días, 20 horas, 13 minutos, 5 segundos": año de 365 días y mes de 30).
         /// Las partes en cero se omiten (salvo que todo sea cero).
         /// </summary>
-        public static string FormatDuration(long seconds, string? format, string? lang)
+        public static string FormatDuration(long seconds, string? format, string? lang, bool withSeconds = true)
         {
             var en = lang == "en";
             seconds = Math.Max(0, seconds);
@@ -57,12 +58,19 @@ namespace Decatron.Services.Watchtime
                 }
                 default: // full
                 {
-                    var h = seconds / 3600; var m = seconds % 3600 / 60; var s = seconds % 60;
+                    var allDays = seconds / 86400;
+                    var rest = allDays % 365 % 30;
+                    var (y, mo, w, d) = (allDays / 365, allDays % 365 / 30, rest / 7, rest % 7);
+                    var h = seconds % 86400 / 3600; var m = seconds % 3600 / 60; var s = seconds % 60;
                     var parts = new List<string>();
+                    if (y > 0) parts.Add(Unit(y, "año", "años", "year", "years"));
+                    if (mo > 0) parts.Add(Unit(mo, "mes", "meses", "month", "months"));
+                    if (w > 0) parts.Add(Unit(w, "semana", "semanas", "week", "weeks"));
+                    if (d > 0) parts.Add(Unit(d, "día", "días", "day", "days"));
                     if (h > 0) parts.Add(Hour(h));
                     if (m > 0) parts.Add(Min(m));
-                    if (s > 0 || parts.Count == 0) parts.Add(Sec(s));
-                    return string.Join(" ", parts);
+                    if (withSeconds ? s > 0 || parts.Count == 0 : parts.Count == 0) parts.Add(withSeconds ? Sec(s) : Min(0));
+                    return string.Join(", ", parts);
                 }
             }
         }
@@ -113,10 +121,10 @@ namespace Decatron.Services.Watchtime
         public static string Other(string? template, string user, string target, long totalSeconds, int? position, string? format, string? lang)
             => Apply(Or(template, DefaultOther(lang)).Replace("{target}", target), user, totalSeconds, 0, position, null, format, lang);
 
-        public static string Top(string? template, string? emptyTemplate, string user, IReadOnlyList<(string Name, long Seconds)> rows, string? lang)
+        public static string Top(string? template, string? emptyTemplate, string user, IReadOnlyList<(string Name, long Seconds)> rows, string? format, string? lang)
         {
             if (rows.Count == 0) return Or(emptyTemplate, DefaultTopEmpty(lang)).Replace("{user}", user);
-            var list = string.Join(" · ", rows.Select((r, i) => $"{i + 1}. {r.Name} ({FormatDuration(r.Seconds, "hours_minutes", lang)})"));
+            var list = string.Join(" · ", rows.Select((r, i) => $"{i + 1}. {r.Name} ({FormatDuration(r.Seconds, format, lang, withSeconds: false)})"));
             return Or(template, DefaultTop(lang)).Replace("{user}", user).Replace("{list}", list);
         }
     }

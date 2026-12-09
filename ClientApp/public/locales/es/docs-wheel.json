@@ -724,7 +724,7 @@
             "items": [
               "Solo subs.",
               "Solo followers.",
-              "Watchtime mínimo (en minutos; 0 = sin mínimo)."
+              "Watchtime mínimo (en minutos; 0 = sin mínimo): de todo el tiempo en el canal o solo del directo actual."
             ]
           }
         ]
@@ -746,7 +746,7 @@
             "rows": [
               [
                 "Por watchtime",
-                "Un punto de multiplicador por cada X minutos vistos, hasta un tope."
+                "Un punto de multiplicador por cada X minutos vistos, hasta un tope. Cuenta todo el tiempo en el canal (por defecto) o solo el directo actual."
               ],
               [
                 "Por ser sub",

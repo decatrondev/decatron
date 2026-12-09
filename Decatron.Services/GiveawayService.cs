@@ -808,7 +808,8 @@ namespace Decatron.Services
                 IsModerator = GetBool(userMetadata, "isModerator"),
                 AccountCreatedAt = GetNullableDateTime(userMetadata, "accountCreatedAt"),
                 FollowedAt = GetNullableDateTime(userMetadata, "followedAt"),
-                WatchTimeMinutes = GetInt(userMetadata, "watchTimeMinutes"),
+                // El tiempo que pesa en este sorteo: el total del canal o solo el del directo actual (opción de Pesos)
+                WatchTimeMinutes = GetInt(userMetadata, WatchTimeKey(JsonSerializer.Deserialize<JsonElement>(config.Weights))),
                 ChatMessagesCount = GetInt(userMetadata, "chatMessagesCount"),
                 BitsTotal = GetInt(userMetadata, "bitsTotal"),
                 SubStreak = GetInt(userMetadata, "subStreak"),
@@ -1658,6 +1659,10 @@ namespace Decatron.Services
         // HELPER METHODS
         // ========================================================================
 
+        /// <summary>Qué tiempo usa un requisito o un peso: el del directo actual si la opción lo dice; si no, el total.</summary>
+        private static string WatchTimeKey(JsonElement options)
+            => Watchtime.WatchtimeReader.IsStream(options, "watchTimeSource") ? "watchTimeStreamMinutes" : "watchTimeMinutes";
+
         private decimal CalculateWeight(GiveawayParticipant participant, GiveawayConfig config)
         {
             var weights = JsonSerializer.Deserialize<JsonElement>(config.Weights);
@@ -1829,7 +1834,7 @@ namespace Decatron.Services
                     && Verifiable(GiveawayCapabilities.WatchTime, "unverifiable_watch_time"))
                 {
                     var minWatchTime = requirements.TryGetProperty("minimumWatchTime", out var minWatch) ? minWatch.GetInt32() : 0;
-                    var userWatchTime = GetInt(userMetadata, "watchTimeMinutes");
+                    var userWatchTime = GetInt(userMetadata, WatchTimeKey(requirements));
                     _logger.LogDebug($"[REQUIREMENTS] minimumWatchTime={minWatchTime} requerido. Usuario watchTime={userWatchTime}");
                     if (userWatchTime < minWatchTime)
                     {

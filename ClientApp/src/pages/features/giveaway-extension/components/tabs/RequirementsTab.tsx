@@ -156,14 +156,28 @@ export const RequirementsTab: React.FC<RequirementsTabProps> = ({ requirements, 
                             </button>
                         </div>
                         {requirements.minimumWatchTimeEnabled && (
-                            <input
-                                type="number"
-                                min={0}
-                                value={requirements.minimumWatchTime}
-                                onChange={(e) => onUpdateRequirements({ minimumWatchTime: parseInt(e.target.value) || 0 })}
-                                className="ds-input w-full"
-                                placeholder={t('requirements.minutesPh')}
-                            />
+                            <>
+                                <input
+                                    type="number"
+                                    min={0}
+                                    value={requirements.minimumWatchTime}
+                                    onChange={(e) => onUpdateRequirements({ minimumWatchTime: parseInt(e.target.value) || 0 })}
+                                    className="ds-input w-full"
+                                    placeholder={t('requirements.minutesPh')}
+                                />
+                                <div className="mt-3">
+                                    <label className="block text-sm font-bold text-ds-soft mb-2">{t('watchSource.label')}</label>
+                                    <select
+                                        value={requirements.watchTimeSource === 'stream' ? 'stream' : 'total'}
+                                        onChange={(e) => onUpdateRequirements({ watchTimeSource: e.target.value as 'total' | 'stream' })}
+                                        className="ds-input w-full"
+                                    >
+                                        <option value="total">{t('watchSource.total')}</option>
+                                        <option value="stream">{t('watchSource.stream')}</option>
+                                    </select>
+                                    <p className="text-xs text-ds-soft mt-2">{t('watchSource.reqHint')}</p>
+                                </div>
+                            </>
                         )}
                     </div>
 

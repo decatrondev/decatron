@@ -145,7 +145,7 @@ namespace Decatron.Services.Commands
                         .Select(w => new { w.Username, w.TotalSeconds })
                         .ToListAsync();
                     var top = rows.Select(r => (r.Username, r.TotalSeconds)).ToList();
-                    await messageSender.SendMessageAsync(context.Channel, WatchtimeText.Top(config.TopMessage, config.TopEmptyMessage, context.Username, top, language));
+                    await messageSender.SendMessageAsync(context.Channel, WatchtimeText.Top(config.TopMessage, config.TopEmptyMessage, context.Username, top, config.TimeFormat, language));
                     return;
                 }
 

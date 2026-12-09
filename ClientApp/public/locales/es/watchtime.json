@@ -45,7 +45,7 @@
   "formats": {
     "minutes": "Solo minutos",
     "hours_minutes": "Horas y minutos",
-    "full": "Completo"
+    "full": "Detallado, como !followage"
   },
   "general": {
     "command": "Comando",
@@ -71,7 +71,7 @@
     "minMinutesHint": "0 = responde siempre. Cuenta el tiempo total en el canal.",
     "noMin": "Sin mínimo",
     "format": "Formato del tiempo",
-    "formatHint": "Cómo se ven {total} y {stream}."
+    "formatHint": "Cómo se ven {total}, {stream} y el top."
   },
   "vars": {
     "user": "quien escribe el comando",

@@ -13,6 +13,8 @@ namespace Decatron.Services
     {
         Task TrackUserPresence(string channelId, string userId, string username);
         Task<int> GetWatchTimeMinutes(string channelId, string userId);
+        /// <summary>Minutos de una persona en el directo actual.</summary>
+        Task<int> GetStreamWatchTimeMinutes(string channelId, string userId);
         Task ResetStreamWatchTime(string channelId, string? streamId = null);
         Task UpdateWatchTimes();
     }
@@ -89,19 +91,21 @@ namespace Decatron.Services
         }
 
         /// <summary>
-        /// Obtiene los minutos que un usuario ha estado viendo el stream actual
+        /// Minutos totales que una persona lleva viendo el canal (watchtime_totals).
         /// </summary>
         public async Task<int> GetWatchTimeMinutes(string channelId, string userId)
         {
-            // Desde F2 (.dev/plans/watchtime/PLAN.md) el watchtime vive en watchtime_totals (histórico, en segundos).
+            return await MinutesOrZero(channelId, userId, stream: false);
+        }
+
+        public async Task<int> GetStreamWatchTimeMinutes(string channelId, string userId)
+            => await MinutesOrZero(channelId, userId, stream: true);
+
+        private async Task<int> MinutesOrZero(string channelId, string userId, bool stream)
+        {
             try
             {
-                var seconds = await _context.WatchtimeTotals
-                    .AsNoTracking()
-                    .Where(w => w.Platform == "twitch" && w.ChannelId == channelId && w.UserId == userId)
-                    .Select(w => (long?)w.TotalSeconds)
-                    .FirstOrDefaultAsync() ?? 0;
-                return (int)Math.Min(seconds / 60, int.MaxValue);
+                return await Watchtime.WatchtimeReader.MinutesAsync(_context, channelId, userId, stream);
             }
             catch (Exception ex)
             {

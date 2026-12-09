@@ -396,7 +396,7 @@
       "mods": "Moderators",
       "timeReq": "Time Requirements",
       "watch": "Minimum Watch Time",
-      "watchHint": "Minutes watching the current stream",
+      "watchHint": "Minutes watching the channel",
       "minutesPh": "Minutes",
       "accAge": "Minimum Account Age",
       "accAgeHint": "Time since the Twitch account was created",
@@ -939,6 +939,13 @@
       "genErr": "Error generating participants: {{msg}}",
       "clearErr": "Error clearing participants: {{msg}}",
       "unknown": "Unknown error"
+    },
+    "watchSource": {
+      "label": "Which time is used",
+      "total": "All the time in the channel",
+      "stream": "Only the current stream",
+      "reqHint": "With \"Only the current stream\", they must have watched those minutes today.",
+      "weightHint": "With all the time, people with many hours reach the multiplier cap and almost always win. For a more even giveaway, use only the current stream."
     }
   },
   "followAlert": {
@@ -1559,7 +1566,10 @@
       "tickets": "{{count}} ticket(s)",
       "manualMult": "Manual multiplier",
       "removeEntry": "Remove from pool",
-      "winnersTitle": "Already won"
+      "winnersTitle": "Already won",
+      "wtSource": "Which time is used",
+      "wtTotal": "All the time",
+      "wtStream": "Only the current stream"
     },
     "pickWheel": "Wheel",
     "modePrizes": "Prizes",

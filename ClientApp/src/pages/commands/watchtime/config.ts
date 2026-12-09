@@ -45,6 +45,8 @@ export const pickSettings = (api: Record<string, unknown>) =>
 
 export const TIME_FORMATS: TimeFormat[] = ['minutes', 'hours_minutes', 'full'];
 export const MAX_MESSAGE = 500;
+/** Tiempo de ejemplo de las vistas previas. */
+export const SAMPLE_SECONDS = 3_529_985;
 
 /** Variables que tienen efecto en cada mensaje (mismo reparto que WatchtimeCommand.cs). */
 export const VARS = {
@@ -57,7 +59,7 @@ export const VARS = {
 };
 
 /** Igual que WatchtimeText.FormatDuration del backend. */
-export function formatDuration(seconds: number, format: TimeFormat, lang: string): string {
+export function formatDuration(seconds: number, format: TimeFormat, lang: string, withSeconds = true): string {
     const en = lang.startsWith('en');
     const unit = (n: number, es: string, eng: string) => `${n} ${en ? eng : es}${n === 1 ? '' : 's'}`;
     const min = (n: number) => unit(n, 'minuto', 'minute');
@@ -67,21 +69,29 @@ export function formatDuration(seconds: number, format: TimeFormat, lang: string
     const h = Math.floor(totalMin / 60), m = totalMin % 60;
     if (format === 'minutes') return min(totalMin);
     if (format === 'hours_minutes') return h === 0 ? min(m) : m === 0 ? hour(h) : `${hour(h)} ${min(m)}`;
+    // Detallado como !followage: año de 365 días y mes de 30
+    const days = Math.floor(s / 86400), rest = (days % 365) % 30, months = Math.floor((days % 365) / 30);
     const parts: string[] = [];
-    if (h > 0) parts.push(hour(h));
-    if (m > 0) parts.push(min(m));
-    if (s % 60 > 0 || !parts.length) parts.push(unit(s % 60, 'segundo', 'second'));
-    return parts.join(' ');
+    const add = (n: number, text: string) => { if (n > 0) parts.push(text); };
+    add(Math.floor(days / 365), unit(Math.floor(days / 365), 'año', 'year'));
+    add(months, `${months} ${en ? (months === 1 ? 'month' : 'months') : (months === 1 ? 'mes' : 'meses')}`);
+    add(Math.floor(rest / 7), unit(Math.floor(rest / 7), 'semana', 'week'));
+    add(rest % 7, unit(rest % 7, 'día', 'day'));
+    add(h % 24, hour(h % 24));
+    add(m, min(m));
+    if (!withSeconds) { if (!parts.length) parts.push(min(0)); }
+    else if (s % 60 > 0 || !parts.length) parts.push(unit(s % 60, 'segundo', 'second'));
+    return parts.join(', ');
 }
 
 /** Vista previa con datos de ejemplo. Sin posición no quedan paréntesis vacíos, como en el chat. */
 export function buildPreview(template: string, config: WatchtimeSettings, lang: BotLanguage, opts: { total?: number; stream?: number; position?: boolean } = {}): string {
-    const total = opts.total ?? 45_296, stream = opts.stream ?? 5_040;
+    const total = opts.total ?? SAMPLE_SECONDS, stream = opts.stream ?? 5_040;
     const position = opts.position !== false && config.showPosition;
     const pos = (text: string, v: string, value: string) => position ? text.split(v).join(value) : text.split(`(${v})`).join('').split(v).join('');
     const values: Record<string, string> = {
         '{user}': 'ana', '{target}': 'luis',
-        '{list}': `1. ana (${formatDuration(45_240, 'hours_minutes', lang)}) · 2. luis (${formatDuration(30_600, 'hours_minutes', lang)})`,
+        '{list}': `1. ana (${formatDuration(SAMPLE_SECONDS, config.timeFormat, lang, false)}) · 2. luis (${formatDuration(2_109_000, config.timeFormat, lang, false)})`,
         '{total}': formatDuration(total, config.timeFormat, lang), '{stream}': formatDuration(stream, config.timeFormat, lang),
         '{hours}': String(Math.floor(total / 3600)), '{minutes}': String(Math.floor(total / 60) % 60), '{seconds}': String(total % 60),
         '{total_minutes}': String(Math.floor(total / 60)),

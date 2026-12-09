@@ -65,7 +65,7 @@
           },
           {
             "t": "p",
-            "x": "Ese tiempo lo usan también otros módulos: el requisito y el peso de «tiempo viendo» de los Giveaways y los pesos de la Rueda y Sorteo."
+            "x": "Ese tiempo lo usan también los Giveaways (requisito y peso de «tiempo viendo») y el Sorteo de la Rueda. En cada uno eliges si cuenta todo el tiempo en el canal o solo el directo actual."
           }
         ]
       },
@@ -122,7 +122,7 @@
               ],
               [
                 "Formato del tiempo",
-                "Cómo se escriben {total} y {stream}: solo minutos, horas y minutos, o completo con segundos."
+                "Cómo se escriben {total} y {stream}: solo minutos, horas y minutos, o detallado como !followage (años, meses, semanas, días, horas, minutos y segundos)."
               ]
             ]
           }

@@ -179,6 +179,18 @@ export const WeightsTab: React.FC<WeightsTabProps> = ({ weights, onUpdateWeights
                             <p className="text-xs text-ds-soft mt-2">
                                 {t('weights.watchExample')}
                             </p>
+                            <div className="mt-3">
+                                <label className="block text-sm font-bold text-ds-soft mb-2">{t('watchSource.label')}</label>
+                                <select
+                                    value={weights.watchTimeSource === 'stream' ? 'stream' : 'total'}
+                                    onChange={(e) => onUpdateWeights({ watchTimeSource: e.target.value as 'total' | 'stream' })}
+                                    className="ds-input w-full"
+                                >
+                                    <option value="total">{t('watchSource.total')}</option>
+                                    <option value="stream">{t('watchSource.stream')}</option>
+                                </select>
+                                <p className="text-xs text-ds-soft mt-2">{t('watchSource.weightHint')}</p>
+                            </div>
                         </div>
                     )}
                 </div>

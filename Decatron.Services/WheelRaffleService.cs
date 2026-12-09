@@ -215,16 +215,16 @@ namespace Decatron.Services
             }
 
             var minutosMinimos = LeerInt(reqs, "minWatchtimeMinutes", 0);
-            var minutos = minutosMinimos > 0 || TieneFuente(cfg, "watchtime")
-                ? await MinutosDeWatchtimeAsync(channelId, viewer)
-                : 0;
-
-            if (minutosMinimos > 0 && minutos < minutosMinimos)
-                return new JoinOutcome
-                {
-                    Result = JoinResult.PocoWatchtime,
-                    MinutosQueFaltan = minutosMinimos - minutos,
-                };
+            if (minutosMinimos > 0)
+            {
+                var vistos = await MinutosDeWatchtimeAsync(channelId, viewer, viewerTwitchId, EsDelDirecto(reqs, "watchtimeSource"));
+                if (vistos < minutosMinimos)
+                    return new JoinOutcome
+                    {
+                        Result = JoinResult.PocoWatchtime,
+                        MinutosQueFaltan = minutosMinimos - vistos,
+                    };
+            }
 
             // --- boletos ----------------------------------------------------
             var entrada = await _db.WheelRaffleEntries
@@ -269,7 +269,8 @@ namespace Decatron.Services
 
             entrada.Entries += 1;
 
-            var (peso, desglose) = await CalcularPesoAsync(cfg, entrada, channelId, viewer, sub, minutos);
+            var minutos = await MinutosDelPesoAsync(cfg, channelId, viewer, viewerTwitchId);
+            var (peso, desglose) = await CalcularPesoAsync(cfg, entrada, channelId, viewer, sub, minutos, viewerTwitchId);
             entrada.Weight = peso;
             entrada.WeightBreakdown = desglose;
 
@@ -306,7 +307,7 @@ namespace Decatron.Services
         /// </summary>
         private async Task<(decimal Peso, string Desglose)> CalcularPesoAsync(
             WheelRaffleConfig cfg, WheelRaffleEntry entrada,
-            long channelId, string viewer, bool esSub, int minutos)
+            long channelId, string viewer, bool esSub, int minutos, string? viewerTwitchId)
         {
             var fuentes = LeerJson(cfg.WeightSources);
             var desglose = new Dictionary<string, object?>();
@@ -341,6 +342,10 @@ namespace Decatron.Services
             // el streamer configura los pesos DESPUÉS de que la gente entró, y sin este
             // dato el recálculo no tendría cómo saber quién era sub.
             desglose["esSub"] = esSub;
+
+            // Lo mismo con su id de Twitch: el recálculo busca el tiempo por id y no por
+            // nombre, que la persona puede cambiar.
+            if (!string.IsNullOrEmpty(viewerTwitchId)) desglose["twitchId"] = viewerTwitchId;
 
             if (Habilitada(fuentes, "subscriber") && esSub)
             {
@@ -404,15 +409,15 @@ namespace Decatron.Services
 
             foreach (var e in entradas)
             {
-                var minutos = TieneFuente(cfg, "watchtime")
-                    ? await MinutosDeWatchtimeAsync(channelId, e.ViewerLogin)
-                    : 0;
+                var guardado = LeerJson(e.WeightBreakdown);
+                var twitchId = guardado.TryGetValue("twitchId", out var tid) && tid.ValueKind == JsonValueKind.String ? tid.GetString() : null;
+                var minutos = await MinutosDelPesoAsync(cfg, channelId, e.ViewerLogin, twitchId);
 
                 // El estado de sub no se puede saber desde acá (no hay badge fuera del
                 // chat), así que se lee el hecho que se guardó al inscribirse.
-                var esSub = LeerBool(LeerJson(e.WeightBreakdown), "esSub");
+                var esSub = LeerBool(guardado, "esSub");
 
-                var (peso, desglose) = await CalcularPesoAsync(cfg, e, channelId, e.ViewerLogin, esSub, minutos);
+                var (peso, desglose) = await CalcularPesoAsync(cfg, e, channelId, e.ViewerLogin, esSub, minutos, twitchId);
                 e.Weight = peso;
                 e.WeightBreakdown = desglose;
             }
@@ -772,17 +777,28 @@ namespace Decatron.Services
                 .AnyAsync(f => f.BroadcasterId == broadcasterId && f.UserId == viewerTwitchId && f.IsFollowing == 0);
         }
 
-        private async Task<int> MinutosDeWatchtimeAsync(long channelId, string viewer)
+        /// <summary>"stream" = solo el directo actual; sin la opción, el total del canal (como siempre fue).</summary>
+        private static bool EsDelDirecto(Dictionary<string, JsonElement> opciones, string clave) =>
+            opciones.TryGetValue(clave, out var v) && v.ValueKind == JsonValueKind.String
+            && v.GetString() == Watchtime.WatchtimeReader.Stream;
+
+        private async Task<int> MinutosDelPesoAsync(WheelRaffleConfig cfg, long channelId, string viewer, string? viewerTwitchId) =>
+            TieneFuente(cfg, "watchtime")
+                ? await MinutosDeWatchtimeAsync(channelId, viewer, viewerTwitchId,
+                    EsDelDirecto(SubObjeto(LeerJson(cfg.WeightSources), "watchtime"), "source"))
+                : 0;
+
+        private async Task<int> MinutosDeWatchtimeAsync(long channelId, string viewer, string? viewerTwitchId, bool delDirecto)
         {
             var channelTwitchId = await _db.Users.Where(u => u.Id == channelId)
                 .Select(u => u.TwitchId).FirstOrDefaultAsync();
             if (string.IsNullOrWhiteSpace(channelTwitchId)) return 0;
 
-            // Histórico de watchtime (watchtime_totals). Por nombre hasta F5, que lo pasa a user_id.
-            var seconds = await _db.WatchtimeTotals.AsNoTracking()
-                .Where(w => w.Platform == "twitch" && w.ChannelId == channelTwitchId && w.Username.ToLower() == viewer)
-                .SumAsync(w => (long?)w.TotalSeconds) ?? 0;
-            return (int)Math.Min(seconds / 60, int.MaxValue);
+            // Alta manual desde el panel: solo se sabe el nombre, así que se busca de quién es hoy.
+            var userId = string.IsNullOrEmpty(viewerTwitchId)
+                ? await Watchtime.WatchtimeReader.FindUserIdAsync(_db, channelTwitchId, viewer)
+                : viewerTwitchId;
+            return userId == null ? 0 : await Watchtime.WatchtimeReader.MinutesAsync(_db, channelTwitchId, userId, delDirecto);
         }
 
         private async Task<string> TierDeSupporterAsync(long? userId)

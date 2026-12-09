@@ -193,6 +193,13 @@ export function RaffleTab({
                         onChange={e => setReq('minWatchtimeMinutes', Number(e.target.value))}
                         className={`${FIELD} w-24`}
                     />
+                    {Number(reqs.minWatchtimeMinutes ?? 0) > 0 && (
+                        <select value={reqs.watchtimeSource === 'stream' ? 'stream' : 'total'} onChange={e => setReq('watchtimeSource', e.target.value)}
+                            className={`${FIELD} ml-3`} aria-label={t('wheel.raffle.wtSource')}>
+                            <option value="total">{t('wheel.raffle.wtTotal')}</option>
+                            <option value="stream">{t('wheel.raffle.wtStream')}</option>
+                        </select>
+                    )}
                 </Row>
             </section>
 
@@ -223,6 +230,11 @@ export function RaffleTab({
                                 className={`${FIELD} w-20 ml-2`}
                                 aria-label={t('wheel.raffle.wMax')}
                             />
+                            <select value={fuentes.watchtime?.source === 'stream' ? 'stream' : 'total'} onChange={e => setFuente('watchtime', { source: e.target.value })}
+                                className={`${FIELD} ml-3`} aria-label={t('wheel.raffle.wtSource')}>
+                                <option value="total">{t('wheel.raffle.wtTotal')}</option>
+                                <option value="stream">{t('wheel.raffle.wtStream')}</option>
+                            </select>
                         </>
                     )}
                 </Row>

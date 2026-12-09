@@ -991,7 +991,7 @@
               "Must follow the channel: followers only.",
               "Must be subscribed: subscribers only.",
               "Allow VIPs and moderators: whether they can take part.",
-              "Minimum watch time: minutes watching the current stream.",
+              "Minimum watch time: minutes watching the channel. You can count all the time (default) or only the current stream.",
               "Minimum account age: time since the Twitch account was created (in days, months or years).",
               "Minimum follow time: time since they follow the channel.",
               "Minimum chat messages: messages written in the current stream.",
@@ -1018,7 +1018,7 @@
             "items": [
               "Subscription: a multiplier for Sub Tier 1, Tier 2 and Tier 3 (default 2, 4 and 6).",
               "VIP: a multiplier for VIPs (default 1.5).",
-              "Watch time: a multiplier for each hour watched; it compounds (with 1.1×, three hours give 1.331×).",
+              "Watch time: a multiplier for each hour watched; it compounds (with 1.1×, three hours give 1.331×). You can count all the time in the channel (default) or only the current stream, which makes a more even giveaway.",
               "Follow age: a multiplier for each month following.",
               "Bits: a multiplier for each 100 bits donated during the giveaway.",
               "Sub streak: a multiplier for each month of streak."

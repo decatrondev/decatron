@@ -126,6 +126,7 @@ namespace Decatron.Services.Commands
 
             // Obtener datos de watchtime y chat activity
             var watchTimeMinutes = await watchTimeService.GetWatchTimeMinutes(channelUser.TwitchId, context.UserId);
+            var watchTimeStreamMinutes = await watchTimeService.GetStreamWatchTimeMinutes(channelUser.TwitchId, context.UserId);
             var chatMessagesCount = await chatActivityService.GetMessageCount(channelUser.TwitchId, context.UserId);
 
             // Construir metadata requerida por GiveawayService
@@ -139,6 +140,7 @@ namespace Decatron.Services.Commands
                 { "isLeadModerator", context.IsLeadModerator },
                 { "isBroadcaster", context.IsBroadcaster },
                 { "watchTimeMinutes", watchTimeMinutes },
+                { "watchTimeStreamMinutes", watchTimeStreamMinutes },
                 { "chatMessagesCount", chatMessagesCount },
                 { "bitsTotal", 0 }, // Se inicializa en 0, se actualiza cuando el usuario dona bits durante el giveaway
                 { "subStreak", subStreak } // ✅ Meses acumulativos de suscripción detectados desde badge-info
@@ -226,6 +228,7 @@ namespace Decatron.Services.Commands
                 { "isLeadModerator", false },
                 { "isBroadcaster", context.IsBroadcaster },
                 { "watchTimeMinutes", 0 },
+                { "watchTimeStreamMinutes", 0 },
                 { "chatMessagesCount", 0 },
                 { "bitsTotal", 0 },
                 { "subStreak", context.IsSubscriber ? 1 : 0 }, // Kick no dice los meses: cuenta como uno

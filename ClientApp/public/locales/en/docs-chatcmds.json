@@ -65,7 +65,7 @@
           },
           {
             "t": "p",
-            "x": "That time is also used by other modules: the \"watch time\" requirement and weight of Giveaways, and the Wheel and Raffle weights."
+            "x": "That time is also used by Giveaways (the \"watch time\" requirement and weight) and by the Wheel Raffle. In each one you choose whether all the time in the channel counts or only the current stream."
           }
         ]
       },
@@ -122,7 +122,7 @@
               ],
               [
                 "Time format",
-                "How {total} and {stream} are written: minutes only, hours and minutes, or full with seconds."
+                "How {total} and {stream} are written: minutes only, hours and minutes, or detailed like !followage (years, months, weeks, days, hours, minutes and seconds)."
               ]
             ]
           }

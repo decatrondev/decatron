@@ -724,7 +724,7 @@
             "items": [
               "Subs only.",
               "Followers only.",
-              "Minimum watchtime (in minutes; 0 = no minimum)."
+              "Minimum watchtime (in minutes; 0 = no minimum): from all the time in the channel or only the current stream."
             ]
           }
         ]
@@ -746,7 +746,7 @@
             "rows": [
               [
                 "By watchtime",
-                "One multiplier point for every X minutes watched, up to a cap."
+                "One multiplier point for every X minutes watched, up to a cap. It counts all the time in the channel (default) or only the current stream."
               ],
               [
                 "By being a sub",

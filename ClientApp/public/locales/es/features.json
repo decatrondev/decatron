@@ -396,7 +396,7 @@
       "mods": "Moderadores",
       "timeReq": "Requisitos de Tiempo",
       "watch": "Tiempo Mínimo Viendo",
-      "watchHint": "Minutos viendo el stream actual",
+      "watchHint": "Minutos viendo el canal",
       "minutesPh": "Minutos",
       "accAge": "Edad Mínima de Cuenta",
       "accAgeHint": "Tiempo desde que se creó la cuenta de Twitch",
@@ -939,6 +939,13 @@
       "genErr": "Error al generar participantes: {{msg}}",
       "clearErr": "Error al limpiar participantes: {{msg}}",
       "unknown": "Error desconocido"
+    },
+    "watchSource": {
+      "label": "Qué tiempo se usa",
+      "total": "Todo el tiempo en el canal",
+      "stream": "Solo el directo actual",
+      "reqHint": "Con «Solo el directo actual», hay que haber visto esos minutos hoy.",
+      "weightHint": "Con todo el tiempo, quienes llevan muchas horas llegan al tope del multiplicador y casi siempre ganan. Para un sorteo más parejo, usa solo el directo actual."
     }
   },
   "followAlert": {
@@ -1559,7 +1566,10 @@
       "tickets": "{{count}} boleto(s)",
       "manualMult": "Multiplicador manual",
       "removeEntry": "Quitar del pool",
-      "winnersTitle": "Ya ganaron"
+      "winnersTitle": "Ya ganaron",
+      "wtSource": "Qué tiempo se usa",
+      "wtTotal": "Todo el tiempo",
+      "wtStream": "Solo el directo actual"
     },
     "pickWheel": "Rueda",
     "modePrizes": "Premios",

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Field, Input } from '../../../components/ds';
 import { ChoiceButton, ConfigCard, ConfigDivider, SliderField, ToggleRow, hintCls } from '../../../components/dashboard/config';
 import { PERMISSION_HIERARCHY } from '../../../components/dashboard/PermissionPicker';
-import { TIME_FORMATS, formatDuration } from './config';
+import { SAMPLE_SECONDS, TIME_FORMATS, formatDuration } from './config';
 import type { TabProps } from './useWatchtimeConfig';
 
 export default function GeneralTab({ config, extras, set }: TabProps) {
@@ -69,7 +69,7 @@ export default function GeneralTab({ config, extras, set }: TabProps) {
                         {TIME_FORMATS.map(f => (
                             <ChoiceButton key={f} selected={config.timeFormat === f} onClick={() => set('timeFormat', f)}>
                                 <span className={`text-sm font-bold ${config.timeFormat === f ? 'text-ds-accent-text' : 'text-ds-text'}`}>{t(`formats.${f}`)}</span>
-                                <span className={`${hintCls} font-mono text-right`}>{formatDuration(5445, f, extras.language)}</span>
+                                <span className={`${hintCls} font-mono text-right`}>{formatDuration(SAMPLE_SECONDS, f, extras.language)}</span>
                             </ChoiceButton>
                         ))}
                     </div>

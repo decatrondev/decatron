@@ -47,6 +47,8 @@ export interface GiveawayRequirements {
     // Tiempo mínimo viendo el stream (en minutos)
     minimumWatchTime: number;
     minimumWatchTimeEnabled: boolean;
+    /** Qué tiempo se exige: el total del canal (por defecto) o solo el del directo actual */
+    watchTimeSource?: 'total' | 'stream';
 
     // Edad mínima de la cuenta (dinámico: días/meses/años)
     minimumAccountAge: number;
@@ -87,6 +89,8 @@ export interface GiveawayWeights {
     // Multiplicador por tiempo viendo
     watchTimeEnabled: boolean;
     watchTimeMultiplierPerHour: number; // Por cada hora viendo
+    /** Qué tiempo pesa: el total del canal (por defecto) o solo el del directo actual */
+    watchTimeSource?: 'total' | 'stream';
 
     // Multiplicador por tiempo siguiendo
     followAgeEnabled: boolean;
