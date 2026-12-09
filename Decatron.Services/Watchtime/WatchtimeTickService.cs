@@ -18,6 +18,22 @@ namespace Decatron.Services.Watchtime
         public const int IntervalSeconds = 60;
         public const int MaxTickSeconds = 2 * IntervalSeconds;
         public const int ChattersRefreshSeconds = 120;
+        /// <summary>Sin lista de chatters, quien escribe se considera presente este tiempo desde su último mensaje.</summary>
+        public const int ChatGraceMinutes = 15;
+
+        /// <summary>
+        /// Quién está presente según el chat. <paramref name="seen"/> guarda el último mensaje de cada persona en el directo y se
+        /// actualiza aquí. Con lista de chatters solo cuentan los mensajes de este tick (la lista ya dice quién sigue ahí); sin ella,
+        /// todos los que escribieron en los últimos <see cref="ChatGraceMinutes"/> minutos.
+        /// </summary>
+        public static Dictionary<string, string> ChatPresent(Dictionary<string, (string Login, DateTime LastUtc)> seen,
+            IReadOnlyDictionary<string, string> fresh, bool hasChatters, DateTime nowUtc)
+        {
+            foreach (var kv in fresh) seen[kv.Key] = (kv.Value, nowUtc);
+            var limit = nowUtc.AddMinutes(-ChatGraceMinutes);
+            foreach (var id in seen.Where(kv => kv.Value.LastUtc <= limit).Select(kv => kv.Key).ToList()) seen.Remove(id);
+            return hasChatters ? new Dictionary<string, string>(fresh) : seen.ToDictionary(kv => kv.Key, kv => kv.Value.Login);
+        }
 
         /// <summary>
         /// Segundos que suma este tick. Mismo directo: el tiempo real desde el tick anterior, con tope de 2 intervalos
@@ -67,6 +83,7 @@ namespace Decatron.Services.Watchtime
             public DateTime LastTickUtc;
             public DateTime? ChattersAtUtc;
             public List<(string Id, string Login)>? Chatters;
+            public readonly Dictionary<string, (string Login, DateTime LastUtc)> ChatSeen = new();
             public string? ChattersSource; // streamer | bot | null (ninguna credencial sirvió)
         }
 
@@ -176,12 +193,13 @@ namespace Decatron.Services.Watchtime
                     else st.ChattersSource = null;
 
                     var bots = await botList.GetChannelBotsAsync(ch.Id);
-                    var present = WatchtimeTickMath.Present(chat, chatters, ch.TwitchId,
+                    var chatPresent = WatchtimeTickMath.ChatPresent(st.ChatSeen, chat, chatters != null, now);
+                    var present = WatchtimeTickMath.Present(chatPresent, chatters, ch.TwitchId,
                         login => bots.TryGetValue(Decatron.Services.BotList.BotListService.Key("twitch", login ?? ""), out var b) && b.SkipCounting);
 
                     await store.AddSecondsAsync("twitch", ch.TwitchId, stream.id, startedAt, present, seconds);
                     _logger.LogDebug("⏱️ [Watchtime] {Channel}: +{Seconds}s a {Count} (chat {Chat}, chatters {Chatters})",
-                        ch.Login, seconds, present.Count, chat.Count, chatters?.Count ?? 0);
+                        ch.Login, seconds, present.Count, chatPresent.Count, chatters?.Count ?? 0);
                 }
                 catch (Exception ex)
                 {

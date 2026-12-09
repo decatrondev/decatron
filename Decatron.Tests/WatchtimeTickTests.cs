@@ -43,6 +43,27 @@ public class WatchtimeTickTests
         Assert.Single(present);
     }
 
+    [Fact(DisplayName = "Watchtime tick: sin lista de chatters, quien escribió sigue presente 15 minutos y después deja de contar")]
+    public void ChatGrace_WithoutChatters()
+    {
+        var seen = new Dictionary<string, (string Login, DateTime LastUtc)>();
+        var none = new Dictionary<string, string>();
+        Assert.Single(WatchtimeTickMath.ChatPresent(seen, new Dictionary<string, string> { ["u1"] = "uno" }, false, Now));
+        Assert.Single(WatchtimeTickMath.ChatPresent(seen, none, false, Now.AddMinutes(14)));
+        Assert.Empty(WatchtimeTickMath.ChatPresent(seen, none, false, Now.AddMinutes(15)));
+        Assert.Empty(seen);
+    }
+
+    [Fact(DisplayName = "Watchtime tick: con lista de chatters no hay margen (la lista dice quién sigue), y si la lista falla vuelve el margen")]
+    public void ChatGrace_WithChatters()
+    {
+        var seen = new Dictionary<string, (string Login, DateTime LastUtc)>();
+        var none = new Dictionary<string, string>();
+        Assert.Single(WatchtimeTickMath.ChatPresent(seen, new Dictionary<string, string> { ["u1"] = "uno" }, true, Now));
+        Assert.Empty(WatchtimeTickMath.ChatPresent(seen, none, true, Now.AddMinutes(1)));
+        Assert.Single(WatchtimeTickMath.ChatPresent(seen, none, false, Now.AddMinutes(2)));
+    }
+
     [Fact(DisplayName = "Watchtime tick: started_at de Twitch se lee en UTC")]
     public void ParseStartedAt_Utc()
     {
