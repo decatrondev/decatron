@@ -150,7 +150,6 @@ public static class TenantTables
         "speak_chat_config_history",
         "speak_chat_usage_backup",
         "stream_chat_activities",
-        "stream_watch_times",
         "supporter_payments",
         "system_admins",
         "system_settings",

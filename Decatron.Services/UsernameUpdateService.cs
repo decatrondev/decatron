@@ -187,7 +187,6 @@ namespace Decatron.Services
             ("user_strikes", "username"),
             ("timer_event_logs", "username"),
             ("stream_chat_activities", "username"),
-            ("stream_watch_times", "username"),
             ("watchtime_totals", "username"),
             ("watchtime_streams", "username"),
             ("giveaway_participants", "username"),

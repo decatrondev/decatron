@@ -194,7 +194,7 @@ The relationships of the core tables are in the ER diagram of [ARCHITECTURE.md](
 | **Tips** | `tips_configs`, `tips_history` | Donation system |
 | **Moderation** | `banned_words`, `moderation_configs`, `moderation_logs`, `user_strikes` | Chat moderation |
 | **AI/Chat** | `decatron_ai_global_config`, `decatron_ai_channel_config`, `decatron_ai_channel_permissions`, `decatron_ai_usage`, `decatron_chat_config`, `decatron_chat_conversations`, `decatron_chat_messages`, `decatron_chat_permissions` | AI and private chat features |
-| **Streaming** | `game_cache`, `game_aliases`, `game_history`, `title_history`, `categories`, `stream_watch_times`, `stream_chat_activities`, `channel_followers`, `follower_history` | Stream data and tracking |
+| **Streaming** | `game_cache`, `game_aliases`, `game_history`, `title_history`, `categories`, `watchtime_totals`, `watchtime_streams`, `stream_chat_activities`, `channel_followers`, `follower_history` | Stream data and tracking |
 | **Misc** | `tts_cache_entries`, `discount_codes`, `gacha_linked_accounts`, `chat_messages` | TTS cache, promo codes, integrations |
 | **Tiers** | `user_subscription_tiers`, `tier_features`, `tier_history`, `supporter_payments`, `supporters_page_config` | Subscription tier system (some tables are accessed with raw Npgsql) |
 

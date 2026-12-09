@@ -164,7 +164,6 @@ namespace Decatron.Data
         public DbSet<GiveawayBlacklist> GiveawayBlacklists { get; set; }
 
         // Stream Tracking (for giveaway requirements)
-        public DbSet<StreamWatchTime> StreamWatchTimes { get; set; }
         public DbSet<StreamChatActivity> StreamChatActivities { get; set; }
 
         // Watchtime (histórico y por directo, en segundos) — .dev/plans/watchtime/PLAN.md

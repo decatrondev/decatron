@@ -24,13 +24,26 @@ namespace Decatron.Services.Commands
             _logger = logger;
         }
 
+        /// <summary>Minutos viendo el canal (o solo el directo actual). Si la lectura falla cuenta 0: no impide entrar al sorteo.</summary>
+        private async Task<int> WatchMinutesAsync(DecatronDbContext db, string channelTwitchId, string userId, bool stream)
+        {
+            try
+            {
+                return await Watchtime.WatchtimeReader.MinutesAsync(db, channelTwitchId, userId, stream);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error leyendo el watchtime de {UserId} en el canal {ChannelId}", userId, channelTwitchId);
+                return 0;
+            }
+        }
+
         public async Task ExecuteAsync(CommandContext context, IMessageSender messageSender)
         {
             using var scope = _scopeFactory.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<DecatronDbContext>();
             var giveawayService = scope.ServiceProvider.GetRequiredService<GiveawayService>();
             var twitchApiService = scope.ServiceProvider.GetRequiredService<TwitchApiService>();
-            var watchTimeService = scope.ServiceProvider.GetRequiredService<IWatchTimeTrackingService>();
             var chatActivityService = scope.ServiceProvider.GetRequiredService<IChatActivityService>();
 
             var platform = context.Metadata != null && context.Metadata.TryGetValue("platform", out var platformValue)
@@ -125,8 +138,8 @@ namespace Decatron.Services.Commands
             }
 
             // Obtener datos de watchtime y chat activity
-            var watchTimeMinutes = await watchTimeService.GetWatchTimeMinutes(channelUser.TwitchId, context.UserId);
-            var watchTimeStreamMinutes = await watchTimeService.GetStreamWatchTimeMinutes(channelUser.TwitchId, context.UserId);
+            var watchTimeMinutes = await WatchMinutesAsync(dbContext, channelUser.TwitchId, context.UserId, stream: false);
+            var watchTimeStreamMinutes = await WatchMinutesAsync(dbContext, channelUser.TwitchId, context.UserId, stream: true);
             var chatMessagesCount = await chatActivityService.GetMessageCount(channelUser.TwitchId, context.UserId);
 
             // Construir metadata requerida por GiveawayService

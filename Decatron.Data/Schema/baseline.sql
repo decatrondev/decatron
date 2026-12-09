@@ -7527,46 +7527,6 @@ ALTER SEQUENCE public.stream_chat_activities_id_seq OWNED BY public.stream_chat_
 
 
 --
--- Name: stream_watch_times; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.stream_watch_times (
-    id integer NOT NULL,
-    channel_id character varying(255) NOT NULL,
-    user_id character varying(255) NOT NULL,
-    username character varying(100) NOT NULL,
-    stream_id character varying(255),
-    total_minutes integer DEFAULT 0 NOT NULL,
-    last_seen_at timestamp without time zone DEFAULT now() NOT NULL,
-    is_active boolean DEFAULT false NOT NULL,
-    session_started_at timestamp without time zone,
-    created_at timestamp without time zone DEFAULT now() NOT NULL,
-    updated_at timestamp without time zone DEFAULT now() NOT NULL,
-    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL
-);
-
-
---
--- Name: stream_watch_times_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.stream_watch_times_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: stream_watch_times_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.stream_watch_times_id_seq OWNED BY public.stream_watch_times.id;
-
-
---
 -- Name: supporter_payments; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -12803,13 +12763,6 @@ ALTER TABLE ONLY public.stream_chat_activities ALTER COLUMN id SET DEFAULT nextv
 
 
 --
--- Name: stream_watch_times id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.stream_watch_times ALTER COLUMN id SET DEFAULT nextval('public.stream_watch_times_id_seq'::regclass);
-
-
---
 -- Name: supporter_payments id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15264,14 +15217,6 @@ ALTER TABLE ONLY public.speak_chat_usage_backup
 
 ALTER TABLE ONLY public.stream_chat_activities
     ADD CONSTRAINT stream_chat_activities_pkey PRIMARY KEY (id);
-
-
---
--- Name: stream_watch_times stream_watch_times_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.stream_watch_times
-    ADD CONSTRAINT stream_watch_times_pkey PRIMARY KEY (id);
 
 
 --
@@ -18863,34 +18808,6 @@ CREATE UNIQUE INDEX idx_users_referral_code ON public.users USING btree (referra
 
 
 --
--- Name: idx_watch_times_active; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_watch_times_active ON public.stream_watch_times USING btree (channel_id, is_active);
-
-
---
--- Name: idx_watch_times_channel; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_watch_times_channel ON public.stream_watch_times USING btree (channel_id);
-
-
---
--- Name: idx_watch_times_stream; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_watch_times_stream ON public.stream_watch_times USING btree (stream_id);
-
-
---
--- Name: idx_watch_times_user; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_watch_times_user ON public.stream_watch_times USING btree (user_id);
-
-
---
 -- Name: idx_wheel_deliveries_pending; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -19325,13 +19242,6 @@ CREATE INDEX ix_stream_chat_activities_tenant_id ON public.stream_chat_activitie
 
 
 --
--- Name: ix_stream_watch_times_tenant_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_stream_watch_times_tenant_id ON public.stream_watch_times USING btree (tenant_id);
-
-
---
 -- Name: ix_tenant_addons_tenant; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -19539,13 +19449,6 @@ CREATE UNIQUE INDEX uk_timer_config_channel_t ON public.timer_configs USING btre
 --
 
 CREATE UNIQUE INDEX unique_channel_user_chat_t ON public.stream_chat_activities USING btree (tenant_id, channel_id, user_id);
-
-
---
--- Name: unique_channel_user_watch_t; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX unique_channel_user_watch_t ON public.stream_watch_times USING btree (tenant_id, channel_id, user_id);
 
 
 --
@@ -24117,12 +24020,6 @@ ALTER TABLE public.speak_chat_usage_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.stream_chat_activities ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: stream_watch_times; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.stream_watch_times ENABLE ROW LEVEL SECURITY;
-
---
 -- Name: supporter_payments; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -25213,13 +25110,6 @@ CREATE POLICY tenant_isolation ON public.speak_chat_usage_log USING ((tenant_id 
 --
 
 CREATE POLICY tenant_isolation ON public.stream_chat_activities USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
-
-
---
--- Name: stream_watch_times tenant_isolation; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY tenant_isolation ON public.stream_watch_times USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
