@@ -799,7 +799,9 @@ namespace Decatron.Services
                         if (wtConfig != null)
                         {
                             _logger.LogInformation($"✅ Alias watchtime: {commandName} → !watchtime por {username} en {channel}");
-                            var ctx = new CommandContext(username, channel, "!watchtime", userId) { MessageId = messageId, IsModerator = isModerator, IsLeadModerator = isLeadModerator, IsVip = isVip, IsSubscriber = isSubscriber, IsBroadcaster = isBroadcaster, Metadata = metadata, ChannelUserId = channelUserId, ChannelTwitchId = channelTwitchId };
+                            // Los argumentos (top, usuario) viajan igual que con !watchtime
+                            var wtArgs = chatMessage.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+                            var ctx = new CommandContext(username, channel, wtArgs.Length > 1 ? "!watchtime " + wtArgs[1] : "!watchtime", userId) { MessageId = messageId, IsModerator = isModerator, IsLeadModerator = isLeadModerator, IsVip = isVip, IsSubscriber = isSubscriber, IsBroadcaster = isBroadcaster, Metadata = metadata, ChannelUserId = channelUserId, ChannelTwitchId = channelTwitchId };
                             await watchtimeCmd.ExecuteAsync(ctx, _messageSender);
                             return;
                         }

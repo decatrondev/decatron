@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Decatron.Services.Watchtime
+{
+    /// <summary>
+    /// Textos de !watchtime sin base ni red: formato del tiempo, lectura de argumentos y variables.
+    /// Plan: .dev/plans/watchtime/PLAN.md (F3).
+    /// </summary>
+    public static class WatchtimeText
+    {
+        public enum Mode { Self, Top, Other }
+
+        public const int TopCount = 5;
+
+        /// <summary>
+        /// "!watchtime" → yo; "!watchtime top" → top; "!watchtime usuario" o "@usuario" → otra persona (login en minúsculas).
+        /// </summary>
+        public static (Mode Mode, string? Target) ParseArgs(string? message, string selfLogin)
+        {
+            var parts = (message ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2) return (Mode.Self, null);
+            var arg = parts[1].Trim().TrimStart('@').ToLowerInvariant();
+            if (arg.Length == 0) return (Mode.Self, null);
+            if (arg is "top") return (Mode.Top, null);
+            if (!IsLogin(arg) || arg == (selfLogin ?? "").ToLowerInvariant()) return (Mode.Self, null);
+            return (Mode.Other, arg);
+        }
+
+        private static bool IsLogin(string s) => s.Length <= 25 && s.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
+
+        /// <summary>
+        /// Formato del panel: minutes = "90 minutos"; hours_minutes = "1 hora 30 minutos"; full = "1 hora 30 minutos 45 segundos".
+        /// Las partes en cero se omiten (salvo que todo sea cero).
+        /// </summary>
+        public static string FormatDuration(long seconds, string? format, string? lang)
+        {
+            var en = lang == "en";
+            seconds = Math.Max(0, seconds);
+            string Unit(long n, string esOne, string esMany, string enOne, string enMany)
+                => $"{n} {(en ? (n == 1 ? enOne : enMany) : (n == 1 ? esOne : esMany))}";
+            string Min(long n) => Unit(n, "minuto", "minutos", "minute", "minutes");
+            string Hour(long n) => Unit(n, "hora", "horas", "hour", "hours");
+            string Sec(long n) => Unit(n, "segundo", "segundos", "second", "seconds");
+
+            var totalMinutes = seconds / 60;
+            switch (format)
+            {
+                case "minutes":
+                    return Min(totalMinutes);
+                case "hours_minutes":
+                {
+                    var h = totalMinutes / 60; var m = totalMinutes % 60;
+                    if (h == 0) return Min(m);
+                    return m == 0 ? Hour(h) : $"{Hour(h)} {Min(m)}";
+                }
+                default: // full
+                {
+                    var h = seconds / 3600; var m = seconds % 3600 / 60; var s = seconds % 60;
+                    var parts = new List<string>();
+                    if (h > 0) parts.Add(Hour(h));
+                    if (m > 0) parts.Add(Min(m));
+                    if (s > 0 || parts.Count == 0) parts.Add(Sec(s));
+                    return string.Join(" ", parts);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Variables del mensaje. {total}/{stream} ya formateados; {hours}/{minutes}/{seconds}/{total_minutes} del histórico
+        /// (como antes). Una posición vacía no deja "()" ni dobles espacios.
+        /// </summary>
+        public static string Apply(string template, string user, long totalSeconds, long streamSeconds, int? position, int? positionStream,
+            string? format, string? lang)
+        {
+            var totalMinutes = totalSeconds / 60;
+            var text = template
+                .Replace("{user}", user)
+                .Replace("{total}", FormatDuration(totalSeconds, format, lang))
+                .Replace("{stream}", FormatDuration(streamSeconds, format, lang))
+                .Replace("{hours}", (totalMinutes / 60).ToString())
+                .Replace("{minutes}", (totalMinutes % 60).ToString())
+                .Replace("{seconds}", (totalSeconds % 60).ToString())
+                .Replace("{total_minutes}", totalMinutes.ToString());
+            text = ReplacePosition(text, "{position_stream}", positionStream);
+            text = ReplacePosition(text, "{position}", position);
+            while (text.Contains("  ")) text = text.Replace("  ", " ");
+            return text.Trim();
+        }
+
+        private static string ReplacePosition(string text, string variable, int? value)
+        {
+            if (value.HasValue) return text.Replace(variable, $"#{value}");
+            return text.Replace($"({variable})", "").Replace(variable, "");
+        }
+
+        public static string NotFound(string user, string target, string? lang) => lang == "en"
+            ? $"@{user} {target} has no watch time in this channel yet."
+            : $"@{user} {target} todavía no tiene tiempo registrado en este canal.";
+
+        public static string Other(string user, string target, long totalSeconds, int position, string? format, string? lang) => lang == "en"
+            ? $"@{user} {target} has watched the channel for {FormatDuration(totalSeconds, format, lang)} (#{position})"
+            : $"@{user} {target} lleva {FormatDuration(totalSeconds, format, lang)} viendo el canal (#{position})";
+
+        public static string Top(IReadOnlyList<(string Name, long Seconds)> rows, string? lang)
+        {
+            if (rows.Count == 0)
+                return lang == "en" ? "No watch time recorded in this channel yet." : "Todavía no hay watchtime registrado en este canal.";
+            var list = string.Join(" · ", rows.Select((r, i) => $"{i + 1}. {r.Name} ({FormatDuration(r.Seconds, "hours_minutes", lang)})"));
+            return (lang == "en" ? "Watch time top: " : "Top watchtime: ") + list;
+        }
+    }
+}

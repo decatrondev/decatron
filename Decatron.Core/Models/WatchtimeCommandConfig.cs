@@ -53,13 +53,13 @@ namespace Decatron.Core.Models
         public bool OnlyWhenLive { get; set; } = false;
 
         [Column("custom_message")]
-        public string CustomMessage { get; set; } = "@{user} llevas {hours} hora(s) {minutes} minuto(s) viendo el stream";
+        public string CustomMessage { get; set; } = "@{user} llevas {total} viendo el canal ({position})";
 
         [Column("use_first_time_message")]
         public bool UseFirstTimeMessage { get; set; } = true;
 
         [Column("first_time_message")]
-        public string FirstTimeMessage { get; set; } = "@{user} ¡es tu primera vez en el stream! Ya llevas {hours} hora(s) {minutes} minuto(s) — ¡bienvenido/a!";
+        public string FirstTimeMessage { get; set; } = "@{user} ¡es tu primera vez en el canal! Ya llevas {total} — ¡bienvenido/a!";
 
         [Column("use_not_enough_time_message")]
         public bool UseNotEnoughTimeMessage { get; set; } = true;

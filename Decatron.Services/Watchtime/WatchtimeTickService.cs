@@ -76,6 +76,10 @@ namespace Decatron.Services.Watchtime
         public static string? LastChattersSource(long tenant, string channelId)
             => _state.TryGetValue(tenant + "|" + channelId, out var s) ? s.ChattersSource : null;
 
+        /// <summary>Directo en curso según el último tick (null: el canal no está en vivo o el servicio aún no lo vio).</summary>
+        public static string? CurrentStreamId(long tenant, string channelId)
+            => _state.TryGetValue(tenant + "|" + channelId, out var s) ? s.StreamId : null;
+
         private readonly IServiceScopeFactory _scopes;
         private readonly ILogger<WatchtimeTickService> _logger;
         private readonly Decatron.Services.Tenancy.TenantTaskRunner _tenants;

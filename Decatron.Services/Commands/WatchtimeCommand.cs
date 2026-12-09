@@ -2,11 +2,13 @@ using Decatron.Core.Helpers;
 using Decatron.Core.Interfaces;
 using Decatron.Core.Models;
 using Decatron.Data;
+using Decatron.Services.Watchtime;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -81,7 +83,11 @@ namespace Decatron.Services.Commands
                     return;
                 }
 
-                // Cooldowns
+                var language = channelInfo.PreferredLanguage ?? "es";
+                var (mode, target) = WatchtimeText.ParseArgs(context.Message, context.Username);
+
+                // Cooldowns: el global es del canal; el de usuario va aparte por modo (yo / top / otra persona),
+                // para que consultar el top o a otra persona no bloquee tu propia consulta.
                 var now = DateTime.UtcNow;
                 var channelKey = context.Channel.ToLower();
                 if (config.CooldownGlobal > 0)
@@ -92,30 +98,24 @@ namespace Decatron.Services.Commands
                         _logger.LogDebug($"[Watchtime] {context.Channel}: cooldown global activo");
                         return;
                     }
-                    _cooldowns[globalKey] = now;
                 }
-                if (config.CooldownUser > 0)
+                var userKey = $"{channelKey}:watchtime:{mode.ToString().ToLowerInvariant()}:{context.Username.ToLower()}";
+                if (config.CooldownUser > 0 && _cooldowns.TryGetValue(userKey, out var lastUser) && (now - lastUser).TotalSeconds < config.CooldownUser)
                 {
-                    var userKey = $"{channelKey}:watchtime:{context.Username.ToLower()}";
-                    if (_cooldowns.TryGetValue(userKey, out var lastUser) && (now - lastUser).TotalSeconds < config.CooldownUser)
-                    {
-                        _logger.LogDebug($"[Watchtime] {context.Channel}: cooldown de usuario activo para {context.Username}");
-                        return;
-                    }
-                    _cooldowns[userKey] = now;
+                    _logger.LogDebug($"[Watchtime] {context.Channel}: cooldown de usuario ({mode}) activo para {context.Username}");
+                    return;
                 }
+                if (config.CooldownGlobal > 0) _cooldowns[$"{channelKey}:watchtime:global"] = now;
+                if (config.CooldownUser > 0) _cooldowns[userKey] = now;
 
                 // Stream offline
                 // IStreamStatusService solo se actualiza vía webhooks (stream.online/offline) — si el webhook
-                // no llega (falla de suscripción, delay, etc.) el estado en memoria queda desactualizado.
-                // Para !watchtime consultamos la API de Twitch en tiempo real en vez de confiar en el caché,
-                // ya que hay cooldowns que limitan la frecuencia de esta llamada.
+                // no llega el estado en memoria queda desactualizado: se confirma con Twitch (los cooldowns limitan la llamada).
                 if (config.OnlyWhenLive)
                 {
                     var isLive = streamStatusService.IsLive(channelInfo.TwitchId);
                     if (!isLive)
                     {
-                        // Doble-check en vivo por si el caché en memoria quedó desactualizado
                         var liveStream = await twitchApiService.GetStreamAsync(channelInfo.TwitchId);
                         isLive = liveStream != null;
                         _logger.LogInformation($"[Watchtime] {context.Channel}: caché decía offline, verificación directa con Twitch = {(isLive ? "EN VIVO" : "offline")}");
@@ -124,54 +124,92 @@ namespace Decatron.Services.Commands
                     if (!isLive)
                     {
                         if (config.UseOfflineMessage)
-                        {
-                            var offlineMsg = ApplyVariables(config.OfflineMessage, context.Username, 0, 0, 0, 0, null);
-                            await messageSender.SendMessageAsync(context.Channel, offlineMsg);
-                        }
+                            await messageSender.SendMessageAsync(context.Channel,
+                                WatchtimeText.Apply(config.OfflineMessage, context.Username, 0, 0, null, null, config.TimeFormat, language));
                         return;
                     }
                 }
 
-                // Histórico (watchtime_totals, en segundos). F3 agrega el del directo y el formato.
-                var totalLong = await db.WatchtimeTotals
-                    .AsNoTracking()
-                    .Where(w => w.Platform == "twitch" && w.ChannelId == channelInfo.TwitchId && w.UserId == context.UserId)
+                var channelId = channelInfo.TwitchId;
+                var tenant = Decatron.Core.Interfaces.TenantAmbient.Current ?? 1;
+                var currentStreamId = WatchtimeTickService.CurrentStreamId(tenant, channelId);
+
+                // ── !watchtime top ──
+                if (mode == WatchtimeText.Mode.Top)
+                {
+                    var excluded = await ExcludedLoginsAsync(scope, channelInfo.UserId, context.Channel);
+                    var candidates = await db.WatchtimeTotals.AsNoTracking()
+                        .Where(w => w.Platform == "twitch" && w.ChannelId == channelId && w.UserId != channelId)
+                        .OrderByDescending(w => w.TotalSeconds)
+                        .Take(WatchtimeText.TopCount + 20)
+                        .Select(w => new { w.Username, w.TotalSeconds })
+                        .ToListAsync();
+                    var top = candidates.Where(r => !excluded.Contains(r.Username.ToLowerInvariant()))
+                        .Take(WatchtimeText.TopCount).Select(r => (r.Username, r.TotalSeconds)).ToList();
+                    await messageSender.SendMessageAsync(context.Channel, WatchtimeText.Top(top, language));
+                    return;
+                }
+
+                // ── !watchtime usuario ──
+                if (mode == WatchtimeText.Mode.Other)
+                {
+                    var row = await db.WatchtimeTotals.AsNoTracking()
+                        .Where(w => w.Platform == "twitch" && w.ChannelId == channelId && w.Username.ToLower() == target)
+                        .OrderByDescending(w => w.TotalSeconds)
+                        .Select(w => new { w.Username, w.TotalSeconds })
+                        .FirstOrDefaultAsync();
+                    if (row == null || row.TotalSeconds <= 0)
+                    {
+                        await messageSender.SendMessageAsync(context.Channel, WatchtimeText.NotFound(context.Username, target!, language));
+                        return;
+                    }
+                    var otherPosition = await ComputePositionAsync(db, channelId, row.TotalSeconds);
+                    await messageSender.SendMessageAsync(context.Channel,
+                        WatchtimeText.Other(context.Username, row.Username, row.TotalSeconds, otherPosition, config.TimeFormat, language));
+                    return;
+                }
+
+                // ── !watchtime (yo) ── histórico + directo en curso
+                var totalSeconds = await db.WatchtimeTotals.AsNoTracking()
+                    .Where(w => w.Platform == "twitch" && w.ChannelId == channelId && w.UserId == context.UserId)
                     .Select(w => (long?)w.TotalSeconds)
                     .FirstOrDefaultAsync() ?? 0;
-                var totalSeconds = (int)Math.Min(totalLong, int.MaxValue);
+                long streamSeconds = 0;
+                if (currentStreamId != null)
+                    streamSeconds = await db.WatchtimeStreams.AsNoTracking()
+                        .Where(w => w.Platform == "twitch" && w.ChannelId == channelId && w.StreamId == currentStreamId && w.UserId == context.UserId)
+                        .Select(w => (long?)w.Seconds)
+                        .FirstOrDefaultAsync() ?? 0;
                 var totalMinutes = totalSeconds / 60;
-                var hours = totalMinutes / 60;
-                var minutes = totalMinutes % 60;
-                var seconds = totalSeconds % 60;
 
-                // Tiempo mínimo para responder
+                // Tiempo mínimo para responder (sobre el histórico)
                 if (config.MinMinutesToRespond > 0 && totalMinutes < config.MinMinutesToRespond)
                 {
                     if (config.UseNotEnoughTimeMessage)
-                    {
-                        var notEnoughMsg = ApplyVariables(config.NotEnoughTimeMessage, context.Username, hours, minutes, seconds, totalMinutes, null);
-                        await messageSender.SendMessageAsync(context.Channel, notEnoughMsg);
-                    }
+                        await messageSender.SendMessageAsync(context.Channel,
+                            WatchtimeText.Apply(config.NotEnoughTimeMessage, context.Username, totalSeconds, streamSeconds, null, null, config.TimeFormat, language));
                     return;
                 }
 
-                // Primera vez (aún no acumula tiempo)
-                if (totalMinutes <= 0 && config.UseFirstTimeMessage)
+                // Primera vez en el canal: no tiene tiempo de directos anteriores (todo lo que lleva es de este, o nada).
+                if (config.UseFirstTimeMessage && totalSeconds - streamSeconds < 60)
                 {
-                    var firstTimeMsg = ApplyVariables(config.FirstTimeMessage, context.Username, hours, minutes, seconds, totalMinutes, null);
-                    await messageSender.SendMessageAsync(context.Channel, firstTimeMsg);
+                    await messageSender.SendMessageAsync(context.Channel,
+                        WatchtimeText.Apply(config.FirstTimeMessage, context.Username, totalSeconds, streamSeconds, null, null, config.TimeFormat, language));
                     return;
                 }
 
-                // Posición en el ranking del stream actual
-                int? position = null;
+                int? position = null, positionStream = null;
                 if (config.ShowPosition)
                 {
-                    position = await ComputePositionAsync(db, channelInfo.TwitchId, totalLong);
+                    position = await ComputePositionAsync(db, channelId, totalSeconds);
+                    if (currentStreamId != null)
+                        positionStream = await db.WatchtimeStreams.AsNoTracking()
+                            .CountAsync(w => w.Platform == "twitch" && w.ChannelId == channelId && w.StreamId == currentStreamId && w.Seconds > streamSeconds) + 1;
                 }
 
-                var message = ApplyVariables(config.CustomMessage, context.Username, hours, minutes, seconds, totalMinutes, position);
-                await messageSender.SendMessageAsync(context.Channel, message);
+                await messageSender.SendMessageAsync(context.Channel,
+                    WatchtimeText.Apply(config.CustomMessage, context.Username, totalSeconds, streamSeconds, position, positionStream, config.TimeFormat, language));
             }
             catch (Exception ex)
             {
@@ -190,15 +228,15 @@ namespace Decatron.Services.Commands
             return ahead + 1;
         }
 
-        private static string ApplyVariables(string template, string user, int hours, int minutes, int seconds, int totalMinutes, int? position)
+        /// <summary>Quién no entra al top: el propio canal y los bots que no cuentan (datos anteriores a la lista de bots).</summary>
+        private static async Task<HashSet<string>> ExcludedLoginsAsync(IServiceScope scope, long channelUserId, string channelLogin)
         {
-            return template
-                .Replace("{user}", user)
-                .Replace("{hours}", hours.ToString())
-                .Replace("{minutes}", minutes.ToString())
-                .Replace("{seconds}", seconds.ToString())
-                .Replace("{total_minutes}", totalMinutes.ToString())
-                .Replace("{position}", position.HasValue ? $"#{position}" : "");
+            var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { channelLogin.ToLowerInvariant() };
+            var botList = scope.ServiceProvider.GetService<IBotListService>();
+            if (botList != null)
+                foreach (var kv in await botList.GetChannelBotsAsync(channelUserId))
+                    if (kv.Value.SkipCounting && kv.Key.StartsWith("twitch:")) excluded.Add(kv.Key["twitch:".Length..]);
+            return excluded;
         }
 
         private static string GetUserLevel(CommandContext context)
