@@ -14,6 +14,8 @@ namespace Decatron.Services.Watchtime
     /// </summary>
     public class WatchtimeStore
     {
+        public sealed record Added(string UserId, string Username, long TotalSeconds);
+
         private readonly string _conn;
 
         public WatchtimeStore(IConfiguration configuration)
@@ -24,13 +26,15 @@ namespace Decatron.Services.Watchtime
 
         /// <summary>
         /// Suma <paramref name="seconds"/> al histórico y al directo de cada persona. Repetidos en la lista cuentan una vez.
+        /// Devuelve el histórico de cada una ya sumado.
         /// </summary>
-        public async Task AddSecondsAsync(string platform, string channelId, string streamId, DateTime streamStartedAtUtc,
+        public async Task<List<Added>> AddSecondsAsync(string platform, string channelId, string streamId, DateTime streamStartedAtUtc,
             IReadOnlyDictionary<string, string> viewers, int seconds)
         {
-            if (seconds <= 0 || viewers.Count == 0) return;
+            var added = new List<Added>();
+            if (seconds <= 0 || viewers.Count == 0) return added;
             var ids = viewers.Keys.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToArray();
-            if (ids.Length == 0) return;
+            if (ids.Length == 0) return added;
             var names = ids.Select(id => viewers.TryGetValue(id, out var n) ? (n ?? "") : "").ToArray();
 
             await using var conn = Decatron.Core.Interfaces.TenantNpgsql.Create(_conn);
@@ -45,7 +49,8 @@ ON CONFLICT (tenant_id, platform, channel_id, user_id) DO UPDATE
    SET total_seconds = watchtime_totals.total_seconds + EXCLUDED.total_seconds,
        username      = CASE WHEN EXCLUDED.username <> '' THEN EXCLUDED.username ELSE watchtime_totals.username END,
        last_seen_at  = EXCLUDED.last_seen_at,
-       updated_at    = EXCLUDED.updated_at";
+       updated_at    = EXCLUDED.updated_at
+RETURNING user_id, username, total_seconds";
 
             const string streams = @"
 INSERT INTO watchtime_streams (platform, channel_id, stream_id, stream_started_at, user_id, username, seconds, first_seen_at, last_seen_at)
@@ -66,9 +71,11 @@ ON CONFLICT (tenant_id, platform, channel_id, stream_id, user_id) DO UPDATE
                 cmd.Parameters.Add(new NpgsqlParameter("names", NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = names });
                 cmd.Parameters.AddWithValue("sid", streamId);
                 cmd.Parameters.Add(new NpgsqlParameter("started", NpgsqlDbType.Timestamp) { Value = DateTime.SpecifyKind(streamStartedAtUtc, DateTimeKind.Unspecified) });
-                await cmd.ExecuteNonQueryAsync();
+                await using var r = await cmd.ExecuteReaderAsync(); // solo el histórico devuelve filas
+                while (await r.ReadAsync()) added.Add(new Added(r.GetString(0), r.GetString(1), r.GetInt64(2)));
             }
             await tx.CommitAsync();
+            return added;
         }
     }
 }

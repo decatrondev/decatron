@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../../services/api';
-import { pickSettings, type WatchtimeExtras, type WatchtimeSettings } from './config';
+import { milestonesError, pickSettings, type WatchtimeExtras, type WatchtimeSettings } from './config';
 
 export type LurkerStatus = 'off' | 'ok' | 'needs_login' | 'unknown' | 'unavailable';
 
@@ -45,11 +45,12 @@ export function useWatchtimeConfig(skip: boolean) {
     }, []);
 
     /** null si se guardó. */
-    const save = async (): Promise<'empty' | 'failed' | null> => {
+    const save = async (): Promise<'empty' | 'milestones' | 'failed' | null> => {
         if (!config) return 'failed';
         const blank = (s: string) => !s.trim();
         if (blank(config.commandName) || blank(config.customMessage) || (config.useFirstTimeMessage && blank(config.firstTimeMessage))
             || (config.useNotEnoughTimeMessage && blank(config.notEnoughTimeMessage)) || (config.useOfflineMessage && blank(config.offlineMessage))) return 'empty';
+        if (milestonesError(config)) return 'milestones';
         setSaving(true);
         try {
             const res = await api.post('/watchtime/config', config);

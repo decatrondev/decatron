@@ -84,6 +84,7 @@ namespace Decatron.Services.Watchtime
             public DateTime? ChattersAtUtc;
             public List<(string Id, string Login)>? Chatters;
             public readonly Dictionary<string, (string Login, DateTime LastUtc)> ChatSeen = new();
+            public readonly Queue<(string Username, long TotalSeconds, WatchtimeMilestones.Milestone Milestone)> Milestones = new(); // avisos por enviar
             public string? ChattersSource; // streamer | bot | null (ninguna credencial sirvió)
         }
 
@@ -139,12 +140,14 @@ namespace Decatron.Services.Watchtime
             var channels = await (from u in db.Users.AsNoTracking()
                                   join s in db.SystemSettings.AsNoTracking() on u.Id equals s.UserId
                                   where u.IsActive && s.BotEnabled && u.TwitchId != null && u.TwitchId != ""
-                                  select new { u.Id, TwitchId = u.TwitchId!, u.Login }).ToListAsync();
+                                  select new { u.Id, TwitchId = u.TwitchId!, u.Login, u.PreferredLanguage }).ToListAsync();
             if (channels.Count == 0) return;
 
             // Sin fila de config se usan los valores por defecto (cuenta lurkers), igual que el comando.
             var noLurkers = (await db.WatchtimeCommandConfigs.AsNoTracking()
                     .Where(c => !c.TrackLurkers).Select(c => c.UserId).ToListAsync()).ToHashSet();
+
+            var milestones = await db.WatchtimeCommandConfigs.AsNoTracking().Where(c => c.MilestonesEnabled).ToDictionaryAsync(c => c.UserId);
 
             var live = await twitch.GetLiveStreamsAsync(channels.Select(c => c.TwitchId).ToList());
             if (live == null) return; // Twitch no respondió: no se cuenta ni se descarta nada; el próximo tick recupera hasta 2 min
@@ -197,14 +200,49 @@ namespace Decatron.Services.Watchtime
                     var present = WatchtimeTickMath.Present(chatPresent, chatters, ch.TwitchId,
                         login => bots.TryGetValue(Decatron.Services.BotList.BotListService.Key("twitch", login ?? ""), out var b) && b.SkipCounting);
 
-                    await store.AddSecondsAsync("twitch", ch.TwitchId, stream.id, startedAt, present, seconds);
+                    var added = await store.AddSecondsAsync("twitch", ch.TwitchId, stream.id, startedAt, present, seconds);
                     _logger.LogDebug("⏱️ [Watchtime] {Channel}: +{Seconds}s a {Count} (chat {Chat}, chatters {Chatters})",
                         ch.Login, seconds, present.Count, chatPresent.Count, chatters?.Count ?? 0);
+
+                    if (milestones.TryGetValue(ch.Id, out var config))
+                        await AnnounceMilestonesAsync(scope.ServiceProvider, db, botList, config, st, added, seconds, ch.Id, ch.TwitchId, ch.Login, ch.PreferredLanguage);
+                    else st.Milestones.Clear();
                 }
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Error contando watchtime de {Channel}", ch.Login);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Avisa en el chat de quienes acaban de cruzar un hito. Sin «milestone_lurkers» solo de quien escribió en los últimos
+        /// <see cref="WatchtimeTickMath.ChatGraceMinutes"/> minutos. Pocos por tick, para no llenar el chat.
+        /// </summary>
+        private static async Task AnnounceMilestonesAsync(IServiceProvider services, Decatron.Data.DecatronDbContext db,
+            Decatron.Core.Interfaces.IBotListService botList, Decatron.Core.Models.WatchtimeCommandConfig config, ChannelState st,
+            List<WatchtimeStore.Added> added, int seconds, long ownerId, string channelId, string login, string? language)
+        {
+            var list = WatchtimeMilestones.Parse(config.Milestones);
+            foreach (var a in added)
+                if ((config.MilestoneLurkers || st.ChatSeen.ContainsKey(a.UserId)) && !string.IsNullOrEmpty(a.Username)
+                    && WatchtimeMilestones.Crossed(a.TotalSeconds - seconds, a.TotalSeconds, list, config.MilestoneEveryHours) is { } milestone)
+                    st.Milestones.Enqueue((a.Username, a.TotalSeconds, milestone));
+            if (st.Milestones.Count == 0) return;
+
+            var sender = services.GetRequiredService<Decatron.Core.Interfaces.IMessageSender>();
+            var lang = language == "en" ? "en" : "es";
+            List<string>? excluded = null;
+            for (var i = 0; i < WatchtimeMilestones.PerTick && st.Milestones.TryDequeue(out var m); i++)
+            {
+                var template = WatchtimeMilestones.Template(m.Milestone, config.MilestoneMessage, lang);
+                int? position = null;
+                if (template.Contains("{position}"))
+                {
+                    excluded ??= await WatchtimeRanking.ExcludedLoginsAsync(botList, ownerId, login);
+                    position = await WatchtimeRanking.PositionAsync(db, channelId, excluded, m.TotalSeconds);
+                }
+                await sender.SendMessageAsync(login, WatchtimeMilestones.Text(template, m.Milestone, m.Username, m.TotalSeconds, position, config.TimeFormat, lang));
             }
         }
     }

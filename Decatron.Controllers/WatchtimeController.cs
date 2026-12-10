@@ -129,6 +129,13 @@ namespace Decatron.Controllers
                     return BadRequest(new { success = false, message = $"Un mensaje no puede pasar de {MaxMessageLength} caracteres" });
                 }
 
+                if (request.Milestones != null && (request.Milestones.Count > WatchtimeMilestones.MaxCount
+                    || request.Milestones.Any(m => m == null || m.Hours < 1 || m.Hours > WatchtimeMilestones.MaxHours || m.Message?.Length > MaxMessageLength)
+                    || request.Milestones.Select(m => m.Hours).Distinct().Count() != request.Milestones.Count))
+                    return BadRequest(new { success = false, message = "La lista de hitos no es válida" });
+                if (request.MilestoneEveryHours is < 0 or > WatchtimeMilestones.MaxHours || request.MilestoneMessage?.Length > MaxMessageLength)
+                    return BadRequest(new { success = false, message = "Los ajustes de hitos no son válidos" });
+
                 // Un mensaje encendido y vacío no respondería nada en el chat
                 if (string.IsNullOrWhiteSpace(request.CustomMessage)
                     || (request.UseFirstTimeMessage && string.IsNullOrWhiteSpace(request.FirstTimeMessage))
@@ -170,6 +177,11 @@ namespace Decatron.Controllers
                 config.OtherMessage = request.OtherMessage?.Trim() ?? config.OtherMessage;
                 config.NotFoundMessage = request.NotFoundMessage?.Trim() ?? config.NotFoundMessage;
                 config.PublicRanking = request.PublicRanking ?? config.PublicRanking;
+                config.MilestonesEnabled = request.MilestonesEnabled ?? config.MilestonesEnabled;
+                config.MilestoneLurkers = request.MilestoneLurkers ?? config.MilestoneLurkers;
+                config.MilestoneEveryHours = request.MilestoneEveryHours ?? config.MilestoneEveryHours;
+                config.MilestoneMessage = request.MilestoneMessage?.Trim() ?? config.MilestoneMessage;
+                if (request.Milestones != null) config.Milestones = WatchtimeMilestones.Serialize(request.Milestones);
                 config.UpdatedAt = DateTime.UtcNow;
 
                 await _dbContext.SaveChangesAsync();
@@ -339,6 +351,11 @@ namespace Decatron.Controllers
             otherMessage = config.OtherMessage,
             notFoundMessage = config.NotFoundMessage,
             publicRanking = config.PublicRanking,
+            milestonesEnabled = config.MilestonesEnabled,
+            milestones = WatchtimeMilestones.Parse(config.Milestones).Select(m => new { hours = m.Hours, message = m.Message }),
+            milestoneEveryHours = config.MilestoneEveryHours,
+            milestoneMessage = config.MilestoneMessage,
+            milestoneLurkers = config.MilestoneLurkers,
             // Idioma en que responde el bot y los textos que usa cuando un campo queda vacío
             language,
             defaultMessages = new
@@ -347,6 +364,7 @@ namespace Decatron.Controllers
                 topEmpty = WatchtimeText.DefaultTopEmpty(language),
                 other = WatchtimeText.DefaultOther(language),
                 notFound = WatchtimeText.DefaultNotFound(language),
+                milestone = WatchtimeMilestones.DefaultMessage(language),
             },
         };
     }
@@ -384,5 +402,10 @@ namespace Decatron.Controllers
         public string? OtherMessage { get; set; }
         public string? NotFoundMessage { get; set; }
         public bool? PublicRanking { get; set; }
+        public bool? MilestonesEnabled { get; set; }
+        public List<WatchtimeMilestones.Milestone>? Milestones { get; set; }
+        public int? MilestoneEveryHours { get; set; }
+        public string? MilestoneMessage { get; set; }
+        public bool? MilestoneLurkers { get; set; }
     }
 }

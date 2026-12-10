@@ -59,7 +59,7 @@ En Kick, `!title`/`!t` y `!game`/`!g` también funcionan, con las mismas reglas 
 | `!ia` | Pregunta a Decatron IA | Lo define la configuración de IA del canal (tiempo de espera por canal y por usuario) | `!ia dame un dato curioso` |
 | `!raffle` | Sorteo de chat: `join`, `create <nombre>`, `close`, `draw`, `status` | Crear, cerrar y sortear: streamer y moderadores. Unirse y ver el estado: todos | `!raffle join` |
 | `!join` | Únete al giveaway activo | Lo define la configuración del giveaway | `!join` |
-| `!watchtime` | Muestra tu tiempo total viendo el canal (nunca se reinicia). `top` lista a las 5 personas con más tiempo; con un usuario muestra el suyo. El ranking puede ser público en `/watchtime/{canal}` si el streamer lo activa; desde el panel se puede corregir el tiempo de una persona. Solo en Twitch | Lo define el canal (todos por defecto) | `!watchtime`, `!watchtime top`, `!watchtime @usuario` |
+| `!watchtime` | Muestra tu tiempo total viendo el canal (nunca se reinicia). `top` lista a las 5 personas con más tiempo; con un usuario muestra el suyo. El ranking puede ser público en `/watchtime/{canal}` si el streamer lo activa; desde el panel se puede corregir el tiempo de una persona y activar avisos en el chat al llegar a ciertas horas. Solo en Twitch | Lo define el canal (todos por defecto) | `!watchtime`, `!watchtime top`, `!watchtime @usuario` |
 | `!commands` | Publica el enlace a la página pública de comandos del canal (`/commands/{canal}`) | | `!commands` |
 
 En Kick, `!followage` y `!so` no están disponibles: la API pública de Kick no tiene la fecha de follow ni los clips.

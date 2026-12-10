@@ -197,6 +197,53 @@
         ]
       },
       {
+        "id": "hitos",
+        "title": "Hitos",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "En la pestaña Hitos, el bot puede felicitar en el chat a quien llega a cierta cantidad de horas. Viene apagado."
+          },
+          {
+            "t": "p",
+            "x": "Puedes poner hasta 50 hitos, cada uno con un texto propio si quieres, y elegir cada cuántas horas se repite después del último. Por defecto: 10, 50, 100, 250, 500, 1000, 1500, 2000, 3000 y 5000 horas, y luego cada 1000."
+          },
+          {
+            "t": "p",
+            "x": "Solo avisa durante el directo, en el momento en que la persona cruza el hito. Por defecto, solo a quien escribió en los últimos 15 minutos; también puedes incluir a quienes no escriben. El tiempo que se suma a mano no genera avisos."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Variable",
+              "Qué muestra"
+            ],
+            "rows": [
+              [
+                "{user}",
+                "La persona."
+              ],
+              [
+                "{milestone}",
+                "El hito, por ejemplo «100 horas»."
+              ],
+              [
+                "{hours}",
+                "Las horas, solo el número."
+              ],
+              [
+                "{total}",
+                "Su tiempo total, con el formato del canal."
+              ],
+              [
+                "{position}",
+                "Su puesto en el canal."
+              ]
+            ]
+          }
+        ]
+      },
+      {
         "id": "ranking",
         "title": "Ranking",
         "blocks": [

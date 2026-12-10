@@ -197,6 +197,53 @@
         ]
       },
       {
+        "id": "hitos",
+        "title": "Milestones",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "In the Milestones tab, the bot can congratulate in chat whoever reaches a number of hours. It is off by default."
+          },
+          {
+            "t": "p",
+            "x": "You can set up to 50 milestones, each with its own text if you want, and choose how often it repeats after the last one. By default: 10, 50, 100, 250, 500, 1000, 1500, 2000, 3000 and 5000 hours, then every 1000."
+          },
+          {
+            "t": "p",
+            "x": "It only announces while live, at the moment the person crosses the milestone. By default, only people who typed in the last 15 minutes; you can also include people who do not type. Time added by hand does not trigger announcements."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Variable",
+              "What it shows"
+            ],
+            "rows": [
+              [
+                "{user}",
+                "The person."
+              ],
+              [
+                "{milestone}",
+                "The milestone, for example “100 hours”."
+              ],
+              [
+                "{hours}",
+                "The hours, just the number."
+              ],
+              [
+                "{total}",
+                "Their total time, in the channel's format."
+              ],
+              [
+                "{position}",
+                "Their position in the channel."
+              ]
+            ]
+          }
+        ]
+      },
+      {
         "id": "ranking",
         "title": "Ranking",
         "blocks": [

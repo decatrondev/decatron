@@ -3,6 +3,9 @@ import type { Permission } from '../../../components/dashboard/PermissionPicker'
 export type TimeFormat = 'minutes' | 'hours_minutes' | 'full';
 export type BotLanguage = 'es' | 'en';
 
+/** Mensaje vacío = el general del canal. */
+export interface Milestone { hours: number; message: string }
+
 export interface WatchtimeSettings {
     enabled: boolean;
     commandName: string;
@@ -28,6 +31,13 @@ export interface WatchtimeSettings {
     notFoundMessage: string;
     /** Página pública /watchtime/{canal}. */
     publicRanking: boolean;
+    /** Avisos de hitos en el chat. */
+    milestonesEnabled: boolean;
+    milestones: Milestone[];
+    /** Después del último hito, avisar cada tantas horas (0 = no). */
+    milestoneEveryHours: number;
+    milestoneMessage: string;
+    milestoneLurkers: boolean;
 }
 
 /** Lo que manda el servidor además de los ajustes: idioma del bot y textos que usa cuando un campo queda vacío. */
@@ -35,13 +45,14 @@ export interface WatchtimeExtras {
     language: BotLanguage;
     /** Login del canal, para el enlace de la página pública. */
     channel: string;
-    defaultMessages: { top: string; topEmpty: string; other: string; notFound: string };
+    defaultMessages: { top: string; topEmpty: string; other: string; notFound: string; milestone: string };
 }
 
 const SETTING_KEYS: (keyof WatchtimeSettings)[] = [
     'enabled', 'commandName', 'cooldownGlobal', 'cooldownUser', 'permission', 'trackLurkers', 'minMinutesToRespond', 'timeFormat', 'showPosition',
     'onlyWhenLive', 'customMessage', 'useFirstTimeMessage', 'firstTimeMessage', 'useNotEnoughTimeMessage', 'notEnoughTimeMessage', 'useOfflineMessage',
     'offlineMessage', 'topMessage', 'topEmptyMessage', 'otherMessage', 'notFoundMessage', 'publicRanking',
+    'milestonesEnabled', 'milestones', 'milestoneEveryHours', 'milestoneMessage', 'milestoneLurkers',
 ];
 
 export const pickSettings = (api: Record<string, unknown>) =>
@@ -49,6 +60,15 @@ export const pickSettings = (api: Record<string, unknown>) =>
 
 export const TIME_FORMATS: TimeFormat[] = ['minutes', 'hours_minutes', 'full'];
 export const MAX_MESSAGE = 500;
+// Mismos valores que WatchtimeMilestones.cs
+export const MAX_MILESTONES = 50;
+export const MAX_MILESTONE_HOURS = 100_000;
+export const DEFAULT_MILESTONES = [10, 50, 100, 250, 500, 1000, 1500, 2000, 3000, 5000];
+
+export function milestonesError({ milestones }: WatchtimeSettings): 'hours' | 'repeated' | null {
+    if (milestones.some(m => m.hours < 1 || m.hours > MAX_MILESTONE_HOURS)) return 'hours';
+    return new Set(milestones.map(m => m.hours)).size !== milestones.length ? 'repeated' : null;
+}
 /** Tiempo de ejemplo de las vistas previas. */
 export const SAMPLE_SECONDS = 3_529_985;
 
@@ -60,6 +80,7 @@ export const VARS = {
     top: ['{user}', '{list}'],
     other: ['{user}', '{target}', '{total}', '{position}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
     notFound: ['{user}', '{target}'],
+    milestone: ['{user}', '{milestone}', '{hours}', '{total}', '{position}'],
 };
 
 /** Igual que WatchtimeText.FormatDuration del backend. */
@@ -105,4 +126,10 @@ export function buildPreview(template: string, config: WatchtimeSettings, lang: 
     text = pos(text, '{position_stream}', '#1');
     text = pos(text, '{position}', '#2');
     return text.replace(/ {2,}/g, ' ').trim();
+}
+
+/** Vista previa de un aviso de hito. La posición sale siempre, aunque el comando no la muestre. */
+export function buildMilestonePreview(template: string, hours: number, config: WatchtimeSettings, lang: BotLanguage): string {
+    const text = template.split('{milestone}').join(formatDuration(hours * 3600, 'hours_minutes', lang));
+    return buildPreview(text, { ...config, showPosition: true }, lang, { total: hours * 3600 });
 }

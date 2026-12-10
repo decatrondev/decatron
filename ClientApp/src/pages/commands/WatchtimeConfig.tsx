@@ -9,12 +9,13 @@ import { useWatchtimeConfig } from './watchtime/useWatchtimeConfig';
 import GuideTab from './watchtime/GuideTab';
 import GeneralTab from './watchtime/GeneralTab';
 import MessagesTab from './watchtime/MessagesTab';
+import MilestonesTab from './watchtime/MilestonesTab';
 import RankingTab from './watchtime/RankingTab';
 
 // Comando !watchtime (.dev/plans/watchtime/PLAN.md). Los textos viven en locales/{es,en}/watchtime.json.
 
-type TabId = 'guide' | 'general' | 'messages' | 'ranking';
-const TAB_IDS: TabId[] = ['guide', 'general', 'messages', 'ranking'];
+type TabId = 'guide' | 'general' | 'messages' | 'milestones' | 'ranking';
+const TAB_IDS: TabId[] = ['guide', 'general', 'messages', 'milestones', 'ranking'];
 
 export default function WatchtimeConfig() {
     const { t } = useTranslation('watchtime');
@@ -67,7 +68,7 @@ export default function WatchtimeConfig() {
 
     const save = async () => {
         const err = await cfg.save();
-        setMessage({ ok: !err, text: err === 'empty' ? t('emptyField') : err ? t('saveFailed') : t('saved') });
+        setMessage({ ok: !err, text: err === 'empty' ? t('emptyField') : err === 'milestones' ? t('milestones.saveError') : err ? t('saveFailed') : t('saved') });
     };
     const back = () => {
         if (cfg.dirty && !window.confirm(t('leaveConfirm'))) return;
@@ -107,6 +108,7 @@ export default function WatchtimeConfig() {
             {tab === 'guide' && <GuideTab commandName={config.commandName} />}
             {tab === 'general' && <GeneralTab {...tabProps} />}
             {tab === 'messages' && <MessagesTab {...tabProps} />}
+            {tab === 'milestones' && <MilestonesTab {...tabProps} />}
             {tab === 'ranking' && <RankingTab {...tabProps} publicOn={cfg.publicOn} />}
         </div>
     );

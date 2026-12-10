@@ -14,6 +14,7 @@
     "guide": "Guía",
     "general": "General",
     "messages": "Mensajes",
+    "milestones": "Hitos",
     "ranking": "Ranking"
   },
   "kick": {
@@ -104,6 +105,32 @@
     "preview": "Vista previa:",
     "reset": "Usar el de Decatron"
   },
+  "milestones": {
+    "title": "Avisos de hitos",
+    "hint": "El bot felicita en el chat a quien llega a cierta cantidad de horas viendo el canal.",
+    "enable": "Avisar en el chat",
+    "enableHint": "Solo durante el directo y a partir de que lo enciendas. Funciona aunque el comando esté apagado.",
+    "lurkers": "Avisar también de quienes no escriben",
+    "lurkersHint": "Apagado, solo se felicita a quien escribió en los últimos 15 minutos, para no exponer a quien prefiere mirar en silencio.",
+    "messageTitle": "Mensaje",
+    "messageHint": "Se usa en todos los hitos que no tengan un texto propio. Si lo dejas vacío, el bot usa el suyo.",
+    "listTitle": "Hitos",
+    "listHint": "Las horas de cada hito y, si quieres, un texto solo para ese.",
+    "hours": "Horas",
+    "own": "Texto propio (opcional)",
+    "add": "Agregar hito",
+    "remove": "Quitar el hito de {{n}} horas",
+    "restore": "Restaurar la lista",
+    "emptyList": "No hay hitos en la lista.",
+    "every": "Después del último, cada cuántas horas",
+    "everyHint": "Siguientes avisos: {{next}}… horas. Pon 0 para no repetir.",
+    "everyOff": "Con 0 no hay más avisos después del último de la lista.",
+    "error": {
+      "hours": "Cada hito necesita entre 1 y {{max}} horas.",
+      "repeated": "Hay dos hitos con las mismas horas."
+    },
+    "saveError": "Revisa la lista de hitos: hay horas vacías o repetidas."
+  },
   "ranking": {
     "title": "Ranking del canal",
     "hint": "Tiempo total de cada persona, sin contar al canal ni a los bots.",
@@ -164,6 +191,7 @@
     "tab": {
       "general": "nombre, cooldowns, permisos, qué se cuenta y formato del tiempo.",
       "messages": "los textos del bot, con sus variables y vista previa.",
+      "milestones": "las felicitaciones en el chat al llegar a cierta cantidad de horas.",
       "ranking": "todas las personas con su tiempo, con buscador y lápiz para corregirlo, y la página pública."
     },
     "docs": "Ver la guía completa"

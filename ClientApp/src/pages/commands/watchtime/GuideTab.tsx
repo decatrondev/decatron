@@ -44,7 +44,7 @@ export default function GuideTab({ commandName }: { commandName: string }) {
                 </ConfigCard>
                 <ConfigCard icon={<BookOpen />} title={t('guide.tabsTitle')}>
                     <ul className="space-y-2 text-sm">
-                        {(['general', 'messages', 'ranking'] as const).map(id => (
+                        {(['general', 'messages', 'milestones', 'ranking'] as const).map(id => (
                             <li key={id}><span className="font-semibold text-ds-text">{t(`tabs.${id}`)}:</span> <span className="text-ds-soft">{t(`guide.tab.${id}`)}</span></li>
                         ))}
                     </ul>

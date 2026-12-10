@@ -14,6 +14,7 @@
     "guide": "Guide",
     "general": "General",
     "messages": "Messages",
+    "milestones": "Milestones",
     "ranking": "Ranking"
   },
   "kick": {
@@ -104,6 +105,32 @@
     "preview": "Preview:",
     "reset": "Use Decatron's"
   },
+  "milestones": {
+    "title": "Milestone announcements",
+    "hint": "The bot congratulates in chat whoever reaches a number of hours watching the channel.",
+    "enable": "Announce in chat",
+    "enableHint": "Only while live, and from the moment you turn it on. It works even if the command is off.",
+    "lurkers": "Also announce people who don't type",
+    "lurkersHint": "When off, only people who typed in the last 15 minutes are congratulated, so those who prefer to watch quietly are not exposed.",
+    "messageTitle": "Message",
+    "messageHint": "Used for every milestone without its own text. If you leave it empty, the bot uses its own.",
+    "listTitle": "Milestones",
+    "listHint": "The hours for each milestone and, if you want, a text just for that one.",
+    "hours": "Hours",
+    "own": "Own text (optional)",
+    "add": "Add milestone",
+    "remove": "Remove the {{n}} hour milestone",
+    "restore": "Restore the list",
+    "emptyList": "There are no milestones in the list.",
+    "every": "After the last one, every how many hours",
+    "everyHint": "Next announcements: {{next}}… hours. Set 0 to stop repeating.",
+    "everyOff": "With 0 there are no more announcements after the last one in the list.",
+    "error": {
+      "hours": "Each milestone needs between 1 and {{max}} hours.",
+      "repeated": "Two milestones have the same hours."
+    },
+    "saveError": "Check the milestone list: some hours are empty or repeated."
+  },
   "ranking": {
     "title": "Channel ranking",
     "hint": "Each person's total time, without the channel itself or the bots.",
@@ -164,6 +191,7 @@
     "tab": {
       "general": "name, cooldowns, permissions, what is counted and time format.",
       "messages": "the bot's texts, with their variables and preview.",
+      "milestones": "the congratulations in chat when someone reaches a number of hours.",
       "ranking": "everyone with their time, with search and a pencil to correct it, and the public page."
     },
     "docs": "See the full guide"

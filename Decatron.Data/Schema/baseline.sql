@@ -10936,7 +10936,12 @@ CREATE TABLE public.watchtime_command_configs (
     top_empty_message text DEFAULT ''::text NOT NULL,
     other_message text DEFAULT ''::text NOT NULL,
     not_found_message text DEFAULT ''::text NOT NULL,
-    public_ranking boolean DEFAULT false NOT NULL
+    public_ranking boolean DEFAULT false NOT NULL,
+    milestones_enabled boolean DEFAULT false NOT NULL,
+    milestones text DEFAULT ''::text NOT NULL,
+    milestone_every_hours integer DEFAULT 1000 NOT NULL,
+    milestone_message text DEFAULT ''::text NOT NULL,
+    milestone_lurkers boolean DEFAULT false NOT NULL
 );
 
 

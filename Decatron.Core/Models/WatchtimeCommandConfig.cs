@@ -90,6 +90,24 @@ namespace Decatron.Core.Models
         [Column("public_ranking")]
         public bool PublicRanking { get; set; } = false;
 
+        // Avisos de hitos en el chat (WatchtimeMilestones). Vacío = la lista o el texto de Decatron.
+        [Column("milestones_enabled")]
+        public bool MilestonesEnabled { get; set; } = false;
+
+        [Column("milestones")]
+        public string Milestones { get; set; } = "";
+
+        /// <summary>Después del último hito, avisar cada tantas horas (0 = no).</summary>
+        [Column("milestone_every_hours")]
+        public int MilestoneEveryHours { get; set; } = 1000;
+
+        [Column("milestone_message")]
+        public string MilestoneMessage { get; set; } = "";
+
+        /// <summary>Avisar también de quien no escribió hace poco.</summary>
+        [Column("milestone_lurkers")]
+        public bool MilestoneLurkers { get; set; } = false;
+
         [Column("created_at")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
