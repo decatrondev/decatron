@@ -194,7 +194,7 @@ Las relaciones de las tablas principales están en el diagrama ER de [ARCHITECTU
 | **Propinas** | `tips_configs`, `tips_history` | Sistema de donaciones |
 | **Moderación** | `banned_words`, `moderation_configs`, `moderation_logs`, `user_strikes` | Moderación del chat |
 | **IA / Chat** | `decatron_ai_global_config`, `decatron_ai_channel_config`, `decatron_ai_channel_permissions`, `decatron_ai_usage`, `decatron_chat_config`, `decatron_chat_conversations`, `decatron_chat_messages`, `decatron_chat_permissions` | Funciones de IA y chat privado |
-| **Streaming** | `game_cache`, `game_aliases`, `game_history`, `title_history`, `categories`, `watchtime_totals`, `watchtime_streams`, `stream_chat_activities`, `channel_followers`, `follower_history` | Datos y seguimiento del stream |
+| **Streaming** | `game_cache`, `game_aliases`, `game_history`, `title_history`, `categories`, `watchtime_totals`, `watchtime_streams`, `watchtime_adjustments`, `stream_chat_activities`, `channel_followers`, `follower_history` | Datos y seguimiento del stream |
 | **Varios** | `tts_cache_entries`, `discount_codes`, `gacha_linked_accounts`, `chat_messages` | Caché de TTS, códigos promocionales, integraciones |
 | **Tiers** | `user_subscription_tiers`, `tier_features`, `tier_history`, `supporter_payments`, `supporters_page_config` | Sistema de tiers de suscripción (algunas tablas se acceden con Npgsql directo) |
 

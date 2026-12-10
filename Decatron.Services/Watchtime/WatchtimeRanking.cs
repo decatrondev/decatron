@@ -15,7 +15,10 @@ namespace Decatron.Services.Watchtime
     /// </summary>
     public static class WatchtimeRanking
     {
-        public sealed record Row(string Username, long Seconds, DateTime LastSeenAt, int Position);
+        public sealed record Row(string Username, long Seconds, DateTime LastSeenAt, int Position, string UserId);
+
+        /// <summary>Filas de watchtime_streams que suman en el mes pero no son un directo: correcciones a mano y chat recuperado.</summary>
+        public const string AdjustPrefix = "adjust-", RecoveredPrefix = "chat-";
 
         /// <summary>Logins en minúsculas que no entran al ranking: el canal y los bots que no cuentan.</summary>
         public static async Task<List<string>> ExcludedLoginsAsync(IBotListService? botList, long channelUserId, string channelLogin)
@@ -48,9 +51,9 @@ namespace Decatron.Services.Watchtime
             var total = await q.CountAsync();
             var rows = await q.OrderByDescending(w => w.TotalSeconds).ThenBy(w => w.Id)
                 .Skip((page - 1) * pageSize).Take(pageSize)
-                .Select(w => new { w.Username, w.TotalSeconds, w.LastSeenAt, Ahead = all.Count(o => o.TotalSeconds > w.TotalSeconds) })
+                .Select(w => new { w.UserId, w.Username, w.TotalSeconds, w.LastSeenAt, Ahead = all.Count(o => o.TotalSeconds > w.TotalSeconds) })
                 .ToListAsync();
-            return (rows.Select(r => new Row(r.Username, r.TotalSeconds, DateTime.SpecifyKind(r.LastSeenAt, DateTimeKind.Utc), r.Ahead + 1)).ToList(), total);
+            return (rows.Select(r => new Row(r.Username, r.TotalSeconds, DateTime.SpecifyKind(r.LastSeenAt, DateTimeKind.Utc), r.Ahead + 1, r.UserId)).ToList(), total);
         }
 
         /// <summary>Un ranking completo. From: desde cuándo cuenta (inicio del mes o del directo, en UTC); null en el histórico o sin directos.</summary>
@@ -80,7 +83,8 @@ namespace Decatron.Services.Watchtime
                 }
                 else
                 {
-                    var current = await streams.Where(w => liveStreamId == null || w.StreamId == liveStreamId)
+                    var current = await streams.Where(w => liveStreamId == null
+                            ? !w.StreamId.StartsWith(AdjustPrefix) && !w.StreamId.StartsWith(RecoveredPrefix) : w.StreamId == liveStreamId)
                         .OrderByDescending(w => w.StreamStartedAt).Select(w => new { w.StreamId, w.StreamStartedAt }).FirstOrDefaultAsync();
                     if (current == null) return new Board(new List<BoardRow>(), null);
                     streams = streams.Where(w => w.StreamId == current.StreamId);

@@ -217,6 +217,7 @@ public static class TenantTables
         "username_history",
         "users", // Fase A2: una fila por (tenant, persona de Twitch)
         "viewer_token_epoch",
+        "watchtime_adjustments", // correcciones a mano del panel (2026-12-09)
         "watchtime_command_configs",
         "watchtime_streams", // Watchtime rehecho F1 (2026-12-09)
         "watchtime_totals",

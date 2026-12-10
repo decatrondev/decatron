@@ -21,6 +21,7 @@
     "text": "Kick no ofrece ninguna forma de saber quién está viendo el directo sin escribir en el chat. El tiempo quedaría siempre incompleto, así que preferimos no ofrecerlo a medias."
   },
   "lurkers": {
+    "dashboardTitle": "Watchtime: no se está contando a quienes miran sin escribir",
     "title": "No se está contando a quienes miran sin escribir",
     "owner": "Falta un permiso de Twitch para ver quién está conectado a tu chat. Vuelve a iniciar sesión y acéptalo; mientras tanto, solo suma quien escribe.",
     "login": "Volver a iniciar sesión",
@@ -118,9 +119,34 @@
     "next": "Siguiente",
     "page": "Página {{page}} de {{pages}}"
   },
+  "adjust": {
+    "title": "Corregir el tiempo de {{name}}",
+    "open": "Corregir",
+    "mode": {
+      "add": "Sumar",
+      "subtract": "Restar",
+      "zero": "Poner en cero"
+    },
+    "hours": "Horas",
+    "minutes": "Minutos",
+    "month": "Cambiar también «Este mes»",
+    "reason": "Motivo (opcional)",
+    "preview": "Histórico:",
+    "subtractNote": "Nunca baja de cero. «Este mes» tampoco puede quedar por encima del histórico.",
+    "zeroNote": "Sale del ranking y vuelve a empezar desde cero, también este mes.",
+    "apply": {
+      "add": "Sumar tiempo",
+      "subtract": "Restar tiempo",
+      "zero": "Poner en cero"
+    },
+    "cancel": "Cancelar",
+    "failed": "No se pudo guardar la corrección. Inténtalo de nuevo.",
+    "historyTitle": "Correcciones",
+    "historyHint": "Los últimos 20 cambios hechos a mano. Solo los ven el dueño del canal y quien tiene control total."
+  },
   "guide": {
     "title": "Qué hace",
-    "intro": "Cuenta cuánto tiempo pasa cada persona viendo tu canal y lo responde en el chat. El total se acumula directo tras directo y nunca se reinicia.",
+    "intro": "Cuenta cuánto tiempo pasa cada persona viendo tu canal y lo responde en el chat. El total se acumula directo tras directo y nunca se reinicia solo.",
     "stepsTitle": "Cómo dejarlo listo",
     "step1": "Activa el comando con el interruptor de arriba y guarda.",
     "step2": "Si ves el aviso de permiso, vuelve a iniciar sesión para contar también a quienes no escriben.",
@@ -138,7 +164,7 @@
     "tab": {
       "general": "nombre, cooldowns, permisos, qué se cuenta y formato del tiempo.",
       "messages": "los textos del bot, con sus variables y vista previa.",
-      "ranking": "todas las personas con su tiempo, con buscador, y la página pública."
+      "ranking": "todas las personas con su tiempo, con buscador y lápiz para corregirlo, y la página pública."
     },
     "docs": "Ver la guía completa"
   },

@@ -61,7 +61,7 @@
           {
             "t": "note",
             "kind": "warning",
-            "x": "Para leer la lista de conectados hace falta un permiso de Twitch que se acepta al iniciar sesión. Si falta, el panel muestra un aviso con el enlace para volver a iniciar sesión; mientras tanto solo suma quien escribe."
+            "x": "Para leer la lista de conectados hace falta un permiso de Twitch que se acepta al iniciar sesión. Si falta, el inicio del panel y la pantalla de Watchtime muestran un aviso con el enlace para volver a iniciar sesión; mientras tanto solo suma quien escribe."
           },
           {
             "t": "p",
@@ -203,6 +203,10 @@
           {
             "t": "p",
             "x": "La pestaña Ranking muestra a todas las personas con su tiempo total, su puesto y la última vez que se las vio, con un buscador por nombre. El puesto es el mismo que da el comando."
+          },
+          {
+            "t": "p",
+            "x": "El dueño del canal y quien tenga control total pueden corregir el tiempo de cualquiera con el lápiz de su fila: sumar, restar o ponerlo en cero, y elegir si cambia también este mes. El tiempo corregido cuenta igual para los comandos y los sorteos. Cada corrección queda anotada debajo del ranking."
           },
           {
             "t": "p",

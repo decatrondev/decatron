@@ -588,6 +588,7 @@ try
         builder.Configuration.GetSection(Decatron.Services.Desktop.DesktopOptions.Section));
     builder.Services.AddScoped<Decatron.Services.Desktop.DesktopDeviceService>();
     builder.Services.AddScoped<Decatron.Services.Watchtime.WatchtimeStore>();
+    builder.Services.AddScoped<Decatron.Services.Watchtime.WatchtimeAdjuster>();
     builder.Services.AddScoped<IChatActivityService, ChatActivityService>();
     builder.Services.AddScoped<GameSearchService>();
     builder.Services.AddScoped<DatabaseSeeder>();

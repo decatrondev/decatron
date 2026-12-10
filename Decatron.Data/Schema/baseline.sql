@@ -26864,6 +26864,90 @@ ALTER TABLE public.watchtime_streams ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.watchtime_totals ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: watchtime_adjustments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.watchtime_adjustments (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
+    channel_id character varying(50) NOT NULL,
+    user_id character varying(50) NOT NULL,
+    username character varying(100) DEFAULT ''::character varying NOT NULL,
+    seconds_before bigint NOT NULL,
+    seconds_after bigint NOT NULL,
+    month_delta bigint DEFAULT 0 NOT NULL,
+    reason character varying(200) DEFAULT ''::character varying NOT NULL,
+    actor_id bigint NOT NULL,
+    actor_name character varying(100) DEFAULT ''::character varying NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    CONSTRAINT watchtime_adjustments_seconds_after_check CHECK ((seconds_after >= 0))
+);
+
+
+--
+-- Name: watchtime_adjustments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.watchtime_adjustments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: watchtime_adjustments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.watchtime_adjustments_id_seq OWNED BY public.watchtime_adjustments.id;
+
+
+--
+-- Name: watchtime_adjustments id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_adjustments ALTER COLUMN id SET DEFAULT nextval('public.watchtime_adjustments_id_seq'::regclass);
+
+
+--
+-- Name: watchtime_adjustments watchtime_adjustments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_adjustments
+    ADD CONSTRAINT watchtime_adjustments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ix_watchtime_adjustments_channel; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_adjustments_channel ON public.watchtime_adjustments USING btree (tenant_id, platform, channel_id, id DESC);
+
+
+--
+-- Name: watchtime_adjustments watchtime_adjustments_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_adjustments
+    ADD CONSTRAINT watchtime_adjustments_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: watchtime_adjustments tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.watchtime_adjustments USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: watchtime_adjustments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.watchtime_adjustments ENABLE ROW LEVEL SECURITY;
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -26871,3 +26955,5 @@ ALTER TABLE public.watchtime_totals ENABLE ROW LEVEL SECURITY;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.watchtime_totals, public.watchtime_streams TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.watchtime_totals_id_seq, public.watchtime_streams_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.watchtime_adjustments TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.watchtime_adjustments_id_seq TO decatron_user, decatron_app;

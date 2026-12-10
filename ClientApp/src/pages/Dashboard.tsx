@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { usePlanModules } from '../contexts/PlanModulesContext';
+import { WatchtimeNotice } from '../components/dashboard/WatchtimeNotice';
 
 function parseJwt(token: string | null): Record<string, string> {
     if (!token) return {};
@@ -248,6 +249,8 @@ export default function Dashboard() {
                         {tenantName ? t('dashboard:header.subtitleTenant', { name: tenantName }) : t('dashboard:header.subtitle')}
                     </p>
                 </div>
+
+                <WatchtimeNotice />
 
                 {/* Alerta Importante: Dar Mod al Bot */}
                 {botStatus?.botUsername && (

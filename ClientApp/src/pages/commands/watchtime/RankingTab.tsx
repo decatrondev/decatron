@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, ExternalLink, Globe, Trophy } from 'lucide-react';
+import { Check, Copy, ExternalLink, Globe, Pencil, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, Empty, Input, Spinner } from '../../../components/ds';
+import { Alert, Button, Empty, IconButton, Input, Spinner } from '../../../components/ds';
 import { ConfigCard, ToggleRow } from '../../../components/dashboard/config';
 import api from '../../../services/api';
 import { formatDuration } from './config';
 import type { TabProps } from './useWatchtimeConfig';
+import AdjustModal from './AdjustModal';
+import AdjustHistory from './AdjustHistory';
 
-interface Row { position: number; username: string; seconds: number; lastSeenAt: string }
+interface Row { userId: string; position: number; username: string; seconds: number; lastSeenAt: string }
 
 export default function RankingTab({ config, extras, set, publicOn }: TabProps & { publicOn: boolean }) {
     const { t, i18n } = useTranslation('watchtime');
     const [search, setSearch] = useState('');
     const [query, setQuery] = useState({ search: '', page: 1 });
-    const [data, setData] = useState<{ items: Row[]; total: number; pageSize: number } | null>(null);
+    const [data, setData] = useState<{ items: Row[]; total: number; pageSize: number; canEdit?: boolean } | null>(null);
     const [failed, setFailed] = useState(false);
+    const [editing, setEditing] = useState<Row | null>(null);
+    const [version, setVersion] = useState(0); // sube con cada corrección: recarga la lista y el historial
 
     // El buscador espera a que se deje de escribir
     useEffect(() => {
@@ -28,7 +32,7 @@ export default function RankingTab({ config, extras, set, publicOn }: TabProps &
             .then(res => { if (alive) { setData(res.data); setFailed(false); } })
             .catch(() => { if (alive) setFailed(true); });
         return () => { alive = false; };
-    }, [query]);
+    }, [query, version]);
 
     const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
@@ -38,7 +42,7 @@ export default function RankingTab({ config, extras, set, publicOn }: TabProps &
         try { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { /* sin permiso del portapapeles */ }
     };
 
-    return (
+    return (<>
         <div className="space-y-6">
         <ConfigCard icon={<Globe />} title={t('publicCard.title')}>
             <ToggleRow title={t('publicCard.toggle')} description={t('publicCard.hint')} checked={config.publicRanking} onChange={v => set('publicRanking', v)} />
@@ -69,15 +73,17 @@ export default function RankingTab({ config, extras, set, publicOn }: TabProps &
                                 <th className="py-2 pr-3">{t('ranking.user')}</th>
                                 <th className="py-2 sm:pr-3 text-right">{t('ranking.time')}</th>
                                 <th className="py-2 text-right hidden sm:table-cell">{t('ranking.lastSeen')}</th>
+                                {data.canEdit && <th className="py-2 w-12"><span className="sr-only">{t('adjust.open')}</span></th>}
                             </tr>
                         </thead>
                         <tbody>
                             {data.items.map(r => (
-                                <tr key={r.username} className="border-b border-ds-border/60">
+                                <tr key={r.userId ?? r.username} className="border-b border-ds-border/60">
                                     <td className="py-2 pr-3 text-ds-soft tabular-nums">{r.position}</td>
                                     <td className="py-2 pr-3 text-ds-text font-semibold break-all">{r.username}</td>
                                     <td className="py-2 sm:pr-3 text-right text-ds-text tabular-nums">{formatDuration(r.seconds, 'hours_minutes', i18n.language)}</td>
                                     <td className="py-2 text-right text-ds-soft whitespace-nowrap hidden sm:table-cell">{new Date(r.lastSeenAt).toLocaleDateString(i18n.language)}</td>
+                                    {data.canEdit && <td className="py-1 text-right"><IconButton size="sm" label={t('adjust.title', { name: r.username })} icon={<Pencil className="w-4 h-4" />} onClick={() => setEditing(r)} /></td>}
                                 </tr>
                             ))}
                         </tbody>
@@ -91,6 +97,8 @@ export default function RankingTab({ config, extras, set, publicOn }: TabProps &
                     )}
                 </>}
         </ConfigCard>
+        {data?.canEdit && <AdjustHistory version={version} />}
         </div>
-    );
+        {editing && <AdjustModal person={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); setVersion(v => v + 1); }} />}
+    </>);
 }

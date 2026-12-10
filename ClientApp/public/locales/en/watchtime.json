@@ -21,6 +21,7 @@
     "text": "Kick offers no way to know who is watching the stream without typing in chat. The time would always be incomplete, so we would rather not offer it halfway."
   },
   "lurkers": {
+    "dashboardTitle": "Watchtime: people who watch without typing are not being counted",
     "title": "People who watch without typing are not being counted",
     "owner": "A Twitch permission is missing to see who is connected to your chat. Sign in again and accept it; until then, only people who type add up time.",
     "login": "Sign in again",
@@ -118,9 +119,34 @@
     "next": "Next",
     "page": "Page {{page}} of {{pages}}"
   },
+  "adjust": {
+    "title": "Correct {{name}}'s time",
+    "open": "Correct",
+    "mode": {
+      "add": "Add",
+      "subtract": "Subtract",
+      "zero": "Set to zero"
+    },
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "month": "Also change “This month”",
+    "reason": "Reason (optional)",
+    "preview": "All time:",
+    "subtractNote": "It never goes below zero. “This month” cannot end up above all time either.",
+    "zeroNote": "They leave the ranking and start again from zero, this month included.",
+    "apply": {
+      "add": "Add time",
+      "subtract": "Subtract time",
+      "zero": "Set to zero"
+    },
+    "cancel": "Cancel",
+    "failed": "The correction could not be saved. Try again.",
+    "historyTitle": "Corrections",
+    "historyHint": "The last 20 changes made by hand. Only the channel owner and people with full control see them."
+  },
   "guide": {
     "title": "What it does",
-    "intro": "It counts how long each person spends watching your channel and answers in chat. The total adds up stream after stream and never resets.",
+    "intro": "It counts how long each person spends watching your channel and answers in chat. The total adds up stream after stream and never resets on its own.",
     "stepsTitle": "How to set it up",
     "step1": "Turn the command on with the switch above and save.",
     "step2": "If you see the permission notice, sign in again to also count people who don't type.",
@@ -138,7 +164,7 @@
     "tab": {
       "general": "name, cooldowns, permissions, what is counted and time format.",
       "messages": "the bot's texts, with their variables and preview.",
-      "ranking": "everyone with their time, with search, and the public page."
+      "ranking": "everyone with their time, with search and a pencil to correct it, and the public page."
     },
     "docs": "See the full guide"
   },

@@ -61,7 +61,7 @@
           {
             "t": "note",
             "kind": "warning",
-            "x": "Reading the list of connected people needs a Twitch permission, accepted when signing in. If it is missing, the panel shows a notice with the link to sign in again; until then only people who type add up."
+            "x": "Reading the list of connected people needs a Twitch permission, accepted when signing in. If it is missing, the dashboard home and the Watchtime screen show a notice with the link to sign in again; until then only people who type add up."
           },
           {
             "t": "p",
@@ -203,6 +203,10 @@
           {
             "t": "p",
             "x": "The Ranking tab shows everyone with their total time, position and the last time they were seen, with a search by name. The position is the same one the command gives."
+          },
+          {
+            "t": "p",
+            "x": "The channel owner and anyone with full control can correct a person's time with the pencil in their row: add, subtract or set it to zero, and choose whether this month changes too. Corrected time counts the same for commands and giveaways. Every correction is listed below the ranking."
           },
           {
             "t": "p",

@@ -20,15 +20,20 @@ namespace Decatron.Controllers
         private readonly ILogger<WatchtimeController> _logger;
         private readonly TwitchApiService _twitch;
         private readonly IBotListService _botList;
+        private readonly WatchtimeAdjuster _adjuster;
+        private readonly IPermissionService _permissions;
 
         private const int RankingPageSize = 25;
         private const int MaxMessageLength = 500;
 
-        public WatchtimeController(DecatronDbContext dbContext, ILogger<WatchtimeController> logger, TwitchApiService twitch, IBotListService botList)
+        public WatchtimeController(DecatronDbContext dbContext, ILogger<WatchtimeController> logger, TwitchApiService twitch, IBotListService botList,
+            WatchtimeAdjuster adjuster, IPermissionService permissions)
         {
             _dbContext = dbContext;
             _twitch = twitch;
             _botList = botList;
+            _adjuster = adjuster;
+            _permissions = permissions;
             _logger = logger;
         }
 
@@ -234,12 +239,72 @@ namespace Decatron.Controllers
                     total,
                     page,
                     pageSize = RankingPageSize,
-                    items = rows.Select(r => new { position = r.Position, username = r.Username, seconds = r.Seconds, lastSeenAt = r.LastSeenAt }),
+                    canEdit = await CanAdjustAsync(),
+                    items = rows.Select(r => new { userId = r.UserId, position = r.Position, username = r.Username, seconds = r.Seconds, lastSeenAt = r.LastSeenAt }),
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "⏱️ [Watchtime] Error obteniendo ranking");
+                return StatusCode(500, new { success = false, message = "Error interno del servidor" });
+            }
+        }
+
+        /// <summary>Corregir tiempos es del streamer y de quien tenga control total del canal.</summary>
+        private Task<bool> CanAdjustAsync() => _permissions.HasPermissionLevelAsync(GetUserId(), GetChannelOwnerId(), "control_total");
+
+        private Task<string?> ChannelTwitchIdAsync()
+        {
+            var id = GetChannelOwnerId();
+            return _dbContext.Users.AsNoTracking().Where(u => u.Id == id).Select(u => u.TwitchId).FirstOrDefaultAsync();
+        }
+
+        /// <summary>Suma, resta o pone en cero el tiempo de una persona del ranking. Queda registrado.</summary>
+        [HttpPost("adjust")]
+        public async Task<IActionResult> Adjust([FromBody] WatchtimeAdjustDto request)
+        {
+            try
+            {
+                if (!await CanAdjustAsync()) return StatusCode(403, new { success = false });
+                if (request.Mode is not (WatchtimeAdjuster.Add or WatchtimeAdjuster.Subtract or WatchtimeAdjuster.Zero)
+                    || string.IsNullOrWhiteSpace(request.UserId) || request.UserId.Length > 50
+                    || (request.Reason?.Length ?? 0) > WatchtimeAdjuster.MaxReason
+                    || (request.Mode != WatchtimeAdjuster.Zero && (request.Seconds < 1 || request.Seconds > WatchtimeAdjuster.MaxSeconds)))
+                    return BadRequest(new { success = false });
+
+                var twitchId = await ChannelTwitchIdAsync();
+                if (string.IsNullOrEmpty(twitchId)) return NotFound(new { success = false });
+
+                var actor = GetUserId();
+                var result = await _adjuster.AdjustAsync(twitchId, request.UserId, request.Mode, request.Seconds, request.IncludeMonth,
+                    request.Reason?.Trim() ?? "", actor, await LoginAsync(actor) ?? "", DateTime.UtcNow);
+                if (result == null) return NotFound(new { success = false });
+
+                _logger.LogInformation("⏱️ [Watchtime] Corrección en el canal {Channel} por {Actor}: persona {Viewer}, {Before}s -> {After}s",
+                    twitchId, actor, request.UserId, result.Value.Before, result.Value.After);
+                return Ok(new { success = true, before = result.Value.Before, after = result.Value.After });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "⏱️ [Watchtime] Error corrigiendo el tiempo");
+                return StatusCode(500, new { success = false, message = "Error interno del servidor" });
+            }
+        }
+
+        /// <summary>Las últimas correcciones del canal.</summary>
+        [HttpGet("adjustments")]
+        public async Task<IActionResult> GetAdjustments()
+        {
+            try
+            {
+                if (!await CanAdjustAsync()) return StatusCode(403, new { success = false });
+                var twitchId = await ChannelTwitchIdAsync();
+                var items = string.IsNullOrEmpty(twitchId) ? new List<WatchtimeAdjuster.Entry>() : await _adjuster.HistoryAsync(twitchId);
+                return Ok(new { success = true, items });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "⏱️ [Watchtime] Error obteniendo correcciones");
                 return StatusCode(500, new { success = false, message = "Error interno del servidor" });
             }
         }
@@ -284,6 +349,15 @@ namespace Decatron.Controllers
                 notFound = WatchtimeText.DefaultNotFound(language),
             },
         };
+    }
+
+    public class WatchtimeAdjustDto
+    {
+        public string UserId { get; set; } = "";
+        public string Mode { get; set; } = "";
+        public long Seconds { get; set; }
+        public bool IncludeMonth { get; set; }
+        public string? Reason { get; set; }
     }
 
     public class WatchtimeConfigDto

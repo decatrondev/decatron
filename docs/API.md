@@ -1592,6 +1592,8 @@ The endpoints below are the rest of the routes of the backend, generated from th
 |---|---|---|
 | `GET` | `/api/public/watchtime/{channel}` | Public |
 | `GET` | `/api/watchtime/config` | JWT |
+| `POST` | `/api/watchtime/adjust` | JWT |
+| `GET` | `/api/watchtime/adjustments` | JWT |
 | `POST` | `/api/watchtime/config` | JWT |
 | `GET` | `/api/watchtime/ranking` | JWT |
 | `GET` | `/api/watchtime/status` | JWT |
