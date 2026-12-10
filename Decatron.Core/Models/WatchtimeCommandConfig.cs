@@ -108,6 +108,13 @@ namespace Decatron.Core.Models
         [Column("milestone_lurkers")]
         public bool MilestoneLurkers { get; set; } = false;
 
+        // Rangos por horas (WatchtimeRanks). Vacío = los de Decatron en el idioma del canal.
+        [Column("ranks_enabled")]
+        public bool RanksEnabled { get; set; } = false;
+
+        [Column("ranks")]
+        public string Ranks { get; set; } = "";
+
         [Column("created_at")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

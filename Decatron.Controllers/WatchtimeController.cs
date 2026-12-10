@@ -136,6 +136,11 @@ namespace Decatron.Controllers
                 if (request.MilestoneEveryHours is < 0 or > WatchtimeMilestones.MaxHours || request.MilestoneMessage?.Length > MaxMessageLength)
                     return BadRequest(new { success = false, message = "Los ajustes de hitos no son válidos" });
 
+                if (request.Ranks != null && (request.Ranks.Count > WatchtimeRanks.MaxCount
+                    || request.Ranks.Any(r => r == null || r.Hours < 0 || r.Hours > WatchtimeRanks.MaxHours || string.IsNullOrWhiteSpace(r.Name) || r.Name.Trim().Length > WatchtimeRanks.MaxName)
+                    || request.Ranks.Select(r => r.Hours).Distinct().Count() != request.Ranks.Count))
+                    return BadRequest(new { success = false, message = "La lista de rangos no es válida" });
+
                 // Un mensaje encendido y vacío no respondería nada en el chat
                 if (string.IsNullOrWhiteSpace(request.CustomMessage)
                     || (request.UseFirstTimeMessage && string.IsNullOrWhiteSpace(request.FirstTimeMessage))
@@ -181,6 +186,8 @@ namespace Decatron.Controllers
                 config.MilestoneLurkers = request.MilestoneLurkers ?? config.MilestoneLurkers;
                 config.MilestoneEveryHours = request.MilestoneEveryHours ?? config.MilestoneEveryHours;
                 config.MilestoneMessage = request.MilestoneMessage?.Trim() ?? config.MilestoneMessage;
+                config.RanksEnabled = request.RanksEnabled ?? config.RanksEnabled;
+                if (request.Ranks != null) config.Ranks = WatchtimeRanks.Serialize(request.Ranks);
                 if (request.Milestones != null) config.Milestones = WatchtimeMilestones.Serialize(request.Milestones);
                 config.UpdatedAt = DateTime.UtcNow;
 
@@ -245,6 +252,8 @@ namespace Decatron.Controllers
 
                 var excluded = await WatchtimeRanking.ExcludedLoginsAsync(_botList, channelOwnerId, owner.Login);
                 var (rows, total) = await WatchtimeRanking.PageAsync(_dbContext, owner.TwitchId, excluded, search, page, RankingPageSize);
+                var ranksConfig = await _dbContext.WatchtimeCommandConfigs.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == channelOwnerId && c.RanksEnabled);
+                var ranks = ranksConfig == null ? null : WatchtimeRanks.Parse(ranksConfig.Ranks, await LanguageAsync(channelOwnerId));
                 return Ok(new
                 {
                     success = true,
@@ -252,7 +261,7 @@ namespace Decatron.Controllers
                     page,
                     pageSize = RankingPageSize,
                     canEdit = await CanAdjustAsync(),
-                    items = rows.Select(r => new { userId = r.UserId, position = r.Position, username = r.Username, seconds = r.Seconds, lastSeenAt = r.LastSeenAt }),
+                    items = rows.Select(r => new { userId = r.UserId, position = r.Position, username = r.Username, seconds = r.Seconds, rank = WatchtimeRanks.For(ranks, r.Seconds), lastSeenAt = r.LastSeenAt }),
                 });
             }
             catch (Exception ex)
@@ -356,6 +365,9 @@ namespace Decatron.Controllers
             milestoneEveryHours = config.MilestoneEveryHours,
             milestoneMessage = config.MilestoneMessage,
             milestoneLurkers = config.MilestoneLurkers,
+            ranksEnabled = config.RanksEnabled,
+            ranks = WatchtimeRanks.Parse(config.Ranks, language).Select(r => new { hours = r.Hours, name = r.Name }),
+            defaultRanks = WatchtimeRanks.Defaults(language).Select(r => new { hours = r.Hours, name = r.Name }),
             // Idioma en que responde el bot y los textos que usa cuando un campo queda vacío
             language,
             defaultMessages = new
@@ -407,5 +419,7 @@ namespace Decatron.Controllers
         public int? MilestoneEveryHours { get; set; }
         public string? MilestoneMessage { get; set; }
         public bool? MilestoneLurkers { get; set; }
+        public bool? RanksEnabled { get; set; }
+        public List<WatchtimeRanks.Rank>? Ranks { get; set; }
     }
 }

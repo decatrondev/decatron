@@ -84,6 +84,9 @@ namespace Decatron.Services.Commands
                 }
 
                 var language = channelInfo.PreferredLanguage ?? "es";
+                var ranks = config.RanksEnabled ? WatchtimeRanks.Parse(config.Ranks, language) : null;
+                // Cada mensaje sobre el tiempo de alguien, con su rango puesto
+                string Ranked(string template, long seconds) => WatchtimeRanks.Fill(template, WatchtimeRanks.For(ranks, seconds));
                 var (mode, target) = WatchtimeText.ParseArgs(context.Message, context.Username);
 
                 // Cooldowns: el global es del canal; el de usuario va aparte por modo (yo / top / otra persona),
@@ -164,7 +167,7 @@ namespace Decatron.Services.Commands
                     }
                     int? otherPosition = config.ShowPosition ? await WatchtimeRanking.PositionAsync(db, channelId, excluded, row.TotalSeconds) : null;
                     await messageSender.SendMessageAsync(context.Channel,
-                        WatchtimeText.Other(config.OtherMessage, context.Username, row.Username, row.TotalSeconds, otherPosition, config.TimeFormat, language));
+                        WatchtimeText.Other(Ranked(config.OtherMessage, row.TotalSeconds), context.Username, row.Username, row.TotalSeconds, otherPosition, config.TimeFormat, language));
                     return;
                 }
 
@@ -186,7 +189,7 @@ namespace Decatron.Services.Commands
                 {
                     if (config.UseNotEnoughTimeMessage)
                         await messageSender.SendMessageAsync(context.Channel,
-                            WatchtimeText.Apply(config.NotEnoughTimeMessage, context.Username, totalSeconds, streamSeconds, null, null, config.TimeFormat, language));
+                            WatchtimeText.Apply(Ranked(config.NotEnoughTimeMessage, totalSeconds), context.Username, totalSeconds, streamSeconds, null, null, config.TimeFormat, language));
                     return;
                 }
 
@@ -194,7 +197,7 @@ namespace Decatron.Services.Commands
                 if (config.UseFirstTimeMessage && totalSeconds - streamSeconds < 60)
                 {
                     await messageSender.SendMessageAsync(context.Channel,
-                        WatchtimeText.Apply(config.FirstTimeMessage, context.Username, totalSeconds, streamSeconds, null, null, config.TimeFormat, language));
+                        WatchtimeText.Apply(Ranked(config.FirstTimeMessage, totalSeconds), context.Username, totalSeconds, streamSeconds, null, null, config.TimeFormat, language));
                     return;
                 }
 
@@ -208,7 +211,7 @@ namespace Decatron.Services.Commands
                 }
 
                 await messageSender.SendMessageAsync(context.Channel,
-                    WatchtimeText.Apply(config.CustomMessage, context.Username, totalSeconds, streamSeconds, position, positionStream, config.TimeFormat, language));
+                    WatchtimeText.Apply(Ranked(config.CustomMessage, totalSeconds), context.Username, totalSeconds, streamSeconds, position, positionStream, config.TimeFormat, language));
             }
             catch (Exception ex)
             {

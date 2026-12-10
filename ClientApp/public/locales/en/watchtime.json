@@ -15,6 +15,7 @@
     "general": "General",
     "messages": "Messages",
     "milestones": "Milestones",
+    "ranks": "Ranks",
     "ranking": "Ranking"
   },
   "kick": {
@@ -78,6 +79,7 @@
   "vars": {
     "user": "whoever types the command",
     "total": "total time in the channel",
+    "rango": "rank from their hours (Ranks tab); {rank} works too",
     "stream": "time in the current stream",
     "position": "position in the channel",
     "position_stream": "position in the current stream",
@@ -130,6 +132,27 @@
       "repeated": "Two milestones have the same hours."
     },
     "saveError": "Check the milestone list: some hours are empty or repeated."
+  },
+  "ranks": {
+    "title": "Ranks",
+    "hint": "Each person gets a rank based on their total time in the channel.",
+    "enable": "Use ranks",
+    "enableHint": "They show in the ranking and on the public page. In chat, wherever you put {rango} or {rank}.",
+    "notUsed": "No message uses {rango} or {rank}, so they will not show in chat yet.",
+    "addToMessage": "Add {rango} to the main message",
+    "listTitle": "Rank list",
+    "listHint": "How many hours it takes to earn each one. Anyone below the first has no rank.",
+    "from": "From (hours)",
+    "name": "Name",
+    "add": "Add rank",
+    "remove": "Remove the {{name}} rank",
+    "restore": "Restore the list",
+    "emptyList": "There are no ranks in the list.",
+    "error": {
+      "name": "One rank has no name.",
+      "repeated": "Two ranks have the same hours."
+    },
+    "saveError": "Check the rank list: some names are empty or hours are repeated."
   },
   "ranking": {
     "title": "Channel ranking",
@@ -192,6 +215,7 @@
       "general": "name, cooldowns, permissions, what is counted and time format.",
       "messages": "the bot's texts, with their variables and preview.",
       "milestones": "the congratulations in chat when someone reaches a number of hours.",
+      "ranks": "the names each person earns with their hours.",
       "ranking": "everyone with their time, with search and a pencil to correct it, and the public page."
     },
     "docs": "See the full guide"

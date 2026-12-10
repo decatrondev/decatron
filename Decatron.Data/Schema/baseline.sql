@@ -10941,7 +10941,9 @@ CREATE TABLE public.watchtime_command_configs (
     milestones text DEFAULT ''::text NOT NULL,
     milestone_every_hours integer DEFAULT 1000 NOT NULL,
     milestone_message text DEFAULT ''::text NOT NULL,
-    milestone_lurkers boolean DEFAULT false NOT NULL
+    milestone_lurkers boolean DEFAULT false NOT NULL,
+    ranks_enabled boolean DEFAULT false NOT NULL,
+    ranks text DEFAULT ''::text NOT NULL
 );
 
 

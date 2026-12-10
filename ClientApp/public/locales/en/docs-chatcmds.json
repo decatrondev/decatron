@@ -165,6 +165,10 @@
                 "The total time in the channel, in the chosen format."
               ],
               [
+                "{rango} / {rank}",
+                "The person's rank, if ranks are on."
+              ],
+              [
                 "{stream}",
                 "The time in the current stream, in the chosen format."
               ],
@@ -240,6 +244,20 @@
                 "Their position in the channel."
               ]
             ]
+          }
+        ]
+      },
+      {
+        "id": "rangos",
+        "title": "Ranks",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "In the Ranks tab you can give a name to people with a number of hours. It is off by default, with six sample ranks: Newcomer (0 hours), Regular (10), Loyal (50), Veteran (100), Elite (500) and Legend (1000). You can change them and have up to 20."
+          },
+          {
+            "t": "p",
+            "x": "The rank always comes from total time. It shows in the dashboard ranking and on the public page, and in chat wherever you put `{rango}` or `{rank}`: in replies about your time or someone else's and in milestone announcements."
           }
         ]
       },

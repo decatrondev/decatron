@@ -6,6 +6,9 @@ export type BotLanguage = 'es' | 'en';
 /** Mensaje vacío = el general del canal. */
 export interface Milestone { hours: number; message: string }
 
+/** Rango por horas de tiempo histórico. */
+export interface Rank { hours: number; name: string }
+
 export interface WatchtimeSettings {
     enabled: boolean;
     commandName: string;
@@ -38,6 +41,8 @@ export interface WatchtimeSettings {
     milestoneEveryHours: number;
     milestoneMessage: string;
     milestoneLurkers: boolean;
+    ranksEnabled: boolean;
+    ranks: Rank[];
 }
 
 /** Lo que manda el servidor además de los ajustes: idioma del bot y textos que usa cuando un campo queda vacío. */
@@ -46,13 +51,14 @@ export interface WatchtimeExtras {
     /** Login del canal, para el enlace de la página pública. */
     channel: string;
     defaultMessages: { top: string; topEmpty: string; other: string; notFound: string; milestone: string };
+    defaultRanks: Rank[];
 }
 
 const SETTING_KEYS: (keyof WatchtimeSettings)[] = [
     'enabled', 'commandName', 'cooldownGlobal', 'cooldownUser', 'permission', 'trackLurkers', 'minMinutesToRespond', 'timeFormat', 'showPosition',
     'onlyWhenLive', 'customMessage', 'useFirstTimeMessage', 'firstTimeMessage', 'useNotEnoughTimeMessage', 'notEnoughTimeMessage', 'useOfflineMessage',
     'offlineMessage', 'topMessage', 'topEmptyMessage', 'otherMessage', 'notFoundMessage', 'publicRanking',
-    'milestonesEnabled', 'milestones', 'milestoneEveryHours', 'milestoneMessage', 'milestoneLurkers',
+    'milestonesEnabled', 'milestones', 'milestoneEveryHours', 'milestoneMessage', 'milestoneLurkers', 'ranksEnabled', 'ranks',
 ];
 
 export const pickSettings = (api: Record<string, unknown>) =>
@@ -72,15 +78,30 @@ export function milestonesError({ milestones }: WatchtimeSettings): 'hours' | 'r
 /** Tiempo de ejemplo de las vistas previas. */
 export const SAMPLE_SECONDS = 3_529_985;
 
+// Mismos valores que WatchtimeRanks.cs
+export const MAX_RANKS = 20;
+export const MAX_RANK_NAME = 30;
+
+export function ranksError({ ranks }: WatchtimeSettings): 'name' | 'repeated' | null {
+    if (ranks.some(r => !r.name.trim())) return 'name';
+    return new Set(ranks.map(r => r.hours)).size !== ranks.length ? 'repeated' : null;
+}
+
+/** El rango más alto alcanzado; '' sin rangos o si no llega a ninguno. */
+export function rankFor(config: WatchtimeSettings, seconds: number): string {
+    if (!config.ranksEnabled) return '';
+    return config.ranks.filter(r => seconds >= r.hours * 3600).sort((a, b) => b.hours - a.hours)[0]?.name.trim() ?? '';
+}
+
 /** Variables que tienen efecto en cada mensaje (mismo reparto que WatchtimeCommand.cs). */
 export const VARS = {
-    main: ['{user}', '{total}', '{stream}', '{position}', '{position_stream}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
-    time: ['{user}', '{total}', '{stream}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
+    main: ['{user}', '{total}', '{rango}', '{stream}', '{position}', '{position_stream}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
+    time: ['{user}', '{total}', '{rango}', '{stream}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
     user: ['{user}'],
     top: ['{user}', '{list}'],
-    other: ['{user}', '{target}', '{total}', '{position}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
+    other: ['{user}', '{target}', '{total}', '{rango}', '{position}', '{hours}', '{minutes}', '{seconds}', '{total_minutes}'],
     notFound: ['{user}', '{target}'],
-    milestone: ['{user}', '{milestone}', '{hours}', '{total}', '{position}'],
+    milestone: ['{user}', '{milestone}', '{hours}', '{total}', '{rango}', '{position}'],
 };
 
 /** Igual que WatchtimeText.FormatDuration del backend. */
@@ -122,6 +143,8 @@ export function buildPreview(template: string, config: WatchtimeSettings, lang: 
         '{total_minutes}': String(Math.floor(total / 60)),
     };
     let text = template;
+    const rank = rankFor(config, total);
+    for (const v of ['{rango}', '{rank}']) text = (rank ? text : text.split(`(${v})`).join('').split(`[${v}]`).join('')).split(v).join(rank);
     for (const [k, v] of Object.entries(values)) text = text.split(k).join(v);
     text = pos(text, '{position_stream}', '#1');
     text = pos(text, '{position}', '#2');

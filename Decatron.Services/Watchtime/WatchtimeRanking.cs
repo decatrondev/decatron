@@ -58,7 +58,7 @@ namespace Decatron.Services.Watchtime
 
         /// <summary>Un ranking completo. From: desde cuándo cuenta (inicio del mes o del directo, en UTC); null en el histórico o sin directos.</summary>
         public sealed record Board(List<BoardRow> Rows, DateTime? From);
-        public sealed record BoardRow(string Username, long Seconds, int Position);
+        public sealed record BoardRow(string Username, long Seconds, int Position, long TotalSeconds); // TotalSeconds: el histórico, de ahí sale el rango
 
         /// <summary>
         /// El ranking entero de una vista: total (histórico), month (directos que empezaron en el mes de <paramref name="nowUtc"/>)
@@ -69,7 +69,7 @@ namespace Decatron.Services.Watchtime
             var people = Query(db, channelId, excluded);
             var streams = db.WatchtimeStreams.AsNoTracking().Where(w => w.Platform == "twitch" && w.ChannelId == channelId);
             DateTime? from = null;
-            List<(string Name, long Seconds)> list;
+            List<(string Name, long Seconds, long Total)> list;
 
             if (view is "month" or "stream")
             {
@@ -92,17 +92,17 @@ namespace Decatron.Services.Watchtime
                 }
                 // Por persona, no por nombre: quien se cambió el nombre sale una vez y con el de hoy
                 var sums = streams.GroupBy(w => w.UserId).Select(g => new { UserId = g.Key, Seconds = g.Sum(x => (long)x.Seconds) });
-                list = (await sums.Join(people, s => s.UserId, p => p.UserId, (s, p) => new { p.Username, s.Seconds }).ToListAsync())
-                    .Where(x => x.Seconds > 0).Select(x => (x.Username, x.Seconds)).ToList();
+                list = (await sums.Join(people, s => s.UserId, p => p.UserId, (s, p) => new { p.Username, s.Seconds, p.TotalSeconds }).ToListAsync())
+                    .Where(x => x.Seconds > 0).Select(x => (x.Username, x.Seconds, x.TotalSeconds)).ToList();
             }
             else
             {
-                list = (await people.Select(p => new { p.Username, p.TotalSeconds }).ToListAsync()).Select(x => (x.Username, x.TotalSeconds)).ToList();
+                list = (await people.Select(p => new { p.Username, p.TotalSeconds }).ToListAsync()).Select(x => (x.Username, x.TotalSeconds, x.TotalSeconds)).ToList();
             }
 
             var rows = new List<BoardRow>(list.Count);
-            foreach (var (name, seconds) in list.OrderByDescending(x => x.Seconds).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
-                rows.Add(new BoardRow(name, seconds, rows.Count > 0 && rows[^1].Seconds == seconds ? rows[^1].Position : rows.Count + 1));
+            foreach (var (name, seconds, historic) in list.OrderByDescending(x => x.Seconds).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
+                rows.Add(new BoardRow(name, seconds, rows.Count > 0 && rows[^1].Seconds == seconds ? rows[^1].Position : rows.Count + 1, historic));
             return new Board(rows, from == null ? null : DateTime.SpecifyKind(from.Value, DateTimeKind.Utc));
         }
 

@@ -165,6 +165,10 @@
                 "El tiempo total en el canal, con el formato elegido."
               ],
               [
+                "{rango}",
+                "El rango de la persona, si los rangos están activados."
+              ],
+              [
                 "{stream}",
                 "El tiempo en el directo actual, con el formato elegido."
               ],
@@ -240,6 +244,20 @@
                 "Su puesto en el canal."
               ]
             ]
+          }
+        ]
+      },
+      {
+        "id": "rangos",
+        "title": "Rangos",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "En la pestaña Rangos puedes poner nombre a quienes llevan cierta cantidad de horas. Viene apagado, con seis rangos de ejemplo: Nuevo (0 horas), Habitual (10), Fiel (50), Veterano (100), Élite (500) y Leyenda (1000). Puedes cambiarlos y tener hasta 20."
+          },
+          {
+            "t": "p",
+            "x": "El rango sale siempre del tiempo total. Aparece en el ranking del panel y en la página pública, y en el chat donde pongas `{rango}`: en las respuestas sobre tu tiempo o el de otra persona y en los avisos de hitos."
           }
         ]
       },

@@ -19,7 +19,7 @@ interface Board {
     people: number;
     total: number;
     pageSize: number;
-    items: { position: number; username: string; seconds: number }[];
+    items: { position: number; username: string; seconds: number; rank?: string | null }[];
 }
 
 const REFRESH_MS = 60_000; // el conteo avanza una vez por minuto
@@ -153,7 +153,10 @@ export default function WatchtimePublicPage() {
                                     {board!.items.map(r => (
                                         <li key={r.username} className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 4xl:px-7 4xl:py-4 text-sm 3xl:text-base 4xl:text-xl">
                                             <span className={`w-10 4xl:w-14 shrink-0 font-mono tabular-nums ${r.position <= 3 ? 'text-pub-accent-hi font-bold' : 'text-ds-soft'}`}>{r.position}</span>
-                                            <span className="min-w-0 flex-1 truncate font-semibold">{r.username}</span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate font-semibold">{r.username}</span>
+                                                {r.rank && <span className="block truncate text-xs 3xl:text-sm 4xl:text-base text-ds-soft">{r.rank}</span>}
+                                            </span>
                                             <span className="shrink-0 text-right tabular-nums text-ds-soft">{formatDuration(r.seconds, 'hours_minutes', i18n.language)}</span>
                                         </li>
                                     ))}

@@ -232,10 +232,11 @@ namespace Decatron.Services.Watchtime
 
             var sender = services.GetRequiredService<Decatron.Core.Interfaces.IMessageSender>();
             var lang = language == "en" ? "en" : "es";
+            var ranks = config.RanksEnabled ? WatchtimeRanks.Parse(config.Ranks, lang) : null;
             List<string>? excluded = null;
             for (var i = 0; i < WatchtimeMilestones.PerTick && st.Milestones.TryDequeue(out var m); i++)
             {
-                var template = WatchtimeMilestones.Template(m.Milestone, config.MilestoneMessage, lang);
+                var template = WatchtimeRanks.Fill(WatchtimeMilestones.Template(m.Milestone, config.MilestoneMessage, lang), WatchtimeRanks.For(ranks, m.TotalSeconds));
                 int? position = null;
                 if (template.Contains("{position}"))
                 {

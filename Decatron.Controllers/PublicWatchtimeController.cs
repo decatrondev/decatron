@@ -49,13 +49,13 @@ namespace Decatron.Controllers
                 if (search?.Length > 50) search = search[..50];
 
                 var user = await _db.Users.AsNoTracking().Where(u => u.IsActive && u.Login == login)
-                    .Select(u => new { u.Id, u.Login, u.DisplayName, u.ProfileImageUrl, u.TwitchId }).FirstOrDefaultAsync();
+                    .Select(u => new { u.Id, u.Login, u.DisplayName, u.ProfileImageUrl, u.TwitchId, u.PreferredLanguage }).FirstOrDefaultAsync();
                 if (user == null) return NotFound(new { success = false });
 
                 var who = new { login = user.Login, displayName = user.DisplayName ?? user.Login, avatarUrl = user.ProfileImageUrl };
-                var on = !string.IsNullOrEmpty(user.TwitchId)
-                    && await _db.WatchtimeCommandConfigs.AsNoTracking().AnyAsync(c => c.UserId == user.Id && c.PublicRanking);
-                if (!on) return Ok(new { success = true, enabled = false, channel = who });
+                var config = string.IsNullOrEmpty(user.TwitchId) ? null
+                    : await _db.WatchtimeCommandConfigs.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == user.Id && c.PublicRanking);
+                if (config == null) return Ok(new { success = true, enabled = false, channel = who });
 
                 var tenant = TenantAmbient.Current ?? 1;
                 var liveStream = WatchtimeTickService.CurrentStreamId(tenant, user.TwitchId!);
@@ -67,6 +67,7 @@ namespace Decatron.Controllers
                 });
 
                 var (rows, total) = WatchtimeRanking.Slice(board!.Rows, search, page, PageSize);
+                var ranks = config.RanksEnabled ? WatchtimeRanks.Parse(config.Ranks, user.PreferredLanguage) : null;
                 return Ok(new
                 {
                     success = true,
@@ -79,7 +80,7 @@ namespace Decatron.Controllers
                     total,
                     page,
                     pageSize = PageSize,
-                    items = rows.Select(r => new { position = r.Position, username = r.Username, seconds = r.Seconds }),
+                    items = rows.Select(r => new { position = r.Position, username = r.Username, seconds = r.Seconds, rank = WatchtimeRanks.For(ranks, r.TotalSeconds) }),
                 });
             }
             catch (Exception ex)

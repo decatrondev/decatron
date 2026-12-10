@@ -9,7 +9,7 @@ import type { TabProps } from './useWatchtimeConfig';
 import AdjustModal from './AdjustModal';
 import AdjustHistory from './AdjustHistory';
 
-interface Row { userId: string; position: number; username: string; seconds: number; lastSeenAt: string }
+interface Row { userId: string; position: number; username: string; seconds: number; rank?: string | null; lastSeenAt: string }
 
 export default function RankingTab({ config, extras, set, publicOn }: TabProps & { publicOn: boolean }) {
     const { t, i18n } = useTranslation('watchtime');
@@ -80,7 +80,7 @@ export default function RankingTab({ config, extras, set, publicOn }: TabProps &
                             {data.items.map(r => (
                                 <tr key={r.userId ?? r.username} className="border-b border-ds-border/60">
                                     <td className="py-2 pr-3 text-ds-soft tabular-nums">{r.position}</td>
-                                    <td className="py-2 pr-3 text-ds-text font-semibold break-all">{r.username}</td>
+                                    <td className="py-2 pr-3 text-ds-text font-semibold break-all">{r.username}{r.rank && <span className="block text-xs font-normal text-ds-soft break-words">{r.rank}</span>}</td>
                                     <td className="py-2 sm:pr-3 text-right text-ds-text tabular-nums">{formatDuration(r.seconds, 'hours_minutes', i18n.language)}</td>
                                     <td className="py-2 text-right text-ds-soft whitespace-nowrap hidden sm:table-cell">{new Date(r.lastSeenAt).toLocaleDateString(i18n.language)}</td>
                                     {data.canEdit && <td className="py-1 text-right"><IconButton size="sm" label={t('adjust.title', { name: r.username })} icon={<Pencil className="w-4 h-4" />} onClick={() => setEditing(r)} /></td>}

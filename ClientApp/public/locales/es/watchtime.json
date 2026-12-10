@@ -15,6 +15,7 @@
     "general": "General",
     "messages": "Mensajes",
     "milestones": "Hitos",
+    "ranks": "Rangos",
     "ranking": "Ranking"
   },
   "kick": {
@@ -78,6 +79,7 @@
   "vars": {
     "user": "quien escribe el comando",
     "total": "tiempo total en el canal",
+    "rango": "rango según sus horas (pestaña Rangos)",
     "stream": "tiempo en el directo actual",
     "position": "puesto en el canal",
     "position_stream": "puesto en el directo actual",
@@ -130,6 +132,27 @@
       "repeated": "Hay dos hitos con las mismas horas."
     },
     "saveError": "Revisa la lista de hitos: hay horas vacías o repetidas."
+  },
+  "ranks": {
+    "title": "Rangos",
+    "hint": "Cada persona recibe un rango según su tiempo total en el canal.",
+    "enable": "Usar rangos",
+    "enableHint": "Se ven en el ranking y en la página pública. En el chat, donde pongas {rango}.",
+    "notUsed": "Ningún mensaje usa {rango}, así que en el chat todavía no se verán.",
+    "addToMessage": "Agregar {rango} al mensaje principal",
+    "listTitle": "Lista de rangos",
+    "listHint": "Desde cuántas horas se gana cada uno. Quien no llegue al primero no tiene rango.",
+    "from": "Desde (horas)",
+    "name": "Nombre",
+    "add": "Agregar rango",
+    "remove": "Quitar el rango {{name}}",
+    "restore": "Restaurar la lista",
+    "emptyList": "No hay rangos en la lista.",
+    "error": {
+      "name": "Hay un rango sin nombre.",
+      "repeated": "Hay dos rangos con las mismas horas."
+    },
+    "saveError": "Revisa la lista de rangos: hay nombres vacíos u horas repetidas."
   },
   "ranking": {
     "title": "Ranking del canal",
@@ -192,6 +215,7 @@
       "general": "nombre, cooldowns, permisos, qué se cuenta y formato del tiempo.",
       "messages": "los textos del bot, con sus variables y vista previa.",
       "milestones": "las felicitaciones en el chat al llegar a cierta cantidad de horas.",
+      "ranks": "los nombres que gana cada persona según sus horas.",
       "ranking": "todas las personas con su tiempo, con buscador y lápiz para corregirlo, y la página pública."
     },
     "docs": "Ver la guía completa"
