@@ -56,3 +56,5 @@
 .call-my-activity .ds-badge,.call-linked-contributions .ds-badge{font-size:clamp(12px,.6vw,22px);height:1.9em;padding:0 .7em}
 .call-my-activity .ds-btn{font-size:clamp(13px,.7vw,26px)}
 .call-tournament-join{display:flex;flex-direction:column;align-items:flex-start;gap:1em;margin-block:1.5em 2em;max-width:60ch}
+
+.call-wrap:has(>h1.text-4xl){width:min(88%,64em)}.call-wrap:has(>h1.text-4xl) .call-body{max-width:min(80ch,100%)}
