@@ -151,6 +151,10 @@
       "d": "Una vez conectado, serás redirigido al dashboard donde podrás personalizar tu bot.",
       "items": [
         {
+          "t": "Dale moderador al bot",
+          "d": "En Twitch, escribe /mod decatronstreambot en tu chat. Sin esto, algunas funciones no van a funcionar"
+        },
+        {
           "t": "Comandos por defecto",
           "d": "Activa o desactiva comandos como !game, !title, !so"
         },
@@ -231,7 +235,8 @@
             "steps": [
               "Haz clic en «Iniciar sesión» en la página principal",
               "Autoriza a Decatron con tu cuenta de Twitch o de Kick",
-              "El bot se conectará automáticamente a tu canal"
+              "El bot se conectará automáticamente a tu canal",
+              "En Twitch, dale moderador escribiendo /mod decatronstreambot en tu chat"
             ],
             "link": {
               "to": "/docs/getting-started"
