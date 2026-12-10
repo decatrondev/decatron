@@ -249,3 +249,7 @@ __pycache__/
 
 # Modelos 3D de mascotas (repo público, se sirven firmados por el backend)
 pets-assets/
+
+# Imágenes de Epic Games: las descarga scripts/sync-fortnite-sprites.py o se colocan a mano; no se suben
+ClientApp/public/sprites/
+ClientApp/public/images/tournament-call/
