@@ -47,15 +47,10 @@ namespace Decatron.Services.Platforms.Kick
                 using var scope = _scopes.CreateScope();
                 var alerts = scope.ServiceProvider.GetRequiredService<IEventAlertsService>();
 
-                // Modo de configuración de la cuenta (se guarda en la configuración de la fila principal)
-                var principalConfig = await alerts.GetConfigByChannel(resolved.Account.OverlayKey);
-                var mode = EventAlertsPlatformMode.Parse(principalConfig?.ConfigJson);
-                var configChannel = EventAlertsPlatformMode.PreferredConfigChannel(mode, "kick", resolved.Matched.Login, resolved.Account.OverlayKey, resolved.Account.HasTwitch);
-
                 await alerts.TriggerAlertAsync(
                     resolved.Account.OverlayKey, call.EventType, call.Username,
                     userMessage: call.UserMessage, amount: call.Amount, subTier: call.SubTier, months: call.Months,
-                    platform: "kick", eventId: evt.Id, chatChannel: evt.BroadcasterId, configChannel: configChannel);
+                    platform: "kick", eventId: evt.Id, chatChannel: evt.BroadcasterId, configChannel: resolved.Matched.Login);
             }
             catch (Exception ex)
             {

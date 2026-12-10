@@ -318,18 +318,19 @@
         "blocks": [
           {
             "t": "p",
-            "x": "With a linked Kick channel, alerts for follows, subs, renewals, gifted subs and Kicks show in the same OBS overlay. If you have both Twitch and Kick linked, the panel shows “How to configure alerts”:"
+            "x": "With a linked Kick channel, follow, sub, renewal, gifted sub and Kicks alerts appear in the same OBS overlay. Twitch and Kick each always have their own configuration (tiers, messages, sounds, voice and design):"
           },
           {
             "t": "ul",
             "items": [
-              "**Separate per platform** (the default): Twitch and Kick each have their own configuration (tiers, messages, sounds, voice and design). The “You are editing” selector picks which one you change. While Kick has none of its own it uses the Twitch one as a copy; its own is created when you save changes in the Kick view.",
-              "**Unified**: a single configuration, the Twitch one, for both channels. Kicks use the **Bits** alerts (in General, “Bits per Kick”, default 1, sets how much each Kick is worth) and Kick subs use Tier 1. If you switch to Unified, the Kick configuration you had is not deleted."
+              "**Which platform you are configuring:** with both channels linked, this selector at the top picks which one you change.",
+              "**Default values:** until you save Kick's configuration, its alerts fire with default values, with no voice or chat message, and a notice reminds you. If you turned alerts off in your Twitch configuration, they do not fire.",
+              "**Where they appear:** this depends on the OBS link, not the configuration. «All» brings both platforms into one source; «Twitch only» and «Kick only» keep them apart. An old link keeps showing only Twitch: copy «All» to see Kick too."
             ]
           },
           {
             "t": "p",
-            "x": "In the Kick configuration (Separate, or if you only have Kick) the Bits tab is called **Kicks** and its tiers are set in Kicks, with no conversion; there is a single sub alert, because Kick has no tiers; and Raids and Hype Train do not appear, because Kick has none. To change the mode you must have saved your alerts configuration first."
+            "x": "In the Kick configuration the Bits tab is called **Kicks** and its tiers are set in Kicks, with no conversion; there is a single sub alert, because Kick has no tiers; and Raids and Hype Train do not appear, because Kick does not have them."
           },
           {
             "t": "ul",

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import api from '../../../../services/api';
 import type { EventAlertsConfig } from '../types/index';
+import { DEFAULT_EVENT_ALERTS_CONFIG } from '../constants/defaults';
 
 type SaveMessageType = { type: 'success' | 'error'; text: string } | null;
 
@@ -13,15 +14,18 @@ export const useEventAlertsPersistence = (options?: UseEventAlertsPersistenceOpt
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<SaveMessageType>(null);
 
-  /** `platform` "kick" carga la configuración de Kick (o la principal como copia si todavía no existe); sin él, la principal. */
-  const loadConfiguration = async (platform?: 'twitch' | 'kick'): Promise<{ isCopy: boolean } | null> => {
+  /** `platform` "kick" carga la configuración de Kick (o sus valores por defecto si todavía no existe); sin él, la principal. */
+  const loadConfiguration = async (platform?: 'twitch' | 'kick'): Promise<{ isDefault: boolean } | null> => {
     try {
       setLoading(true);
       const res = await api.get('/eventalerts/config', platform === 'kick' ? { params: { platform } } : undefined);
       if (res.data.success && res.data.config?.data) {
         options?.onConfigLoaded?.(res.data.config.data);
+      } else if (platform) {
+        // Al cambiar de plataforma sin nada guardado no deben quedar en pantalla los valores de la otra
+        options?.onConfigLoaded?.(DEFAULT_EVENT_ALERTS_CONFIG);
       }
-      return { isCopy: !!res.data.isCopy };
+      return { isDefault: !!res.data.isDefault };
     } catch (error) {
       console.error('[EventAlerts] Error loading configuration:', error);
       setSaveMessage({ type: 'error', text: 'Error al cargar la configuración' });

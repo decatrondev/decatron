@@ -77,19 +77,4 @@ public class KickAlertMapperTests
     {
         Assert.Null(KickAlertMapper.Map(Ev(PlatformEventType.StreamStatus)));
     }
-
-    [Theory]
-    [InlineData(500, 1.0, 500)]
-    [InlineData(500, 2.0, 1000)]
-    [InlineData(500, 0.5, 250)]
-    [InlineData(1, 0.1, 1)]        // nunca baja de 1 bit
-    [InlineData(0, 1.0, 0)]
-    [InlineData(-3, 1.0, 0)]
-    [InlineData(100, 0.0, 1)]      // valor fuera de rango: se sube al mínimo (0,01) y da 1
-    [InlineData(100, double.NaN, 100)]
-    [InlineData(100, 5000.0, 100000)] // tope de 1000 bits por Kick
-    public void KicksToBits(int kicks, double porKick, int esperado)
-    {
-        Assert.Equal(esperado, KickAlertMapper.KicksToBits(kicks, porKick));
-    }
 }

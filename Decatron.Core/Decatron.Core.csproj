@@ -44,4 +44,8 @@
     <PackageReference Include="Npgsql" Version="9.0.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Resources/event-alerts-kick-defaults.json" LogicalName="Decatron.Core.Resources.event-alerts-kick-defaults.json" />
+  </ItemGroup>
+
 </Project>

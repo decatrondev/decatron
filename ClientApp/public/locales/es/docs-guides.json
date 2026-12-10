@@ -318,18 +318,19 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Con un canal de Kick vinculado, las alertas de follows, subs, renovaciones, subs regaladas y Kicks salen en el mismo overlay de OBS. Si tienes Twitch y Kick vinculados, el panel muestra «Cómo configurar las alertas»:"
+            "x": "Con un canal de Kick vinculado, las alertas de follows, subs, renovaciones, subs regaladas y Kicks salen en el mismo overlay de OBS. Twitch y Kick tienen siempre cada uno su propia configuración (niveles, mensajes, sonidos, voz y diseño):"
           },
           {
             "t": "ul",
             "items": [
-              "**Separada por plataforma** (la opción por defecto): Twitch y Kick tienen cada uno su propia configuración (niveles, mensajes, sonidos, voz y diseño). Con el selector «Estás editando» eliges cuál modificas. Mientras Kick no tenga la suya, usa la de Twitch como copia; la suya se crea al guardar cambios en la vista de Kick.",
-              "**Unificada**: una sola configuración, la de Twitch, para los dos canales. Los Kicks usan las alertas de **Bits** (en General, «Bits por cada Kick», por defecto 1, fija cuánto vale cada Kick) y las subs de Kick, el Nivel 1. Si pasas a Unificada, la configuración de Kick que tenías no se borra."
+              "**Qué plataforma estás configurando:** con los dos canales vinculados, este selector de arriba elige cuál modificas.",
+              "**Valores por defecto:** mientras no guardes la configuración de Kick, sus alertas salen con valores por defecto, sin voz ni mensaje al chat, y un aviso te lo recuerda. Si apagaste las alertas en tu configuración de Twitch, no salen.",
+              "**Dónde salen:** lo decide el enlace de OBS, no la configuración. «Todo» junta las dos plataformas en una fuente; «Solo Twitch» y «Solo Kick» las separan. Un enlace viejo sigue mostrando solo Twitch: copia «Todo» para ver también Kick."
             ]
           },
           {
             "t": "p",
-            "x": "En la configuración de Kick (Separada, o si solo tienes Kick) la pestaña de Bits se llama **Kicks** y sus niveles se definen en Kicks, sin conversión; hay una sola alerta de sub, porque Kick no tiene niveles; y no aparecen Raids ni Hype Train, porque Kick no los tiene. Cambiar de modo exige haber guardado antes tu configuración de alertas."
+            "x": "En la configuración de Kick la pestaña de Bits se llama **Kicks** y sus niveles se definen en Kicks, sin conversión; hay una sola alerta de sub, porque Kick no tiene niveles; y no aparecen Raids ni Hype Train, porque Kick no los tiene."
           },
           {
             "t": "ul",

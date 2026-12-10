@@ -1,7 +1,7 @@
 namespace Decatron.Core.Helpers;
 
 /// <summary>Llamada a Event Alerts que corresponde a un evento de Kick.</summary>
-/// <param name="Amount">follow: 0; subs/resubs: 0; giftSubs: cantidad de subs; bits: Kicks (se convierten a bits al disparar).</param>
+/// <param name="Amount">follow: 0; subs/resubs: 0; giftSubs: cantidad de subs; bits: Kicks.</param>
 public sealed record KickAlertCall(string EventType, string Username, int Amount, int? Months, string? SubTier, string? UserMessage);
 
 /// <summary>
@@ -32,15 +32,5 @@ public static class KickAlertMapper
             default:
                 return null;
         }
-    }
-
-    /// <summary>Bits que vale una cantidad de Kicks, con el valor de un Kick que fijó el streamer (por defecto 1). Mínimo 1.</summary>
-    public static int KicksToBits(int kicks, double bitsPerKick)
-    {
-        if (kicks <= 0) return 0;
-        if (double.IsNaN(bitsPerKick) || double.IsInfinity(bitsPerKick)) bitsPerKick = 1;
-        bitsPerKick = Math.Clamp(bitsPerKick, 0.01, 1000);
-        var bits = (long)Math.Round(kicks * bitsPerKick, MidpointRounding.AwayFromZero);
-        return (int)Math.Clamp(Math.Max(1, bits), 1, int.MaxValue);
     }
 }

@@ -198,7 +198,7 @@
               [
                 "Event alerts",
                 "Yes, with differences",
-                "Follows, subs, renewals, gifted subs and Kicks. With Twitch and Kick linked, the configuration is separate per platform (default) or unified: in Kick's the tiers are in Kicks and there is a single sub alert; in the unified one Kicks use the bits alerts (by default 1 Kick = 1 bit) and subs use Tier 1. No raids or hype train. The «All» link brings Twitch and Kick together."
+                "Follows, subs, renewals, gifted subs and Kicks. Twitch and Kick are always configured separately: in Kick's the tiers are in Kicks and there is a single sub alert; until you save it, default values fire. No raids or hype train. The «All» link brings Twitch and Kick into one source."
               ],
               [
                 "Followers (Follower management)",

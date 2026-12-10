@@ -141,34 +141,31 @@ namespace Decatron.Services
             if (eventType == "raids") _promoTriggers?.Fire(channelName, Decatron.Services.Promo.PromoTriggers.Raid);
             try
             {
-                // Configuración: la del canal del evento, salvo un evento de Kick en modo «Separada», que usa la de la fila de Kick
-                // (configChannel). Si Kick todavía no tiene la suya se usa la principal, como si fuera una copia. Los cooldowns, el
-                // anti-spam y las variantes se guardan por esa configuración, así Twitch y Kick no se pisan entre sí.
+                // Cada plataforma usa siempre su configuración. Un evento de Kick lee la de la fila de Kick (configChannel); sin ella salen
+                // los valores por defecto, salvo que el streamer haya apagado sus alertas. Los cooldowns, el anti-spam y las variantes se
+                // guardan por esa configuración, así Twitch y Kick no se pisan entre sí.
                 var cfgChannel = channelName;
-                var usingOwnKickConfig = false;
-                EventAlertsConfig? config = null;
-                if (platform == "kick" && !string.IsNullOrEmpty(configChannel))
+                EventAlertsConfig? config;
+                if (platform == "kick")
                 {
-                    config = await GetConfigByChannel(configChannel);
-                    if (config != null) { cfgChannel = configChannel; usingOwnKickConfig = true; }
+                    if (!string.IsNullOrEmpty(configChannel)) cfgChannel = configChannel;
+                    config = await GetConfigByChannel(cfgChannel);
+                    if (config == null)
+                    {
+                        var principal = await GetConfigByChannel(channelName);
+                        if (!Decatron.Core.Helpers.EventAlertsKickConfig.CanUseDefaults(principal?.IsEnabled, principal?.ConfigJson))
+                            return;
+                        config = new EventAlertsConfig { UserId = principal?.UserId ?? 0, ChannelName = cfgChannel, ConfigJson = Decatron.Core.Helpers.EventAlertsKickConfig.DefaultsJson, IsEnabled = true };
+                    }
                 }
-                config ??= await GetConfigByChannel(channelName);
+                else
+                {
+                    config = await GetConfigByChannel(channelName);
+                }
                 if (config == null || !config.IsEnabled)
                     return;
 
                 var configData = JsonSerializer.Deserialize<JsonElement>(config.ConfigJson);
-
-                // Kick: con la configuración compartida los Kicks cuentan como bits con el valor que fijó el streamer en General
-                // (por defecto 1 Kick = 1 bit), así eligen el mismo nivel de alerta de bits. Con la configuración propia de Kick
-                // sus niveles ya están en Kicks y no se convierte nada.
-                if (eventType == "bits" && Decatron.Core.Helpers.EventAlertsPlatformMode.ConvertKicksToBits(platform, usingOwnKickConfig))
-                {
-                    double bitsPerKick = 1;
-                    if (configData.TryGetProperty("global", out var kg) && kg.ValueKind == JsonValueKind.Object &&
-                        kg.TryGetProperty("kickBitsPerKick", out var kb) && kb.ValueKind == JsonValueKind.Number)
-                        bitsPerKick = kb.GetDouble();
-                    amount = Decatron.Core.Helpers.KickAlertMapper.KicksToBits(amount, bitsPerKick);
-                }
 
                 // Check global enabled
                 if (configData.TryGetProperty("global", out var globalCfg) &&
@@ -323,7 +320,7 @@ namespace Decatron.Services
                     ttsVolume = legacyVolume; // Legacy
 
                     // Los créditos de voz son de la cuenta: se cobran a la fila principal aunque la configuración sea la de otra fila
-                    // (la de Kick en modo «Separada»)
+                    // (la de Kick)
                     var creditUserId = await CreditUserIdAsync(channelName, config.UserId);
 
                     // Una voz a la vez por canal (ver ChannelAudioGate). Si el canal tiene demasiadas voces en
@@ -787,7 +784,7 @@ namespace Decatron.Services
                 try { principal = (await _accounts.ResolveLoginAsync(channelName))?.Account.Principal.UserId; }
                 catch (Exception ex) { _logger.LogWarning(ex, "[EventAlerts] No se pudo resolver la fila principal de {Channel} para los créditos", channelName); }
             }
-            return Decatron.Core.Helpers.EventAlertsPlatformMode.CreditUserId(principal, configUserId);
+            return Decatron.Core.Helpers.EventAlertsKickConfig.CreditUserId(principal, configUserId);
         }
 
         /// <summary>Clave del grupo v2 de la cuenta del canal (el overlay nuevo se une con ella), o null si no se puede resolver.</summary>

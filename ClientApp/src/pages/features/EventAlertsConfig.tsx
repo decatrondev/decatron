@@ -72,16 +72,12 @@ export default function EventAlertsConfig() {
     const [legacyUrl, setLegacyUrl] = useState('');
     const { status, loaded: statusLoaded, refresh: refreshStatus } = useOverlayStatus('/eventalerts/status');
     const bothLinked = !!status.hasTwitch && !!status.hasKick;
-    // Cómo se configuran las alertas: Separada (una configuración por plataforma, por defecto) o Unificada (una sola). Solo cuenta con Twitch y Kick
-    const mode: 'unified' | 'separate' = status.mode === 'unified' ? 'unified' : 'separate';
+    // Cada plataforma tiene siempre su configuración. Lo que une o separa las plataformas son los enlaces del overlay
     const kickOnly = statusLoaded && !!status.hasKick && !status.hasTwitch;
-    const separate = bothLinked && mode === 'separate';
     const [platform, setPlatform] = useState<'twitch' | 'kick'>('twitch');
-    const [isCopy, setIsCopy] = useState(false);
-    const [switching, setSwitching] = useState(false);
-    // Se edita la configuración de Kick: cuenta solo de Kick, o Separada con la plataforma Kick elegida
-    const editingKick = kickOnly || (separate && platform === 'kick');
-    const savePlatform: 'twitch' | 'kick' = separate && platform === 'kick' ? 'kick' : 'twitch';
+    const [isDefault, setIsDefault] = useState(false);
+    const editingKick = kickOnly || (bothLinked && platform === 'kick');
+    const savePlatform: 'twitch' | 'kick' = bothLinked && platform === 'kick' ? 'kick' : 'twitch';
     const origin = window.location.origin;
     const keyUrl = (key: string, source?: 'all' | 'twitch' | 'kick') => `${origin}/overlay/event-alerts?channel=${key}${source ? `&source=${source}` : ''}`;
     // Con los dos canales vinculados, los enlaces salen de la clave de la cuenta; con uno solo se mantiene el de siempre
@@ -92,7 +88,7 @@ export default function EventAlertsConfig() {
     useEffect(() => { try { sessionStorage.setItem('ea-tab', tab); } catch { /* sin storage */ } }, [tab]);
 
     useEffect(() => {
-        loadConfiguration();
+        loadConfiguration().then(r => setIsDefault(!!r?.isDefault));
         api.get('/settings/frontend-info').then(res => {
             const login = res.data?.channel?.login || '';
             setLegacyUrl(`${res.data?.frontendUrl || window.location.origin}/overlay/event-alerts?channel=${login || 'tu-canal'}`);
@@ -144,20 +140,20 @@ export default function EventAlertsConfig() {
 
     const save = async () => {
         const ok = await saveConfiguration(toSave, savePlatform);
-        if (ok) { setBaseline(snapshot); if (savePlatform === 'kick') setIsCopy(false); refreshStatus(); }
+        if (ok) { setBaseline(snapshot); setIsDefault(false); refreshStatus(); }
         setMessage({ ok, text: ok ? t('eventAlertsView.saved') : t('eventAlertsView.saveFailed') });
     };
 
-    /** Vuelve a cargar la configuración de la plataforma elegida (la de Kick, o la principal como copia si Kick todavía no tiene la suya) */
+    /** Vuelve a cargar la configuración de la plataforma elegida (la de Kick, o sus valores por defecto si todavía no tiene la suya) */
     const reload = async (p: 'twitch' | 'kick') => {
         setBaseline(null);
         const r = await loadConfiguration(p);
-        setIsCopy(!!r?.isCopy);
+        setIsDefault(!!r?.isDefault);
     };
 
     const switchPlatform = async (p: 'twitch' | 'kick') => {
-        if (p === platform || switching) return;
-        if (dirty && !window.confirm(t('eventAlertsView.mode.switchConfirm'))) return;
+        if (p === platform) return;
+        if (dirty && !window.confirm(t('eventAlertsView.platform.switchConfirm'))) return;
         setPlatform(p);
         if (p === 'kick') {
             // Kick no tiene raids ni hype train: si se estaba en uno de ellos (pestaña, diseño o vista previa), se vuelve al principio
@@ -166,23 +162,6 @@ export default function EventAlertsConfig() {
             if (designTarget === 'raids' || designTarget.startsWith('hype')) setDesignTarget('general');
         }
         await reload(p);
-    };
-
-    const changeMode = async (m: 'unified' | 'separate') => {
-        if (m === mode || switching) return;
-        if (dirty && !window.confirm(t('eventAlertsView.mode.switchConfirm'))) return;
-        setSwitching(true);
-        try {
-            await api.post('/eventalerts/mode', { mode: m });
-            await refreshStatus();
-            // Al volver a Unificada se edita la configuración principal; la de Kick queda guardada sin tocarla
-            if (m === 'unified' && platform === 'kick') { setPlatform('twitch'); await reload('twitch'); }
-            setMessage({ ok: true, text: t('eventAlertsView.mode.changed') });
-        } catch {
-            setMessage({ ok: false, text: t('eventAlertsView.mode.changeFailed') });
-        } finally {
-            setSwitching(false);
-        }
     };
 
     const back = () => {
@@ -280,34 +259,24 @@ export default function EventAlertsConfig() {
                         {statusLoaded && bothLinked && (
                             <div className="bg-ds-surface rounded-lg border border-ds-border p-4 space-y-3">
                                 <div>
-                                    <h3 className="text-sm 3xl:text-base font-bold text-ds-text">{t('eventAlertsView.mode.title')}</h3>
-                                    <p className="text-xs 3xl:text-sm text-ds-soft mt-1">{t(mode === 'unified' ? 'eventAlertsView.mode.unifiedHint' : 'eventAlertsView.mode.separateHint')}</p>
+                                    <h3 className="text-sm 3xl:text-base font-bold text-ds-text">{t('eventAlertsView.platform.title')}</h3>
+                                    <p className="text-xs 3xl:text-sm text-ds-soft mt-1">{t('eventAlertsView.platform.hint')}</p>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
-                                    <button disabled={switching || status.hasConfig === false} onClick={() => changeMode('separate')}
-                                        className={mode === 'separate' ? 'ds-btn ds-btn--primary ds-btn--sm' : 'ds-btn ds-btn--secondary ds-btn--sm'}>{t('eventAlertsView.mode.separate')}</button>
-                                    <button disabled={switching || status.hasConfig === false} onClick={() => changeMode('unified')}
-                                        className={mode === 'unified' ? 'ds-btn ds-btn--primary ds-btn--sm' : 'ds-btn ds-btn--secondary ds-btn--sm'}>{t('eventAlertsView.mode.unified')}</button>
+                                    <button onClick={() => switchPlatform('twitch')}
+                                        className={platform === 'twitch' ? 'ds-btn ds-btn--primary ds-btn--sm' : 'ds-btn ds-btn--secondary ds-btn--sm'}>Twitch</button>
+                                    <button onClick={() => switchPlatform('kick')}
+                                        className={platform === 'kick' ? 'ds-btn ds-btn--primary ds-btn--sm' : 'ds-btn ds-btn--secondary ds-btn--sm'}>Kick</button>
                                 </div>
-                                {status.hasConfig === false && <p className="text-xs 3xl:text-sm text-ds-warn">{t('eventAlertsView.mode.saveFirst')}</p>}
-                                {separate && (
-                                    <div className="pt-3 border-t border-ds-border space-y-2">
-                                        <p className="text-xs 3xl:text-sm font-bold uppercase tracking-wide text-ds-soft">{t('eventAlertsView.mode.editing')}</p>
-                                        <div className="flex flex-wrap gap-2">
-                                            <button disabled={switching} onClick={() => switchPlatform('twitch')}
-                                                className={platform === 'twitch' ? 'ds-btn ds-btn--primary ds-btn--sm' : 'ds-btn ds-btn--secondary ds-btn--sm'}>Twitch</button>
-                                            <button disabled={switching} onClick={() => switchPlatform('kick')}
-                                                className={platform === 'kick' ? 'ds-btn ds-btn--primary ds-btn--sm' : 'ds-btn ds-btn--secondary ds-btn--sm'}>Kick</button>
-                                        </div>
-                                        {platform === 'kick' && isCopy && <p className="text-xs 3xl:text-sm text-ds-soft">{t('eventAlertsView.mode.kickCopy')}</p>}
-                                    </div>
-                                )}
                             </div>
                         )}
                         {kickOnly && (
                             <div className="rounded-lg border border-ds-border bg-ds-raised px-4 py-3">
-                                <p className="text-sm 3xl:text-base text-ds-soft">{t('eventAlertsView.mode.kickOnlyHint')}</p>
+                                <p className="text-sm 3xl:text-base text-ds-soft">{t('eventAlertsView.platform.kickOnlyHint')}</p>
                             </div>
+                        )}
+                        {editingKick && isDefault && (
+                            <Warning title={t('eventAlertsView.platform.defaultsTitle')} text={t('eventAlertsView.platform.defaultsBody')} />
                         )}
 
                         <div className="bg-ds-surface rounded-lg border border-ds-border p-4">
@@ -359,11 +328,14 @@ export default function EventAlertsConfig() {
                                             {status.warnings.includes('repeated') && !status.warnings.includes('mixed') && (
                                                 <Warning title={t('eventAlertsView.guide.warnRepeatedTitle')} text={t('eventAlertsView.guide.warnRepeated')} />
                                             )}
+                                            {statusLoaded && bothLinked && status.twitch > 0 && status.all === 0 && status.kick === 0 && (
+                                                <Warning title={t('eventAlertsView.guide.warnOldLinkTitle')} text={t('eventAlertsView.guide.warnOldLink')} />
+                                            )}
                                             {statusLoaded && !bothLinked && (status.hasTwitch || status.hasKick) && (
                                                 <p className="text-xs 3xl:text-sm text-ds-soft">{t('eventAlertsView.guide.linkOtherHint')}</p>
                                             )}
                                             {statusLoaded && status.hasKick && (
-                                                <p className="text-xs 3xl:text-sm text-ds-soft">{t(bothLinked ? (mode === 'unified' ? 'eventAlertsView.guide.kickNote' : 'eventAlertsView.guide.kickNoteSeparate') : 'eventAlertsView.guide.kickNoteOnly')}</p>
+                                                <p className="text-xs 3xl:text-sm text-ds-soft">{t(bothLinked ? 'eventAlertsView.guide.kickNote' : 'eventAlertsView.guide.kickNoteOnly')}</p>
                                             )}
                                             <ol className="list-decimal pl-5 space-y-1">
                                                 <li>{t('eventAlertsView.guide.obs1')}</li>
@@ -379,7 +351,7 @@ export default function EventAlertsConfig() {
                             </Card>
                         )}
 
-                        {tab === 'general' && <GlobalTab config={cfg.globalConfig} onConfigChange={cfg.updateGlobalConfig} overlayUrl={overlayUrl} showKick={bothLinked && mode === 'unified'} />}
+                        {tab === 'general' && <GlobalTab config={cfg.globalConfig} onConfigChange={cfg.updateGlobalConfig} overlayUrl={overlayUrl} />}
 
                         {tab === 'events' && (
                             <div className="space-y-6">
@@ -391,17 +363,6 @@ export default function EventAlertsConfig() {
                                         </button>
                                     ))}
                                 </div>
-                                {bothLinked && mode === 'unified' && (activeEvent === 'raids' || activeEvent === 'hypeTrain') && (
-                                    <div className="rounded-lg border border-ds-border bg-ds-raised px-4 py-3">
-                                        <p className="text-sm 3xl:text-base font-bold text-ds-text">{t('eventAlertsView.kick.noEventTitle')}</p>
-                                        <p className="text-sm 3xl:text-base text-ds-soft mt-1">{t(activeEvent === 'raids' ? 'eventAlertsView.kick.raidsNote' : 'eventAlertsView.kick.hypeNote')}</p>
-                                    </div>
-                                )}
-                                {bothLinked && mode === 'unified' && (activeEvent === 'bits' || activeEvent === 'subs') && (
-                                    <div className="rounded-lg border border-ds-border bg-ds-raised px-4 py-3">
-                                        <p className="text-sm 3xl:text-base text-ds-soft">{t(activeEvent === 'bits' ? 'eventAlertsView.kick.bitsUnifiedNote' : 'eventAlertsView.kick.subsUnifiedNote')}</p>
-                                    </div>
-                                )}
                                 {activeEvent === 'follow' && <FollowTab config={cfg.followConfig} onConfigChange={cfg.updateFollowConfig} />}
                                 {activeEvent === 'bits' && <BitsTab config={cfg.bitsConfig} onConfigChange={cfg.updateBitsConfig} kick={editingKick} />}
                                 {activeEvent === 'subs' && <SubsTab config={cfg.subsConfig} onConfigChange={cfg.updateSubsConfig} kick={editingKick} />}
