@@ -5,6 +5,23 @@
     "subtitle": "Welcome to your Decatron control panel",
     "subtitleTenant": "Welcome to your {{name}} control panel"
   },
+  "botMod": {
+    "title": "One step left: make the bot a moderator",
+    "alertTitle": "The bot is not a moderator in your channel",
+    "body": "Without this, some features will not work, such as moderating the chat or deleting messages.",
+    "give": "Make it a moderator",
+    "retry": "Try again",
+    "later": "Not now",
+    "close": "Close",
+    "login": "Give permission on Twitch",
+    "doneTitle": "Done! The bot is now a moderator",
+    "ok": "There is nothing else to do.",
+    "needsLogin": "Twitch needs your permission for us to do this. Accept it and press “Make it a moderator” again.",
+    "needsLoginOther": "The channel owner's permission is needed. Ask them to open their panel and press “Make it a moderator”.",
+    "banned": "{{bot}} is banned in the channel. Type /unban {{bot}} in your chat and try again.",
+    "vip": "{{bot}} is a VIP, and Twitch does not allow being a VIP and a moderator at the same time. Type /unvip {{bot}} in your chat and try again.",
+    "failed": "Twitch did not respond. Try again or type /mod {{bot}} in your chat."
+  },
   "botModAlert": {
     "title": "⚠️ Important: Give the bot mod in your chat",
     "description": "For {{botUsername}} to work correctly, it must have moderator permissions in your Twitch channel.",

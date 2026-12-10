@@ -5,6 +5,23 @@
     "subtitle": "Bienvenido a tu panel de control de Decatron",
     "subtitleTenant": "Bienvenido a tu panel de control de {{name}}"
   },
+  "botMod": {
+    "title": "Falta un paso: dale moderador al bot",
+    "alertTitle": "El bot no es moderador en tu canal",
+    "body": "Sin esto, algunas funciones no van a funcionar, como moderar el chat o borrar mensajes.",
+    "give": "Darle moderador",
+    "retry": "Intentar otra vez",
+    "later": "Ahora no",
+    "close": "Cerrar",
+    "login": "Dar permiso en Twitch",
+    "doneTitle": "¡Listo! El bot ya es moderador",
+    "ok": "No hace falta nada más.",
+    "needsLogin": "Twitch pide tu permiso para que podamos hacerlo. Acéptalo y vuelve a pulsar «Darle moderador».",
+    "needsLoginOther": "Hace falta el permiso del dueño del canal. Pídele que entre a su panel y pulse «Darle moderador».",
+    "banned": "{{bot}} está baneado en el canal. Escribe /unban {{bot}} en tu chat y vuelve a intentarlo.",
+    "vip": "{{bot}} es VIP, y Twitch no deja ser VIP y moderador a la vez. Escribe /unvip {{bot}} en tu chat y vuelve a intentarlo.",
+    "failed": "Twitch no respondió. Vuelve a intentarlo o escribe /mod {{bot}} en tu chat."
+  },
   "botModAlert": {
     "title": "⚠️ Importante: Dale mod al bot en tu chat",
     "description": "Para que {{botUsername}} funcione correctamente, debe tener permisos de moderador en tu canal de Twitch.",

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { usePlanModules } from '../contexts/PlanModulesContext';
+import { BotModNotice } from '../components/dashboard/BotModNotice';
 import { WatchtimeNotice } from '../components/dashboard/WatchtimeNotice';
 
 function parseJwt(token: string | null): Record<string, string> {
@@ -252,8 +253,8 @@ export default function Dashboard() {
 
                 <WatchtimeNotice />
 
-                {/* Alerta Importante: Dar Mod al Bot */}
-                {botStatus?.botUsername && (
+                {/* Dar mod al bot: con un botón si Twitch confirma que falta; si no se puede comprobar, el aviso con el comando */}
+                <BotModNotice fallback={botStatus?.botUsername && (
                     <div className="mb-6 bg-ds-warn/5 border border-ds-warn/30 rounded-lg p-6">
                         <div className="flex items-start gap-4">
                             <div className="p-3 bg-ds-warn/10 rounded-lg flex-shrink-0">
@@ -275,7 +276,7 @@ export default function Dashboard() {
                             </div>
                         </div>
                     </div>
-                )}
+                )} />
 
                 {/* Estado del Bot Card */}
                 <div className="mb-8">

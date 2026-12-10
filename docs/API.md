@@ -191,6 +191,13 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `DELETE` | `/api/botlist/custom/{id}` | JWT + `moderation` |
 | `PUT` | `/api/botlist/entry` | JWT + `moderation` |
 
+### Bot Mod
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/bot-mod` | JWT |
+| `POST` | `/api/bot-mod` | JWT |
+
 ### Brand
 
 | Method | Route | Access |

@@ -152,7 +152,7 @@
       "items": [
         {
           "t": "Make the bot a moderator",
-          "d": "On Twitch, type /mod decatronstreambot in your chat. Without this, some features will not work"
+          "d": "On Twitch, press “Make it a moderator” on the dashboard home or type /mod decatronstreambot in your chat. Without this, some features will not work"
         },
         {
           "t": "Default commands",
@@ -236,7 +236,7 @@
               "Click \"Sign in\" on the main page",
               "Authorize Decatron with your Twitch or Kick account",
               "The bot will connect to your channel automatically",
-              "On Twitch, make it a moderator by typing /mod decatronstreambot in your chat"
+              "On Twitch, make it a moderator with the button on the dashboard home or by typing /mod decatronstreambot in your chat"
             ],
             "link": {
               "to": "/docs/getting-started"
