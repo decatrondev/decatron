@@ -52,6 +52,32 @@ namespace Decatron.Services
         private readonly Decatron.Core.Interfaces.IEntitlements? _entitlements;
         private static readonly ConcurrentDictionary<string, DateTime> _processedMessages = new ConcurrentDictionary<string, DateTime>();
 
+        // Cuando alguien comparte su resub, Twitch manda channel.subscribe (al instante) y 1-55 s despues
+        // channel.subscription.message. Si el primero ya sumo timer y tiros, el segundo no debe repetirlo.
+        // Clave: canal|usuario en minusculas. Valor: instante UTC en que se cobro el channel.subscribe.
+        private static readonly ConcurrentDictionary<string, DateTime> _subCharged = new ConcurrentDictionary<string, DateTime>();
+        private static readonly TimeSpan SubChargeWindow = TimeSpan.FromMinutes(2);
+
+        private static string SubChargeKey(string channel, string user) => $"{channel.ToLowerInvariant()}|{user.ToLowerInvariant()}";
+
+        private static void MarkSubCharged(string channel, string user)
+        {
+            var now = DateTime.UtcNow;
+            _subCharged[SubChargeKey(channel, user)] = now;
+            foreach (var kv in _subCharged)
+            {
+                if (now - kv.Value > SubChargeWindow)
+                    _subCharged.TryRemove(kv.Key, out _);
+            }
+        }
+
+        /// <summary>True (y gasta la nota) si ese usuario ya fue cobrado por un channel.subscribe reciente en el canal.</summary>
+        private static bool TryConsumeSubCharged(string channel, string user)
+        {
+            var key = SubChargeKey(channel, user);
+            return _subCharged.TryRemove(key, out var at) && DateTime.UtcNow - at <= SubChargeWindow;
+        }
+
         public EventSubNotificationHandler(
             IConfiguration configuration,
             ILogger<EventSubNotificationHandler> logger,
@@ -836,6 +862,9 @@ namespace Decatron.Services
 
                 _logger.LogInformation($"⭐ [SUB] {userName} se suscribió en {broadcasterUserName} - Tier: {tier}");
 
+                // Se anota antes de cobrar: el channel.subscription.message que llega despues no repite timer ni tiros.
+                MarkSubCharged(broadcasterUserName, userName);
+
                 await _timerEventService.ProcessSubscribeEventAsync(broadcasterUserName, userName, tier);
 
                 try
@@ -1063,7 +1092,15 @@ namespace Decatron.Services
                 // Una renovación vale lo mismo que una sub nueva para el timer y el gachapón.
                 // Twitch solo manda este evento cuando el viewer comparte su resub en el chat;
                 // las renovaciones automáticas silenciosas no generan ningún evento.
-                if (!string.IsNullOrEmpty(tier))
+                // Si el channel.subscribe de esta misma renovacion ya cobro timer y tiros, aqui solo se muestra la alerta.
+                // Si llega solo (sin channel.subscribe previo), se cobra como siempre.
+                var alreadyCharged = TryConsumeSubCharged(broadcasterUserName, userName);
+                if (alreadyCharged)
+                {
+                    _logger.LogInformation($"🎉 [RESUB] {userName} en {broadcasterUserName}: ya cobrado por channel.subscribe, no se repite timer ni gacha");
+                }
+
+                if (!string.IsNullOrEmpty(tier) && !alreadyCharged)
                 {
                     await _timerEventService.ProcessSubscribeEventAsync(broadcasterUserName, userName, tier, months: Math.Max(1, months));
                 }
@@ -1080,7 +1117,7 @@ namespace Decatron.Services
                 }
                 await _petEventBridge.OnAlertAsync(broadcasterUserName, "resub", userName, months: months, tier: tier); // mascota: nunca lanza
 
-                if (!string.IsNullOrEmpty(tier))
+                if (!string.IsNullOrEmpty(tier) && !alreadyCharged)
                 {
                     try
                     {
