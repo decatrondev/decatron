@@ -180,6 +180,11 @@ namespace Decatron.Core.Models
         [Column("paypal_transaction_id")]
         public string? PayPalTransactionId { get; set; }
 
+        /// <summary>Con qué se pagó: paypal | mercadopago (Add_MercadoPago_Payments.sql).</summary>
+        [MaxLength(20)]
+        [Column("payment_provider")]
+        public string PaymentProvider { get; set; } = "paypal";
+
         [MaxLength(50)]
         [Column("status")]
         public string Status { get; set; } = "completed"; // pending, completed, refunded

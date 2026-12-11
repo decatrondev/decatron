@@ -21,6 +21,7 @@ import { isTenantHost } from '../../platform/tenantHost';
 import type { TipsAlertConfig } from './tips-extension/types';
 import { DEFAULT_TIPS_OVERLAY_CONFIG, DEFAULT_TIPS_ALERT_CONFIG, DEFAULT_TIPS_BASE_ALERT } from './tips-extension/constants/defaults';
 import { GeneralTab, PageTab, AlertsTab, TimerTab, SecurityTab, HistoryTab } from './tips-extension/components/tabs';
+import MercadoPagoCard from './tips-extension/components/MercadoPagoCard';
 
 const DEFAULT_SETTINGS: TipsSettings = {
     isEnabled: false,
@@ -443,6 +444,9 @@ export default function TipsConfig() {
                     </div>
                 )}
             </div>
+
+            {/* Mercado Pago (aparece solo si está disponible para esta cuenta) */}
+            <MercadoPagoCard />
 
             {/* URLs */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

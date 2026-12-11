@@ -15,6 +15,7 @@ Guide to configuring Decatron v2: configuration files, Twitch setup, database, i
 - [Database Setup](#database-setup)
 - [AWS Polly (TTS)](#aws-polly-tts)
 - [PayPal Integration](#paypal-integration)
+- [Mercado Pago Integration](#mercado-pago-integration)
 - [Spotify Integration](#spotify-integration)
 - [CORS and Static Files](#cors-and-static-files)
 - [Background Services](#background-services)
@@ -269,6 +270,21 @@ The settings (`PayPalSettings` for tips, `SupportersPayPal` for tier purchases) 
 4. Decatron acts as the intermediary that creates and captures the order via the PayPal API.
 
 ---
+
+## Mercado Pago Integration
+
+Mercado Pago is the second payment method of the Tips/Donations system, for viewers who pay in their local currency (Peru, Chile, Argentina, Mexico, Brazil, Colombia, Uruguay). Payments go directly to the streamer's Mercado Pago account.
+
+### Configuration
+
+The settings (`MercadoPagoSettings`) are described in [ENV_VARIABLES.md](ENV_VARIABLES.md#mercadopagosettings-tips-with-mercado-pago). The schema comes from `Add_MercadoPago_Connections.sql` and `Add_MercadoPago_Payments.sql`.
+
+### Flow
+
+1. The channel owner (never an editor: the connected account decides where the money goes) presses "Connect Mercado Pago" on the Tips page and authorizes Decatron. Tokens are stored encrypted in `mercadopago_connections` and renewed daily when fewer than 30 days remain (they last 180).
+2. The account's site sets its currency (`MPE` → PEN, `MLC` → CLP, …).
+3. On `/tip/{channel}` the viewer picks the amount in the streamer's currency; Decatron converts it to the local currency with the day's rate and creates a Checkout Pro preference with the streamer's token (`mercadopago_payments` keeps each attempt).
+4. The tip is recorded once, in the streamer's currency, when Mercado Pago reports the payment as approved — by the signed webhook or by the viewer's return with `payment_id`, whichever comes first — and only if amount and currency match. Refunds and chargebacks mark the tip as refunded.
 
 ## Spotify Integration
 

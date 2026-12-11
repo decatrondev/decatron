@@ -239,6 +239,22 @@ Las mismas claves de arriba, leídas por el controlador de Supporters, más:
 | `ReturnUrl` | string | A dónde enviar al usuario tras un pago exitoso |
 | `CancelUrl` | string | A dónde enviar al usuario si cancela |
 
+### `MercadoPagoSettings` (propinas con Mercado Pago)
+
+Cada dueño de canal conecta su propia cuenta de Mercado Pago por OAuth (código de autorización con PKCE). Quien dona paga con Checkout Pro usando el token de esa cuenta, así que el dinero va directo al streamer; Decatron no envía `marketplace_fee`. Se lee en cada petición (recarga en caliente de `appsettings.Secrets.json`). Por ahora solo en la plataforma principal (tenant 1).
+
+| Clave | Tipo | Obligatoria | Descripción |
+|-------|------|-------------|-------------|
+| `ClientId` | string | Sí | ID de la aplicación en Mercado Pago Developers → Tus integraciones |
+| `ClientSecret` | string | Sí | Secreto de la aplicación |
+| `WebhookSecret` | string | Sí | Clave secreta de la configuración de webhooks; sirve para verificar `x-signature` (HMAC-SHA256 de `id:{data.id};request-id:{x-request-id};ts:{ts};`) |
+| `RedirectUri` | string | Sí | Debe coincidir con la URL de redirección registrada en la aplicación, por ejemplo `https://tu-dominio.com/api/tips/mercadopago/callback` |
+| `Enabled` | bool | No | `true` muestra Mercado Pago a todos los canales. Mientras sea `false`, solo lo ven los `PreviewUserIds` |
+| `PreviewUserIds` | lista de números | No | Valores de `users.id` que ven Mercado Pago mientras `Enabled` es `false` |
+| `PublicBaseUrl` | string | No | Base de las URL de vuelta y de aviso que se envían a Mercado Pago. Por defecto `https://decatron.net` |
+
+La aplicación necesita los permisos de lectura, acceso offline y escritura, y una URL de webhooks (`/api/tips/mercadopago/webhook`) con los eventos de pagos y de vinculación de aplicaciones. El tipo de cambio para cobrar en la moneda local del streamer sale del acceso abierto de ExchangeRate-API (sin clave, guardado 6 horas).
+
 ### `CulqiSettings` y `CulqiSettingsTest` (pagos con tarjeta de paquetes de créditos)
 
 | Clave | Tipo | Descripción |

@@ -17,7 +17,7 @@ namespace Decatron.Services
         Task<TipsConfig?> GetConfig(long userId);
         Task<TipsConfig?> GetConfigByChannel(string channelName);
         Task<TipsConfig> SaveConfig(long userId, string channelName, TipsConfig config);
-        Task<TipHistory> RecordTip(string channelName, string donorName, string? donorEmail, decimal amount, string currency, string? message, string? transactionId);
+        Task<TipHistory> RecordTip(string channelName, string donorName, string? donorEmail, decimal amount, string currency, string? message, string? transactionId, string paymentProvider = "paypal");
         Task<List<TipHistory>> GetRecentTips(string channelName, int limit = 50);
         Task<(List<TipHistory> Tips, int TotalCount)> GetPaginatedTips(string channelName, int page, int pageSize, string? search = null);
         Task<List<TopDonorResult>> GetTopDonors(string channelName, DateTime? since = null, int limit = 20);
@@ -156,7 +156,8 @@ namespace Decatron.Services
             decimal amount,
             string currency,
             string? message,
-            string? transactionId)
+            string? transactionId,
+            string paymentProvider = "paypal")
         {
             var config = await GetConfigByChannel(channelName);
             int timeAdded = 0;
@@ -185,6 +186,7 @@ namespace Decatron.Services
                 Currency = currency,
                 Message = message,
                 PayPalTransactionId = transactionId,
+                PaymentProvider = paymentProvider,
                 Status = "completed",
                 TimeAdded = timeAdded,
                 AlertShown = false,

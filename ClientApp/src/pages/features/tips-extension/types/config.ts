@@ -77,6 +77,10 @@ export interface RecentTip {
     message: string | null;
     timeAdded: number;
     donatedAt: string;
+    /** paypal | mercadopago (falta en tips viejos: PayPal). */
+    paymentProvider?: string;
+    /** completed | refunded */
+    status?: string;
 }
 
 export const CURRENCIES = [

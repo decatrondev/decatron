@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Heart, DollarSign, MessageSquare, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { Heart, DollarSign, MessageSquare, CheckCircle, AlertCircle, Loader2, Clock } from 'lucide-react';
 
 interface DonationPageConfig {
     channelName: string;
@@ -17,7 +17,25 @@ interface DonationPageConfig {
     maxMessageLength: number;
     paypalClientId: string;
     paypalMerchantId?: string;
+    /** Falta en respuestas viejas: se toma como true. */
+    paypalAvailable?: boolean;
+    /** Mercado Pago del streamer: moneda local y cuántas unidades locales vale 1 de su moneda. */
+    mercadoPago?: { currency: string; rate: number } | null;
 }
+
+type PayMethod = 'paypal' | 'mercadopago';
+const ZERO_DECIMAL = ['CLP', 'COP'];
+const toLocal = (amount: number, rate: number, currency: string) => {
+    const v = amount * rate;
+    return ZERO_DECIMAL.includes(currency) ? Math.round(v) : Math.round(v * 100) / 100;
+};
+const formatMoney = (value: number, currency: string, lang: string) => {
+    try {
+        return new Intl.NumberFormat(lang, { style: 'currency', currency, maximumFractionDigits: ZERO_DECIMAL.includes(currency) ? 0 : 2 }).format(value);
+    } catch {
+        return `${value} ${currency}`;
+    }
+};
 
 interface PayPalButtonsInstance {
     render: (container: HTMLElement) => Promise<void>;
@@ -44,11 +62,14 @@ declare global {
     }
 }
 
-type DonationStatus = 'idle' | 'processing' | 'success' | 'error';
+type DonationStatus = 'idle' | 'processing' | 'success' | 'error' | 'pending';
 
 export default function TipsDonate() {
-    const { t } = useTranslation('tips');
+    const { t, i18n } = useTranslation('tips');
     const { channelName } = useParams<{ channelName: string }>();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [method, setMethod] = useState<PayMethod>('paypal');
+    const [successAmount, setSuccessAmount] = useState<number | null>(null);
 
     const [config, setConfig] = useState<DonationPageConfig | null>(null);
     const [loading, setLoading] = useState(true);
@@ -81,6 +102,7 @@ export default function TipsDonate() {
                 }
                 const data = await response.json();
                 setConfig(data);
+                if (data.paypalAvailable === false && data.mercadoPago) setMethod('mercadopago');
 
                 // Set default amount from suggested
                 const suggested = data.suggestedAmounts?.split(',').map((s: string) => parseFloat(s.trim()));
@@ -102,7 +124,7 @@ export default function TipsDonate() {
 
     // Load PayPal SDK
     useEffect(() => {
-        if (!config || !config.paypalClientId) return;
+        if (!config || !config.paypalClientId || config.paypalAvailable === false) return;
 
         const script = document.createElement('script');
         script.src = `https://www.paypal.com/sdk/js?client-id=${config.paypalClientId}&currency=${config.currency}&merchant-id=${config.paypalMerchantId}`;
@@ -129,7 +151,7 @@ export default function TipsDonate() {
             const timer = setTimeout(() => renderPayPalButtons(), 300);
             return () => clearTimeout(timer);
         }
-    }, [paypalReady, amount, customAmount, useCustomAmount, donorName]);
+    }, [paypalReady, amount, customAmount, useCustomAmount, donorName, method]);
 
     const getEffectiveAmount = useCallback(() => {
         if (useCustomAmount && customAmount) {
@@ -233,6 +255,58 @@ export default function TipsDonate() {
         }
     };
 
+    // Vuelta desde Mercado Pago: ?mp_ref=...&payment_id=...&status=...
+    useEffect(() => {
+        const ref = searchParams.get('mp_ref');
+        if (!ref) return;
+        const paymentId = searchParams.get('payment_id') || searchParams.get('collection_id');
+        const next = new URLSearchParams(searchParams);
+        ['mp_ref', 'payment_id', 'collection_id', 'collection_status', 'status', 'external_reference', 'payment_type', 'merchant_order_id', 'preference_id', 'site_id', 'processing_mode', 'merchant_account_id'].forEach(k => next.delete(k));
+        setSearchParams(next, { replace: true });
+
+        let cancelled = false;
+        setMethod('mercadopago');
+        setStatus('processing');
+        setStatusMessage(t('mpConfirming'));
+        const check = async (attempt: number) => {
+            if (cancelled) return;
+            try {
+                const q = paymentId && /^\d+$/.test(paymentId) ? `?payment_id=${paymentId}` : '';
+                const r = await fetch(`/api/tips/mercadopago/payment/${encodeURIComponent(ref)}${q}`);
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d.status === 'approved') { setSuccessAmount(d.amount); setTimeAdded(0); setStatus('success'); setStatusMessage(t('thankYouDonation')); return; }
+                    if (d.status === 'rejected' || d.status === 'cancelled') { setStatus('error'); setStatusMessage(t('mpRejected')); return; }
+                }
+            } catch { /* se reintenta */ }
+            if (attempt >= 12) { setStatus('pending'); return; }
+            setTimeout(() => check(attempt + 1), 3000);
+        };
+        check(0);
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const payWithMercadoPago = async () => {
+        if (!config) return;
+        setStatus('processing');
+        setStatusMessage(t('mpRedirecting'));
+        try {
+            const r = await fetch('/api/tips/mercadopago/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ channelName: config.channelName, donorName: donorName.trim(), amount: getEffectiveAmount(), message: message.trim() })
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok && d.initPoint) { window.location.href = d.initPoint; return; }
+            setStatus('error');
+            setStatusMessage(t(`mpErrors.${d.error || 'unknown'}`, { defaultValue: t('mpErrors.unknown') }));
+        } catch {
+            setStatus('error');
+            setStatusMessage(t('mpErrors.unknown'));
+        }
+    };
+
     const formatCurrency = (value: number) => {
         const symbols: Record<string, string> = {
             USD: '$',
@@ -270,6 +344,21 @@ export default function TipsDonate() {
         );
     }
 
+    if (status === 'pending') {
+        return (
+            <div className="min-h-screen bg-pub-bg flex items-center justify-center p-4">
+                <div className="bg-pub-surface/90 border border-pub-border backdrop-blur-sm rounded-lg p-8 max-w-md text-center">
+                    <Clock className="w-16 h-16 text-ds-warn mx-auto mb-4" />
+                    <h1 className="text-2xl font-bold text-ds-text mb-2">{t('mpPendingTitle')}</h1>
+                    <p className="text-ds-soft">{t('mpPendingText')}</p>
+                    <button onClick={() => setStatus('idle')} className="mt-6 min-h-[44px] px-6 py-3 rounded-lg font-semibold text-ds-text" style={{ backgroundColor: config.pageAccentColor }}>
+                        {t('mpBack')}
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
     // Success state
     if (status === 'success') {
         return (
@@ -283,7 +372,7 @@ export default function TipsDonate() {
                     </div>
                     <h1 className="text-3xl font-bold text-ds-text mb-2">{t('thankYouTitle')}</h1>
                     <p className="text-xl text-ds-soft mb-4">
-                        {t('donationReceived', { amount: formatCurrency(getEffectiveAmount()) })}
+                        {t('donationReceived', { amount: formatCurrency(successAmount ?? getEffectiveAmount()) })}
                     </p>
                     {timeAdded > 0 && (
                         <p className="text-lg text-pub-accent-hi">
@@ -294,6 +383,7 @@ export default function TipsDonate() {
                         onClick={() => {
                             setStatus('idle');
                             setMessage('');
+                            setSuccessAmount(null);
                         }}
                         className="mt-6 px-6 py-3 rounded-lg font-semibold text-ds-text transition-colors"
                         style={{ backgroundColor: config.pageAccentColor }}
@@ -442,8 +532,64 @@ export default function TipsDonate() {
                         </p>
                     )}
 
+                    {/* Medio de pago: solo se pregunta si el streamer tiene los dos */}
+                    {config.mercadoPago && config.paypalAvailable !== false && (
+                        <div>
+                            <span className="block text-sm font-medium text-ds-soft mb-2">{t('methodLabel')}</span>
+                            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('methodLabel')}>
+                                {(['paypal', 'mercadopago'] as PayMethod[]).map(m => (
+                                    <button
+                                        key={m}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={method === m}
+                                        onClick={() => setMethod(m)}
+                                        className={`min-h-[44px] py-3 px-2 rounded-lg font-semibold border transition-all ${method === m ? 'text-ds-text border-transparent' : 'bg-pub-bg border-pub-border text-ds-soft hover:border-pub-accent/60'}`}
+                                        style={method === m ? { backgroundColor: config.pageAccentColor } : {}}
+                                    >
+                                        {m === 'paypal' ? 'PayPal' : `Mercado Pago (${config.mercadoPago!.currency})`}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Mercado Pago */}
+                    {method === 'mercadopago' && config.mercadoPago && (() => {
+                        const amt = getEffectiveAmount();
+                        const valid = donorName.trim() && amt >= config.minAmount && amt <= config.maxAmount && !(config.requireMessage && !message.trim());
+                        const local = toLocal(amt || 0, config.mercadoPago.rate, config.mercadoPago.currency);
+                        return (
+                            <div className="pt-2">
+                                {status === 'processing' && (
+                                    <div className="flex items-center justify-center gap-2 py-3">
+                                        <Loader2 className="w-5 h-5 animate-spin text-pub-accent-hi" />
+                                        <span className="text-ds-soft">{statusMessage}</span>
+                                    </div>
+                                )}
+                                {status === 'error' && (
+                                    <div className="flex items-center justify-center gap-2 py-3 text-ds-danger">
+                                        <AlertCircle className="w-5 h-5" />
+                                        <span>{statusMessage}</span>
+                                    </div>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={payWithMercadoPago}
+                                    disabled={!valid || status === 'processing'}
+                                    className="w-full min-h-[48px] rounded-lg font-bold text-white bg-[#009ee3] hover:bg-[#008acb] disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {t('payWithMercadoPago', { amount: formatMoney(local, config.mercadoPago.currency, i18n.language) })}
+                                </button>
+                                <p className="text-xs text-ds-soft mt-2 text-center">
+                                    {t('mpApprox', { amount: formatCurrency(amt || 0), local: formatMoney(local, config.mercadoPago.currency, i18n.language) })}
+                                </p>
+                            </div>
+                        );
+                    })()}
+
                     {/* PayPal Buttons */}
-                    <div className="pt-4">
+                    <div className={`pt-4 ${method === 'paypal' && config.paypalAvailable !== false ? '' : 'hidden'}`}>
                         {paypalBlocked && (
                             <div className="flex items-center gap-2 py-4 px-4 bg-ds-warn/10 border border-ds-warn/40 rounded-lg text-ds-warn text-sm mb-4">
                                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -481,7 +627,12 @@ export default function TipsDonate() {
 
                 {/* Footer */}
                 <div className="text-center mt-6 text-ds-soft text-sm">
-                    <p>{t('securePaypal')}</p>
+                    <p>{config.mercadoPago ? (config.paypalAvailable === false ? t('secureMercadoPago') : t('securePaypalMercadoPago')) : t('securePaypal')}</p>
+                    {config.mercadoPago && (
+                        <p className="mt-1 text-xs">
+                            <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-pub-accent-hi">{t('fxAttribution')}</a>
+                        </p>
+                    )}
                     <div className="mt-2 flex items-center justify-center gap-4">
                         <Link to="/tip/privacy" className="hover:text-pub-accent-hi underline">
                             {t('privacyPolicy')}

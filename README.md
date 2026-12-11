@@ -84,7 +84,7 @@ Overlays are added to OBS as Browser Sources and update in real time through Sig
 | Kick | Login, webhooks, API access and chat sending |
 | Discord | Slash commands (`/live`, `/level`, `/top`, `/shop`, `/torneo` and more), XP levels and rank cards, welcome images and live alerts |
 | Spotify and Last.fm | Now playing |
-| PayPal and Culqi | Donations and tier purchases (PayPal); credit packages (Culqi) |
+| PayPal, Mercado Pago and Culqi | Donations (PayPal or Mercado Pago, straight to the streamer) and tier purchases (PayPal); credit packages (Culqi) |
 | Amazon Polly, Deepgram, FishAudio | Text-to-speech and speech-to-text |
 | Riot and Epic Games | Account linking and match data for tournaments and game overlays |
 

@@ -150,7 +150,38 @@
       "security": "Seguridad",
       "history": "Historial"
     },
-    "paypalNoEmail": "No se pudo obtener el correo de PayPal. Inténtalo de nuevo."
+    "paypalNoEmail": "No se pudo obtener el correo de PayPal. Inténtalo de nuevo.",
+    "mp": {
+      "title": "Cuenta Mercado Pago",
+      "connectDesc": "Conecta tu cuenta de Mercado Pago para recibir pagos en la moneda de tu país.",
+      "connect": "Conectar Mercado Pago",
+      "confirmDisconnect": "¿Seguro? Clic otra vez",
+      "testMode": "Modo de prueba",
+      "ownerOnly": "Solo el dueño del canal puede conectar o desconectar Mercado Pago, porque la cuenta conectada decide a dónde llega el dinero.",
+      "revoked": "Quitaste el permiso a Decatron desde Mercado Pago, así que ya no se puede cobrar con esta cuenta. Desconéctala y vuelve a conectarla para seguir recibiendo pagos.",
+      "refreshFailed": "No se pudo renovar la conexión con Mercado Pago. No es un error tuyo: desconecta y vuelve a conectar la cuenta para seguir recibiendo pagos.",
+      "moneyGoesTo": "Los pagos llegan directo a tu cuenta de Mercado Pago, en la moneda de tu país. Decatron no retiene ningún porcentaje.",
+      "connectedOk": "Mercado Pago quedó conectado.",
+      "disconnectedOk": "Mercado Pago quedó desconectado.",
+      "errors": {
+        "denied": "No se conectó: cancelaste la autorización en Mercado Pago.",
+        "expired": "La conexión tardó demasiado o ya se usó. Vuelve a intentarlo.",
+        "missing_code": "Mercado Pago no devolvió la autorización. Vuelve a intentarlo.",
+        "token": "Mercado Pago no aceptó la conexión. Vuelve a intentarlo en unos minutos.",
+        "owner_only": "Solo el dueño del canal puede conectar Mercado Pago.",
+        "not_available": "Mercado Pago todavía no está disponible para tu cuenta.",
+        "unknown": "No se pudo completar la acción. Vuelve a intentarlo."
+      },
+      "sites": {
+        "MPE": "Perú",
+        "MLC": "Chile",
+        "MLA": "Argentina",
+        "MLM": "México",
+        "MLB": "Brasil",
+        "MCO": "Colombia",
+        "MLU": "Uruguay"
+      }
+    }
   },
   "donations": {
     "title": "Donaciones",
@@ -1233,7 +1264,8 @@
     "loadingStats": "Cargando estadísticas...",
     "topDonor": "Top donante:",
     "recentDonations": "Donaciones recientes",
-    "noDonationsYet": "Aún no hay donaciones registradas"
+    "noDonationsYet": "Aún no hay donaciones registradas",
+    "refunded": "Devuelto"
   },
   "wheel": {
     "title": "Rueda de la Suerte",

@@ -771,7 +771,7 @@
   },
   "tips": {
     "title": "Donations / Tips",
-    "subtitle": "Receive donations with PayPal, with alerts and time for the timer",
+    "subtitle": "Receive donations with PayPal and Mercado Pago, with alerts and time for the timer",
     "cta": {
       "to": "/features/tips",
       "label": "Go to settings"
@@ -783,12 +783,12 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Your audience donates from a public page with your name, pays with PayPal and the money goes straight to the PayPal account you connected. Decatron keeps no percentage; only PayPal's fees apply. The donation triggers an alert on your stream and, if you want, adds time to the timer."
+            "x": "Your audience donates from a public page with your name and pays with PayPal or Mercado Pago. The money goes straight to the account you connected. Decatron keeps no percentage; only PayPal's or Mercado Pago's fees apply. The donation triggers an alert on your stream and, if you want, adds time to the timer."
           },
           {
             "t": "note",
             "kind": "info",
-            "x": "Payments are processed by PayPal. Refunds are handled directly there.",
+            "x": "Payments are processed by PayPal or Mercado Pago, and refunds are handled directly there. If you refund a Mercado Pago payment, or there is a chargeback, the donation is marked as \"Refunded\" in your history.",
             "title": "Money and payment data"
           }
         ]
@@ -800,7 +800,7 @@
           {
             "t": "ol",
             "items": [
-              "Connect PayPal. In the General tab press \"Connect PayPal\" and sign in. Donations are sent to that account's email.",
+              "Connect PayPal, Mercado Pago or both. Press \"Connect PayPal\" and sign in: donations are sent to that account's email. Below it is \"Connect Mercado Pago\": only the channel owner can connect it, because that account decides where the money goes. Mercado Pago charges in your account's country currency (for example, soles in Peru).",
               "Set the amounts. In General you choose the currency, the minimum and maximum amount and the suggested amounts (the page's quick buttons).",
               "Turn on the Tips system. While it is off, your donation page shows that it is unavailable.",
               "Share your link: `https://decatron.net/tip/your-channel`. The panel shows it ready to copy.",
@@ -820,7 +820,7 @@
           {
             "t": "ul",
             "items": [
-              "General: turn on Tips, connect PayPal, currency, minimum, maximum and suggested amounts.",
+              "General: turn on Tips, connect PayPal and Mercado Pago, currency, minimum, maximum and suggested amounts.",
               "Page: title, description, accent color and background image (by URL) of the donation page.",
               "Alerts: choose how donations are announced (see below).",
               "Timer: how much time each donation adds.",
@@ -836,7 +836,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "On your page they type their name (shown on the stream), pick or type an amount between your minimum and maximum, add a message and pay with PayPal."
+            "x": "On your page they type their name (shown on the stream), pick or type an amount between your minimum and maximum, add a message and pay with PayPal or Mercado Pago. If you connected both, they choose which one."
           },
           {
             "t": "ul",
@@ -844,7 +844,8 @@
               "Message: optional, or required if you turn on \"Require message\".",
               "Word filter: if you turn it on, it uses the same banned-words list as chat moderation.",
               "Wait between donations: seconds they must wait before donating again (0 = no wait).",
-              "Confirmation: when done they see a thank-you and, if the timer adds time, how much their donation added."
+              "Confirmation: when done they see a thank-you and, if the timer adds time, how much their donation added.",
+              "Mercado Pago: the amount is chosen in your currency and the equivalent is charged in your Mercado Pago account's currency, at the day's exchange rate. The donation is recorded in your currency (so it counts the same for the timer and alerts) and arrives when Mercado Pago approves the payment. Cash or bank-transfer payments stay pending and are credited automatically once approved."
             ]
           }
         ]

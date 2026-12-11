@@ -150,7 +150,38 @@
       "security": "Security",
       "history": "History"
     },
-    "paypalNoEmail": "Could not get the email from PayPal. Please try again."
+    "paypalNoEmail": "Could not get the email from PayPal. Please try again.",
+    "mp": {
+      "title": "Mercado Pago account",
+      "connectDesc": "Connect your Mercado Pago account to receive payments in your country's currency.",
+      "connect": "Connect Mercado Pago",
+      "confirmDisconnect": "Sure? Click again",
+      "testMode": "Test mode",
+      "ownerOnly": "Only the channel owner can connect or disconnect Mercado Pago, because the connected account decides where the money goes.",
+      "revoked": "You removed Decatron's permission from Mercado Pago, so this account can no longer receive payments. Disconnect it and connect it again to keep receiving payments.",
+      "refreshFailed": "The Mercado Pago connection could not be renewed. It is not your fault: disconnect and connect the account again to keep receiving payments.",
+      "moneyGoesTo": "Payments go straight to your Mercado Pago account, in your country's currency. Decatron keeps no percentage.",
+      "connectedOk": "Mercado Pago is now connected.",
+      "disconnectedOk": "Mercado Pago is now disconnected.",
+      "errors": {
+        "denied": "Not connected: you cancelled the authorization on Mercado Pago.",
+        "expired": "The connection took too long or was already used. Try again.",
+        "missing_code": "Mercado Pago did not return the authorization. Try again.",
+        "token": "Mercado Pago did not accept the connection. Try again in a few minutes.",
+        "owner_only": "Only the channel owner can connect Mercado Pago.",
+        "not_available": "Mercado Pago is not available for your account yet.",
+        "unknown": "The action could not be completed. Try again."
+      },
+      "sites": {
+        "MPE": "Peru",
+        "MLC": "Chile",
+        "MLA": "Argentina",
+        "MLM": "Mexico",
+        "MLB": "Brazil",
+        "MCO": "Colombia",
+        "MLU": "Uruguay"
+      }
+    }
   },
   "donations": {
     "title": "Donations",
@@ -1233,7 +1264,8 @@
     "loadingStats": "Loading statistics...",
     "topDonor": "Top donor:",
     "recentDonations": "Recent donations",
-    "noDonationsYet": "No donations recorded yet"
+    "noDonationsYet": "No donations recorded yet",
+    "refunded": "Refunded"
   },
   "wheel": {
     "title": "Wheel of Luck",

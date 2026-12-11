@@ -771,7 +771,7 @@
   },
   "tips": {
     "title": "Donaciones / Tips",
-    "subtitle": "Recibe donaciones con PayPal, con alertas y tiempo para el timer",
+    "subtitle": "Recibe donaciones con PayPal y Mercado Pago, con alertas y tiempo para el timer",
     "cta": {
       "to": "/features/tips",
       "label": "Ir a configuración"
@@ -783,12 +783,12 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Tu audiencia dona desde una página pública con tu nombre, paga con PayPal y el dinero va directo a la cuenta de PayPal que conectaste. Decatron no retiene ningún porcentaje; solo aplican las comisiones de PayPal. La donación dispara una alerta en tu stream y, si quieres, suma tiempo al timer."
+            "x": "Tu audiencia dona desde una página pública con tu nombre y paga con PayPal o con Mercado Pago. El dinero va directo a la cuenta que conectaste. Decatron no retiene ningún porcentaje; solo aplican las comisiones de PayPal o de Mercado Pago. La donación dispara una alerta en tu stream y, si quieres, suma tiempo al timer."
           },
           {
             "t": "note",
             "kind": "info",
-            "x": "Los pagos se procesan en PayPal. Los reembolsos se gestionan directamente allí.",
+            "x": "Los pagos se procesan en PayPal o en Mercado Pago, y los reembolsos se gestionan directamente allí. Si devuelves un pago de Mercado Pago, o hay un contracargo, la donación queda marcada como «Devuelto» en tu historial.",
             "title": "Dinero y datos de pago"
           }
         ]
@@ -800,7 +800,7 @@
           {
             "t": "ol",
             "items": [
-              "Conecta PayPal. En la pestaña General pulsa «Conectar PayPal» e inicia sesión. Las donaciones se envían al correo de esa cuenta.",
+              "Conecta PayPal, Mercado Pago o los dos. Pulsa «Conectar PayPal» e inicia sesión: las donaciones se envían al correo de esa cuenta. Debajo está «Conectar Mercado Pago»: solo el dueño del canal puede conectarlo, porque esa cuenta decide a dónde llega el dinero. Mercado Pago cobra en la moneda del país de tu cuenta (por ejemplo, soles en Perú).",
               "Define los montos. En General eliges la moneda, el monto mínimo y máximo y los montos sugeridos (los botones rápidos de la página).",
               "Activa el sistema de Tips. Mientras esté apagado, tu página de donaciones muestra que no está disponible.",
               "Comparte tu enlace: `https://decatron.net/tip/tu-canal`. El panel lo muestra listo para copiar.",
@@ -820,7 +820,7 @@
           {
             "t": "ul",
             "items": [
-              "General: activar Tips, conectar PayPal, moneda, mínimo, máximo y montos sugeridos.",
+              "General: activar Tips, conectar PayPal y Mercado Pago, moneda, mínimo, máximo y montos sugeridos.",
               "Página: título, descripción, color de acento e imagen de fondo (por URL) de la página de donaciones.",
               "Alertas: elige cómo se avisan las donaciones (ver más abajo).",
               "Timer: cuánto tiempo suma cada donación.",
@@ -836,7 +836,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "En tu página escribe su nombre (se muestra en el stream), elige o escribe un monto dentro de tu mínimo y tu máximo, agrega un mensaje y paga con PayPal."
+            "x": "En tu página escribe su nombre (se muestra en el stream), elige o escribe un monto dentro de tu mínimo y tu máximo, agrega un mensaje y paga con PayPal o con Mercado Pago. Si conectaste los dos, elige con cuál."
           },
           {
             "t": "ul",
@@ -844,7 +844,8 @@
               "Mensaje: opcional, o requerido si activas «Requerir mensaje».",
               "Filtro de palabras: si lo activas, usa la misma lista de palabras prohibidas de la moderación del chat.",
               "Espera entre donaciones: segundos que debe esperar antes de donar de nuevo (0 = sin espera).",
-              "Confirmación: al terminar ve un agradecimiento y, si el timer suma tiempo, cuánto añadió su donación."
+              "Confirmación: al terminar ve un agradecimiento y, si el timer suma tiempo, cuánto añadió su donación.",
+              "Mercado Pago: el monto se elige en tu moneda y se cobra el equivalente en la moneda de tu cuenta de Mercado Pago, con el tipo de cambio del día. La donación se registra en tu moneda (así cuenta igual para el timer y las alertas) y llega cuando Mercado Pago aprueba el pago. Si se paga en efectivo o por transferencia, queda pendiente y se acredita sola al aprobarse."
             ]
           }
         ]

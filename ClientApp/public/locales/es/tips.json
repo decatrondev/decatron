@@ -31,5 +31,27 @@
   "privacyPolicy": "Privacy Policy",
   "termsOfService": "Terms of Service",
   "poweredBy": "Powered by Decatron",
-  "adBlockerDetected": "Tu bloqueador de anuncios impide que cargue PayPal. Desactívalo en esta página para poder donar."
+  "adBlockerDetected": "Tu bloqueador de anuncios impide que cargue PayPal. Desactívalo en esta página para poder donar.",
+  "methodLabel": "¿Cómo quieres pagar?",
+  "payWithMercadoPago": "Pagar {{amount}} con Mercado Pago",
+  "mpApprox": "{{amount}} equivale hoy a {{local}}. Mercado Pago cobra en la moneda del país del streamer.",
+  "mpRedirecting": "Te llevamos a Mercado Pago…",
+  "mpConfirming": "Confirmando tu pago con Mercado Pago…",
+  "mpRejected": "Mercado Pago no aprobó el pago. No se te cobró nada; puedes intentarlo de nuevo.",
+  "mpPendingTitle": "Pago en proceso",
+  "mpPendingText": "Mercado Pago todavía no confirma tu pago (pasa con pagos en efectivo o transferencias). Cuando lo apruebe, tu tip le llegará al streamer solo; no hace falta que hagas nada más.",
+  "mpBack": "Volver",
+  "mpErrors": {
+    "mp_unavailable": "Este streamer no puede recibir pagos con Mercado Pago en este momento. Prueba con PayPal.",
+    "mp_error": "Mercado Pago no respondió. Intenta de nuevo en unos minutos.",
+    "amount": "El monto no está dentro del rango permitido.",
+    "donor_name": "Escribe tu nombre (máximo 50 caracteres).",
+    "message_required": "Este streamer pide un mensaje.",
+    "message_too_long": "El mensaje es demasiado largo.",
+    "tips_disabled": "Este streamer no tiene los tips activos.",
+    "unknown": "No se pudo iniciar el pago. Intenta de nuevo."
+  },
+  "securePaypalMercadoPago": "Pagos seguros con PayPal y Mercado Pago",
+  "secureMercadoPago": "Pagos seguros con Mercado Pago",
+  "fxAttribution": "Tipo de cambio: ExchangeRate-API"
 }

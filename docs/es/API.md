@@ -827,6 +827,18 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `PUT` | `/api/lol-coach/settings` | JWT + `settings` |
 | `GET` | `/api/lol-coach/state` | JWT + `settings` |
 
+### Mercado Pago
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/tips/mercadopago/callback` | Público |
+| `GET` | `/api/tips/mercadopago/connect` | JWT |
+| `POST` | `/api/tips/mercadopago/create` | Público |
+| `POST` | `/api/tips/mercadopago/disconnect` | JWT |
+| `GET` | `/api/tips/mercadopago/payment/{reference}` | Público |
+| `GET` | `/api/tips/mercadopago/status` | JWT |
+| `POST` | `/api/tips/mercadopago/webhook` | Público |
+
 ### Micro Commands
 
 | Método | Ruta | Acceso |

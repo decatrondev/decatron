@@ -247,7 +247,9 @@ namespace Decatron.Controllers
         // ====================================================================
 
         [HttpGet("page/{channelName}")]
-        public async Task<IActionResult> GetDonationPage(string channelName)
+        public async Task<IActionResult> GetDonationPage(string channelName,
+            [FromServices] Decatron.Services.Payments.MercadoPago.MercadoPagoCheckoutService mpCheckout,
+            [FromServices] Decatron.Core.Interfaces.ITenantContext tenant)
         {
             var config = await _tipsService.GetConfigByChannel(channelName);
 
@@ -260,9 +262,19 @@ namespace Decatron.Controllers
             var paypalSettings = _configuration.GetSection("PayPalSettings");
             var (clientId, _) = GetPayPalCredentials(paypalSettings);
 
+            // Mercado Pago (MP2): solo en decatron.net y si el streamer tiene su cuenta conectada y usable.
+            object? mercadoPago = null;
+            if (tenant.TenantId == 1)
+            {
+                var quote = await mpCheckout.QuoteAsync(config.UserId, config.Currency, HttpContext.RequestAborted);
+                if (quote != null) mercadoPago = new { currency = quote.Value.Currency, rate = quote.Value.Rate };
+            }
+
             return Ok(new
             {
                 channelName = config.ChannelName,
+                paypalAvailable = !string.IsNullOrEmpty(config.PayPalEmail),
+                mercadoPago,
                 pageTitle = config.PageTitle,
                 pageDescription = config.PageDescription,
                 pageAccentColor = config.PageAccentColor,
@@ -759,7 +771,9 @@ namespace Decatron.Controllers
                         currency = t.Currency,
                         message = t.Message,
                         timeAdded = t.TimeAdded,
-                        donatedAt = t.DonatedAt
+                        donatedAt = t.DonatedAt,
+                        paymentProvider = t.PaymentProvider,
+                        status = t.Status
                     }),
                     total,
                     page = page.Value,
@@ -779,7 +793,9 @@ namespace Decatron.Controllers
                     currency = t.Currency,
                     message = t.Message,
                     timeAdded = t.TimeAdded,
-                    donatedAt = t.DonatedAt
+                    donatedAt = t.DonatedAt,
+                    paymentProvider = t.PaymentProvider,
+                    status = t.Status
                 }));
             }
         }

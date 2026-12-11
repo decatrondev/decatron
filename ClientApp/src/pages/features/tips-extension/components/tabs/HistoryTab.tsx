@@ -121,6 +121,11 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                                     )}
                                     <p className="text-xs text-ds-soft">
                                         {new Date(tip.donatedAt).toLocaleString()}
+                                        {' · '}
+                                        {tip.paymentProvider === 'mercadopago' ? 'Mercado Pago' : 'PayPal'}
+                                        {tip.status === 'refunded' && (
+                                            <span className="ml-2 rounded border border-ds-danger/40 bg-ds-danger/10 px-1.5 py-0.5 text-ds-danger">{t('tipsTabs.refunded')}</span>
+                                        )}
                                     </p>
                                 </div>
                                 <div className="text-right">

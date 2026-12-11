@@ -239,6 +239,22 @@ Same keys as above, read by the Supporters controller, plus:
 | `ReturnUrl` | string | Where to send the user after a successful payment |
 | `CancelUrl` | string | Where to send the user if they cancel |
 
+### `MercadoPagoSettings` (tips with Mercado Pago)
+
+Each channel owner connects their own Mercado Pago account by OAuth (authorization code with PKCE). Viewers pay with Checkout Pro using that account's token, so the money goes straight to the streamer; Decatron sends no `marketplace_fee`. Read on every request (hot reload of `appsettings.Secrets.json`). Only on the main platform (tenant 1) for now.
+
+| Key | Type | Required | Description |
+|-----|------|----------|-------------|
+| `ClientId` | string | Yes | Application ID from Mercado Pago Developers → Your integrations |
+| `ClientSecret` | string | Yes | Application secret |
+| `WebhookSecret` | string | Yes | Secret of the webhook configuration; used to verify `x-signature` (HMAC-SHA256 of `id:{data.id};request-id:{x-request-id};ts:{ts};`) |
+| `RedirectUri` | string | Yes | Must match the redirect URL registered in the application, for example `https://your-domain.com/api/tips/mercadopago/callback` |
+| `Enabled` | bool | No | `true` shows Mercado Pago to every channel. While `false`, only `PreviewUserIds` see it |
+| `PreviewUserIds` | array of numbers | No | `users.id` values that see Mercado Pago while `Enabled` is `false` |
+| `PublicBaseUrl` | string | No | Base of the return and notification URLs sent to Mercado Pago. Default `https://decatron.net` |
+
+The application needs the permissions read, offline access and write, and a webhook URL (`/api/tips/mercadopago/webhook`) with the payment and application-linking events. Exchange rates for charging in the streamer's local currency come from ExchangeRate-API's open endpoint (no key, cached 6 hours).
+
 ### `CulqiSettings` and `CulqiSettingsTest` (card payments for credit packages)
 
 | Key | Type | Description |

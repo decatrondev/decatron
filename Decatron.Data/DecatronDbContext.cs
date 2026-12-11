@@ -243,6 +243,8 @@ namespace Decatron.Data
         // Tips/Donations System
         public DbSet<TipsConfig> TipsConfigs { get; set; }
         public DbSet<TipHistory> TipsHistory { get; set; }
+        public DbSet<MercadoPagoConnection> MercadoPagoConnections { get; set; }
+        public DbSet<MercadoPagoPayment> MercadoPagoPayments { get; set; }
 
         // Now Playing / Music System
         public DbSet<NowPlayingConfig> NowPlayingConfigs { get; set; }
@@ -1645,6 +1647,55 @@ namespace Decatron.Data
                 entity.ToTable("raffle_winners");
             });
 
+            // Mercado Pago: cuenta conectada por canal (Add_MercadoPago_Connections.sql)
+            modelBuilder.Entity<MercadoPagoConnection>(entity =>
+            {
+                entity.ToTable("mercadopago_connections");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.MpUserId).HasColumnName("mp_user_id");
+                entity.Property(e => e.Nickname).HasMaxLength(200).HasColumnName("nickname");
+                entity.Property(e => e.SiteId).HasMaxLength(10).HasColumnName("site_id");
+                entity.Property(e => e.Currency).HasMaxLength(10).HasColumnName("currency");
+                entity.Property(e => e.AccessToken).HasColumnName("access_token");
+                entity.Property(e => e.RefreshToken).HasColumnName("refresh_token");
+                if (encConverter != null) { entity.Property(e => e.AccessToken).HasConversion(encConverter); entity.Property(e => e.RefreshToken).HasConversion(encConverter); }
+                entity.Property(e => e.PublicKey).HasMaxLength(200).HasColumnName("public_key");
+                entity.Property(e => e.LiveMode).HasColumnName("live_mode");
+                entity.Property(e => e.ExpiresAt).HasColumnName("expires_at");
+                entity.Property(e => e.Status).HasMaxLength(20).HasColumnName("status");
+                entity.Property(e => e.LastError).HasMaxLength(500).HasColumnName("last_error");
+                entity.Property(e => e.ConnectedAt).HasColumnName("connected_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.HasIndex(e => e.ChannelOwnerId).IsUnique();
+            });
+
+            modelBuilder.Entity<MercadoPagoPayment>(entity =>
+            {
+                entity.ToTable("mercadopago_payments");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.ChannelName).HasMaxLength(100).HasColumnName("channel_name");
+                entity.Property(e => e.ExternalReference).HasMaxLength(64).HasColumnName("external_reference");
+                entity.Property(e => e.PreferenceId).HasMaxLength(100).HasColumnName("preference_id");
+                entity.Property(e => e.Purpose).HasMaxLength(20).HasColumnName("purpose");
+                entity.Property(e => e.DonorName).HasMaxLength(100).HasColumnName("donor_name");
+                entity.Property(e => e.Message).HasMaxLength(500).HasColumnName("message");
+                entity.Property(e => e.Amount).HasColumnName("amount");
+                entity.Property(e => e.Currency).HasMaxLength(10).HasColumnName("currency");
+                entity.Property(e => e.LocalAmount).HasColumnName("local_amount");
+                entity.Property(e => e.LocalCurrency).HasMaxLength(10).HasColumnName("local_currency");
+                entity.Property(e => e.Rate).HasColumnName("rate");
+                entity.Property(e => e.Status).HasMaxLength(30).HasColumnName("status");
+                entity.Property(e => e.MpPaymentId).HasColumnName("mp_payment_id");
+                entity.Property(e => e.TipId).HasColumnName("tip_id");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.HasIndex(e => e.ExternalReference).IsUnique();
+            });
+
             // TipsConfig Configuration
             modelBuilder.Entity<TipsConfig>(entity =>
             {
@@ -1698,6 +1749,7 @@ namespace Decatron.Data
                 entity.Property(e => e.Currency).IsRequired().HasMaxLength(10).HasColumnName("currency");
                 entity.Property(e => e.Message).HasMaxLength(500).HasColumnName("message");
                 entity.Property(e => e.PayPalTransactionId).HasMaxLength(100).HasColumnName("paypal_transaction_id");
+                entity.Property(e => e.PaymentProvider).HasMaxLength(20).HasColumnName("payment_provider");
                 entity.Property(e => e.Status).IsRequired().HasMaxLength(50).HasColumnName("status");
                 entity.Property(e => e.TimeAdded).IsRequired().HasColumnName("time_added");
                 entity.Property(e => e.AlertShown).IsRequired().HasColumnName("alert_shown");

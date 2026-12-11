@@ -15,6 +15,7 @@ Guía para configurar Decatron v2: archivos de configuración, Twitch, base de d
 - [Configuración de la base de datos](#configuración-de-la-base-de-datos)
 - [AWS Polly (TTS)](#aws-polly-tts)
 - [Integración con PayPal](#integración-con-paypal)
+- [Integración con Mercado Pago](#integración-con-mercado-pago)
 - [Integración con Spotify](#integración-con-spotify)
 - [CORS y archivos estáticos](#cors-y-archivos-estáticos)
 - [Servicios en segundo plano](#servicios-en-segundo-plano)
@@ -270,6 +271,21 @@ Los ajustes (`PayPalSettings` para propinas, `SupportersPayPal` para compras de 
 4. Decatron actúa como intermediario que crea y captura la orden mediante la API de PayPal.
 
 ---
+
+## Integración con Mercado Pago
+
+Mercado Pago es el segundo medio de pago del sistema de propinas y donaciones, para quienes pagan en su moneda local (Perú, Chile, Argentina, México, Brasil, Colombia, Uruguay). Los pagos van directamente a la cuenta de Mercado Pago del streamer.
+
+### Configuración
+
+Los ajustes (`MercadoPagoSettings`) se describen en [ENV_VARIABLES.md](ENV_VARIABLES.md#mercadopagosettings-propinas-con-mercado-pago). El esquema sale de `Add_MercadoPago_Connections.sql` y `Add_MercadoPago_Payments.sql`.
+
+### Flujo
+
+1. El dueño del canal (nunca un editor: la cuenta conectada decide a dónde va el dinero) pulsa «Conectar Mercado Pago» en la página de Tips y autoriza a Decatron. Los tokens se guardan cifrados en `mercadopago_connections` y se renuevan a diario cuando les quedan menos de 30 días (duran 180).
+2. El sitio de la cuenta define su moneda (`MPE` → PEN, `MLC` → CLP, …).
+3. En `/tip/{canal}` quien dona elige el monto en la moneda del streamer; Decatron lo convierte a la moneda local con el tipo de cambio del día y crea una preferencia de Checkout Pro con el token del streamer (`mercadopago_payments` guarda cada intento).
+4. El tip se registra una sola vez, en la moneda del streamer, cuando Mercado Pago informa el pago como aprobado —por el webhook firmado o por la vuelta de quien dona con `payment_id`, lo que llegue primero— y solo si el monto y la moneda coinciden. Las devoluciones y los contracargos marcan el tip como devuelto.
 
 ## Integración con Spotify
 
