@@ -49,7 +49,9 @@
     "message_required": "This streamer asks for a message.",
     "message_too_long": "The message is too long.",
     "tips_disabled": "This streamer doesn't have tips enabled.",
-    "unknown": "The payment could not be started. Try again."
+    "unknown": "The payment could not be started. Try again.",
+    "cooldown": "You donated recently. Wait a moment before donating again.",
+    "message_blocked": "Your name or message has a word this channel does not allow. Change it and try again."
   },
   "securePaypalMercadoPago": "Secure payments with PayPal and Mercado Pago",
   "secureMercadoPago": "Secure payments with Mercado Pago",

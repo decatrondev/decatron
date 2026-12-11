@@ -842,8 +842,8 @@
             "t": "ul",
             "items": [
               "Message: optional, or required if you turn on \"Require message\".",
-              "Word filter: if you turn it on, it uses the same banned-words list as chat moderation.",
-              "Wait between donations: seconds they must wait before donating again (0 = no wait).",
+              "Word filter: if you turn it on, it checks the name and the message against the same banned-words list as chat moderation. If it finds one, the donation does not start and the donor sees a notice to change the text.",
+              "Wait between donations: seconds they must wait, after their last completed donation, before donating again (0 = no wait). It is counted per donor connection.",
               "Confirmation: when done they see a thank-you and, if the timer adds time, how much their donation added.",
               "Mercado Pago: the amount is chosen in your currency and the equivalent is charged in your Mercado Pago account's currency, at the day's exchange rate. The donation is recorded in your currency (so it counts the same for the timer and alerts) and arrives when Mercado Pago approves the payment. Cash or bank-transfer payments stay pending and are credited automatically once approved."
             ]

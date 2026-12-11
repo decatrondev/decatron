@@ -548,6 +548,7 @@ try
     builder.Services.AddSingleton<Decatron.Services.Finance.CreditRates>();
     builder.Services.AddScoped<ITipsService, TipsService>();
     builder.Services.AddSingleton<Decatron.Services.Payments.FxRates>(); // tipo de cambio del día (cobros con Mercado Pago en moneda local)
+    builder.Services.AddScoped<Decatron.Services.Payments.TipsRequestGuard>(); // espera entre donaciones y filtro de palabras de Tips
     builder.Services.AddScoped<Decatron.Services.Payments.MercadoPago.MercadoPagoService>();
     builder.Services.AddScoped<Decatron.Services.Payments.MercadoPago.MercadoPagoCheckoutService>();
     builder.Services.AddHostedService<Decatron.Services.Payments.MercadoPago.MercadoPagoTokenRefreshService>(); // renueva a diario las conexiones de Mercado Pago que vencen en < 30 días

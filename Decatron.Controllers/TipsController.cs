@@ -487,7 +487,8 @@ namespace Decatron.Controllers
         // ====================================================================
 
         [HttpPost("paypal/create-order")]
-        public async Task<IActionResult> CreatePayPalOrder([FromBody] CreateTipOrderRequest request)
+        public async Task<IActionResult> CreatePayPalOrder([FromBody] CreateTipOrderRequest request,
+            [FromServices] Decatron.Services.Payments.TipsRequestGuard guard)
         {
             var config = await _tipsService.GetConfigByChannel(request.ChannelName);
 
@@ -507,6 +508,10 @@ namespace Decatron.Controllers
             {
                 return BadRequest(new { error = $"Amount must be between {config.MinAmount} and {config.MaxAmount}" });
             }
+
+            // Pestaña Seguridad: espera entre donaciones y filtro de palabras
+            var blocked = await guard.CheckAsync(config, request.DonorName ?? "", request.Message, Decatron.Services.Payments.TipsRequestGuard.ClientIp(HttpContext));
+            if (blocked != null) return BadRequest(new { error = blocked });
 
             try
             {
@@ -585,7 +590,8 @@ namespace Decatron.Controllers
         }
 
         [HttpPost("paypal/capture-order")]
-        public async Task<IActionResult> CapturePayPalOrder([FromBody] CaptureOrderRequest request)
+        public async Task<IActionResult> CapturePayPalOrder([FromBody] CaptureOrderRequest request,
+            [FromServices] Decatron.Services.Payments.TipsRequestGuard guard)
         {
             try
             {
@@ -680,6 +686,7 @@ namespace Decatron.Controllers
 
                     _logger.LogInformation("[Tips] Payment captured: {Amount} {Currency} from {Donor} to {Channel}",
                         amountValue, currency, donorName, channelName);
+                    guard.MarkCompleted(await _tipsService.GetConfigByChannel(channelName), Decatron.Services.Payments.TipsRequestGuard.ClientIp(HttpContext));
 
                     return Ok(new
                     {

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Heart, DollarSign, MessageSquare, CheckCircle, AlertCircle, Loader2, Clock } from 'lucide-react';
@@ -70,6 +70,8 @@ export default function TipsDonate() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [method, setMethod] = useState<PayMethod>('paypal');
     const [successAmount, setSuccessAmount] = useState<number | null>(null);
+    /** Clave de error del último create-order de PayPal (cooldown, message_blocked...), para mostrarla en onError. */
+    const paypalErrorKey = useRef<string | null>(null);
 
     const [config, setConfig] = useState<DonationPageConfig | null>(null);
     const [loading, setLoading] = useState(true);
@@ -208,8 +210,10 @@ export default function TipsDonate() {
                 const data = await response.json();
 
                 if (!response.ok) {
+                    paypalErrorKey.current = typeof data.error === 'string' ? data.error : null;
                     throw new Error(data.error || t('errorCreatingOrder'));
                 }
+                paypalErrorKey.current = null;
 
                 return data.orderId;
             },
@@ -242,7 +246,8 @@ export default function TipsDonate() {
             },
             onError: (err) => {
                 setStatus('error');
-                setStatusMessage(t('paymentError'));
+                const key = paypalErrorKey.current;
+                setStatusMessage(key === 'cooldown' || key === 'message_blocked' ? t(`mpErrors.${key}`) : t('paymentError'));
                 console.error('PayPal error:', err);
             },
             onCancel: () => {

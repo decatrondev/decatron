@@ -114,7 +114,7 @@ namespace Decatron.Controllers
         /// <summary>Página pública de tips: crea el cobro y devuelve la URL de Mercado Pago a la que se manda al espectador.</summary>
         [AllowAnonymous]
         [HttpPost("create")]
-        public async Task<IActionResult> Create([FromBody] CreateMpTipRequest req)
+        public async Task<IActionResult> Create([FromBody] CreateMpTipRequest req, [FromServices] Decatron.Services.Payments.TipsRequestGuard guard)
         {
             if (_tenant.TenantId != MainTenant) return NotFound(new { error = "mp_unavailable" });
             var config = await _tips.GetConfigByChannel(req.ChannelName ?? "");
@@ -125,6 +125,8 @@ namespace Decatron.Controllers
             if (config.RequireMessage && message.Length == 0) return BadRequest(new { error = "message_required" });
             if (message.Length > Math.Min(config.MaxMessageLength, 500)) return BadRequest(new { error = "message_too_long" });
             if (req.Amount < config.MinAmount || req.Amount > config.MaxAmount) return BadRequest(new { error = "amount" });
+            var blocked = await guard.CheckAsync(config, donor, message, Decatron.Services.Payments.TipsRequestGuard.ClientIp(HttpContext));
+            if (blocked != null) return BadRequest(new { error = blocked });
             var amount = Math.Round(req.Amount, 2);
             var r = await _checkout.CreateTipAsync(config, config.UserId, donor.Replace("|", ""), message.Replace("|", ""), amount, HttpContext.RequestAborted);
             if (!r.Ok) return BadRequest(new { error = r.Error });
@@ -134,13 +136,17 @@ namespace Decatron.Controllers
         /// <summary>Estado de un cobro al volver de Mercado Pago. Con payment_id se consulta el pago para no depender del aviso.</summary>
         [AllowAnonymous]
         [HttpGet("payment/{reference}")]
-        public async Task<IActionResult> Payment(string reference, [FromQuery(Name = "payment_id")] long? paymentId)
+        public async Task<IActionResult> Payment(string reference, [FromQuery(Name = "payment_id")] long? paymentId,
+            [FromServices] Decatron.Services.Payments.TipsRequestGuard guard)
         {
             if (_tenant.TenantId != MainTenant || string.IsNullOrEmpty(reference) || reference.Length > 64) return NotFound();
             var row = paymentId is > 0
                 ? await _checkout.SyncFromReturnAsync(reference, paymentId.Value, HttpContext.RequestAborted)
                 : await _checkout.GetByReferenceAsync(reference, HttpContext.RequestAborted);
             if (row == null) return NotFound();
+            // La espera entre donaciones empieza cuando quien dona vuelve con el pago aprobado (el aviso de Mercado Pago no trae su IP).
+            if (row.Status == "approved" && paymentId is > 0)
+                guard.MarkCompleted(await _tips.GetConfigByChannel(row.ChannelName), Decatron.Services.Payments.TipsRequestGuard.ClientIp(HttpContext));
             return Ok(new
             {
                 status = row.Status,

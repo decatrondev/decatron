@@ -842,8 +842,8 @@
             "t": "ul",
             "items": [
               "Mensaje: opcional, o requerido si activas «Requerir mensaje».",
-              "Filtro de palabras: si lo activas, usa la misma lista de palabras prohibidas de la moderación del chat.",
-              "Espera entre donaciones: segundos que debe esperar antes de donar de nuevo (0 = sin espera).",
+              "Filtro de palabras: si lo activas, revisa el nombre y el mensaje con la misma lista de palabras prohibidas de la moderación del chat. Si encuentra una, la donación no se inicia y quien dona ve un aviso para cambiar el texto.",
+              "Espera entre donaciones: segundos que debe esperar, desde su última donación completada, antes de donar de nuevo (0 = sin espera). Se cuenta por conexión de quien dona.",
               "Confirmación: al terminar ve un agradecimiento y, si el timer suma tiempo, cuánto añadió su donación.",
               "Mercado Pago: el monto se elige en tu moneda y se cobra el equivalente en la moneda de tu cuenta de Mercado Pago, con el tipo de cambio del día. La donación se registra en tu moneda (así cuenta igual para el timer y las alertas) y llega cuando Mercado Pago aprueba el pago. Si se paga en efectivo o por transferencia, queda pendiente y se acredita sola al aprobarse."
             ]
