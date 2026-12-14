@@ -41,6 +41,9 @@ namespace Decatron.Services.Payments.MercadoPago
         public string ClientId => S["ClientId"] ?? "";
         private string ClientSecret => S["ClientSecret"] ?? "";
         public string WebhookSecret => S["WebhookSecret"] ?? "";
+        /// <summary>Países (site_id) de las cuentas que puede cobrar nuestra aplicación (MercadoPagoSettings:SiteIds).</summary>
+        public bool SiteSupported(string? siteId)
+            => MercadoPagoRules.SiteAllowed(S.GetSection("SiteIds").GetChildren().Select(c => c.Value ?? ""), siteId);
         private string RedirectUri => S["RedirectUri"] ?? "";
 
         public bool IsConfigured => !string.IsNullOrEmpty(ClientId) && !string.IsNullOrEmpty(ClientSecret) && !string.IsNullOrEmpty(RedirectUri);

@@ -754,6 +754,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | Public |
 | `PUT` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | JWT |
 | `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/paypal-capture` | JWT |
+| `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/payment-failed` | JWT |
 | `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/report` | JWT |
 
 ### Gift Tree Share Page

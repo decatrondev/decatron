@@ -276,6 +276,8 @@ Los ajustes (`PayPalSettings` para propinas, `SupportersPayPal` para compras de 
 
 Mercado Pago es el segundo medio de pago del sistema de propinas y donaciones, para quienes pagan en su moneda local (Perú, Chile, Argentina, México, Brasil, Colombia, Uruguay). Los pagos van directamente a la cuenta de Mercado Pago del streamer.
 
+> **País de la cuenta.** Mercado Pago solo deja que una aplicación cobre a cuentas de su mismo país: con una aplicación de Perú, una cuenta de Chile se conecta pero todo checkout falla con «La cuenta del vendedor es de otro país». `MercadoPagoSettings:SiteIds` lista los países que puede cobrar nuestra aplicación (hoy `MPE`); las cuentas de otros países no muestran el botón de Mercado Pago y ven un aviso en Tips. Cada país nuevo necesita una aplicación creada desde una cuenta de ese país.
+
 ### Configuración
 
 Los ajustes (`MercadoPagoSettings`) se describen en [ENV_VARIABLES.md](ENV_VARIABLES.md#mercadopagosettings-propinas-con-mercado-pago). El esquema sale de `Add_MercadoPago_Connections.sql` y `Add_MercadoPago_Payments.sql`.

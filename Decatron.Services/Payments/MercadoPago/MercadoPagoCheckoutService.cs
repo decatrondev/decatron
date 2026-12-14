@@ -49,6 +49,7 @@ namespace Decatron.Services.Payments.MercadoPago
             if (!_mp.IsAvailableFor(channelOwnerId)) return null;
             var c = await _mp.GetConnectionAsync(channelOwnerId, ct);
             if (c == null || c.Status != "connected" || string.IsNullOrEmpty(c.Currency)) return null;
+            if (!_mp.SiteSupported(c.SiteId)) return null; // cuenta de otro país que la aplicación: Mercado Pago la rechaza al pagar
             var rate = await _fx.RateAsync(streamerCurrency, c.Currency, ct);
             return rate == null ? null : (c.Currency, rate.Value);
         }

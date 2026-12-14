@@ -105,7 +105,7 @@
         "id": "pago",
         "title": "1. Connect a payment method",
         "blocks": [
-          { "t": "p", "x": "Every gift carries a tip and the money goes straight to your account, so the tree needs PayPal or Mercado Pago connected. They are connected on the Tips page; the giver chooses which one to pay with." },
+          { "t": "p", "x": "Every gift carries a tip and the money goes straight to your account, so the tree needs PayPal or Mercado Pago connected. They are connected on the Tips page; the giver chooses which one to pay with. For now only Mercado Pago accounts from Peru work: with an account from another country Mercado Pago rejects the payment, so the button does not show on your page and Tips shows a notice. We are enabling more countries." },
           { "t": "note", "kind": "warning", "x": "Only the channel owner can connect payment methods. An editor sees the notice but cannot connect them." },
           { "t": "link", "to": "tips" }
         ]

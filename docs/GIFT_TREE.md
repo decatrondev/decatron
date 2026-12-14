@@ -46,6 +46,7 @@ Drawings are stored as WebP under `gift-tree-files/{eventId}/{giftId}.webp` and 
 - Every gift is paid. The minimum is US$1 (`PlatformMinUsd`) and the streamer can raise it. Sizes and rankings compare amounts in USD with the day's exchange rate; amounts are stored in the streamer's currency.
 - Giving needs a Twitch or Kick session. A spot is held for 20 minutes; a viewer can have at most 3 gifts waiting for payment.
 - A gift is marked paid once, whichever arrives first (PayPal capture, Mercado Pago webhook or the viewer's return with `mp_ref`), and only if the amount and currency match. If the requested spot was taken meanwhile, it gets another free spot of the same zone, otherwise the sack.
+- A spot held by the viewer's own unpaid gift is not "taken" for them: the modal ignores it while paying (the page reloads every 30 s), and asking for the same spot again cancels the old hold and gives it back.
 - The biggest tip holds the star and can be stolen by a bigger one.
 - A paid gift does not trigger tip alerts or add Timer time: the tree has its own alerts.
 - The current tree is the most recent event of the channel. Public pages, moderators and the share page use the latest one that is not a draft; the owner sees their draft as a preview. The first tree is created with the year of the streamer's time zone; the next one is only created on request (`POST api/gift-tree/next-year`), copying settings and goals without gifts, as a draft.
@@ -66,6 +67,7 @@ Drawings are stored as WebP under `gift-tree-files/{eventId}/{giftId}.webp` and 
 | `GET` | `/api/gift-tree/public/{channel}` | Anonymous | Public tree |
 | `POST` | `/api/gift-tree/public/{channel}/gifts` | Signed in | Creates a gift and starts payment |
 | `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/paypal-capture` | Signed in | Captures the PayPal order |
+| `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/payment-failed` | Signed in | The PayPal window closed with an error: logs the reason PayPal gave the browser and cancels the unpaid gift (frees the spot) |
 | `GET`/`PUT`/`DELETE` | `/api/gift-tree/public/{channel}/gifts/{id}` | Signed in (author) | Read, edit until unlock, cancel while pending payment |
 | `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/report` | Signed in | Report |
 | `PUT`/`DELETE` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | Signed in (author) | Upload or remove the drawing |

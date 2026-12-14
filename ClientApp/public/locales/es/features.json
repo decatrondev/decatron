@@ -184,7 +184,8 @@
         "MLU": "Uruguay"
       },
       "testChannelSteps": "Antes de conectar: cierra la sesión de Mercado Pago en este navegador (o usa una ventana de incógnito). Al pulsar Conectar, entra con el usuario TESTUSER… del vendedor de prueba; si te pide un código, son los últimos 6 dígitos de su número de usuario.",
-      "notTestUser": "La cuenta conectada no es un usuario de prueba, así que el pago de prueba no va a funcionar. Desconéctala, cierra la sesión de Mercado Pago en el navegador y conecta de nuevo entrando con el usuario TESTUSER… del vendedor de prueba."
+      "notTestUser": "La cuenta conectada no es un usuario de prueba, así que el pago de prueba no va a funcionar. Desconéctala, cierra la sesión de Mercado Pago en el navegador y conecta de nuevo entrando con el usuario TESTUSER… del vendedor de prueba.",
+      "siteUnsupported": "Tu cuenta de Mercado Pago es de {{country}} y por ahora el bot solo puede cobrar con cuentas de Perú: Mercado Pago rechaza el pago cuando la cuenta es de otro país. Mientras tanto el botón de Mercado Pago no aparece en tu página; quien done puede usar PayPal. Estamos habilitando más países."
     }
   },
   "donations": {

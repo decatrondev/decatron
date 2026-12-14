@@ -118,7 +118,10 @@ export default function GiftModal({ data, initial, onClose, onPaid }: Props) {
     const min = ev.minAmount ?? 0;
     const size = sizeFor(data, Number.isFinite(amountNum) ? amountNum : 0);
     const occupied = d.zone === 'tree' ? data.occupied.tree : d.zone === 'under' ? data.occupied.under : [];
-    const slotTaken = d.slot != null && occupied.includes(d.slot);
+    // El lugar que esta persona apartó al abrir PayPal sale «ocupado» en la página (que se recarga cada 30 s); no es de otro.
+    // Sin esto la ventana de PayPal se cerraba sola mientras pedía el código de verificación.
+    const [myHold, setMyHold] = useState<string | null>(null);
+    const slotTaken = d.slot != null && occupied.includes(d.slot) && myHold !== `${d.zone}:${d.slot}`;
     const emailOk = !d.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim());
 
     const problems = useMemo(() => {
@@ -211,8 +214,10 @@ export default function GiftModal({ data, initial, onClose, onPaid }: Props) {
                 createOrder: async () => {
                     setError(null); lastError.current = null;
                     try {
-                        const r = (await api.post(`/gift-tree/public/${data.channel}/gifts`, latest.current())).data;
+                        const req = latest.current();
+                        const r = (await api.post(`/gift-tree/public/${data.channel}/gifts`, req)).data;
                         giftIdRef.current = r.giftId;
+                        if (req.slot != null) setMyHold(`${req.zone}:${req.slot}`);
                         await cb.current.uploadDrawing(r.giftId);
                         return r.orderId as string;
                     } catch (e) { lastError.current = e; throw e; }
@@ -225,10 +230,20 @@ export default function GiftModal({ data, initial, onClose, onPaid }: Props) {
                         cb.current.onPaid({ stoleStar: !!r.stoleStar });
                     } catch (e) { setError(cb.current.errorText(e)); setBusy(false); }
                 },
-                onError: () => { if (alive) setError(lastError.current ? cb.current.errorText(lastError.current) : cb.current.t('modal.errors.paypal')); },
+                onError: (err: unknown) => {
+                    // PayPal cerró su ventana con un error: se anota el motivo (el servidor no lo ve) y se suelta el lugar.
+                    const id = giftIdRef.current; giftIdRef.current = null;
+                    if (id) {
+                        const detail = err instanceof Error ? `${err.name}: ${err.message}` : (() => { try { return JSON.stringify(err); } catch { return String(err); } })();
+                        api.post(`/gift-tree/public/${data.channel}/gifts/${id}/payment-failed`, { detail }).catch(() => { /* vence solo en 20 min */ });
+                    }
+                    setMyHold(null);
+                    if (alive) setError(lastError.current ? cb.current.errorText(lastError.current) : cb.current.t('modal.errors.paypal'));
+                },
                 onCancel: () => {
                     // Cerró la ventana de PayPal: el regalo sin pagar se cancela y suelta el lugar.
                     const id = giftIdRef.current; giftIdRef.current = null;
+                    setMyHold(null);
                     if (id) api.delete(`/gift-tree/public/${data.channel}/gifts/${id}`).catch(() => { /* vence solo en 20 min */ });
                 },
             });

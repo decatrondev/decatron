@@ -275,6 +275,8 @@ The settings (`PayPalSettings` for tips, `SupportersPayPal` for tier purchases) 
 
 Mercado Pago is the second payment method of the Tips/Donations system, for viewers who pay in their local currency (Peru, Chile, Argentina, Mexico, Brazil, Colombia, Uruguay). Payments go directly to the streamer's Mercado Pago account.
 
+> **Country of the account.** Mercado Pago only lets an application charge accounts from its own country: with a Peruvian application, a Chilean account connects but every checkout fails with «La cuenta del vendedor es de otro país». `MercadoPagoSettings:SiteIds` lists the countries our application can charge (today `MPE`); accounts from other countries get no Mercado Pago button and a notice in Tips. Each new country needs an application created from an account of that country.
+
 ### Configuration
 
 The settings (`MercadoPagoSettings`) are described in [ENV_VARIABLES.md](ENV_VARIABLES.md#mercadopagosettings-tips-with-mercado-pago). The schema comes from `Add_MercadoPago_Connections.sql` and `Add_MercadoPago_Payments.sql`.

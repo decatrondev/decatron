@@ -105,7 +105,7 @@
         "id": "pago",
         "title": "1. Conecta un medio de pago",
         "blocks": [
-          { "t": "p", "x": "Todo regalo lleva propina y el dinero va directo a tu cuenta, así que el árbol necesita PayPal o Mercado Pago conectado. Se conectan en la página de Tips; quien regala elige con cuál pagar." },
+          { "t": "p", "x": "Todo regalo lleva propina y el dinero va directo a tu cuenta, así que el árbol necesita PayPal o Mercado Pago conectado. Se conectan en la página de Tips; quien regala elige con cuál pagar. Por ahora solo funcionan las cuentas de Mercado Pago de Perú: con una cuenta de otro país, Mercado Pago rechaza el pago, así que el botón no aparece en tu página y en Tips sale un aviso. Estamos habilitando más países." },
           { "t": "note", "kind": "warning", "x": "Solo el dueño del canal puede conectar los medios de pago. Un editor ve el aviso pero no puede conectarlos." },
           { "t": "link", "to": "tips" }
         ]

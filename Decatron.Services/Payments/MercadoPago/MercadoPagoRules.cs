@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -39,6 +40,18 @@ namespace Decatron.Services.Payments.MercadoPago
             !string.IsNullOrWhiteSpace(nickname) && nickname.Trim().StartsWith("TESTUSER", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Monedas sin decimales en Mercado Pago (los montos se redondean a entero).</summary>
+        /// <summary>
+        /// Si una cuenta de este país puede cobrar con nuestra aplicación. Mercado Pago rechaza en el checkout
+        /// («La cuenta del vendedor es de otro país») cuando la cuenta y la aplicación son de países distintos.
+        /// Lista vacía = sin restricción.
+        /// </summary>
+        public static bool SiteAllowed(IEnumerable<string> allowedSites, string? siteId)
+        {
+            var list = allowedSites.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).ToList();
+            if (list.Count == 0) return true;
+            return !string.IsNullOrWhiteSpace(siteId) && list.Contains(siteId.Trim(), StringComparer.OrdinalIgnoreCase);
+        }
+
         public static bool IsZeroDecimal(string currency)
             => currency is "CLP" or "COP";
 

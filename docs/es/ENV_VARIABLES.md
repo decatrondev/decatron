@@ -251,6 +251,7 @@ Cada dueño de canal conecta su propia cuenta de Mercado Pago por OAuth (código
 | `RedirectUri` | string | Sí | Debe coincidir con la URL de redirección registrada en la aplicación, por ejemplo `https://tu-dominio.com/api/tips/mercadopago/callback` |
 | `Enabled` | bool | No | `true` muestra Mercado Pago a todos los canales. Mientras sea `false`, solo lo ven los `PreviewUserIds` |
 | `PreviewUserIds` | lista de números | No | Valores de `users.id` que ven Mercado Pago mientras `Enabled` es `false` |
+| `SiteIds` | lista de textos | No | Países (`site_id`, por ejemplo `MPE`) de las cuentas que puede cobrar nuestra aplicación. Mercado Pago rechaza el checkout cuando la cuenta y la aplicación son de países distintos, así que una cuenta de otro país no muestra el botón de Mercado Pago y ve un aviso en Tips. Vacía = sin restricción. Se define en `appsettings.json` (`["MPE"]`) |
 | `PublicBaseUrl` | string | No | Base de las URL de vuelta y de aviso que se envían a Mercado Pago. Por defecto `https://decatron.net` |
 
 La aplicación necesita los permisos de lectura, acceso offline y escritura, y una URL de webhooks (`/api/tips/mercadopago/webhook`) con los eventos de pagos y de vinculación de aplicaciones. El tipo de cambio para cobrar en la moneda local del streamer sale del acceso abierto de ExchangeRate-API (sin clave, guardado 6 horas).

@@ -114,6 +114,17 @@ public class MercadoPagoRulesTests
         Assert.False(MercadoPagoRules.LooksLikeTestUser(""));
     }
 
+    [Fact]
+    public void Pais_de_la_cuenta_contra_la_aplicacion()
+    {
+        Assert.True(MercadoPagoRules.SiteAllowed(new[] { "MPE" }, "MPE"));
+        Assert.True(MercadoPagoRules.SiteAllowed(new[] { "MPE", "MLC" }, "mlc"));
+        Assert.False(MercadoPagoRules.SiteAllowed(new[] { "MPE" }, "MLC"));
+        Assert.False(MercadoPagoRules.SiteAllowed(new[] { "MPE" }, null));
+        Assert.True(MercadoPagoRules.SiteAllowed(System.Array.Empty<string>(), "MLC"));
+        Assert.True(MercadoPagoRules.SiteAllowed(new[] { " ", "" }, "MLC"));
+    }
+
     private static string Hmac(string secret, string manifest)
         => Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(manifest))).ToLowerInvariant();
 }

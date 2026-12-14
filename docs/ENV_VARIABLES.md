@@ -251,6 +251,7 @@ Each channel owner connects their own Mercado Pago account by OAuth (authorizati
 | `RedirectUri` | string | Yes | Must match the redirect URL registered in the application, for example `https://your-domain.com/api/tips/mercadopago/callback` |
 | `Enabled` | bool | No | `true` shows Mercado Pago to every channel. While `false`, only `PreviewUserIds` see it |
 | `PreviewUserIds` | array of numbers | No | `users.id` values that see Mercado Pago while `Enabled` is `false` |
+| `SiteIds` | array of strings | No | Countries (`site_id`, e.g. `MPE`) of the accounts our application can charge. Mercado Pago rejects the checkout when the account and the application are from different countries, so an account from another country gets no Mercado Pago button and a notice in Tips. Empty = no restriction. Set in `appsettings.json` (`["MPE"]`) |
 | `PublicBaseUrl` | string | No | Base of the return and notification URLs sent to Mercado Pago. Default `https://decatron.net` |
 
 The application needs the permissions read, offline access and write, and a webhook URL (`/api/tips/mercadopago/webhook`) with the payment and application-linking events. Exchange rates for charging in the streamer's local currency come from ExchangeRate-API's open endpoint (no key, cached 6 hours).

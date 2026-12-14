@@ -13,6 +13,7 @@ interface MpStatus {
     connected?: boolean;
     status?: 'connected' | 'revoked' | 'refresh_failed' | null;
     siteId?: string | null;
+    siteSupported?: boolean;
     currency?: string | null;
     nickname?: string | null;
     liveMode?: boolean;
@@ -140,6 +141,9 @@ export default function MercadoPagoCard() {
                 <p className="mt-4 text-sm text-ds-soft">{t('tipsConfig.mp.ownerOnly')}</p>
             )}
 
+            {usable && st.siteSupported === false && (
+                <Warn text={t('tipsConfig.mp.siteUnsupported', { country })} />
+            )}
             {st.connected && st.status === 'revoked' && (
                 <Warn text={t('tipsConfig.mp.revoked')} />
             )}

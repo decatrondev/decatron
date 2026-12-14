@@ -64,6 +64,7 @@ namespace Decatron.Controllers
                 connected = c != null,
                 status = c?.Status,
                 siteId = c?.SiteId,
+                siteSupported = c == null || _mp.SiteSupported(c.SiteId),
                 currency = c?.Currency,
                 nickname = c?.Nickname,
                 liveMode = c?.LiveMode ?? false,

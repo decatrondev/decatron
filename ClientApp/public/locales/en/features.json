@@ -184,7 +184,8 @@
         "MLU": "Uruguay"
       },
       "testChannelSteps": "Before connecting: sign out of Mercado Pago in this browser (or use an incognito window). When you click Connect, sign in with the test seller's TESTUSER… user; if it asks for a code, it is the last 6 digits of its user number.",
-      "notTestUser": "The connected account is not a test user, so test payments will not work. Disconnect it, sign out of Mercado Pago in the browser and connect again by signing in with the test seller's TESTUSER… user."
+      "notTestUser": "The connected account is not a test user, so test payments will not work. Disconnect it, sign out of Mercado Pago in the browser and connect again by signing in with the test seller's TESTUSER… user.",
+      "siteUnsupported": "Your Mercado Pago account is from {{country}}, and for now the bot can only charge with accounts from Peru: Mercado Pago rejects the payment when the account is from another country. Until then the Mercado Pago button does not show on your page; people can use PayPal. We are enabling more countries."
     }
   },
   "donations": {

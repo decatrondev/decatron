@@ -266,6 +266,13 @@ namespace Decatron.Controllers
 
             var test = await _mp.IsTestChannelAsync(ev.ChannelOwnerId, ct);
             var now = DateTime.UtcNow;
+            // Reintento: si esta persona ya tiene apartado este mismo lugar sin pagar (la ventana de pago falló o se cerró),
+            // ese apartado se cancela y se le vuelve a dar, en vez de responder «ocupado» por su propio regalo.
+            if (body.Zone != GiftZones.Room && body.Slot != null)
+                await _db.GiftTreeGifts.Where(g => g.EventId == ev.Id && g.DonorPlatform == donor.Value.Platform && g.DonorUserId == donor.Value.UserId
+                        && g.Status == GiftStatus.PendingPayment && g.Zone == body.Zone && g.Slot == body.Slot)
+                    .ExecuteUpdateAsync(u => u.SetProperty(g => g.Status, GiftStatus.Cancelled).SetProperty(g => g.Zone, (string?)null)
+                        .SetProperty(g => g.Slot, (short?)null).SetProperty(g => g.HoldUntil, (DateTime?)null).SetProperty(g => g.UpdatedAt, now), ct);
             // Nadie aparta lugares en masa: como mucho MaxPendingPerDonor pagos abiertos a la vez por cuenta.
             var pending = await _db.GiftTreeGifts.CountAsync(g => g.EventId == ev.Id && g.DonorPlatform == donor.Value.Platform
                 && g.DonorUserId == donor.Value.UserId && g.Status == GiftStatus.PendingPayment && g.HoldUntil != null && g.HoldUntil > now, ct);
@@ -389,6 +396,26 @@ namespace Decatron.Controllers
             if (err != null) return err;
             if (!GiftTreeRules.CanDelete(gift!)) return Fail("not_cancellable");
             await CancelAsync(gift!.Id, DateTime.UtcNow, ct);
+            return Ok(new { success = true });
+        }
+
+        public sealed class PaymentFailedInput { public string? Detail { get; set; } }
+
+        /// <summary>
+        /// La ventana de pago falló (PayPal la cerró con un error): se anota el motivo que dio PayPal en el navegador,
+        /// que el servidor no ve de otro modo, y el regalo sin pagar se cancela para soltar el lugar.
+        /// </summary>
+        [Authorize]
+        [HttpPost("gifts/{id:long}/payment-failed")]
+        public async Task<IActionResult> PaymentFailed(string channel, long id, [FromBody] PaymentFailedInput body, CancellationToken ct)
+        {
+            var (_, gift, _, err) = await OwnGiftAsync(channel, id, ct);
+            if (err != null) return err;
+            var detail = (body?.Detail ?? "").Replace('\n', ' ').Replace('\r', ' ');
+            if (detail.Length > 500) detail = detail[..500];
+            _logger.LogWarning("[GiftTree] Falló la ventana de pago del regalo {Gift} ({Provider}) en {Channel}: {Detail}",
+                gift!.Id, gift.PaymentProvider, channel, detail);
+            if (GiftTreeRules.CanDelete(gift)) await CancelAsync(gift.Id, DateTime.UtcNow, ct);
             return Ok(new { success = true });
         }
 

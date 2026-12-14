@@ -800,7 +800,7 @@
           {
             "t": "ol",
             "items": [
-              "Conecta PayPal, Mercado Pago o los dos. Pulsa «Conectar PayPal» e inicia sesión: las donaciones se envían al correo de esa cuenta. Debajo está «Conectar Mercado Pago»: solo el dueño del canal puede conectarlo, porque esa cuenta decide a dónde llega el dinero. Mercado Pago cobra en la moneda del país de tu cuenta (por ejemplo, soles en Perú).",
+              "Conecta PayPal, Mercado Pago o los dos. Pulsa «Conectar PayPal» e inicia sesión: las donaciones se envían al correo de esa cuenta. Debajo está «Conectar Mercado Pago»: solo el dueño del canal puede conectarlo, porque esa cuenta decide a dónde llega el dinero. Mercado Pago cobra en la moneda del país de tu cuenta (por ejemplo, soles en Perú). Por ahora solo funcionan las cuentas de Mercado Pago de Perú: con una cuenta de otro país, Mercado Pago rechaza el pago, así que el botón no aparece en tu página y en Tips sale un aviso. Estamos habilitando más países.",
               "Define los montos. En General eliges la moneda, el monto mínimo y máximo y los montos sugeridos (los botones rápidos de la página).",
               "Activa el sistema de Tips. Mientras esté apagado, tu página de donaciones muestra que no está disponible.",
               "Comparte tu enlace: `https://decatron.net/tip/tu-canal`. El panel lo muestra listo para copiar.",

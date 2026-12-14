@@ -46,6 +46,7 @@ Los dibujos se guardan en WebP en `gift-tree-files/{eventId}/{giftId}.webp` y la
 - Todo regalo se paga. El mínimo es 1 US$ (`PlatformMinUsd`) y el streamer puede subirlo. Los tamaños y los rankings comparan montos en USD con el tipo de cambio del día; los montos se guardan en la moneda del streamer.
 - Regalar exige sesión de Twitch o Kick. Un lugar queda apartado 20 minutos; una persona puede tener como máximo 3 regalos esperando pago.
 - Un regalo se marca pagado una sola vez, con lo que llegue primero (captura de PayPal, aviso de Mercado Pago o la vuelta con `mp_ref`), y solo si el monto y la moneda coinciden. Si el lugar pedido se ocupó mientras tanto, toma otro libre de la misma zona; si no queda, va al saco.
+- El lugar que tiene apartado el propio regalo sin pagar no cuenta como «ocupado» para esa persona: la ventana lo ignora mientras paga (la página se recarga cada 30 s) y pedir el mismo lugar otra vez cancela el apartado viejo y se lo vuelve a dar.
 - La propina más grande tiene la estrella y otra más grande se la roba.
 - Un regalo pagado no dispara alertas de tip ni suma tiempo al Timer: el árbol tiene sus propios avisos.
 - El árbol vigente es el evento más reciente del canal. La página pública, los moderadores y la página para compartir usan el último que no está en borrador; el dueño ve su borrador como vista previa. El primer árbol se crea con el año de la zona del streamer; el siguiente solo se crea a pedido (`POST api/gift-tree/next-year`), copiando ajustes y metas sin regalos, en borrador.
@@ -66,6 +67,7 @@ Los dibujos se guardan en WebP en `gift-tree-files/{eventId}/{giftId}.webp` y la
 | `GET` | `/api/gift-tree/public/{canal}` | Anónimo | Árbol público |
 | `POST` | `/api/gift-tree/public/{canal}/gifts` | Con sesión | Crea un regalo y empieza el pago |
 | `POST` | `/api/gift-tree/public/{canal}/gifts/{id}/paypal-capture` | Con sesión | Captura la orden de PayPal |
+| `POST` | `/api/gift-tree/public/{canal}/gifts/{id}/payment-failed` | Con sesión | La ventana de PayPal se cerró con un error: anota el motivo que PayPal dio al navegador y cancela el regalo sin pagar (suelta el lugar) |
 | `GET`/`PUT`/`DELETE` | `/api/gift-tree/public/{canal}/gifts/{id}` | Con sesión (autor) | Ver, editar hasta el desbloqueo, cancelar mientras espera pago |
 | `POST` | `/api/gift-tree/public/{canal}/gifts/{id}/report` | Con sesión | Reportar |
 | `PUT`/`DELETE` | `/api/gift-tree/public/{canal}/gifts/{id}/drawing` | Con sesión (autor) | Subir o quitar el dibujo |
