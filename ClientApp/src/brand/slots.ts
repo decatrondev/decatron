@@ -192,6 +192,16 @@ export const BRAND_SLOTS: SlotDef[] = [
         previewUrl: '/admin/game-overlay-promos',
     },
     {
+        key: 'gift-tree-overlay',
+        name: 'Marca en el overlay del Árbol de regalos',
+        description: 'El logo opcional que el streamer puede mostrar en su overlay de OBS del Árbol de regalos (apagado por defecto). Se ajusta al tamaño del bloque.',
+        group: 'Overlays', kind: 'mark', themes: ['dark'],
+        variants: [{ key: 'base', label: 'Overlay' }],
+        background: { dark: '#0f1115' },
+        defaults: { base: imageOnly('builtin:lockup-light', LOCKUP_W * 2, LOCKUP_H * 2) },
+        previewUrl: '/features/gift-tree',
+    },
+    {
         key: 'favicon',
         name: 'Favicon',
         description: 'El ícono de la pestaña del navegador y del acceso directo en el celular.',

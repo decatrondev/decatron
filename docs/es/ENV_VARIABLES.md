@@ -416,6 +416,7 @@ Asegúrate de que el usuario de la aplicación pueda escribir en todas las carpe
 | `Logging:LogLevel` | Niveles de registro nativos de ASP.NET Core (Serilog los sobrescribe) |
 | `AllowedHosts` | `*` acepta cualquier host |
 | `ClipSettings`, `EventSubSettings`, `LiveTranslation`, `WheelOfLuck`, `Fortnite`, `DecatronApi`, `TtsCredits` | Ajustes de módulos descritos arriba |
+| `GiftTree` | Árbol de regalos: `Enabled` (con `false` solo lo usan los `PreviewUserIds`), `PreviewUserIds`, `MaxEmailsPerDay` (correos de aviso por 24 h para todo el servidor, 150 por defecto) y `PublicBaseUrl` (por defecto `https://decatron.net`). Ver [GIFT_TREE.md](GIFT_TREE.md#configuración) |
 
 ---
 

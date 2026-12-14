@@ -69,7 +69,8 @@
     "plans": "Plans and support",
     "kick": "Kick",
     "accounts": "Game accounts",
-    "coach": "LoL Coach"
+    "coach": "LoL Coach",
+    "gift-tree": "Gift Tree"
   },
   "layout": {
     "documentation": "Documentation",
@@ -629,6 +630,34 @@
     "integrations-guide": {
       "title": "Integrations",
       "description": "How to request and back new bot integrations"
+    },
+    "gift-tree-overview": {
+      "title": "Gift Tree",
+      "description": "Advent calendar with gifts, messages and live opening"
+    },
+    "gift-tree-setup": {
+      "title": "Setup",
+      "description": "Payment method, dates, amounts, opening and activation"
+    },
+    "gift-tree-look": {
+      "title": "Tree, scene and goals",
+      "description": "Styles, gift zones and room goals"
+    },
+    "gift-tree-moderation": {
+      "title": "Moderation",
+      "description": "Who moderates, drawings, reports, hiding and blocking"
+    },
+    "gift-tree-overlay": {
+      "title": "OBS overlay",
+      "description": "Link, scene, alerts, opening, voice and sound"
+    },
+    "gift-tree-chat": {
+      "title": "Chat messages",
+      "description": "Bot reminders and announcements on Twitch and Kick"
+    },
+    "gift-tree-after": {
+      "title": "Sharing and afterwards",
+      "description": "Images, keepsake, message download and next year"
     }
   },
   "microCommands": {

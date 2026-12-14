@@ -1,0 +1,441 @@
+{
+  "overview": {
+    "title": "Gift Tree",
+    "subtitle": "An advent calendar on your channel: your community leaves gifts with a message for each day from December 1 to 25",
+    "sections": [
+      {
+        "id": "que-es",
+        "title": "What it is",
+        "blocks": [
+          { "t": "p", "x": "Every channel can have its own Christmas tree with its own page, decatron.net/tree/your_channel. Anyone who wants to leave a gift picks a spot, an ornament or a wrapping paper and the day it opens, writes a message (and can make a drawing) and pays a tip. The message stays sealed until that day." },
+          { "t": "p", "x": "When the day unlocks, the streamer opens the gifts live or they open by themselves, depending on what they chose. In OBS you see gifts falling, the star being stolen and each gift opening with its message, its drawing and a voice." }
+        ]
+      },
+      {
+        "id": "regalar",
+        "title": "How to leave a gift",
+        "blocks": [
+          { "t": "ol", "items": [
+            "Go to the channel's tree page and sign in with Twitch or Kick. Without signing in you can look, but not give.",
+            "Choose where your gift goes: an ornament on the tree, a box under the tree or a box in the room. Spots on the tree and under it are first come, first served; the room always has space.",
+            "Choose the ornament or wrapping paper and the day it opens (1 to 25). If the day has already passed, your gift is ready to open as soon as it is paid.",
+            "Write your message (optional) and, if the channel allows it, make a drawing with Christmas stickers, give anonymously or ask for an email notice.",
+            "Choose the amount and pay with PayPal or Mercado Pago. Your spot is held for 20 minutes while you pay."
+          ] },
+          { "t": "note", "kind": "info", "x": "The money goes straight to the streamer's PayPal or Mercado Pago account. With Mercado Pago you choose the amount in the streamer's currency and you are charged the equivalent in their account's currency, at the day's exchange rate." }
+        ]
+      },
+      {
+        "id": "como-funciona",
+        "title": "How it works",
+        "blocks": [
+          { "t": "table", "head": ["What", "How"], "rows": [
+            ["Minimum tip", "US$1 or its equivalent. The streamer can raise it."],
+            ["Gift size", "Small, medium, large or giant depending on the tip. The streamer chooses the amount where each size starts."],
+            ["The star", "Whoever leaves the biggest tip gets the star on top. If someone else gives more, they steal it."],
+            ["Full spots", "When the tree and the space under it are full, gifts go to the gift sack, which shows a counter."],
+            ["Room goals", "At each number of gifts a new decoration appears in the room."],
+            ["Rankings", "Most gifts and biggest contribution. Contributions are compared in dollars so different currencies count the same."]
+          ] }
+        ]
+      },
+      {
+        "id": "mensaje",
+        "title": "The message and the drawing",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Until it is opened, only the writer and the streamer can see the message.",
+            "Messages support bold, italics, underline, lists and quotes. The only links shown are Twitch or Kick clips.",
+            "You can edit your gift (message and drawing) until its day unlocks.",
+            "Drawings are reviewed by the streamer or their moderators before others can see them. If one is rejected, you can make another until the day unlocks."
+          ] }
+        ]
+      },
+      {
+        "id": "privacidad",
+        "title": "Anonymous gifts and privacy",
+        "blocks": [
+          { "t": "ul", "items": [
+            "An anonymous gift does not show your name on the page, in the overlay, in chat or in share images. The streamer and their moderators do see your account, for safety.",
+            "The amount never appears in the «My gift» image.",
+            "The email for the notice is only used to write to you when your gift is opened."
+          ] }
+        ]
+      },
+      {
+        "id": "moderacion",
+        "title": "Moderation",
+        "blocks": [
+          { "t": "p", "x": "Anyone signed in can report a gift. The streamer, their editors and their moderators can hide gifts, review drawings and reports, and block a person on that channel. A hidden gift stays on the tree and still counts, but its name, message and drawing are not shown." }
+        ]
+      },
+      {
+        "id": "despues",
+        "title": "Sharing and keepsakes",
+        "blocks": [
+          { "t": "p", "x": "From the page you can download or share images of the tree in story, square or landscape format; anyone who left a gift can also share their own. When the tree ends, the page stays as a keepsake of the year with every gift and a summary image." }
+        ]
+      },
+      {
+        "id": "gratis",
+        "title": "It's free",
+        "blocks": [
+          { "t": "p", "x": "The Gift Tree is available to every channel and has no plan limits. The voice when opening uses the same credits as the alert voice." }
+        ]
+      },
+      {
+        "id": "empezar",
+        "title": "Getting started (streamers)",
+        "blocks": [
+          { "t": "ol", "items": [
+            "Sign in to Decatron with Twitch or Kick.",
+            "In Tips, connect PayPal or Mercado Pago (or both).",
+            "Go to Features → Gift Tree, pick your tree and scene, check the amounts and activate the tree.",
+            "Share your tree's link and add the overlay to OBS."
+          ] }
+        ]
+      }
+    ]
+  },
+  "setup": {
+    "title": "Gift Tree: setup",
+    "subtitle": "Connect a payment method, set dates and amounts and activate your tree",
+    "sections": [
+      {
+        "id": "pago",
+        "title": "1. Connect a payment method",
+        "blocks": [
+          { "t": "p", "x": "Every gift carries a tip and the money goes straight to your account, so the tree needs PayPal or Mercado Pago connected. They are connected on the Tips page; the giver chooses which one to pay with." },
+          { "t": "note", "kind": "warning", "x": "Only the channel owner can connect payment methods. An editor sees the notice but cannot connect them." },
+          { "t": "link", "to": "tips" }
+        ]
+      },
+      {
+        "id": "panel",
+        "title": "2. Open the panel",
+        "blocks": [
+          { "t": "p", "x": "Go to Features → Gift Tree. The first tab is the Guide, with the steps and the status of your payment methods. The side panel shows the tree summary: the next day to unlock, gifts, total, gifts in the sack, goals reached and unreviewed reports." }
+        ]
+      },
+      {
+        "id": "evento",
+        "title": "3. Event: status, time zone and time",
+        "blocks": [
+          { "t": "table", "head": ["Setting", "What it does"], "rows": [
+            ["Status", "Draft: nobody can give yet. Active: your community can leave gifts. Closed: no new gifts, but you can keep opening the ones you have."],
+            ["Currency", "The same as Tips. Anyone paying with Mercado Pago pays the equivalent in your account's currency."],
+            ["Time zone", "Days unlock according to this time."],
+            ["Unlock time", "Each day unlocks at this time. 00:00 is midnight."]
+          ] },
+          { "t": "p", "x": "The calendar runs from December 1 to 25 and the last day is the closing. While it is a draft, only you can see the public page, with a notice." }
+        ]
+      },
+      {
+        "id": "montos",
+        "title": "4. Amounts and sizes",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Minimum tip: never less than US$1; you can raise it.",
+            "Sizes: you choose the amount from which a gift is medium, large (with a golden bow) or giant (with a special animation). Below that it is small.",
+            "Amounts are compared in dollars at the day's exchange rate; your community sees prices in your currency.",
+            "The star: with the switch on, the biggest tip takes the top of the tree with their name and picture. If someone gives more, they steal it (with an overlay alert). It opens on the last day."
+          ] }
+        ]
+      },
+      {
+        "id": "apertura",
+        "title": "5. Opening and voice",
+        "blocks": [
+          { "t": "table", "head": ["Mode", "How it works"], "rows": [
+            ["I open them", "You open each gift, for example live, and it shows on your overlay. The Opening tab has the «To open» list with the «Open the next one» button."],
+            ["They open by themselves", "When the day unlocks, gifts open by themselves in less than a minute. You can also open them yourself first."]
+          ] },
+          { "t": "p", "x": "Only you and people with access to your dashboard in the Overlays section can open gifts. When opening an anonymous gift you only see the account if you press «See the account»; don't show it live. If it has an unreviewed drawing, it stays hidden until you tap it." },
+          { "t": "p", "x": "In the Voice tab you choose the voice that reads the gift when it opens. It is the same voice as the alerts and uses the same credits. Voice is only generated if the overlay is open in OBS." }
+        ]
+      },
+      {
+        "id": "activar",
+        "title": "6. Activate and share it",
+        "blocks": [
+          { "t": "p", "x": "Change the status to Active and save, or use the «Activate it now» button in the Guide. Share your tree's link in chat, on social media and in your panels. In the Promotion tab you can create images ready to share." },
+          { "t": "link", "to": "gift-tree-after" }
+        ]
+      },
+      {
+        "id": "prueba",
+        "title": "Test mode",
+        "blocks": [
+          { "t": "note", "kind": "info", "x": "If your page shows the «Test mode» notice, Mercado Pago payments are not real money and those gifts are kept apart from real ones. PayPal always charges for real. The Decatron team turns this mode on for test channels." }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "title": "Gift Tree: tree, scene and goals",
+    "subtitle": "How your tree looks and how the room fills up",
+    "sections": [
+      {
+        "id": "arbol",
+        "title": "Tree and scene",
+        "blocks": [
+          { "t": "p", "x": "In the Tree and scene tab you pick one of 20 tree styles and one of 7 background scenes. The preview shows your tree with sample gifts; you can show the free spots or turn the animation off." },
+          { "t": "p", "x": "Each tree has a fixed number of spots on the tree and under it, shown in the panel." }
+        ]
+      },
+      {
+        "id": "zonas",
+        "title": "Where each gift goes",
+        "blocks": [
+          { "t": "table", "head": ["Zone", "How it works"], "rows": [
+            ["On the tree", "A hanging ornament. First come, first served."],
+            ["Under the tree", "A box in wrapping paper. First come, first served."],
+            ["In the room", "One more box on the pile. There is always space."],
+            ["In the sack", "If the chosen spot is taken before the payment is confirmed, the gift takes another free spot; if none is left, it goes to the sack, which shows how many there are."]
+          ] }
+        ]
+      },
+      {
+        "id": "metas",
+        "title": "Room goals",
+        "blocks": [
+          { "t": "p", "x": "In the Room goals tab you add goals: a number of gifts, a decoration (garland, stockings, candles, wreath, snowman, reindeer, elf, train, gingerbread, fireplace, lights or snow) and an optional name. When that number is reached, the decoration appears in the room, on the page and in the overlay." },
+          { "t": "p", "x": "You can have up to 20 goals, the same on every plan. The public page shows how many gifts are left for the next goal and the ones already reached." }
+        ]
+      }
+    ]
+  },
+  "moderation": {
+    "title": "Gift Tree: moderation",
+    "subtitle": "Who moderates, what gets reviewed and how blocking works",
+    "sections": [
+      {
+        "id": "quien",
+        "title": "Who moderates",
+        "blocks": [
+          { "t": "table", "head": ["Who", "What they can do"], "rows": [
+            ["You (channel owner)", "Everything: moderate, open gifts, configure and download the messages."],
+            ["Editors with Overlays access", "Moderate and open gifts."],
+            ["Twitch moderators", "Moderate (they don't open gifts)."],
+            ["Lead Moderators", "Moderate. Twitch doesn't say who is a Lead Moderator: they are recognized when they chat on your channel, for 30 days after the last time."]
+          ] },
+          { "t": "p", "x": "In the Moderation tab you choose whether moderators, Lead Moderators or both can moderate." },
+          { "t": "note", "kind": "info", "x": "Kick moderators are not recognized: add them as editors if you want them to moderate. To recognize your Twitch moderators, your account must grant permission to read moderators; if it is missing, the panel says so and signing in again is enough." }
+        ]
+      },
+      {
+        "id": "contenido",
+        "title": "Content settings",
+        "blocks": [
+          { "t": "table", "head": ["Setting", "What it does"], "rows": [
+            ["Word filter", "Checks the name and message against your moderation's banned words list. If one matches, the gift can't be created."],
+            ["Allow drawings", "Givers can draw on a canvas with stickers. Drawings aren't shown until you approve them."],
+            ["Allow anonymous gifts", "The name isn't shown publicly; you and your moderators do see the account."],
+            ["Allow email notice", "Givers can ask for an email when you open their gift."]
+          ] }
+        ]
+      },
+      {
+        "id": "panel",
+        "title": "The moderation panel",
+        "blocks": [
+          { "t": "p", "x": "Moderation happens on the tree's public page, with the Moderation button (it shows a counter of what is pending). From the panel, «Open moderation» takes you straight there. Moderators sign in with their Twitch account from the same link." },
+          { "t": "table", "head": ["Tab", "What's there"], "rows": [
+            ["Drawings", "Drawings to review: approve or reject. A rejected one is never shown; its author can make another until the day unlocks."],
+            ["Reports", "Open reports with their reason: hide the gift or dismiss the report."],
+            ["Hidden", "Hidden gifts, with the option to show them again."],
+            ["Blocked", "Blocked people, with the option to unblock."]
+          ] }
+        ]
+      },
+      {
+        "id": "ocultar",
+        "title": "Hiding and blocking",
+        "blocks": [
+          { "t": "ul", "items": [
+            "A hidden gift stays on the tree and counts for goals and rankings, but the public doesn't see the name, message or drawing. Its giver sees «Hidden by moderation». Hidden gifts aren't announced in chat.",
+            "Blocking a person stops them from leaving gifts on your channel, also on trees from other years. You can tick «Also hide all their gifts from this year» and write a reason only you and your moderators see.",
+            "You can't block the channel owner."
+          ] },
+          { "t": "note", "kind": "warning", "x": "Money is not refunded automatically when you block or hide. If you want to refund it, do it from PayPal or Mercado Pago; once refunded, the gift is marked as refunded." }
+        ]
+      },
+      {
+        "id": "moderacion-canal",
+        "title": "Banned words",
+        "blocks": [
+          { "t": "p", "x": "The word list used by the filter is your channel's moderation list." },
+          { "t": "link", "to": "moderation-words" }
+        ]
+      }
+    ]
+  },
+  "overlay": {
+    "title": "Gift Tree: OBS overlay",
+    "subtitle": "Gifts fall, the star gets stolen and every gift opens on your stream",
+    "sections": [
+      {
+        "id": "agregar",
+        "title": "Add it to OBS",
+        "blocks": [
+          { "t": "ol", "items": [
+            "In the panel, «OBS overlay» row, Link tab, copy the link.",
+            "In OBS: Sources → + → Browser, and paste the link.",
+            "Width 1920 and height 1080. The background is transparent."
+          ] },
+          { "t": "p", "x": "It works the same for Twitch and Kick, and also while the tree is a draft, so you can set it up before activating it. «Test» sends a sample new gift, opening, star steal or goal to the open overlay; it doesn't count as a gift or touch your tree." },
+          { "t": "note", "kind": "warning", "x": "If the overlay is open more than once (for example, in two scenes at the same time), voice and sounds may play twice. The panel warns you: keep a single active source." }
+        ]
+      },
+      {
+        "id": "bloques",
+        "title": "Blocks and editor",
+        "blocks": [
+          { "t": "p", "x": "The overlay has six blocks: the tree, alerts, opening, next goal, the QR to your page and the Decatron brand (off by default). In the Editor you drag each block, resize it from the corners and show or hide it with the eye. The QR and brand eyes are the same settings as in the Promotion tab." }
+        ]
+      },
+      {
+        "id": "escena",
+        "title": "Scene",
+        "blocks": [
+          { "t": "table", "head": ["Mode", "What you see"], "rows": [
+            ["Full scene", "The tree with its background scene."],
+            ["Tree only", "The block is cropped to the tree, with no background."],
+            ["Snow scene", "The tree on a snow scene drawn for OBS, with ground, snowflakes, lights and glow in editable colors."]
+          ] },
+          { "t": "p", "x": "In all three modes you can show or hide the gifts under the tree, those in the room, the sack with its counter and the goal decorations." }
+        ]
+      },
+      {
+        "id": "avisos",
+        "title": "Alerts",
+        "blocks": [
+          { "t": "p", "x": "There are three alerts: new gift (when a payment is confirmed), star steal and goal reached. Each one can be turned off and has its own title, row or column layout, visible details and sizes. The new gift alert also has a minimum amount in US$: gifts below it join the tree with no alert or sound." },
+          { "t": "table", "head": ["Alert", "Title variables"], "rows": [
+            ["New gift", "{username}, {amount}, {day}"],
+            ["Star steal", "{username}, {amount}"],
+            ["Goal reached", "{threshold}, {decoration}"]
+          ] },
+          { "t": "p", "x": "Alerts play one at a time, in the order they arrive. The new gift alert never shows the message: it is secret until opened." }
+        ]
+      },
+      {
+        "id": "apertura",
+        "title": "Opening",
+        "blocks": [
+          { "t": "p", "x": "When a gift opens, the box shakes, bursts and the content appears. The shake and burst can be turned off and have their own duration. The content can show the drawing beside, the drawing on top, the message only or the drawing only; if the gift doesn't have what you chose, it shows what it does have. Variables for the title and the text under the box: {username}, {amount}, {day}." },
+          { "t": "p", "x": "The drawing is only shown if it was approved, and an anonymous gift never reveals the account on the overlay." }
+        ]
+      },
+      {
+        "id": "tiempos",
+        "title": "Theme, text, animations and sound",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Theme and Text: accent color, font, colors, shadow and the text under the QR.",
+            "Animations: how alerts and the opening enter and leave, seconds for each alert and seconds with the gift open (counted after the voice).",
+            "Voices in a row: if many gifts open at once (automatic opening), only the first ones get a voice; the rest play without voice so they don't flood the stream or spend extra credits. Opened by hand, each one gets its voice.",
+            "Sound: volume and a switch for each sound (falling gift, opening, star steal and goal) and confetti."
+          ] }
+        ]
+      }
+    ]
+  },
+  "chat": {
+    "title": "Gift Tree: chat messages",
+    "subtitle": "Bot reminders and announcements on Twitch and Kick",
+    "sections": [
+      {
+        "id": "donde",
+        "title": "Where and when it writes",
+        "blocks": [
+          { "t": "p", "x": "Messages are set up in the Chat tab. The bot only writes on the platforms where you are live at that moment, and each platform has its own switch. The panel shows the status of each one: live, offline, not connected or bot off." },
+          { "t": "note", "kind": "info", "x": "If the bot is off on a platform, it won't write there. It's not an error: turn it on in the bot settings." },
+          { "t": "p", "x": "«Test in chat» sends the text as written (even if you haven't saved it) with «[Test]» in front, even if you are not live." }
+        ]
+      },
+      {
+        "id": "mensajes",
+        "title": "Messages",
+        "blocks": [
+          { "t": "table", "head": ["Message", "When it is sent", "Variables"], "rows": [
+            ["Reminder", "Some hours before each day unlocks (up to 6 reminders). Option «Only days that have gifts».", "{hours}, {day}, {url}"],
+            ["When the stream starts", "Once per stream, the minutes you choose after starting. It stops once the last day opens.", "{count}, {day}, {url}"],
+            ["New gift", "When a gift is confirmed. You can set a minimum amount in US$.", "{user}, {amount}, {day}, {url}"],
+            ["Star", "When someone gets the star or steals it from someone else.", "{user}, {amount}, {url}"],
+            ["Opening", "When a gift is opened.", "{user}, {amount}, {day}, {url}"],
+            ["Openings summary", "If that many gifts or more open at once, a single message per day is sent.", "{count}, {day}, {url}"],
+            ["Goal", "When a room goal is reached.", "{count}, {decoration}, {url}"]
+          ] },
+          { "t": "p", "x": "An empty text uses the default message in your channel's language." }
+        ]
+      },
+      {
+        "id": "reglas",
+        "title": "Rules",
+        "blocks": [
+          { "t": "ul", "items": [
+            "A gift's message or drawing is never written in chat. An anonymous gift shows as «anonymous».",
+            "Hidden gifts and test mode gifts are not announced.",
+            "If you start late, the reminder is still sent within the margin you choose («If you start late»); after that it isn't.",
+            "Openings and goals are only announced live: they are not queued for later.",
+            "If several messages come together, the bot waits the seconds you choose between them."
+          ] }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "title": "Gift Tree: sharing and afterwards",
+    "subtitle": "Images for social media, keepsake mode, message download and next year's tree",
+    "sections": [
+      {
+        "id": "compartir",
+        "title": "Images to share",
+        "blocks": [
+          { "t": "p", "x": "The Promotion tab in the panel and the Share button on the public page create images of the tree with the gifts it has at that moment, your name, the year, a QR and the link. On a phone they are shared directly; on a computer they are downloaded." },
+          { "t": "table", "head": ["Format", "For"], "rows": [
+            ["Story", "Instagram, TikTok, WhatsApp"],
+            ["Square", "Posts"],
+            ["Landscape", "X, Discord, YouTube"]
+          ] },
+          { "t": "table", "head": ["Image", "What it shows"], "rows": [
+            ["The tree", "The tree with all its gifts, how many there are and who has the star."],
+            ["My gift", "For someone who left a gift: their gift highlighted and its day, never the amount."],
+            ["Summary", "Once the tree is over: gifts, people, goals reached and who kept the star."]
+          ] },
+          { "t": "note", "kind": "info", "x": "The image uses what is saved. An anonymous or hidden gift never shows the name, even if the streamer creates the image." }
+        ]
+      },
+      {
+        "id": "recuerdo",
+        "title": "Keepsake mode",
+        "blocks": [
+          { "t": "p", "x": "When the tree is closed or the last day unlocks, the page becomes the year's «Keepsake»: you can no longer give, and it shows every gift, how many people took part, the goals reached and the «Summary image» button." }
+        ]
+      },
+      {
+        "id": "descargar",
+        "title": "Download the messages",
+        "blocks": [
+          { "t": "p", "x": "At the bottom of the side panel, «Tree messages» downloads a ZIP with every gift in a CSV spreadsheet and the approved drawings, to keep them or read them live. You can choose the year." },
+          { "t": "note", "kind": "warning", "x": "Only the channel owner can download it. It includes hidden gifts (marked as hidden) and the real name of anonymous givers: don't share it as is. Emails are not included." }
+        ]
+      },
+      {
+        "id": "anio",
+        "title": "Next year's tree",
+        "blocks": [
+          { "t": "p", "x": "Your current tree is always the most recent one. Once it is a new year in your time zone, the panel offers «Start the tree» for that year: it copies your setup (tree, scene, amounts, goals and settings) without gifts and leaves it as a draft. The previous tree stays visible in keepsake mode until you activate the new one." }
+        ]
+      },
+      {
+        "id": "correo",
+        "title": "Email notice",
+        "blocks": [
+          { "t": "p", "x": "If you allow email notices, whoever asked for one gets an email when you open their gift, with a link to see it. It is one per gift, in Spanish and English, and it isn't sent for hidden gifts." }
+        ]
+      }
+    ]
+  }
+}

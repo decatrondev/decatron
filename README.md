@@ -54,6 +54,7 @@ Three kinds of people use it:
 | Song Request | Viewers request songs with `!sr` using YouTube, SoundCloud, Spotify, Deezer or Apple Music links, or a song name. Live queue, request modes, filters, blacklists, collaborative playlists and a public page at `/sr/{channel}` |
 | Wheel and raffle | Prize wheels (spins earned from bits, gifted subs, donations, channel points or DeCa coins) and raffle wheels (tickets, requirements, weights, draw), with credit wallets, anti-farming caps, deliveries and history |
 | Giveaways | Weighted giveaways with anti-cheat checks and a live overlay |
+| Gift Tree | A Christmas advent calendar per channel (`/tree/{channel}`): viewers leave paid gifts (PayPal or Mercado Pago) with a message and a drawing for a day from 1 to 25, opened live on an OBS overlay with voice; the star, room goals, moderation, chat reminders, share images and a yearly keepsake |
 | Tournaments | Editions with brackets, registration, teams, prizes, sponsors, rules and win conditions; Riot-based and Fortnite-based formats; public pages, an embeddable ranking and a stream overlay |
 | Live translation | Real-time speech-to-text, translation and text-to-speech of a stream, driven by the Decatron Desktop app and consumed by a browser extension |
 | Fortnite Spirits | Fortnite account linking through Epic, spirit collections, notifications and a public gallery |
@@ -214,6 +215,7 @@ Each overlay is a page of the frontend, loaded as an OBS Browser Source. The das
 | Giveaway | `/overlay/giveaway?channel={name}` |
 | Song Request | `/overlay/songrequest?channel={name}` (add `&key={playerKey}` for the player) |
 | Wheel | `/overlay/rueda?channel={name}&wheel={slug}` |
+| Gift Tree | `/overlay/gift-tree?channel={name}` |
 
 See [docs/OVERLAYS.md](docs/OVERLAYS.md) for sizes, options and the rest of the overlays.
 
@@ -235,6 +237,7 @@ See [docs/OVERLAYS.md](docs/OVERLAYS.md) for sizes, options and the rest of the 
 | [TOURNAMENT_CALL.md](docs/TOURNAMENT_CALL.md) | Streamer call: bilingual content, real cover images, drafts and publication, applications, direct money contributions and custody of V-Bucks, gift cards and gifts |
 | [PERSONAL_PAGE.md](docs/PERSONAL_PAGE.md) | Personal page decatron.net/@name: data model, name rules (30 days, redirects, appeals), API, the five templates, layered scene, videos, photos and sounds, live status and stats, effects, 18+ content, domains, reports and configuration |
 | [INTEGRATIONS.md](docs/INTEGRATIONS.md) | Integrations decatron.net/integraciones: public catalog of the Twitch and Kick APIs with status read from the code, weekly watcher of dev.twitch.tv, request and vote board (data model, API, anti-spam) and admin |
+| [GIFT_TREE.md](docs/GIFT_TREE.md) | Gift Tree decatron.net/tree/{channel}: rules, data model, payments, moderation, chat, OBS overlay, API and configuration |
 | [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Common problems and solutions |
 
 Spanish versions are in [docs/es/](docs/es/). The user documentation lives in the app itself, under `/docs` (public) and `/dashboard/docs` (signed in).

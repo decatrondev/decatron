@@ -290,6 +290,10 @@ The settings (`MercadoPagoSettings`) are described in [ENV_VARIABLES.md](ENV_VAR
 
 The platform owner can put single channels in test mode from `/admin/mercadopago-test` (`api/admin/mercadopago/test-channels`, system owner only; table `mercadopago_test_channels`). It is not a global switch: every other channel stays live. A channel in test mode can only connect a Mercado Pago test user (nickname `TESTUSER…`); a real account is refused with `not_test_user`, because it would charge real money. Its payments are flagged `test_mode`: a test tip still shows its alert but is saved with status `test`, so it does not count in history, rankings or statistics. PayPal has no test mode here and always charges for real.
 
+### Gift Tree
+
+The [Gift Tree](GIFT_TREE.md) uses the same Mercado Pago checkout with `purpose = gift` and the gift id; an approved payment marks the gift as paid instead of recording a tip.
+
 ## Spotify Integration
 
 Spotify is an optional provider for the Now Playing overlay.

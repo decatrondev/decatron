@@ -148,7 +148,7 @@ namespace Decatron.Controllers
                 : await _checkout.GetByReferenceAsync(reference, HttpContext.RequestAborted);
             if (row == null) return NotFound();
             // La espera entre donaciones empieza cuando quien dona vuelve con el pago aprobado (el aviso de Mercado Pago no trae su IP).
-            if (row.Status == "approved" && paymentId is > 0)
+            if (row.Status == "approved" && paymentId is > 0 && row.Purpose != "gift")
                 guard.MarkCompleted(await _tips.GetConfigByChannel(row.ChannelName), Decatron.Services.Payments.TipsRequestGuard.ClientIp(HttpContext));
             return Ok(new
             {

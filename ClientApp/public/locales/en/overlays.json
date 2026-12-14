@@ -129,6 +129,16 @@
         "See the pieces exactly as they appear on screen"
       ],
       "usage": "/overlay/promo?channel=your_channel"
+    },
+    "giftTree": {
+      "name": "Gift Tree",
+      "description": "Your Christmas tree on stream: gifts fall, the star gets stolen and every gift opens with voice.",
+      "features": [
+        "Gifts that fall by tip size",
+        "Opening with message, drawing and voice",
+        "Star steals and room goals",
+        "QR to your tree page"
+      ]
     }
   },
   "pets": {

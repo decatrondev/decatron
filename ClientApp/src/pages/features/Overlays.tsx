@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react';
-import { Lock, Users, Settings, Sparkles, Clock, Gift, Volume2, Bell, Music, ChevronDown, Disc3, Gamepad2, Radio, Cat, ListMusic, MessageSquare, Megaphone } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import api from '../../services/api';
+import { Lock, Users, Settings, Sparkles, Clock, Gift, Volume2, Bell, Music, ChevronDown, Disc3, Gamepad2, Radio, Cat, ListMusic, MessageSquare, Megaphone, TreePine } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -8,7 +9,7 @@ import { usePlanModules } from '../../contexts/PlanModulesContext';
 // Módulo del plan que necesita cada tarjeta (las que no están aquí dependen solo de module.overlays).
 const OVERLAY_MODULE: Record<string, string> = {
     chat: 'ov_chat', shoutout: 'ov_shoutout', 'sound-alerts': 'ov_sound_alerts', 'event-alerts': 'ov_event_alerts', 'now-playing': 'ov_now_playing', live: 'ov_live', promo: 'ov_promo', gacha: 'gacha',
-    timer: 'timers', giveaways: 'giveaways', 'song-request': 'song_request', games: 'game_overlays', pets: 'pets', wheel: 'roulette',
+    timer: 'timers', giveaways: 'giveaways', 'gift-tree': 'tips', 'song-request': 'song_request', games: 'game_overlays', pets: 'pets', wheel: 'roulette',
 };
 
 function parseJwtClaims(token: string | null): Record<string, string> {
@@ -45,6 +46,12 @@ export default function Overlays() {
     const isKickSession = useMemo(() => {
         const claims = parseJwtClaims(localStorage.getItem('token'));
         return (claims.AuthProvider || 'twitch') === 'kick';
+    }, []);
+
+    // Árbol de regalos: lanzamiento por etapas (mismo criterio que la tarjeta de /features)
+    const [giftTreeAvailable, setGiftTreeAvailable] = useState(false);
+    useEffect(() => {
+        api.get('/gift-tree/available').then(r => setGiftTreeAvailable(!!r.data?.available)).catch(() => setGiftTreeAvailable(false));
     }, []);
 
     if (loading) {
@@ -108,6 +115,15 @@ export default function Overlays() {
             icon: <Gift className="w-6 h-6 text-ds-accent-text" />,
             features: t('overlays:overlays.giveaway.features', { returnObjects: true } as any),
             usage: t('overlays:overlays.giveaway.usage'),
+        },
+        {
+            id: 'gift-tree',
+            name: t('overlays:overlays.giftTree.name'),
+            description: t('overlays:overlays.giftTree.description'),
+            status: 'active',
+            icon: <TreePine className="w-6 h-6 text-ds-accent-text" />,
+            features: t('overlays:overlays.giftTree.features', { returnObjects: true } as any) as string[],
+            kickReady: true, // los regalos llegan desde la página pública, no de una plataforma
         },
         {
             id: 'sound-alerts',
@@ -235,6 +251,7 @@ export default function Overlays() {
             'shoutout': '/overlays/shoutout',
             'timer': '/overlays/timer',
             'giveaways': '/features/giveaways',
+            'gift-tree': '/features/gift-tree?tab=obsLink',
             'sound-alerts': '/overlays/sound-alerts',
             'event-alerts': '/overlays/event-alerts',
             'now-playing': '/overlays/now-playing',
@@ -260,7 +277,7 @@ export default function Overlays() {
 
             {/* Grid de overlays */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl">
-                {overlays.filter(overlay => !OVERLAY_MODULE[overlay.id] || planHas(OVERLAY_MODULE[overlay.id])).map((overlay) => (
+                {overlays.filter(overlay => (overlay.id !== 'gift-tree' || giftTreeAvailable) && (!OVERLAY_MODULE[overlay.id] || planHas(OVERLAY_MODULE[overlay.id]))).map((overlay) => (
                     <OverlayCard
                         key={overlay.id}
                         overlay={overlay}

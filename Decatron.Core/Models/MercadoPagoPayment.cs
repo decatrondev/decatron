@@ -23,6 +23,8 @@ namespace Decatron.Core.Models
         public string Status { get; set; } = "created";
         public long? MpPaymentId { get; set; }
         public int? TipId { get; set; }
+        /// <summary>Regalo del Árbol que paga (purpose = gift).</summary>
+        public long? GiftId { get; set; }
         /// <summary>Cobro hecho con una conexión de prueba: no es dinero real.</summary>
         public bool TestMode { get; set; }
         public DateTime CreatedAt { get; set; }

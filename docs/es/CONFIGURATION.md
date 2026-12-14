@@ -291,6 +291,10 @@ Los ajustes (`MercadoPagoSettings`) se describen en [ENV_VARIABLES.md](ENV_VARIA
 
 El dueño de la plataforma puede poner canales sueltos en modo prueba desde `/admin/mercadopago-test` (`api/admin/mercadopago/test-channels`, solo dueño del sistema; tabla `mercadopago_test_channels`). No es un interruptor global: los demás canales siguen en real. Un canal en prueba solo puede conectar un usuario de prueba de Mercado Pago (nickname `TESTUSER…`); una cuenta real se rechaza con `not_test_user`, porque cobraría dinero de verdad. Sus pagos quedan marcados `test_mode`: un tip de prueba muestra igual su alerta pero se guarda con estado `test`, así no cuenta en historial, rankings ni estadísticas. PayPal no tiene modo prueba aquí y siempre cobra de verdad.
 
+### Árbol de regalos
+
+El [Árbol de regalos](GIFT_TREE.md) usa el mismo checkout de Mercado Pago con `purpose = gift` y el id del regalo; un pago aprobado marca el regalo como pagado en lugar de registrar un tip.
+
 ## Integración con Spotify
 
 Spotify es un proveedor opcional para el overlay de Now Playing.

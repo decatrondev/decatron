@@ -11,6 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
+-- It also includes Mercado Pago (connections, payments, test channels) and the Gift Tree (Add_GiftTree*.sql).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -21,18 +22,16 @@
 -- Row-level security is enabled but not forced: the owner role (decatron_user) is not filtered by it.
 -- A non-superuser application role is what makes the policies effective; see docs/PLATFORM.md.
 --
--- Snapshot date: 2026-11-03
+-- Snapshot date: 2026-12-13
 --
 --
 --
 -- PostgreSQL database dump
 --
--- PostgreSQL database dump
---
 
 
--- Dumped from database version 16.13 (Ubuntu 16.13-0ubuntu0.24.04.1)
--- Dumped by pg_dump version 16.13 (Ubuntu 16.13-0ubuntu0.24.04.1)
+-- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+-- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -117,6 +116,18 @@ $$;
 
 
 --
+-- Name: promo_media_public(integer[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.promo_media_public(p_ids integer[]) RETURNS TABLE(id integer, file_path text, original_file_name text)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT f.id, f.file_path::text, f.original_file_name::text FROM timer_media_files f WHERE f.id = ANY(p_ids) AND f.file_type IN ('image', 'gif')
+$$;
+
+
+--
 -- Name: promo_own_card_clear_image(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -164,6 +175,37 @@ CREATE FUNCTION public.promo_own_cards_all() RETURNS TABLE(id bigint, user_id bi
          c.zone::text, c.is_enabled, c.hidden_by_admin, c.created_at, CASE WHEN c.image_media_id IS NULL THEN NULL ELSE c.image_url END::text
   FROM promo_own_cards c LEFT JOIN users u ON u.id = c.user_id
   ORDER BY c.hidden_by_admin DESC, c.id DESC
+$$;
+
+
+--
+-- Name: promo_own_template_set_hidden(bigint, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.promo_own_template_set_hidden(p_id bigint, p_hidden boolean) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  UPDATE promo_own_templates SET hidden_by_admin = p_hidden, updated_at = (now() AT TIME ZONE 'utc') WHERE id = p_id;
+  RETURN FOUND;
+END
+$$;
+
+
+--
+-- Name: promo_own_templates_all(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.promo_own_templates_all() RETURNS TABLE(id bigint, user_id bigint, login text, tenant_id bigint, name text, zone text, design text, hidden_by_admin boolean, created_at timestamp without time zone, updated_at timestamp without time zone, cards_using integer, pieces_using integer)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  SELECT t.id, t.user_id, COALESCE(u.login, '')::text, t.tenant_id, t.name::text, t.zone::text, t.design::text, t.hidden_by_admin, t.created_at, t.updated_at,
+         (SELECT count(*) FROM promo_own_cards c WHERE c.own_template_id = t.id)::integer,
+         (SELECT count(*) FROM promo_piece_overrides o WHERE o.own_template_id = t.id)::integer
+  FROM promo_own_templates t LEFT JOIN users u ON u.id = t.user_id
+  ORDER BY t.hidden_by_admin DESC, t.updated_at DESC
 $$;
 
 
@@ -3967,6 +4009,264 @@ ALTER SEQUENCE public.game_session_snapshots_id_seq OWNED BY public.game_session
 
 
 --
+-- Name: gift_tree_blocks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.gift_tree_blocks (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    donor_platform character varying(10) NOT NULL,
+    donor_user_id character varying(64) NOT NULL,
+    donor_display character varying(100) DEFAULT ''::character varying NOT NULL,
+    reason character varying(300),
+    created_by bigint NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: gift_tree_blocks_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.gift_tree_blocks_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: gift_tree_blocks_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.gift_tree_blocks_id_seq OWNED BY public.gift_tree_blocks.id;
+
+
+--
+-- Name: gift_tree_chat_sent; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.gift_tree_chat_sent (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    event_id bigint NOT NULL,
+    kind character varying(20) NOT NULL,
+    platform character varying(10) NOT NULL,
+    ref_key character varying(80) NOT NULL,
+    sent_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: gift_tree_chat_sent_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.gift_tree_chat_sent_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: gift_tree_chat_sent_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.gift_tree_chat_sent_id_seq OWNED BY public.gift_tree_chat_sent.id;
+
+
+--
+-- Name: gift_tree_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.gift_tree_events (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    channel_name character varying(100) NOT NULL,
+    occasion character varying(20) DEFAULT 'christmas'::character varying NOT NULL,
+    year integer NOT NULL,
+    month smallint DEFAULT 12 NOT NULL,
+    first_day smallint DEFAULT 1 NOT NULL,
+    last_day smallint DEFAULT 25 NOT NULL,
+    status character varying(20) DEFAULT 'draft'::character varying NOT NULL,
+    time_zone character varying(64) DEFAULT 'UTC'::character varying NOT NULL,
+    unlock_minute smallint DEFAULT 0 NOT NULL,
+    currency character varying(10) DEFAULT 'USD'::character varying NOT NULL,
+    min_amount_usd numeric(10,2) DEFAULT 1.00 NOT NULL,
+    size_medium_usd numeric(10,2) DEFAULT 5.00 NOT NULL,
+    size_large_usd numeric(10,2) DEFAULT 10.00 NOT NULL,
+    size_giant_usd numeric(10,2) DEFAULT 50.00 NOT NULL,
+    star_enabled boolean DEFAULT true NOT NULL,
+    tree_variant character varying(50) DEFAULT 'classic'::character varying NOT NULL,
+    scene character varying(50) DEFAULT 'cabin'::character varying NOT NULL,
+    tree_slots smallint DEFAULT 40 NOT NULL,
+    under_slots smallint DEFAULT 16 NOT NULL,
+    settings jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: gift_tree_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.gift_tree_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: gift_tree_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.gift_tree_events_id_seq OWNED BY public.gift_tree_events.id;
+
+
+--
+-- Name: gift_tree_gifts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.gift_tree_gifts (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    event_id bigint NOT NULL,
+    day smallint NOT NULL,
+    requested_zone character varying(10) NOT NULL,
+    requested_slot smallint,
+    zone character varying(10),
+    slot smallint,
+    ornament_key character varying(50) NOT NULL,
+    donor_platform character varying(10) NOT NULL,
+    donor_user_id character varying(64) NOT NULL,
+    donor_login character varying(100) NOT NULL,
+    donor_display character varying(100) NOT NULL,
+    donor_avatar character varying(500),
+    anonymous boolean DEFAULT false NOT NULL,
+    notify_email character varying(320),
+    message character varying(2000),
+    drawing_path character varying(300),
+    drawing_status character varying(10) DEFAULT 'none'::character varying NOT NULL,
+    amount numeric(12,2) NOT NULL,
+    currency character varying(10) NOT NULL,
+    amount_usd numeric(12,2) NOT NULL,
+    payment_provider character varying(20),
+    payment_ref character varying(100),
+    status character varying(20) DEFAULT 'draft'::character varying NOT NULL,
+    hidden boolean DEFAULT false NOT NULL,
+    hold_until timestamp without time zone,
+    paid_at timestamp without time zone,
+    opened_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    test_mode boolean DEFAULT false NOT NULL,
+    hidden_by bigint,
+    hidden_at timestamp without time zone,
+    drawing_reviewed_by bigint,
+    drawing_reviewed_at timestamp without time zone,
+    notify_status character varying(12),
+    notified_at timestamp without time zone
+);
+
+
+--
+-- Name: gift_tree_gifts_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.gift_tree_gifts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: gift_tree_gifts_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.gift_tree_gifts_id_seq OWNED BY public.gift_tree_gifts.id;
+
+
+--
+-- Name: gift_tree_goals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.gift_tree_goals (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    event_id bigint NOT NULL,
+    threshold integer NOT NULL,
+    decoration_key character varying(50) NOT NULL,
+    label character varying(100),
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: gift_tree_goals_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.gift_tree_goals_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: gift_tree_goals_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.gift_tree_goals_id_seq OWNED BY public.gift_tree_goals.id;
+
+
+--
+-- Name: gift_tree_reports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.gift_tree_reports (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    gift_id bigint NOT NULL,
+    reporter_platform character varying(10) NOT NULL,
+    reporter_user_id character varying(64) NOT NULL,
+    reason character varying(300) NOT NULL,
+    status character varying(20) DEFAULT 'open'::character varying NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    reviewed_by bigint,
+    reviewed_at timestamp without time zone
+);
+
+
+--
+-- Name: gift_tree_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.gift_tree_reports_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: gift_tree_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.gift_tree_reports_id_seq OWNED BY public.gift_tree_reports.id;
+
+
+--
 -- Name: giveaway_blacklist; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4387,6 +4687,62 @@ ALTER SEQUENCE public.global_emotes_id_seq OWNED BY public.global_emotes.id;
 
 
 --
+-- Name: integration_request_votes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.integration_request_votes (
+    request_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    voter_name character varying(100) DEFAULT ''::character varying NOT NULL,
+    voter_avatar character varying(500) DEFAULT ''::character varying NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: integration_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.integration_requests (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    author_name character varying(100) DEFAULT ''::character varying NOT NULL,
+    author_avatar character varying(500) DEFAULT ''::character varying NOT NULL,
+    platform character varying(12) DEFAULT 'other'::character varying NOT NULL,
+    catalog_id character varying(120),
+    title character varying(120) NOT NULL,
+    body character varying(1000) DEFAULT ''::character varying NOT NULL,
+    status character varying(12) DEFAULT 'received'::character varying NOT NULL,
+    admin_note character varying(500) DEFAULT ''::character varying NOT NULL,
+    hidden boolean DEFAULT false NOT NULL,
+    merged_into bigint,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT integration_requests_platform_check CHECK (((platform)::text = ANY ((ARRAY['twitch'::character varying, 'kick'::character varying, 'other'::character varying])::text[]))),
+    CONSTRAINT integration_requests_status_check CHECK (((status)::text = ANY ((ARRAY['received'::character varying, 'planned'::character varying, 'done'::character varying, 'declined'::character varying])::text[])))
+);
+
+
+--
+-- Name: integration_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.integration_requests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: integration_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.integration_requests_id_seq OWNED BY public.integration_requests.id;
+
+
+--
 -- Name: invoicing_settings; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4802,6 +5158,130 @@ CREATE SEQUENCE public.lol_predictions_id_seq
 --
 
 ALTER SEQUENCE public.lol_predictions_id_seq OWNED BY public.lol_predictions.id;
+
+
+--
+-- Name: mercadopago_connections; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.mercadopago_connections (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    mp_user_id bigint NOT NULL,
+    nickname character varying(200),
+    site_id character varying(10) DEFAULT ''::character varying NOT NULL,
+    currency character varying(10) DEFAULT ''::character varying NOT NULL,
+    access_token text NOT NULL,
+    refresh_token text DEFAULT ''::text NOT NULL,
+    public_key character varying(200),
+    live_mode boolean DEFAULT false NOT NULL,
+    expires_at timestamp without time zone NOT NULL,
+    status character varying(20) DEFAULT 'connected'::character varying NOT NULL,
+    last_error character varying(500),
+    connected_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    test_mode boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: mercadopago_connections_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.mercadopago_connections_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: mercadopago_connections_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.mercadopago_connections_id_seq OWNED BY public.mercadopago_connections.id;
+
+
+--
+-- Name: mercadopago_payments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.mercadopago_payments (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    channel_name character varying(100) NOT NULL,
+    external_reference character varying(64) NOT NULL,
+    preference_id character varying(100),
+    purpose character varying(20) DEFAULT 'tip'::character varying NOT NULL,
+    donor_name character varying(100) NOT NULL,
+    message character varying(500),
+    amount numeric(12,2) NOT NULL,
+    currency character varying(10) NOT NULL,
+    local_amount numeric(14,2) NOT NULL,
+    local_currency character varying(10) NOT NULL,
+    rate numeric(18,8) NOT NULL,
+    status character varying(30) DEFAULT 'created'::character varying NOT NULL,
+    mp_payment_id bigint,
+    tip_id integer,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    gift_id bigint,
+    test_mode boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: mercadopago_payments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.mercadopago_payments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: mercadopago_payments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.mercadopago_payments_id_seq OWNED BY public.mercadopago_payments.id;
+
+
+--
+-- Name: mercadopago_test_channels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.mercadopago_test_channels (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    created_by bigint NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: mercadopago_test_channels_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.mercadopago_test_channels_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: mercadopago_test_channels_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.mercadopago_test_channels_id_seq OWNED BY public.mercadopago_test_channels.id;
 
 
 --
@@ -5932,6 +6412,43 @@ ALTER SEQUENCE public.promo_own_cards_id_seq OWNED BY public.promo_own_cards.id;
 
 
 --
+-- Name: promo_own_templates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.promo_own_templates (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    name character varying(60) DEFAULT ''::character varying NOT NULL,
+    zone character varying(40) DEFAULT 'corner'::character varying NOT NULL,
+    design jsonb DEFAULT '{}'::jsonb NOT NULL,
+    source_template_id bigint,
+    hidden_by_admin boolean DEFAULT false NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL
+);
+
+
+--
+-- Name: promo_own_templates_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.promo_own_templates_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: promo_own_templates_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.promo_own_templates_id_seq OWNED BY public.promo_own_templates.id;
+
+
+--
 -- Name: promo_piece_daily; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6072,16 +6589,12 @@ CREATE TABLE public.promo_settings (
     free_lock_title_px integer DEFAULT 20 NOT NULL,
     free_lock_qr_px integer DEFAULT 64 NOT NULL,
     free_lock_link_px integer DEFAULT 16 NOT NULL,
+    CONSTRAINT promo_settings_bot_per_own_check CHECK (((bot_per_own >= 0) AND (bot_per_own <= 10))),
+    CONSTRAINT promo_settings_commands_auto_count_check CHECK (((commands_auto_count >= 1) AND (commands_auto_count <= 10))),
     CONSTRAINT promo_settings_free_lock_canvas_percent_check CHECK (((free_lock_canvas_percent >= 10) AND (free_lock_canvas_percent <= 100))),
     CONSTRAINT promo_settings_free_lock_link_px_check CHECK (((free_lock_link_px >= 6) AND (free_lock_link_px <= 200))),
     CONSTRAINT promo_settings_free_lock_qr_px_check CHECK (((free_lock_qr_px >= 16) AND (free_lock_qr_px <= 600))),
     CONSTRAINT promo_settings_free_lock_title_px_check CHECK (((free_lock_title_px >= 6) AND (free_lock_title_px <= 200))),
-    CONSTRAINT promo_settings_own_tpl_max_elements_check CHECK (((own_tpl_max_elements >= 1) AND (own_tpl_max_elements <= 60))),
-    CONSTRAINT promo_settings_own_tpl_max_height_check CHECK (((own_tpl_max_height >= 40) AND (own_tpl_max_height <= 2160))),
-    CONSTRAINT promo_settings_own_tpl_max_kb_check CHECK (((own_tpl_max_kb >= 8) AND (own_tpl_max_kb <= 96))),
-    CONSTRAINT promo_settings_own_tpl_max_width_check CHECK (((own_tpl_max_width >= 100) AND (own_tpl_max_width <= 3840))),
-    CONSTRAINT promo_settings_bot_per_own_check CHECK (((bot_per_own >= 0) AND (bot_per_own <= 10))),
-    CONSTRAINT promo_settings_commands_auto_count_check CHECK (((commands_auto_count >= 1) AND (commands_auto_count <= 10))),
     CONSTRAINT promo_settings_free_min_duration_seconds_check CHECK (((free_min_duration_seconds >= 3) AND (free_min_duration_seconds <= 60))),
     CONSTRAINT promo_settings_free_min_interval_minutes_check CHECK (((free_min_interval_minutes >= 5) AND (free_min_interval_minutes <= 240))),
     CONSTRAINT promo_settings_max_duration_seconds_check CHECK (((max_duration_seconds >= 1) AND (max_duration_seconds <= 300))),
@@ -6089,7 +6602,11 @@ CREATE TABLE public.promo_settings (
     CONSTRAINT promo_settings_max_zone_margin_check CHECK (((max_zone_margin >= 0) AND (max_zone_margin <= 1000))),
     CONSTRAINT promo_settings_min_duration_seconds_check CHECK (((min_duration_seconds >= 1) AND (min_duration_seconds <= 300))),
     CONSTRAINT promo_settings_min_scale_percent_check CHECK (((min_scale_percent >= 20) AND (min_scale_percent <= 300))),
-    CONSTRAINT promo_settings_own_min_interval_minutes_check CHECK (((own_min_interval_minutes >= 1) AND (own_min_interval_minutes <= 240)))
+    CONSTRAINT promo_settings_own_min_interval_minutes_check CHECK (((own_min_interval_minutes >= 1) AND (own_min_interval_minutes <= 240))),
+    CONSTRAINT promo_settings_own_tpl_max_elements_check CHECK (((own_tpl_max_elements >= 1) AND (own_tpl_max_elements <= 60))),
+    CONSTRAINT promo_settings_own_tpl_max_height_check CHECK (((own_tpl_max_height >= 40) AND (own_tpl_max_height <= 2160))),
+    CONSTRAINT promo_settings_own_tpl_max_kb_check CHECK (((own_tpl_max_kb >= 8) AND (own_tpl_max_kb <= 96))),
+    CONSTRAINT promo_settings_own_tpl_max_width_check CHECK (((own_tpl_max_width >= 100) AND (own_tpl_max_width <= 3840)))
 );
 
 
@@ -8806,7 +9323,8 @@ CREATE TABLE public.tips_history (
     donated_at timestamp with time zone DEFAULT now() NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     user_id bigint NOT NULL,
-    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    payment_provider character varying(20) DEFAULT 'paypal'::character varying NOT NULL
 );
 
 
@@ -10346,6 +10864,38 @@ CREATE TABLE public.tts_fish_voices (
 
 
 --
+-- Name: twitch_lead_moderators_seen; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.twitch_lead_moderators_seen (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    broadcaster_twitch_id character varying(64) NOT NULL,
+    user_twitch_id character varying(64) NOT NULL,
+    last_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: twitch_lead_moderators_seen_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.twitch_lead_moderators_seen_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: twitch_lead_moderators_seen_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.twitch_lead_moderators_seen_id_seq OWNED BY public.twitch_lead_moderators_seen.id;
+
+
+--
 -- Name: upgrade_attempt_log; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -10906,6 +11456,47 @@ CREATE TABLE public.viewer_token_epoch (
 
 
 --
+-- Name: watchtime_adjustments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.watchtime_adjustments (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
+    channel_id character varying(50) NOT NULL,
+    user_id character varying(50) NOT NULL,
+    username character varying(100) DEFAULT ''::character varying NOT NULL,
+    seconds_before bigint NOT NULL,
+    seconds_after bigint NOT NULL,
+    month_delta bigint DEFAULT 0 NOT NULL,
+    reason character varying(200) DEFAULT ''::character varying NOT NULL,
+    actor_id bigint NOT NULL,
+    actor_name character varying(100) DEFAULT ''::character varying NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    CONSTRAINT watchtime_adjustments_seconds_after_check CHECK ((seconds_after >= 0))
+);
+
+
+--
+-- Name: watchtime_adjustments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.watchtime_adjustments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: watchtime_adjustments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.watchtime_adjustments_id_seq OWNED BY public.watchtime_adjustments.id;
+
+
+--
 -- Name: watchtime_command_configs; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -10965,6 +11556,83 @@ CREATE SEQUENCE public.watchtime_command_configs_id_seq
 --
 
 ALTER SEQUENCE public.watchtime_command_configs_id_seq OWNED BY public.watchtime_command_configs.id;
+
+
+--
+-- Name: watchtime_streams; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.watchtime_streams (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
+    channel_id character varying(50) NOT NULL,
+    stream_id character varying(50) NOT NULL,
+    stream_started_at timestamp without time zone NOT NULL,
+    user_id character varying(50) NOT NULL,
+    username character varying(100) DEFAULT ''::character varying NOT NULL,
+    seconds integer DEFAULT 0 NOT NULL,
+    first_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    last_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    CONSTRAINT watchtime_streams_seconds_check CHECK ((seconds >= 0))
+);
+
+
+--
+-- Name: watchtime_streams_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.watchtime_streams_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: watchtime_streams_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.watchtime_streams_id_seq OWNED BY public.watchtime_streams.id;
+
+
+--
+-- Name: watchtime_totals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.watchtime_totals (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
+    channel_id character varying(50) NOT NULL,
+    user_id character varying(50) NOT NULL,
+    username character varying(100) DEFAULT ''::character varying NOT NULL,
+    total_seconds bigint DEFAULT 0 NOT NULL,
+    first_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    last_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    CONSTRAINT watchtime_totals_total_seconds_check CHECK ((total_seconds >= 0))
+);
+
+
+--
+-- Name: watchtime_totals_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.watchtime_totals_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: watchtime_totals_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.watchtime_totals_id_seq OWNED BY public.watchtime_totals.id;
 
 
 --
@@ -12273,6 +12941,48 @@ ALTER TABLE ONLY public.game_session_snapshots ALTER COLUMN id SET DEFAULT nextv
 
 
 --
+-- Name: gift_tree_blocks id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_blocks ALTER COLUMN id SET DEFAULT nextval('public.gift_tree_blocks_id_seq'::regclass);
+
+
+--
+-- Name: gift_tree_chat_sent id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_chat_sent ALTER COLUMN id SET DEFAULT nextval('public.gift_tree_chat_sent_id_seq'::regclass);
+
+
+--
+-- Name: gift_tree_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_events ALTER COLUMN id SET DEFAULT nextval('public.gift_tree_events_id_seq'::regclass);
+
+
+--
+-- Name: gift_tree_gifts id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_gifts ALTER COLUMN id SET DEFAULT nextval('public.gift_tree_gifts_id_seq'::regclass);
+
+
+--
+-- Name: gift_tree_goals id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_goals ALTER COLUMN id SET DEFAULT nextval('public.gift_tree_goals_id_seq'::regclass);
+
+
+--
+-- Name: gift_tree_reports id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_reports ALTER COLUMN id SET DEFAULT nextval('public.gift_tree_reports_id_seq'::regclass);
+
+
+--
 -- Name: giveaway_blacklist id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -12343,6 +13053,13 @@ ALTER TABLE ONLY public.global_emotes ALTER COLUMN id SET DEFAULT nextval('publi
 
 
 --
+-- Name: integration_requests id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_requests ALTER COLUMN id SET DEFAULT nextval('public.integration_requests_id_seq'::regclass);
+
+
+--
 -- Name: linked_game_accounts id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -12403,6 +13120,27 @@ ALTER TABLE ONLY public.lol_prediction_points ALTER COLUMN id SET DEFAULT nextva
 --
 
 ALTER TABLE ONLY public.lol_predictions ALTER COLUMN id SET DEFAULT nextval('public.lol_predictions_id_seq'::regclass);
+
+
+--
+-- Name: mercadopago_connections id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_connections ALTER COLUMN id SET DEFAULT nextval('public.mercadopago_connections_id_seq'::regclass);
+
+
+--
+-- Name: mercadopago_payments id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_payments ALTER COLUMN id SET DEFAULT nextval('public.mercadopago_payments_id_seq'::regclass);
+
+
+--
+-- Name: mercadopago_test_channels id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_test_channels ALTER COLUMN id SET DEFAULT nextval('public.mercadopago_test_channels_id_seq'::regclass);
 
 
 --
@@ -12529,6 +13267,13 @@ ALTER TABLE ONLY public.promo_own_card_counts ALTER COLUMN id SET DEFAULT nextva
 --
 
 ALTER TABLE ONLY public.promo_own_cards ALTER COLUMN id SET DEFAULT nextval('public.promo_own_cards_id_seq'::regclass);
+
+
+--
+-- Name: promo_own_templates id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_templates ALTER COLUMN id SET DEFAULT nextval('public.promo_own_templates_id_seq'::regclass);
 
 
 --
@@ -13183,6 +13928,13 @@ ALTER TABLE ONLY public.tts_fish_voice_requests ALTER COLUMN id SET DEFAULT next
 
 
 --
+-- Name: twitch_lead_moderators_seen id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.twitch_lead_moderators_seen ALTER COLUMN id SET DEFAULT nextval('public.twitch_lead_moderators_seen_id_seq'::regclass);
+
+
+--
 -- Name: upgrade_attempt_log id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -13260,10 +14012,31 @@ ALTER TABLE ONLY public.username_history ALTER COLUMN id SET DEFAULT nextval('pu
 
 
 --
+-- Name: watchtime_adjustments id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_adjustments ALTER COLUMN id SET DEFAULT nextval('public.watchtime_adjustments_id_seq'::regclass);
+
+
+--
 -- Name: watchtime_command_configs id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.watchtime_command_configs ALTER COLUMN id SET DEFAULT nextval('public.watchtime_command_configs_id_seq'::regclass);
+
+
+--
+-- Name: watchtime_streams id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_streams ALTER COLUMN id SET DEFAULT nextval('public.watchtime_streams_id_seq'::regclass);
+
+
+--
+-- Name: watchtime_totals id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_totals ALTER COLUMN id SET DEFAULT nextval('public.watchtime_totals_id_seq'::regclass);
 
 
 --
@@ -14323,6 +15096,54 @@ ALTER TABLE ONLY public.game_session_snapshots
 
 
 --
+-- Name: gift_tree_blocks gift_tree_blocks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_blocks
+    ADD CONSTRAINT gift_tree_blocks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: gift_tree_chat_sent gift_tree_chat_sent_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_chat_sent
+    ADD CONSTRAINT gift_tree_chat_sent_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: gift_tree_events gift_tree_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_events
+    ADD CONSTRAINT gift_tree_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: gift_tree_gifts gift_tree_gifts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_gifts
+    ADD CONSTRAINT gift_tree_gifts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: gift_tree_goals gift_tree_goals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_goals
+    ADD CONSTRAINT gift_tree_goals_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: gift_tree_reports gift_tree_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_reports
+    ADD CONSTRAINT gift_tree_reports_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: giveaway_blacklist giveaway_blacklist_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -14400,6 +15221,22 @@ ALTER TABLE ONLY public.global_emote_requests
 
 ALTER TABLE ONLY public.global_emotes
     ADD CONSTRAINT global_emotes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: integration_request_votes integration_request_votes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_request_votes
+    ADD CONSTRAINT integration_request_votes_pkey PRIMARY KEY (request_id, user_id);
+
+
+--
+-- Name: integration_requests integration_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_requests
+    ADD CONSTRAINT integration_requests_pkey PRIMARY KEY (id);
 
 
 --
@@ -14504,6 +15341,30 @@ ALTER TABLE ONLY public.lol_prediction_points
 
 ALTER TABLE ONLY public.lol_predictions
     ADD CONSTRAINT lol_predictions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: mercadopago_connections mercadopago_connections_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_connections
+    ADD CONSTRAINT mercadopago_connections_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: mercadopago_payments mercadopago_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_payments
+    ADD CONSTRAINT mercadopago_payments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: mercadopago_test_channels mercadopago_test_channels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_test_channels
+    ADD CONSTRAINT mercadopago_test_channels_pkey PRIMARY KEY (id);
 
 
 --
@@ -14856,6 +15717,14 @@ ALTER TABLE ONLY public.promo_own_card_counts
 
 ALTER TABLE ONLY public.promo_own_cards
     ADD CONSTRAINT promo_own_cards_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: promo_own_templates promo_own_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_templates
+    ADD CONSTRAINT promo_own_templates_pkey PRIMARY KEY (id);
 
 
 --
@@ -15907,6 +16776,14 @@ ALTER TABLE ONLY public.tts_fish_voices
 
 
 --
+-- Name: twitch_lead_moderators_seen twitch_lead_moderators_seen_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.twitch_lead_moderators_seen
+    ADD CONSTRAINT twitch_lead_moderators_seen_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: upgrade_attempt_log upgrade_attempt_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -16075,11 +16952,35 @@ ALTER TABLE ONLY public.viewer_token_epoch
 
 
 --
+-- Name: watchtime_adjustments watchtime_adjustments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_adjustments
+    ADD CONSTRAINT watchtime_adjustments_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: watchtime_command_configs watchtime_command_configs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.watchtime_command_configs
     ADD CONSTRAINT watchtime_command_configs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: watchtime_streams watchtime_streams_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_streams
+    ADD CONSTRAINT watchtime_streams_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: watchtime_totals watchtime_totals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_totals
+    ADD CONSTRAINT watchtime_totals_pkey PRIMARY KEY (id);
 
 
 --
@@ -19109,10 +20010,87 @@ CREATE INDEX ix_follower_history_tenant_id ON public.follower_history USING btre
 
 
 --
+-- Name: ix_gift_tree_events_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_gift_tree_events_name ON public.gift_tree_events USING btree (tenant_id, lower((channel_name)::text), year);
+
+
+--
+-- Name: ix_gift_tree_gifts_donor; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_gift_tree_gifts_donor ON public.gift_tree_gifts USING btree (event_id, donor_platform, donor_user_id);
+
+
+--
+-- Name: ix_gift_tree_gifts_event; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_gift_tree_gifts_event ON public.gift_tree_gifts USING btree (event_id, status, day);
+
+
+--
+-- Name: ix_gift_tree_gifts_notified; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_gift_tree_gifts_notified ON public.gift_tree_gifts USING btree (notified_at) WHERE ((notify_status)::text = 'sent'::text);
+
+
+--
+-- Name: ix_gift_tree_gifts_notify; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_gift_tree_gifts_notify ON public.gift_tree_gifts USING btree (opened_at) WHERE ((notify_email IS NOT NULL) AND (notify_status IS NULL) AND ((status)::text = 'opened'::text));
+
+
+--
+-- Name: ix_integration_request_votes_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_integration_request_votes_user ON public.integration_request_votes USING btree (user_id, created_at);
+
+
+--
+-- Name: ix_integration_requests_catalog; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_integration_requests_catalog ON public.integration_requests USING btree (catalog_id) WHERE (catalog_id IS NOT NULL);
+
+
+--
+-- Name: ix_integration_requests_list; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_integration_requests_list ON public.integration_requests USING btree (status, created_at DESC) WHERE ((hidden = false) AND (merged_into IS NULL));
+
+
+--
+-- Name: ix_integration_requests_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_integration_requests_user ON public.integration_requests USING btree (user_id, created_at);
+
+
+--
 -- Name: ix_live_translation_sessions_user_started; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX ix_live_translation_sessions_user_started ON public.live_translation_sessions USING btree (user_id, started_at DESC);
+
+
+--
+-- Name: ix_mercadopago_connections_mp_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_mercadopago_connections_mp_user ON public.mercadopago_connections USING btree (mp_user_id);
+
+
+--
+-- Name: ix_mercadopago_payments_channel; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_mercadopago_payments_channel ON public.mercadopago_payments USING btree (tenant_id, channel_owner_id, created_at DESC);
 
 
 --
@@ -19221,6 +20199,13 @@ CREATE INDEX ix_promo_own_cards_user ON public.promo_own_cards USING btree (user
 
 
 --
+-- Name: ix_promo_own_templates_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_promo_own_templates_user ON public.promo_own_templates USING btree (user_id);
+
+
+--
 -- Name: ix_promo_pieces_status; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -19309,6 +20294,48 @@ CREATE INDEX ix_tts_fish_voices_active ON public.tts_fish_voices USING btree (ac
 --
 
 CREATE INDEX ix_users_tenant_id ON public.users USING btree (tenant_id);
+
+
+--
+-- Name: ix_watchtime_adjustments_channel; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_adjustments_channel ON public.watchtime_adjustments USING btree (tenant_id, platform, channel_id, id DESC);
+
+
+--
+-- Name: ix_watchtime_streams_month; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_streams_month ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_started_at);
+
+
+--
+-- Name: ix_watchtime_streams_rank; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_streams_rank ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_id, seconds DESC);
+
+
+--
+-- Name: ix_watchtime_streams_tenant_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_streams_tenant_id ON public.watchtime_streams USING btree (tenant_id);
+
+
+--
+-- Name: ix_watchtime_totals_rank; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_totals_rank ON public.watchtime_totals USING btree (tenant_id, platform, channel_id, total_seconds DESC);
+
+
+--
+-- Name: ix_watchtime_totals_tenant_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_watchtime_totals_tenant_id ON public.watchtime_totals USING btree (tenant_id);
 
 
 --
@@ -20033,6 +21060,83 @@ CREATE UNIQUE INDEX ux_follower_sync_status ON public.follower_sync_status USING
 
 
 --
+-- Name: ux_gift_tree_blocks; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_gift_tree_blocks ON public.gift_tree_blocks USING btree (tenant_id, channel_owner_id, donor_platform, donor_user_id);
+
+
+--
+-- Name: ux_gift_tree_chat_sent; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_gift_tree_chat_sent ON public.gift_tree_chat_sent USING btree (tenant_id, event_id, kind, platform, ref_key);
+
+
+--
+-- Name: ux_gift_tree_events_channel_year; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_gift_tree_events_channel_year ON public.gift_tree_events USING btree (tenant_id, channel_owner_id, occasion, year);
+
+
+--
+-- Name: ux_gift_tree_gifts_payment; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_gift_tree_gifts_payment ON public.gift_tree_gifts USING btree (payment_provider, payment_ref) WHERE (payment_ref IS NOT NULL);
+
+
+--
+-- Name: ux_gift_tree_gifts_slot; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_gift_tree_gifts_slot ON public.gift_tree_gifts USING btree (event_id, zone, slot) WHERE (slot IS NOT NULL);
+
+
+--
+-- Name: ux_gift_tree_goals_threshold; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_gift_tree_goals_threshold ON public.gift_tree_goals USING btree (event_id, threshold);
+
+
+--
+-- Name: ux_gift_tree_reports_once; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_gift_tree_reports_once ON public.gift_tree_reports USING btree (gift_id, reporter_platform, reporter_user_id);
+
+
+--
+-- Name: ux_mercadopago_connections_channel; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_mercadopago_connections_channel ON public.mercadopago_connections USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ux_mercadopago_payments_payment; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_mercadopago_payments_payment ON public.mercadopago_payments USING btree (mp_payment_id) WHERE (mp_payment_id IS NOT NULL);
+
+
+--
+-- Name: ux_mercadopago_payments_ref; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_mercadopago_payments_ref ON public.mercadopago_payments USING btree (external_reference);
+
+
+--
+-- Name: ux_mercadopago_test_channels; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_mercadopago_test_channels ON public.mercadopago_test_channels USING btree (tenant_id, channel_owner_id);
+
+
+--
 -- Name: ux_platform_waitlist_email; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -20341,6 +21445,13 @@ CREATE UNIQUE INDEX ux_tenant_payments_charge ON public.tenant_payments USING bt
 
 
 --
+-- Name: ux_twitch_lead_moderators_seen; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_twitch_lead_moderators_seen ON public.twitch_lead_moderators_seen USING btree (tenant_id, broadcaster_twitch_id, user_twitch_id);
+
+
+--
 -- Name: ux_users_tenant_discord_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -20366,6 +21477,20 @@ CREATE UNIQUE INDEX ux_users_tenant_login ON public.users USING btree (tenant_id
 --
 
 CREATE UNIQUE INDEX ux_users_tenant_twitch_id ON public.users USING btree (tenant_id, twitch_id);
+
+
+--
+-- Name: ux_watchtime_streams; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_watchtime_streams ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_id, user_id);
+
+
+--
+-- Name: ux_watchtime_totals; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_watchtime_totals ON public.watchtime_totals USING btree (tenant_id, platform, channel_id, user_id);
 
 
 --
@@ -21421,6 +22546,86 @@ ALTER TABLE ONLY public.game_session_snapshots
 
 
 --
+-- Name: gift_tree_blocks gift_tree_blocks_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_blocks
+    ADD CONSTRAINT gift_tree_blocks_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: gift_tree_chat_sent gift_tree_chat_sent_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_chat_sent
+    ADD CONSTRAINT gift_tree_chat_sent_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.gift_tree_events(id) ON DELETE CASCADE;
+
+
+--
+-- Name: gift_tree_chat_sent gift_tree_chat_sent_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_chat_sent
+    ADD CONSTRAINT gift_tree_chat_sent_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: gift_tree_events gift_tree_events_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_events
+    ADD CONSTRAINT gift_tree_events_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: gift_tree_gifts gift_tree_gifts_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_gifts
+    ADD CONSTRAINT gift_tree_gifts_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.gift_tree_events(id) ON DELETE CASCADE;
+
+
+--
+-- Name: gift_tree_gifts gift_tree_gifts_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_gifts
+    ADD CONSTRAINT gift_tree_gifts_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: gift_tree_goals gift_tree_goals_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_goals
+    ADD CONSTRAINT gift_tree_goals_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.gift_tree_events(id) ON DELETE CASCADE;
+
+
+--
+-- Name: gift_tree_goals gift_tree_goals_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_goals
+    ADD CONSTRAINT gift_tree_goals_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: gift_tree_reports gift_tree_reports_gift_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_reports
+    ADD CONSTRAINT gift_tree_reports_gift_id_fkey FOREIGN KEY (gift_id) REFERENCES public.gift_tree_gifts(id) ON DELETE CASCADE;
+
+
+--
+-- Name: gift_tree_reports gift_tree_reports_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gift_tree_reports
+    ADD CONSTRAINT gift_tree_reports_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: giveaway_participants giveaway_participants_session_id_fkey_t; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21474,6 +22679,38 @@ ALTER TABLE ONLY public.global_emote_requests
 
 ALTER TABLE ONLY public.global_emotes
     ADD CONSTRAINT global_emotes_uploaded_by_fkey FOREIGN KEY (uploaded_by) REFERENCES public.users(id);
+
+
+--
+-- Name: integration_request_votes integration_request_votes_request_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_request_votes
+    ADD CONSTRAINT integration_request_votes_request_id_fkey FOREIGN KEY (request_id) REFERENCES public.integration_requests(id) ON DELETE CASCADE;
+
+
+--
+-- Name: integration_request_votes integration_request_votes_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_request_votes
+    ADD CONSTRAINT integration_request_votes_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: integration_requests integration_requests_merged_into_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_requests
+    ADD CONSTRAINT integration_requests_merged_into_fkey FOREIGN KEY (merged_into) REFERENCES public.integration_requests(id) ON DELETE SET NULL;
+
+
+--
+-- Name: integration_requests integration_requests_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_requests
+    ADD CONSTRAINT integration_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -21554,6 +22791,30 @@ ALTER TABLE ONLY public.lol_prediction_points
 
 ALTER TABLE ONLY public.lol_predictions
     ADD CONSTRAINT lol_predictions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: mercadopago_connections mercadopago_connections_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_connections
+    ADD CONSTRAINT mercadopago_connections_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: mercadopago_payments mercadopago_payments_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_payments
+    ADD CONSTRAINT mercadopago_payments_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: mercadopago_test_channels mercadopago_test_channels_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mercadopago_test_channels
+    ADD CONSTRAINT mercadopago_test_channels_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --
@@ -21845,6 +23106,14 @@ ALTER TABLE ONLY public.promo_own_cards
 
 
 --
+-- Name: promo_own_cards promo_own_cards_own_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_cards
+    ADD CONSTRAINT promo_own_cards_own_template_id_fkey FOREIGN KEY (own_template_id) REFERENCES public.promo_own_templates(id) ON DELETE SET NULL;
+
+
+--
 -- Name: promo_own_cards promo_own_cards_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21861,11 +23130,35 @@ ALTER TABLE ONLY public.promo_own_cards
 
 
 --
+-- Name: promo_own_templates promo_own_templates_source_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_templates
+    ADD CONSTRAINT promo_own_templates_source_template_id_fkey FOREIGN KEY (source_template_id) REFERENCES public.promo_templates(id) ON DELETE SET NULL;
+
+
+--
+-- Name: promo_own_templates promo_own_templates_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_own_templates
+    ADD CONSTRAINT promo_own_templates_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: promo_piece_daily promo_piece_daily_piece_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.promo_piece_daily
     ADD CONSTRAINT promo_piece_daily_piece_id_fkey FOREIGN KEY (piece_id) REFERENCES public.promo_pieces(id) ON DELETE CASCADE;
+
+
+--
+-- Name: promo_piece_overrides promo_piece_overrides_own_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_piece_overrides
+    ADD CONSTRAINT promo_piece_overrides_own_template_id_fkey FOREIGN KEY (own_template_id) REFERENCES public.promo_own_templates(id) ON DELETE SET NULL;
 
 
 --
@@ -22893,6 +24186,14 @@ ALTER TABLE ONLY public.tournament_win_conditions
 
 
 --
+-- Name: twitch_lead_moderators_seen twitch_lead_moderators_seen_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.twitch_lead_moderators_seen
+    ADD CONSTRAINT twitch_lead_moderators_seen_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: upgrade_attempt_log upgrade_attempt_log_card_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -23021,11 +24322,35 @@ ALTER TABLE ONLY public.viewer_token_epoch
 
 
 --
+-- Name: watchtime_adjustments watchtime_adjustments_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_adjustments
+    ADD CONSTRAINT watchtime_adjustments_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: watchtime_command_configs watchtime_command_configs_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.watchtime_command_configs
     ADD CONSTRAINT watchtime_command_configs_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: watchtime_streams watchtime_streams_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_streams
+    ADD CONSTRAINT watchtime_streams_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: watchtime_totals watchtime_totals_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchtime_totals
+    ADD CONSTRAINT watchtime_totals_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --
@@ -23583,6 +24908,42 @@ ALTER TABLE public.game_overlay_configs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.game_session_snapshots ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: gift_tree_blocks; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.gift_tree_blocks ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: gift_tree_chat_sent; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.gift_tree_chat_sent ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: gift_tree_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.gift_tree_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: gift_tree_gifts; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.gift_tree_gifts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: gift_tree_goals; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.gift_tree_goals ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: gift_tree_reports; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.gift_tree_reports ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: giveaway_blacklist; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -23683,6 +25044,24 @@ ALTER TABLE public.lol_prediction_points ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.lol_predictions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: mercadopago_connections; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.mercadopago_connections ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: mercadopago_payments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.mercadopago_payments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: mercadopago_test_channels; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.mercadopago_test_channels ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: micro_game_commands; Type: ROW SECURITY; Schema: public; Owner: -
@@ -23803,6 +25182,12 @@ ALTER TABLE public.promo_own_card_counts ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.promo_own_cards ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: promo_own_templates; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.promo_own_templates ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: promo_piece_overrides; Type: ROW SECURITY; Schema: public; Owner: -
@@ -24602,6 +25987,48 @@ CREATE POLICY tenant_isolation ON public.game_session_snapshots USING ((tenant_i
 
 
 --
+-- Name: gift_tree_blocks tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.gift_tree_blocks USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: gift_tree_chat_sent tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.gift_tree_chat_sent USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: gift_tree_events tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.gift_tree_events USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: gift_tree_gifts tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.gift_tree_gifts USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: gift_tree_goals tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.gift_tree_goals USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: gift_tree_reports tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.gift_tree_reports USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
 -- Name: giveaway_blacklist tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -24718,6 +26145,27 @@ CREATE POLICY tenant_isolation ON public.lol_prediction_points USING ((tenant_id
 --
 
 CREATE POLICY tenant_isolation ON public.lol_predictions USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: mercadopago_connections tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.mercadopago_connections USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: mercadopago_payments tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.mercadopago_payments USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: mercadopago_test_channels tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.mercadopago_test_channels USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -24858,6 +26306,13 @@ CREATE POLICY tenant_isolation ON public.promo_own_card_counts USING ((tenant_id
 --
 
 CREATE POLICY tenant_isolation ON public.promo_own_cards USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: promo_own_templates tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.promo_own_templates USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -25575,6 +27030,13 @@ CREATE POLICY tenant_isolation ON public.tts_credit_ledger USING ((tenant_id = (
 
 
 --
+-- Name: twitch_lead_moderators_seen tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.twitch_lead_moderators_seen USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
 -- Name: upgrade_attempt_log tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -25687,10 +27149,31 @@ CREATE POLICY tenant_isolation ON public.viewer_token_epoch USING ((tenant_id = 
 
 
 --
+-- Name: watchtime_adjustments tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.watchtime_adjustments USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
 -- Name: watchtime_command_configs tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation ON public.watchtime_command_configs USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: watchtime_streams tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.watchtime_streams USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: watchtime_totals tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.watchtime_totals USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -26118,6 +27601,12 @@ ALTER TABLE public.tts_credit_balances ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tts_credit_ledger ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: twitch_lead_moderators_seen; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.twitch_lead_moderators_seen ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: upgrade_attempt_log; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -26214,10 +27703,28 @@ ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.viewer_token_epoch ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: watchtime_adjustments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.watchtime_adjustments ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: watchtime_command_configs; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.watchtime_command_configs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: watchtime_streams; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.watchtime_streams ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: watchtime_totals; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.watchtime_totals ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: wheel_pending_deliveries; Type: ROW SECURITY; Schema: public; Owner: -
@@ -26316,651 +27823,39 @@ ALTER TABLE public.xp_store_purchases ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.xp_transactions ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: TABLE tournament_call_contribution_events; Type: ACL; Schema: public; Owner: -
+-- PostgreSQL database dump complete
 --
 
+
+
+-- Privileges (pg_dump runs with --no-privileges): the application role needs these on the tables added by migrations.
 GRANT SELECT,INSERT,REFERENCES,TRIGGER ON TABLE public.tournament_call_contribution_events TO decatron_user;
 GRANT SELECT,INSERT ON TABLE public.tournament_call_contribution_events TO decatron_app;
-
-
---
--- Name: SEQUENCE tournament_call_contribution_events_id_seq; Type: ACL; Schema: public; Owner: -
---
-
 GRANT ALL ON SEQUENCE public.tournament_call_contribution_events_id_seq TO decatron_user;
 GRANT SELECT,USAGE ON SEQUENCE public.tournament_call_contribution_events_id_seq TO decatron_app;
-
-
---
--- Name: TABLE tournament_call_contributions; Type: ACL; Schema: public; Owner: -
---
-
 GRANT SELECT,INSERT,REFERENCES,TRIGGER,UPDATE ON TABLE public.tournament_call_contributions TO decatron_user;
 GRANT SELECT,INSERT,UPDATE ON TABLE public.tournament_call_contributions TO decatron_app;
-
-
---
--- Name: SEQUENCE tournament_call_contributions_id_seq; Type: ACL; Schema: public; Owner: -
---
-
 GRANT ALL ON SEQUENCE public.tournament_call_contributions_id_seq TO decatron_user;
 GRANT SELECT,USAGE ON SEQUENCE public.tournament_call_contributions_id_seq TO decatron_app;
-
-
---
--- Name: TABLE tournament_call_donation_intents; Type: ACL; Schema: public; Owner: -
---
-
 GRANT SELECT,INSERT,REFERENCES,TRIGGER,UPDATE ON TABLE public.tournament_call_donation_intents TO decatron_user;
 GRANT SELECT,INSERT,UPDATE ON TABLE public.tournament_call_donation_intents TO decatron_app;
-
-
---
--- Promociones F11a (2026-11-30, Migrations/Add_Promo_Own_Templates.sql): plantillas propias del streamer.
---
-
---
--- Name: promo_own_templates; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.promo_own_templates (
-    id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    name character varying(60) DEFAULT ''::character varying NOT NULL,
-    zone character varying(40) DEFAULT 'corner'::character varying NOT NULL,
-    design jsonb DEFAULT '{}'::jsonb NOT NULL,
-    source_template_id bigint,
-    hidden_by_admin boolean DEFAULT false NOT NULL,
-    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL
-);
-
-
---
--- Name: promo_own_templates_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.promo_own_templates_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: promo_own_templates_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.promo_own_templates_id_seq OWNED BY public.promo_own_templates.id;
-
-
---
--- Name: promo_own_templates id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.promo_own_templates ALTER COLUMN id SET DEFAULT nextval('public.promo_own_templates_id_seq'::regclass);
-
-
---
--- Name: promo_own_templates promo_own_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.promo_own_templates
-    ADD CONSTRAINT promo_own_templates_pkey PRIMARY KEY (id);
-
-
---
--- Name: ix_promo_own_templates_user; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_promo_own_templates_user ON public.promo_own_templates USING btree (user_id);
-
-
---
--- Name: promo_own_templates promo_own_templates_source_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.promo_own_templates
-    ADD CONSTRAINT promo_own_templates_source_template_id_fkey FOREIGN KEY (source_template_id) REFERENCES public.promo_templates(id) ON DELETE SET NULL;
-
-
---
--- Name: promo_own_templates promo_own_templates_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.promo_own_templates
-    ADD CONSTRAINT promo_own_templates_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
-
-
---
--- Name: promo_own_templates; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.promo_own_templates ENABLE ROW LEVEL SECURITY;
-
---
--- Name: promo_own_templates tenant_isolation; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY tenant_isolation ON public.promo_own_templates USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
-
-
---
-
-ALTER TABLE ONLY public.promo_own_cards
-    ADD CONSTRAINT promo_own_cards_own_template_id_fkey FOREIGN KEY (own_template_id) REFERENCES public.promo_own_templates(id) ON DELETE SET NULL;
-
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.promo_own_templates TO decatron_user;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.promo_own_templates TO decatron_app;
 GRANT SELECT,USAGE ON SEQUENCE public.promo_own_templates_id_seq TO decatron_user;
 GRANT SELECT,USAGE ON SEQUENCE public.promo_own_templates_id_seq TO decatron_app;
-
-
---
--- Promociones F11b (2026-11-30, Migrations/Add_Promo_Own_Templates_Bot.sql): plantillas propias en piezas del bot y moderación del dueño.
---
-
-ALTER TABLE ONLY public.promo_piece_overrides
-    ADD CONSTRAINT promo_piece_overrides_own_template_id_fkey FOREIGN KEY (own_template_id) REFERENCES public.promo_own_templates(id) ON DELETE SET NULL;
-
-CREATE FUNCTION public.promo_own_templates_all() RETURNS TABLE(id bigint, user_id bigint, login text, tenant_id bigint, name text, zone text, design text, hidden_by_admin boolean, created_at timestamp without time zone, updated_at timestamp without time zone, cards_using integer, pieces_using integer)
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-  SELECT t.id, t.user_id, COALESCE(u.login, '')::text, t.tenant_id, t.name::text, t.zone::text, t.design::text, t.hidden_by_admin, t.created_at, t.updated_at,
-         (SELECT count(*) FROM promo_own_cards c WHERE c.own_template_id = t.id)::integer,
-         (SELECT count(*) FROM promo_piece_overrides o WHERE o.own_template_id = t.id)::integer
-  FROM promo_own_templates t LEFT JOIN users u ON u.id = t.user_id
-  ORDER BY t.hidden_by_admin DESC, t.updated_at DESC
-$$;
-
-CREATE FUNCTION public.promo_own_template_set_hidden(p_id bigint, p_hidden boolean) RETURNS boolean
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-BEGIN
-  UPDATE promo_own_templates SET hidden_by_admin = p_hidden, updated_at = (now() AT TIME ZONE 'utc') WHERE id = p_id;
-  RETURN FOUND;
-END
-$$;
-
-CREATE FUNCTION public.promo_media_public(p_ids integer[]) RETURNS TABLE(id integer, file_path text, original_file_name text)
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-  SELECT f.id, f.file_path::text, f.original_file_name::text FROM timer_media_files f WHERE f.id = ANY(p_ids) AND f.file_type IN ('image', 'gif')
-$$;
-
 REVOKE ALL ON FUNCTION public.promo_own_templates_all() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.promo_own_template_set_hidden(bigint, boolean) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.promo_media_public(integer[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.promo_own_templates_all() TO decatron_user, decatron_app;
 GRANT EXECUTE ON FUNCTION public.promo_own_template_set_hidden(bigint, boolean) TO decatron_user, decatron_app;
 GRANT EXECUTE ON FUNCTION public.promo_media_public(integer[]) TO decatron_user, decatron_app;
-
--- Pedidos de integración de /integraciones (Add_Integration_Requests.sql, 2026-12-01)
---
--- PostgreSQL database dump
---
-
-
--- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
--- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
-
-
-
-
---
--- Name: integration_request_votes; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.integration_request_votes (
-    request_id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    voter_name character varying(100) DEFAULT ''::character varying NOT NULL,
-    voter_avatar character varying(500) DEFAULT ''::character varying NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
-
---
--- Name: integration_requests; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.integration_requests (
-    id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    author_name character varying(100) DEFAULT ''::character varying NOT NULL,
-    author_avatar character varying(500) DEFAULT ''::character varying NOT NULL,
-    platform character varying(12) DEFAULT 'other'::character varying NOT NULL,
-    catalog_id character varying(120),
-    title character varying(120) NOT NULL,
-    body character varying(1000) DEFAULT ''::character varying NOT NULL,
-    status character varying(12) DEFAULT 'received'::character varying NOT NULL,
-    admin_note character varying(500) DEFAULT ''::character varying NOT NULL,
-    hidden boolean DEFAULT false NOT NULL,
-    merged_into bigint,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT integration_requests_platform_check CHECK (((platform)::text = ANY ((ARRAY['twitch'::character varying, 'kick'::character varying, 'other'::character varying])::text[]))),
-    CONSTRAINT integration_requests_status_check CHECK (((status)::text = ANY ((ARRAY['received'::character varying, 'planned'::character varying, 'done'::character varying, 'declined'::character varying])::text[])))
-);
-
-
---
--- Name: integration_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.integration_requests_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: integration_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.integration_requests_id_seq OWNED BY public.integration_requests.id;
-
-
---
--- Name: integration_requests id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.integration_requests ALTER COLUMN id SET DEFAULT nextval('public.integration_requests_id_seq'::regclass);
-
-
---
--- Name: integration_request_votes integration_request_votes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.integration_request_votes
-    ADD CONSTRAINT integration_request_votes_pkey PRIMARY KEY (request_id, user_id);
-
-
---
--- Name: integration_requests integration_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.integration_requests
-    ADD CONSTRAINT integration_requests_pkey PRIMARY KEY (id);
-
-
---
--- Name: ix_integration_request_votes_user; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_integration_request_votes_user ON public.integration_request_votes USING btree (user_id, created_at);
-
-
---
--- Name: ix_integration_requests_catalog; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_integration_requests_catalog ON public.integration_requests USING btree (catalog_id) WHERE (catalog_id IS NOT NULL);
-
-
---
--- Name: ix_integration_requests_list; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_integration_requests_list ON public.integration_requests USING btree (status, created_at DESC) WHERE ((hidden = false) AND (merged_into IS NULL));
-
-
---
--- Name: ix_integration_requests_user; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_integration_requests_user ON public.integration_requests USING btree (user_id, created_at);
-
-
---
--- Name: integration_request_votes integration_request_votes_request_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.integration_request_votes
-    ADD CONSTRAINT integration_request_votes_request_id_fkey FOREIGN KEY (request_id) REFERENCES public.integration_requests(id) ON DELETE CASCADE;
-
-
---
--- Name: integration_request_votes integration_request_votes_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.integration_request_votes
-    ADD CONSTRAINT integration_request_votes_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
-
-
---
--- Name: integration_requests integration_requests_merged_into_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.integration_requests
-    ADD CONSTRAINT integration_requests_merged_into_fkey FOREIGN KEY (merged_into) REFERENCES public.integration_requests(id) ON DELETE SET NULL;
-
-
---
--- Name: integration_requests integration_requests_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.integration_requests
-    ADD CONSTRAINT integration_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
-
-
---
--- PostgreSQL database dump complete
---
-
-
-
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.integration_requests, public.integration_request_votes TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.integration_requests_id_seq TO decatron_user, decatron_app;
-
--- Watchtime histórico y por directo (Add_Watchtime_Totals.sql, 2026-12-09)
---
--- PostgreSQL database dump
---
-
-
--- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
--- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
-
-
-
-
---
--- Name: watchtime_streams; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.watchtime_streams (
-    id bigint NOT NULL,
-    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
-    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
-    channel_id character varying(50) NOT NULL,
-    stream_id character varying(50) NOT NULL,
-    stream_started_at timestamp without time zone NOT NULL,
-    user_id character varying(50) NOT NULL,
-    username character varying(100) DEFAULT ''::character varying NOT NULL,
-    seconds integer DEFAULT 0 NOT NULL,
-    first_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    last_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    CONSTRAINT watchtime_streams_seconds_check CHECK ((seconds >= 0))
-);
-
-
---
--- Name: watchtime_streams_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.watchtime_streams_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: watchtime_streams_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.watchtime_streams_id_seq OWNED BY public.watchtime_streams.id;
-
-
---
--- Name: watchtime_totals; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.watchtime_totals (
-    id bigint NOT NULL,
-    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
-    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
-    channel_id character varying(50) NOT NULL,
-    user_id character varying(50) NOT NULL,
-    username character varying(100) DEFAULT ''::character varying NOT NULL,
-    total_seconds bigint DEFAULT 0 NOT NULL,
-    first_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    last_seen_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    CONSTRAINT watchtime_totals_total_seconds_check CHECK ((total_seconds >= 0))
-);
-
-
---
--- Name: watchtime_totals_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.watchtime_totals_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: watchtime_totals_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.watchtime_totals_id_seq OWNED BY public.watchtime_totals.id;
-
-
---
--- Name: watchtime_streams id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_streams ALTER COLUMN id SET DEFAULT nextval('public.watchtime_streams_id_seq'::regclass);
-
-
---
--- Name: watchtime_totals id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_totals ALTER COLUMN id SET DEFAULT nextval('public.watchtime_totals_id_seq'::regclass);
-
-
---
--- Name: watchtime_streams watchtime_streams_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_streams
-    ADD CONSTRAINT watchtime_streams_pkey PRIMARY KEY (id);
-
-
---
--- Name: watchtime_totals watchtime_totals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_totals
-    ADD CONSTRAINT watchtime_totals_pkey PRIMARY KEY (id);
-
-
---
--- Name: ix_watchtime_streams_month; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_watchtime_streams_month ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_started_at);
-
-
---
--- Name: ix_watchtime_streams_rank; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_watchtime_streams_rank ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_id, seconds DESC);
-
-
---
--- Name: ix_watchtime_streams_tenant_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_watchtime_streams_tenant_id ON public.watchtime_streams USING btree (tenant_id);
-
-
---
--- Name: ix_watchtime_totals_rank; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_watchtime_totals_rank ON public.watchtime_totals USING btree (tenant_id, platform, channel_id, total_seconds DESC);
-
-
---
--- Name: ix_watchtime_totals_tenant_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_watchtime_totals_tenant_id ON public.watchtime_totals USING btree (tenant_id);
-
-
---
--- Name: ux_watchtime_streams; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX ux_watchtime_streams ON public.watchtime_streams USING btree (tenant_id, platform, channel_id, stream_id, user_id);
-
-
---
--- Name: ux_watchtime_totals; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX ux_watchtime_totals ON public.watchtime_totals USING btree (tenant_id, platform, channel_id, user_id);
-
-
---
--- Name: watchtime_streams watchtime_streams_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_streams
-    ADD CONSTRAINT watchtime_streams_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
-
-
---
--- Name: watchtime_totals watchtime_totals_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_totals
-    ADD CONSTRAINT watchtime_totals_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
-
-
---
--- Name: watchtime_streams tenant_isolation; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY tenant_isolation ON public.watchtime_streams USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
-
-
---
--- Name: watchtime_totals tenant_isolation; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY tenant_isolation ON public.watchtime_totals USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
-
-
---
--- Name: watchtime_streams; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.watchtime_streams ENABLE ROW LEVEL SECURITY;
-
---
--- Name: watchtime_totals; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.watchtime_totals ENABLE ROW LEVEL SECURITY;
-
---
--- Name: watchtime_adjustments; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.watchtime_adjustments (
-    id bigint NOT NULL,
-    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
-    platform character varying(10) DEFAULT 'twitch'::character varying NOT NULL,
-    channel_id character varying(50) NOT NULL,
-    user_id character varying(50) NOT NULL,
-    username character varying(100) DEFAULT ''::character varying NOT NULL,
-    seconds_before bigint NOT NULL,
-    seconds_after bigint NOT NULL,
-    month_delta bigint DEFAULT 0 NOT NULL,
-    reason character varying(200) DEFAULT ''::character varying NOT NULL,
-    actor_id bigint NOT NULL,
-    actor_name character varying(100) DEFAULT ''::character varying NOT NULL,
-    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    CONSTRAINT watchtime_adjustments_seconds_after_check CHECK ((seconds_after >= 0))
-);
-
-
---
--- Name: watchtime_adjustments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.watchtime_adjustments_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: watchtime_adjustments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.watchtime_adjustments_id_seq OWNED BY public.watchtime_adjustments.id;
-
-
---
--- Name: watchtime_adjustments id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_adjustments ALTER COLUMN id SET DEFAULT nextval('public.watchtime_adjustments_id_seq'::regclass);
-
-
---
--- Name: watchtime_adjustments watchtime_adjustments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_adjustments
-    ADD CONSTRAINT watchtime_adjustments_pkey PRIMARY KEY (id);
-
-
---
--- Name: ix_watchtime_adjustments_channel; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_watchtime_adjustments_channel ON public.watchtime_adjustments USING btree (tenant_id, platform, channel_id, id DESC);
-
-
---
--- Name: watchtime_adjustments watchtime_adjustments_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.watchtime_adjustments
-    ADD CONSTRAINT watchtime_adjustments_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
-
-
---
--- Name: watchtime_adjustments tenant_isolation; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY tenant_isolation ON public.watchtime_adjustments USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
-
-
---
--- Name: watchtime_adjustments; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.watchtime_adjustments ENABLE ROW LEVEL SECURITY;
-
---
--- PostgreSQL database dump complete
---
-
-
-
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.watchtime_totals, public.watchtime_streams TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.watchtime_totals_id_seq, public.watchtime_streams_id_seq TO decatron_user, decatron_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.watchtime_adjustments TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.watchtime_adjustments_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.mercadopago_connections, public.mercadopago_payments, public.mercadopago_test_channels TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.mercadopago_connections_id_seq, public.mercadopago_payments_id_seq, public.mercadopago_test_channels_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.gift_tree_events, public.gift_tree_gifts, public.gift_tree_goals, public.gift_tree_reports, public.gift_tree_blocks, public.gift_tree_chat_sent, public.twitch_lead_moderators_seen TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.gift_tree_events_id_seq, public.gift_tree_gifts_id_seq, public.gift_tree_goals_id_seq, public.gift_tree_reports_id_seq, public.gift_tree_blocks_id_seq, public.gift_tree_chat_sent_id_seq, public.twitch_lead_moderators_seen_id_seq TO decatron_user, decatron_app;

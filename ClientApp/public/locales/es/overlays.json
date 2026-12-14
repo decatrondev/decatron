@@ -129,6 +129,16 @@
         "Ves las piezas tal como salen en pantalla"
       ],
       "usage": "/overlay/promo?channel=tu_canal"
+    },
+    "giftTree": {
+      "name": "Árbol de regalos",
+      "description": "Tu árbol de Navidad en el directo: los regalos caen, la estrella se roba y cada regalo se abre con voz.",
+      "features": [
+        "Regalos que caen según la propina",
+        "Apertura con mensaje, dibujo y voz",
+        "Robo de estrella y metas del salón",
+        "QR a tu página del árbol"
+      ]
     }
   },
   "pets": {

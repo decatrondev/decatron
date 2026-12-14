@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
-import { Clock, Gift, Bell, MessageSquare, DollarSign, Cpu, Settings, Dices, Mic, Zap, Trophy, Languages, Gamepad2, Smile, Lock } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import api from '../../services/api';
+import { Clock, Gift, Bell, MessageSquare, DollarSign, Cpu, Settings, Dices, Mic, Zap, Trophy, Languages, Gamepad2, Smile, Lock, TreePine } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -36,6 +37,12 @@ export default function FeaturesHub() {
     const { hasMinimumLevel } = usePermissions();
     const { has: planHas } = usePlanModules();
     const { t } = useTranslation('layout');
+    const { t: tg } = useTranslation('gifttree');
+    // Árbol de regalos: lanzamiento por etapas (solo cuentas de prueba hasta abrir la página pública).
+    const [giftTreeAvailable, setGiftTreeAvailable] = useState(false);
+    useEffect(() => {
+        api.get('/gift-tree/available').then(r => setGiftTreeAvailable(!!r.data?.available)).catch(() => setGiftTreeAvailable(false));
+    }, []);
 
     const isKickSession = useMemo(() => {
         const claims = parseJwtClaims(localStorage.getItem('token'));
@@ -81,6 +88,14 @@ export default function FeaturesHub() {
             description: 'Recibe donaciones de tu comunidad via PayPal',
             icon: <DollarSign className="w-6 h-6 text-ds-accent-text" />,
             route: '/features/tips',
+            module: 'tips'
+        },
+        {
+            id: 'gift-tree',
+            name: tg('title'),
+            description: tg('subtitle'),
+            icon: <TreePine className="w-6 h-6 text-ds-accent-text" />,
+            route: '/features/gift-tree',
             module: 'tips'
         },
         {
@@ -145,6 +160,7 @@ export default function FeaturesHub() {
     ];
 
     const visibleCards = cards.filter(card =>
+        (card.id !== 'gift-tree' || giftTreeAvailable) &&
         (!card.requiresControlTotal || hasMinimumLevel('control_total')) && (!card.module || planHas(card.module))
     );
 

@@ -416,6 +416,7 @@ Make sure the application user can write to every folder above.
 | `Logging:LogLevel` | Native ASP.NET Core log levels (Serilog overrides them) |
 | `AllowedHosts` | `*` accepts any host |
 | `ClipSettings`, `EventSubSettings`, `LiveTranslation`, `WheelOfLuck`, `Fortnite`, `DecatronApi`, `TtsCredits` | Module settings described above |
+| `GiftTree` | Gift Tree: `Enabled` (with `false` only `PreviewUserIds` can use it), `PreviewUserIds`, `MaxEmailsPerDay` (notice emails per 24 h for the whole server, default 150) and `PublicBaseUrl` (default `https://decatron.net`). See [GIFT_TREE.md](GIFT_TREE.md#configuration) |
 
 ---
 

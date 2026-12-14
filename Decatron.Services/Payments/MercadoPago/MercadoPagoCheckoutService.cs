@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Decatron.Core.Models;
 using Decatron.Data;
+using Decatron.Services.GiftTree;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -31,10 +32,13 @@ namespace Decatron.Services.Payments.MercadoPago
         private readonly IConfiguration _config;
         private readonly ILogger<MercadoPagoCheckoutService> _logger;
 
+        private readonly Decatron.Services.GiftTree.GiftTreeOverlayService _giftOverlay;
+
         public MercadoPagoCheckoutService(DecatronDbContext db, MercadoPagoService mp, FxRates fx, ITipsService tips,
-            IHttpClientFactory http, IConfiguration config, ILogger<MercadoPagoCheckoutService> logger)
+            IHttpClientFactory http, IConfiguration config, ILogger<MercadoPagoCheckoutService> logger,
+            Decatron.Services.GiftTree.GiftTreeOverlayService giftOverlay)
         {
-            _db = db; _mp = mp; _fx = fx; _tips = tips; _http = http; _config = config; _logger = logger;
+            _db = db; _mp = mp; _fx = fx; _tips = tips; _http = http; _config = config; _logger = logger; _giftOverlay = giftOverlay;
         }
 
         private string PublicBase => (_config["MercadoPagoSettings:PublicBaseUrl"] ?? "https://decatron.net").TrimEnd('/');
@@ -51,7 +55,31 @@ namespace Decatron.Services.Payments.MercadoPago
 
         public async Task<MpCreateResult> CreateTipAsync(TipsConfig config, long channelOwnerId, string donorName, string? message, decimal amount, CancellationToken ct = default)
         {
-            var quote = await QuoteAsync(channelOwnerId, config.Currency, ct);
+            var back = $"{PublicBase}/tip/{Uri.EscapeDataString(config.ChannelName)}";
+            return await CreateAsync(channelOwnerId, config.ChannelName, config.Currency, amount, "tip", null, donorName, message,
+                $"Tip para {config.ChannelName}", back, ct);
+        }
+
+        /// <summary>
+        /// Cobro de un regalo del Árbol (purpose = gift): mismo checkout que los tips. El regalo ya existe en pago pendiente
+        /// (con su lugar apartado); al aprobarse, <see cref="GiftTreeStore.MarkPaidAsync"/> lo marca pagado una sola vez.
+        /// </summary>
+        public async Task<MpCreateResult> CreateGiftAsync(GiftTreeEvent ev, GiftTreeGift gift, CancellationToken ct = default)
+        {
+            var back = $"{PublicBase}/tree/{Uri.EscapeDataString(ev.ChannelName)}";
+            var donor = gift.Anonymous ? "Anónimo" : gift.DonorDisplay;
+            return await CreateAsync(ev.ChannelOwnerId, ev.ChannelName, ev.Currency, gift.Amount, "gift", gift.Id, donor, null,
+                $"Regalo para {ev.ChannelName}", back, ct);
+        }
+
+        /// <summary>Si la conexión del canal es de prueba (para marcar el regalo antes de cobrar).</summary>
+        public async Task<bool> IsTestConnectionAsync(long channelOwnerId, CancellationToken ct = default)
+            => (await _mp.GetConnectionAsync(channelOwnerId, ct))?.TestMode == true;
+
+        private async Task<MpCreateResult> CreateAsync(long channelOwnerId, string channelName, string currency, decimal amount,
+            string purpose, long? giftId, string donorName, string? message, string title, string backBase, CancellationToken ct)
+        {
+            var quote = await QuoteAsync(channelOwnerId, currency, ct);
             if (quote == null) return new(false, "mp_unavailable");
             var token = await _mp.GetValidAccessTokenAsync(channelOwnerId, ct);
             if (token == null) return new(false, "mp_unavailable");
@@ -64,13 +92,14 @@ namespace Decatron.Services.Payments.MercadoPago
             var row = new MercadoPagoPayment
             {
                 ChannelOwnerId = channelOwnerId,
-                ChannelName = config.ChannelName,
+                ChannelName = channelName,
                 ExternalReference = Guid.NewGuid().ToString("N"),
-                Purpose = "tip",
+                Purpose = purpose,
+                GiftId = giftId,
                 DonorName = donorName,
                 Message = string.IsNullOrWhiteSpace(message) ? null : message,
                 Amount = amount,
-                Currency = config.Currency,
+                Currency = currency,
                 LocalAmount = local,
                 LocalCurrency = quote.Value.Currency,
                 Rate = quote.Value.Rate,
@@ -82,10 +111,10 @@ namespace Decatron.Services.Payments.MercadoPago
             _db.MercadoPagoPayments.Add(row);
             await _db.SaveChangesAsync(ct);
 
-            var back = $"{PublicBase}/tip/{Uri.EscapeDataString(config.ChannelName)}?mp_ref={row.ExternalReference}";
+            var back = $"{backBase}?mp_ref={row.ExternalReference}";
             var pref = new
             {
-                items = new[] { new { id = "tip", title = $"Tip para {config.ChannelName}", quantity = 1, unit_price = local, currency_id = row.LocalCurrency } },
+                items = new[] { new { id = purpose, title, quantity = 1, unit_price = local, currency_id = row.LocalCurrency } },
                 external_reference = row.ExternalReference,
                 back_urls = new { success = back, pending = back, failure = back },
                 auto_return = "approved",
@@ -106,7 +135,7 @@ namespace Decatron.Services.Payments.MercadoPago
                 var text = await res.Content.ReadAsStringAsync(ct);
                 if (!res.IsSuccessStatusCode)
                 {
-                    _logger.LogWarning("[MercadoPago] Crear preferencia respondió {Status} para {Channel}: {Body}", (int)res.StatusCode, config.ChannelName, Trim(text));
+                    _logger.LogWarning("[MercadoPago] Crear preferencia respondió {Status} para {Channel}: {Body}", (int)res.StatusCode, channelName, Trim(text));
                     row.Status = "cancelled"; row.UpdatedAt = DateTime.UtcNow; await _db.SaveChangesAsync(ct);
                     return new(false, "mp_error");
                 }
@@ -122,7 +151,7 @@ namespace Decatron.Services.Payments.MercadoPago
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "[MercadoPago] Error creando la preferencia para {Channel}", config.ChannelName);
+                _logger.LogError(ex, "[MercadoPago] Error creando la preferencia para {Channel}", channelName);
                 return new(false, "mp_error");
             }
         }
@@ -201,6 +230,14 @@ namespace Decatron.Services.Payments.MercadoPago
                     .Where(x => x.Id == row.Id && x.TipId == null && x.Status != "approved")
                     .ExecuteUpdateAsync(u => u.SetProperty(x => x.Status, "approved").SetProperty(x => x.MpPaymentId, mpPaymentId).SetProperty(x => x.UpdatedAt, DateTime.UtcNow), ct);
                 if (won == 0) return;
+                if (row.Purpose == "gift" && row.GiftId is long paidGift)
+                {
+                    var r = await GiftTreeStore.MarkPaidAsync(_db, paidGift, DateTime.UtcNow, ct);
+                    _logger.LogInformation("[MercadoPago] Regalo {Gift} pagado ({Amount} {Cur}) en {Channel}{Test}{Star}", paidGift, row.Amount, row.Currency, row.ChannelName,
+                        row.TestMode ? " [prueba]" : "", r?.StoleStar == true ? ", se quedó con la estrella" : "");
+                    if (r != null) _giftOverlay.GiftPaid(r); // overlay de OBS (A6): aparte, nunca rompe el pago
+                    return;
+                }
                 var tip = await _tips.RecordTip(row.ChannelName, row.DonorName, null, row.Amount, row.Currency, row.Message, $"MP-{mpPaymentId}", "mercadopago");
                 await _db.MercadoPagoPayments.Where(x => x.Id == row.Id)
                     .ExecuteUpdateAsync(u => u.SetProperty(x => x.TipId, tip.Id), ct);
@@ -218,6 +255,12 @@ namespace Decatron.Services.Payments.MercadoPago
             row.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync(ct);
 
+            if ((status == "refunded" || status == "charged_back") && row.Purpose == "gift" && row.GiftId is long refundedGift)
+            {
+                await GiftTreeStore.MarkRefundedAsync(_db, refundedGift, DateTime.UtcNow, ct);
+                _giftOverlay.GiftChanged(refundedGift);
+                _logger.LogInformation("[MercadoPago] Regalo {Gift} devuelto ({Status})", refundedGift, status);
+            }
             if ((status == "refunded" || status == "charged_back") && row.TipId != null)
             {
                 await _db.TipsHistory.Where(t => t.Id == row.TipId)

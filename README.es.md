@@ -54,6 +54,7 @@ Lo usan tres tipos de personas:
 | Song Request | Los espectadores piden canciones con `!sr` usando enlaces de YouTube, SoundCloud, Spotify, Deezer o Apple Music, o el nombre de la canción. Cola en vivo, modos de petición, filtros, listas negras, playlists colaborativas y una página pública en `/sr/{canal}` |
 | Rueda y sorteo | Ruedas de premios (giros obtenidos con bits, subs regaladas, donaciones, puntos del canal o DeCa coins) y ruedas de sorteo (tickets, requisitos, pesos, sorteo), con billeteras de créditos, topes anti-farmeo, entregas e historial |
 | Sorteos | Sorteos ponderados con controles anti-trampa y un overlay en vivo |
+| Árbol de regalos | Calendario de adviento navideño por canal (`/tree/{canal}`): la comunidad deja regalos pagados (PayPal o Mercado Pago) con mensaje y dibujo para un día del 1 al 25, que se abren en directo en un overlay de OBS con voz; la estrella, metas del salón, moderación, recordatorios en el chat, imágenes para compartir y recuerdo de cada año |
 | Torneos | Ediciones con llaves, inscripción, equipos, premios, patrocinadores, reglas y condiciones de victoria; formatos basados en Riot y en Fortnite; páginas públicas, un ranking incrustable y un overlay para el stream |
 | Traducción en vivo | Reconocimiento de voz, traducción y texto a voz en tiempo real de un stream, impulsada por la app Decatron Desktop y consumida por una extensión de navegador |
 | Fortnite Spirits | Vinculación de cuentas de Fortnite mediante Epic, colecciones de spirits, notificaciones y una galería pública |
@@ -214,6 +215,7 @@ Cada overlay es una página del frontend que se carga como fuente de navegador d
 | Sorteo | `/overlay/giveaway?channel={nombre}` |
 | Song Request | `/overlay/songrequest?channel={nombre}` (agrega `&key={claveDelReproductor}` para el reproductor) |
 | Rueda | `/overlay/rueda?channel={nombre}&wheel={slug}` |
+| Árbol de regalos | `/overlay/gift-tree?channel={nombre}` |
 
 Consulta [docs/es/OVERLAYS.md](docs/es/OVERLAYS.md) para tamaños, opciones y el resto de los overlays.
 
@@ -234,6 +236,7 @@ Consulta [docs/es/OVERLAYS.md](docs/es/OVERLAYS.md) para tamaños, opciones y el
 | [TOURNAMENT_CALL.md](docs/es/TOURNAMENT_CALL.md) | Convocatoria de streamers: contenido bilingüe, portada real, borrador y publicación, solicitudes, aportes directos de dinero y custodia de paVos, tarjetas y regalos |
 | [PERSONAL_PAGE.md](docs/es/PERSONAL_PAGE.md) | Página personal decatron.net/@nombre: modelo de datos, reglas del nombre (30 días, redirección, apelaciones), API, las cinco plantillas, escena por capas, videos, fotos y sonidos, en vivo y estadísticas, efectos, contenido +18, dominios, denuncias y configuración |
 | [INTEGRATIONS.md](docs/es/INTEGRATIONS.md) | Integraciones decatron.net/integraciones: catálogo público de las APIs de Twitch y Kick con estado leído del código, vigía semanal de dev.twitch.tv, tablero de pedidos y apoyos (modelo de datos, API, antispam) y admin |
+| [GIFT_TREE.md](docs/es/GIFT_TREE.md) | Árbol de regalos decatron.net/tree/{canal}: reglas, modelo de datos, pagos, moderación, chat, overlay de OBS, API y configuración |
 | [TROUBLESHOOTING.md](docs/es/TROUBLESHOOTING.md) | Problemas comunes y soluciones |
 
 Las versiones en inglés están en [docs/](docs/). La documentación de usuario vive en la propia aplicación, en `/docs` (pública) y `/dashboard/docs` (con sesión iniciada).

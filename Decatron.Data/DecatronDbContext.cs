@@ -247,6 +247,15 @@ namespace Decatron.Data
         public DbSet<MercadoPagoPayment> MercadoPagoPayments { get; set; }
         public DbSet<MercadoPagoTestChannel> MercadoPagoTestChannels { get; set; }
 
+        // Árbol de regalos (Add_GiftTree.sql)
+        public DbSet<GiftTreeEvent> GiftTreeEvents { get; set; }
+        public DbSet<GiftTreeGift> GiftTreeGifts { get; set; }
+        public DbSet<GiftTreeGoal> GiftTreeGoals { get; set; }
+        public DbSet<GiftTreeReport> GiftTreeReports { get; set; }
+        public DbSet<GiftTreeBlock> GiftTreeBlocks { get; set; }
+        public DbSet<GiftTreeChatSent> GiftTreeChatSent { get; set; }
+        public DbSet<TwitchLeadModeratorSeen> TwitchLeadModeratorsSeen { get; set; }
+
         // Now Playing / Music System
         public DbSet<NowPlayingConfig> NowPlayingConfigs { get; set; }
 
@@ -1704,10 +1713,148 @@ namespace Decatron.Data
                 entity.Property(e => e.Status).HasMaxLength(30).HasColumnName("status");
                 entity.Property(e => e.MpPaymentId).HasColumnName("mp_payment_id");
                 entity.Property(e => e.TipId).HasColumnName("tip_id");
+                entity.Property(e => e.GiftId).HasColumnName("gift_id");
                 entity.Property(e => e.TestMode).HasColumnName("test_mode");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
                 entity.HasIndex(e => e.ExternalReference).IsUnique();
+            });
+
+            // Árbol de regalos (Add_GiftTree.sql)
+            modelBuilder.Entity<GiftTreeEvent>(entity =>
+            {
+                entity.ToTable("gift_tree_events");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.ChannelName).HasMaxLength(100).HasColumnName("channel_name");
+                entity.Property(e => e.Occasion).HasMaxLength(20).HasColumnName("occasion");
+                entity.Property(e => e.Year).HasColumnName("year");
+                entity.Property(e => e.Month).HasColumnName("month");
+                entity.Property(e => e.FirstDay).HasColumnName("first_day");
+                entity.Property(e => e.LastDay).HasColumnName("last_day");
+                entity.Property(e => e.Status).HasMaxLength(20).HasColumnName("status");
+                entity.Property(e => e.TimeZone).HasMaxLength(64).HasColumnName("time_zone");
+                entity.Property(e => e.UnlockMinute).HasColumnName("unlock_minute");
+                entity.Property(e => e.Currency).HasMaxLength(10).HasColumnName("currency");
+                entity.Property(e => e.MinAmountUsd).HasColumnName("min_amount_usd");
+                entity.Property(e => e.SizeMediumUsd).HasColumnName("size_medium_usd");
+                entity.Property(e => e.SizeLargeUsd).HasColumnName("size_large_usd");
+                entity.Property(e => e.SizeGiantUsd).HasColumnName("size_giant_usd");
+                entity.Property(e => e.StarEnabled).HasColumnName("star_enabled");
+                entity.Property(e => e.TreeVariant).HasMaxLength(50).HasColumnName("tree_variant");
+                entity.Property(e => e.Scene).HasMaxLength(50).HasColumnName("scene");
+                entity.Property(e => e.TreeSlots).HasColumnName("tree_slots");
+                entity.Property(e => e.UnderSlots).HasColumnName("under_slots");
+                entity.Property(e => e.Settings).HasColumnName("settings").HasColumnType("jsonb");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<GiftTreeGift>(entity =>
+            {
+                entity.ToTable("gift_tree_gifts");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.EventId).HasColumnName("event_id");
+                entity.Property(e => e.Day).HasColumnName("day");
+                entity.Property(e => e.RequestedZone).HasMaxLength(10).HasColumnName("requested_zone");
+                entity.Property(e => e.RequestedSlot).HasColumnName("requested_slot");
+                entity.Property(e => e.Zone).HasMaxLength(10).HasColumnName("zone");
+                entity.Property(e => e.Slot).HasColumnName("slot");
+                entity.Property(e => e.OrnamentKey).HasMaxLength(50).HasColumnName("ornament_key");
+                entity.Property(e => e.DonorPlatform).HasMaxLength(10).HasColumnName("donor_platform");
+                entity.Property(e => e.DonorUserId).HasMaxLength(64).HasColumnName("donor_user_id");
+                entity.Property(e => e.DonorLogin).HasMaxLength(100).HasColumnName("donor_login");
+                entity.Property(e => e.DonorDisplay).HasMaxLength(100).HasColumnName("donor_display");
+                entity.Property(e => e.DonorAvatar).HasMaxLength(500).HasColumnName("donor_avatar");
+                entity.Property(e => e.Anonymous).HasColumnName("anonymous");
+                entity.Property(e => e.NotifyEmail).HasMaxLength(320).HasColumnName("notify_email");
+                entity.Property(e => e.Message).HasMaxLength(2000).HasColumnName("message");
+                entity.Property(e => e.DrawingPath).HasMaxLength(300).HasColumnName("drawing_path");
+                entity.Property(e => e.DrawingStatus).HasMaxLength(10).HasColumnName("drawing_status");
+                entity.Property(e => e.Amount).HasColumnName("amount");
+                entity.Property(e => e.Currency).HasMaxLength(10).HasColumnName("currency");
+                entity.Property(e => e.AmountUsd).HasColumnName("amount_usd");
+                entity.Property(e => e.PaymentProvider).HasMaxLength(20).HasColumnName("payment_provider");
+                entity.Property(e => e.PaymentRef).HasMaxLength(100).HasColumnName("payment_ref");
+                entity.Property(e => e.Status).HasMaxLength(20).HasColumnName("status");
+                entity.Property(e => e.Hidden).HasColumnName("hidden");
+                entity.Property(e => e.HiddenBy).HasColumnName("hidden_by");
+                entity.Property(e => e.HiddenAt).HasColumnName("hidden_at");
+                entity.Property(e => e.DrawingReviewedBy).HasColumnName("drawing_reviewed_by");
+                entity.Property(e => e.DrawingReviewedAt).HasColumnName("drawing_reviewed_at");
+                entity.Property(e => e.TestMode).HasColumnName("test_mode");
+                entity.Property(e => e.HoldUntil).HasColumnName("hold_until");
+                entity.Property(e => e.PaidAt).HasColumnName("paid_at");
+                entity.Property(e => e.OpenedAt).HasColumnName("opened_at");
+                entity.Property(e => e.NotifyStatus).HasColumnName("notify_status").HasMaxLength(12);
+                entity.Property(e => e.NotifiedAt).HasColumnName("notified_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<GiftTreeGoal>(entity =>
+            {
+                entity.ToTable("gift_tree_goals");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.EventId).HasColumnName("event_id");
+                entity.Property(e => e.Threshold).HasColumnName("threshold");
+                entity.Property(e => e.DecorationKey).HasMaxLength(50).HasColumnName("decoration_key");
+                entity.Property(e => e.Label).HasMaxLength(100).HasColumnName("label");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<GiftTreeReport>(entity =>
+            {
+                entity.ToTable("gift_tree_reports");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.GiftId).HasColumnName("gift_id");
+                entity.Property(e => e.ReporterPlatform).HasMaxLength(10).HasColumnName("reporter_platform");
+                entity.Property(e => e.ReporterUserId).HasMaxLength(64).HasColumnName("reporter_user_id");
+                entity.Property(e => e.Reason).HasMaxLength(300).HasColumnName("reason");
+                entity.Property(e => e.Status).HasMaxLength(20).HasColumnName("status");
+                entity.Property(e => e.ReviewedBy).HasColumnName("reviewed_by");
+                entity.Property(e => e.ReviewedAt).HasColumnName("reviewed_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<GiftTreeBlock>(entity =>
+            {
+                entity.ToTable("gift_tree_blocks");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.DonorPlatform).HasMaxLength(10).HasColumnName("donor_platform");
+                entity.Property(e => e.DonorUserId).HasMaxLength(64).HasColumnName("donor_user_id");
+                entity.Property(e => e.DonorDisplay).HasMaxLength(100).HasColumnName("donor_display");
+                entity.Property(e => e.Reason).HasMaxLength(300).HasColumnName("reason");
+                entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<GiftTreeChatSent>(entity =>
+            {
+                entity.ToTable("gift_tree_chat_sent");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.EventId).HasColumnName("event_id");
+                entity.Property(e => e.Kind).HasMaxLength(20).HasColumnName("kind");
+                entity.Property(e => e.Platform).HasMaxLength(10).HasColumnName("platform");
+                entity.Property(e => e.RefKey).HasMaxLength(80).HasColumnName("ref_key");
+                entity.Property(e => e.SentAt).HasColumnName("sent_at");
+            });
+
+            modelBuilder.Entity<TwitchLeadModeratorSeen>(entity =>
+            {
+                entity.ToTable("twitch_lead_moderators_seen");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.BroadcasterTwitchId).HasMaxLength(64).HasColumnName("broadcaster_twitch_id");
+                entity.Property(e => e.UserTwitchId).HasMaxLength(64).HasColumnName("user_twitch_id");
+                entity.Property(e => e.LastSeenAt).HasColumnName("last_seen_at");
             });
 
             // TipsConfig Configuration

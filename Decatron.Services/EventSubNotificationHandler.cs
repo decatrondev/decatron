@@ -50,6 +50,7 @@ namespace Decatron.Services
 
         // Cache para evitar procesar el mismo mensaje de chat dos veces
         private readonly Decatron.Core.Interfaces.IEntitlements? _entitlements;
+        private readonly Decatron.Services.GiftTree.LeadModeratorTracker? _leadModerators;
         private static readonly ConcurrentDictionary<string, DateTime> _processedMessages = new ConcurrentDictionary<string, DateTime>();
 
         // Cuando alguien comparte su resub, Twitch manda channel.subscribe (al instante) y 1-55 s despues
@@ -97,9 +98,11 @@ namespace Decatron.Services
             Decatron.Services.ChatOverlay.ChatOverlayService chatOverlay,
             Decatron.Services.Tenancy.TenantShadow tenantShadow,
             Decatron.Core.Interfaces.ICredentialProvider credentials,
-            Decatron.Core.Interfaces.IEntitlements? entitlements = null)
+            Decatron.Core.Interfaces.IEntitlements? entitlements = null,
+            Decatron.Services.GiftTree.LeadModeratorTracker? leadModerators = null)
         {
             _entitlements = entitlements;
+            _leadModerators = leadModerators;
             _credentials = credentials;
             _tenantShadow = tenantShadow;
             _chatOverlay = chatOverlay;
@@ -487,6 +490,10 @@ namespace Decatron.Services
                         }
                         if (badgeId == "broadcaster") isBroadcaster = true;
                     }
+
+                    // Árbol de regalos (A5): la API de Twitch no distingue al Lead Moderator; se recuerda la insignia del chat
+                    if (isLeadModerator && _leadModerators != null)
+                        _ = _leadModerators.SeenAsync(broadcasterUserId, chatterUserId);
 
                     if (allBadgesLog.Any())
                     {

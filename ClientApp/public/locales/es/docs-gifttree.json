@@ -1,0 +1,441 @@
+{
+  "overview": {
+    "title": "Árbol de regalos",
+    "subtitle": "Un calendario de adviento en tu canal: tu comunidad deja regalos con mensaje para cada día del 1 al 25 de diciembre",
+    "sections": [
+      {
+        "id": "que-es",
+        "title": "Qué es",
+        "blocks": [
+          { "t": "p", "x": "Cada canal puede tener su árbol de Navidad con una página propia, decatron.net/tree/tu_canal. Quien quiere dejar un regalo elige un lugar, un adorno o un papel, el día en que se abre, escribe un mensaje (y si quiere hace un dibujo) y paga una propina. El mensaje queda cerrado hasta ese día." },
+          { "t": "p", "x": "Cuando el día se desbloquea, el streamer abre los regalos en directo o se abren solos, según lo que haya elegido. En OBS se ven caer los regalos, robar la estrella y abrir cada regalo con su mensaje, su dibujo y voz." }
+        ]
+      },
+      {
+        "id": "regalar",
+        "title": "Cómo dejar un regalo",
+        "blocks": [
+          { "t": "ol", "items": [
+            "Entra a la página del árbol del canal e inicia sesión con Twitch o Kick. Sin sesión se puede mirar, pero no regalar.",
+            "Elige dónde va tu regalo: un adorno en el árbol, una caja debajo del árbol o una caja en el salón. Los lugares del árbol y de debajo son del primero que llega; el salón siempre tiene espacio.",
+            "Elige el adorno o el papel y el día en que se abre (del 1 al 25). Si el día ya pasó, tu regalo queda listo para abrir apenas se pague.",
+            "Escribe tu mensaje (opcional) y, si el canal lo permite, haz un dibujo con stickers navideños, marca regalo anónimo o pide un aviso por correo.",
+            "Elige el monto y paga con PayPal o Mercado Pago. Tu lugar queda apartado 20 minutos mientras pagas."
+          ] },
+          { "t": "note", "kind": "info", "x": "El dinero va directo a la cuenta de PayPal o Mercado Pago del streamer. Con Mercado Pago eliges el monto en la moneda del streamer y se cobra el equivalente en la moneda de su cuenta, con el tipo de cambio del día." }
+        ]
+      },
+      {
+        "id": "como-funciona",
+        "title": "Cómo funciona",
+        "blocks": [
+          { "t": "table", "head": ["Qué", "Cómo"], "rows": [
+            ["Propina mínima", "1 US$ o su equivalente. El streamer puede subirla."],
+            ["Tamaño del regalo", "Pequeño, mediano, grande o gigante según la propina. El streamer elige desde qué monto empieza cada tamaño."],
+            ["La estrella", "Quien deja la propina más grande se queda la estrella de la punta. Si otra persona da más, se la roba."],
+            ["Lugares llenos", "Cuando se llenan el árbol y la parte de abajo, los regalos van al saco de regalos, que muestra un contador."],
+            ["Metas del salón", "Con cada cantidad de regalos aparece una decoración nueva en el salón."],
+            ["Rankings", "Más regalos y mayor aporte. El aporte se compara en dólares para que valgan monedas distintas."]
+          ] }
+        ]
+      },
+      {
+        "id": "mensaje",
+        "title": "El mensaje y el dibujo",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Hasta que se abre, el mensaje solo lo ven quien lo escribió y el streamer.",
+            "El mensaje admite negrita, cursiva, subrayado, listas y citas. Los únicos enlaces que se muestran son clips de Twitch o Kick.",
+            "Puedes editar tu regalo (mensaje y dibujo) hasta que se desbloquee su día.",
+            "Los dibujos los revisa el streamer o sus moderadores antes de mostrarlos a los demás. Si rechazan uno, puedes hacer otro hasta el desbloqueo."
+          ] }
+        ]
+      },
+      {
+        "id": "privacidad",
+        "title": "Anónimo y privacidad",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Un regalo anónimo no muestra tu nombre en la página, en el overlay, en el chat ni en las imágenes para compartir. El streamer y sus moderadores sí ven tu cuenta, por seguridad.",
+            "El monto nunca sale en la imagen «Mi regalo».",
+            "El correo para el aviso solo se usa para escribirte cuando abran tu regalo."
+          ] }
+        ]
+      },
+      {
+        "id": "moderacion",
+        "title": "Moderación",
+        "blocks": [
+          { "t": "p", "x": "Cualquiera con sesión puede reportar un regalo. El streamer, sus editores y sus moderadores pueden ocultar regalos, revisar dibujos y reportes, y bloquear a una persona en ese canal. Un regalo oculto sigue en el árbol y cuenta, pero no muestra el nombre, el mensaje ni el dibujo." }
+        ]
+      },
+      {
+        "id": "despues",
+        "title": "Compartir y recuerdo",
+        "blocks": [
+          { "t": "p", "x": "Desde la página se pueden descargar o compartir imágenes del árbol en formato historia, cuadrado u horizontal; quien dejó un regalo también puede compartir el suyo. Cuando el árbol termina, la página queda como recuerdo del año con todos los regalos y una imagen resumen." }
+        ]
+      },
+      {
+        "id": "gratis",
+        "title": "Es gratis",
+        "blocks": [
+          { "t": "p", "x": "El Árbol de regalos está disponible para todos los canales y no tiene límites por plan. La voz al abrir usa los mismos créditos que la voz de las alertas." }
+        ]
+      },
+      {
+        "id": "empezar",
+        "title": "Cómo empezar (streamers)",
+        "blocks": [
+          { "t": "ol", "items": [
+            "Inicia sesión en Decatron con Twitch o Kick.",
+            "En Tips, conecta PayPal o Mercado Pago (o los dos).",
+            "Ve a Funciones → Árbol de regalos, elige tu árbol y tu escena, revisa los montos y activa el árbol.",
+            "Comparte el enlace de tu árbol y agrega el overlay a OBS."
+          ] }
+        ]
+      }
+    ]
+  },
+  "setup": {
+    "title": "Árbol de regalos: puesta en marcha",
+    "subtitle": "Conecta un medio de pago, ajusta fechas y montos y activa tu árbol",
+    "sections": [
+      {
+        "id": "pago",
+        "title": "1. Conecta un medio de pago",
+        "blocks": [
+          { "t": "p", "x": "Todo regalo lleva propina y el dinero va directo a tu cuenta, así que el árbol necesita PayPal o Mercado Pago conectado. Se conectan en la página de Tips; quien regala elige con cuál pagar." },
+          { "t": "note", "kind": "warning", "x": "Solo el dueño del canal puede conectar los medios de pago. Un editor ve el aviso pero no puede conectarlos." },
+          { "t": "link", "to": "tips" }
+        ]
+      },
+      {
+        "id": "panel",
+        "title": "2. Abre el panel",
+        "blocks": [
+          { "t": "p", "x": "Ve a Funciones → Árbol de regalos. La primera pestaña es la Guía, con los pasos y el estado de tus medios de pago. El panel lateral muestra el resumen del árbol: el próximo día que se desbloquea, regalos, total, regalos en el saco, metas cumplidas y reportes sin revisar." }
+        ]
+      },
+      {
+        "id": "evento",
+        "title": "3. Evento: estado, zona y hora",
+        "blocks": [
+          { "t": "table", "head": ["Ajuste", "Qué hace"], "rows": [
+            ["Estado", "Borrador: nadie puede regalar todavía. Activo: tu comunidad puede dejar regalos. Cerrado: no recibe regalos nuevos, pero puedes seguir abriendo los que tienes."],
+            ["Moneda", "La misma de Tips. Quien paga con Mercado Pago paga el equivalente en la moneda de tu cuenta."],
+            ["Zona horaria", "Los días se desbloquean según esta hora."],
+            ["Hora de desbloqueo", "A esta hora se desbloquea cada día. 00:00 es la medianoche."]
+          ] },
+          { "t": "p", "x": "El calendario va del 1 al 25 de diciembre y el último día es el cierre. Mientras está en borrador, solo tú ves la página pública, con un aviso." }
+        ]
+      },
+      {
+        "id": "montos",
+        "title": "4. Montos y tamaños",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Propina mínima: nunca menos de 1 US$; puedes subirla.",
+            "Tamaños: eliges desde qué monto un regalo es mediano, grande (con lazo dorado) o gigante (con animación especial). Por debajo es pequeño.",
+            "Los montos se comparan en dólares con el tipo de cambio del día; tu comunidad ve los precios en tu moneda.",
+            "La estrella: con el interruptor encendido, la propina más grande se queda la punta del árbol con su nombre y su foto. Si alguien da más, se la roba (con aviso en el overlay). Se abre el último día."
+          ] }
+        ]
+      },
+      {
+        "id": "apertura",
+        "title": "5. Apertura y voz",
+        "blocks": [
+          { "t": "table", "head": ["Modo", "Cómo funciona"], "rows": [
+            ["Los abro yo", "Tú abres cada regalo, por ejemplo en directo, y se muestra en tu overlay. En la pestaña Apertura está la lista «Por abrir» con el botón «Abrir el siguiente»."],
+            ["Se abren solos", "Al desbloquearse el día, los regalos se abren solos en menos de un minuto. También puedes abrirlos tú antes."]
+          ] },
+          { "t": "p", "x": "Solo tú y las personas con acceso a tu dashboard en la sección Overlays pueden abrir regalos. Al abrir uno anónimo ves la cuenta solo si pulsas «Ver la cuenta»; no la muestres en directo. Si tiene un dibujo sin revisar, se oculta hasta que lo toques." },
+          { "t": "p", "x": "En la pestaña Voz eliges la voz que lee el regalo al abrirlo. Es la misma voz de las alertas y usa los mismos créditos. Solo se genera voz si el overlay está abierto en OBS." }
+        ]
+      },
+      {
+        "id": "activar",
+        "title": "6. Actívalo y compártelo",
+        "blocks": [
+          { "t": "p", "x": "Cambia el estado a Activo y guarda, o usa el botón «Activarlo ahora» de la Guía. Comparte el enlace de tu árbol en el chat, tus redes y tus paneles. En la pestaña Promoción puedes crear imágenes listas para compartir." },
+          { "t": "link", "to": "gift-tree-after" }
+        ]
+      },
+      {
+        "id": "prueba",
+        "title": "Modo prueba",
+        "blocks": [
+          { "t": "note", "kind": "info", "x": "Si tu página muestra el aviso «Modo prueba», los pagos de Mercado Pago no son dinero real y esos regalos no se mezclan con los reales. PayPal cobra de verdad siempre. Este modo lo activa el equipo de Decatron para canales de prueba." }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "title": "Árbol de regalos: árbol, escena y metas",
+    "subtitle": "Cómo se ve tu árbol y cómo se va llenando el salón",
+    "sections": [
+      {
+        "id": "arbol",
+        "title": "Árbol y escena",
+        "blocks": [
+          { "t": "p", "x": "En la pestaña Árbol y escena eliges uno de los 20 estilos de árbol y una de las 7 escenas de fondo. La vista previa muestra tu árbol con regalos de ejemplo; puedes ver los lugares libres o quitar la animación." },
+          { "t": "p", "x": "Cada árbol tiene una cantidad fija de lugares en el árbol y debajo del árbol, que se ve en el panel." }
+        ]
+      },
+      {
+        "id": "zonas",
+        "title": "Dónde queda cada regalo",
+        "blocks": [
+          { "t": "table", "head": ["Zona", "Cómo funciona"], "rows": [
+            ["En el árbol", "Un adorno colgado. El lugar es del primero que llega."],
+            ["Debajo del árbol", "Una caja con papel de regalo. El lugar es del primero que llega."],
+            ["En el salón", "Una caja más en la pila. Siempre tiene espacio."],
+            ["En el saco", "Si el lugar elegido se ocupa antes de que se confirme el pago, el regalo toma otro lugar libre; si no queda ninguno, va al saco, que muestra cuántos hay."]
+          ] }
+        ]
+      },
+      {
+        "id": "metas",
+        "title": "Metas del salón",
+        "blocks": [
+          { "t": "p", "x": "En la pestaña Metas del salón agregas metas: una cantidad de regalos, una decoración (guirnalda, calcetines, velas, corona, muñeco de nieve, reno, duende, tren, galleta de jengibre, chimenea, luces o nieve) y un nombre opcional. Al llegar a esa cantidad, la decoración aparece en el salón, en la página y en el overlay." },
+          { "t": "p", "x": "Puedes tener hasta 20 metas, igual en todos los planes. La página pública muestra cuántos regalos faltan para la meta siguiente y las que ya se ganaron." }
+        ]
+      }
+    ]
+  },
+  "moderation": {
+    "title": "Árbol de regalos: moderación",
+    "subtitle": "Quién modera, qué se revisa y cómo se bloquea",
+    "sections": [
+      {
+        "id": "quien",
+        "title": "Quién modera",
+        "blocks": [
+          { "t": "table", "head": ["Quién", "Qué puede hacer"], "rows": [
+            ["Tú (dueño del canal)", "Todo: moderar, abrir regalos, configurar y descargar los mensajes."],
+            ["Editores con acceso a Overlays", "Moderar y abrir regalos."],
+            ["Moderadores de Twitch", "Moderar (no abren regalos)."],
+            ["Lead Moderators", "Moderar. Twitch no avisa quién es Lead Moderator: se reconoce cuando escribe en tu chat y vale 30 días desde la última vez."]
+          ] },
+          { "t": "p", "x": "En la pestaña Moderación eliges si moderan los moderadores, los Lead Moderators o ambos." },
+          { "t": "note", "kind": "info", "x": "Los moderadores de Kick no se reconocen: agrégalos como editores si quieres que moderen. Para reconocer a tus moderadores de Twitch, tu cuenta debe dar permiso de lectura de moderadores; si falta, el panel lo avisa y basta con volver a iniciar sesión." }
+        ]
+      },
+      {
+        "id": "contenido",
+        "title": "Ajustes de contenido",
+        "blocks": [
+          { "t": "table", "head": ["Ajuste", "Qué hace"], "rows": [
+            ["Filtro de palabras", "Revisa el nombre y el mensaje con la lista de palabras prohibidas de tu moderación. Si coincide, el regalo no se puede crear."],
+            ["Permitir dibujos", "Quien regala puede dibujar en un lienzo con stickers. Los dibujos no se muestran hasta que los apruebes."],
+            ["Permitir regalos anónimos", "En público no sale el nombre; tú y tus moderadores sí ven la cuenta."],
+            ["Permitir aviso por correo", "Quien regala puede pedir un correo cuando abras su regalo."]
+          ] }
+        ]
+      },
+      {
+        "id": "panel",
+        "title": "El panel de moderación",
+        "blocks": [
+          { "t": "p", "x": "La moderación se hace en la página pública del árbol, con el botón Moderación (lleva un contador de lo pendiente). Desde el panel, «Abrir la moderación» lleva directo ahí. Los moderadores entran con su sesión de Twitch desde el mismo enlace." },
+          { "t": "table", "head": ["Pestaña", "Qué hay"], "rows": [
+            ["Dibujos", "Dibujos por revisar: aprobar o rechazar. Uno rechazado nunca se muestra; quien lo hizo puede hacer otro hasta el desbloqueo."],
+            ["Reportes", "Reportes abiertos con su motivo: ocultar el regalo o descartar el reporte."],
+            ["Ocultos", "Regalos ocultos, con la opción de volver a mostrarlos."],
+            ["Bloqueados", "Personas bloqueadas, con la opción de desbloquear."]
+          ] }
+        ]
+      },
+      {
+        "id": "ocultar",
+        "title": "Ocultar y bloquear",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Un regalo oculto sigue en el árbol y cuenta para metas y rankings, pero el público no ve el nombre, el mensaje ni el dibujo. Quien lo dejó ve «Oculto por moderación». Los ocultos no se anuncian en el chat.",
+            "Bloquear a una persona impide que deje regalos en tu canal, también en los árboles de otros años. Puedes marcar «Ocultar también todos sus regalos de este año» y escribir un motivo que solo ven tú y tus moderadores.",
+            "No puedes bloquear al dueño del canal."
+          ] },
+          { "t": "note", "kind": "warning", "x": "El dinero no se devuelve solo al bloquear u ocultar. Si quieres devolverlo, hazlo desde PayPal o Mercado Pago; al devolverse, el regalo queda marcado como devuelto." }
+        ]
+      },
+      {
+        "id": "moderacion-canal",
+        "title": "Palabras prohibidas",
+        "blocks": [
+          { "t": "p", "x": "La lista de palabras que usa el filtro es la de la moderación de tu canal." },
+          { "t": "link", "to": "moderation-words" }
+        ]
+      }
+    ]
+  },
+  "overlay": {
+    "title": "Árbol de regalos: overlay de OBS",
+    "subtitle": "Los regalos caen, la estrella se roba y cada regalo se abre en tu directo",
+    "sections": [
+      {
+        "id": "agregar",
+        "title": "Agregarlo a OBS",
+        "blocks": [
+          { "t": "ol", "items": [
+            "En el panel, fila «Overlay de OBS», pestaña Enlace, copia el enlace.",
+            "En OBS: Fuentes → + → Navegador, y pega el enlace.",
+            "Ancho 1920 y alto 1080. El fondo es transparente."
+          ] },
+          { "t": "p", "x": "Funciona igual para Twitch y Kick, y también con el árbol en borrador, así lo acomodas antes de activarlo. Con «Probar» mandas un regalo nuevo, una apertura, un robo de estrella o una meta de ejemplo al overlay abierto; no cuenta como regalo ni toca tu árbol." },
+          { "t": "note", "kind": "warning", "x": "Si el overlay está abierto más de una vez (por ejemplo, en dos escenas a la vez), la voz y los sonidos pueden salir dobles. El panel lo avisa: deja una sola fuente activa." }
+        ]
+      },
+      {
+        "id": "bloques",
+        "title": "Bloques y editor",
+        "blocks": [
+          { "t": "p", "x": "El overlay tiene seis bloques: el árbol, los avisos, la apertura, la meta siguiente, el QR a tu página y la marca de Decatron (apagada por defecto). En el Editor arrastras cada bloque, cambias su tamaño desde las esquinas y lo muestras u ocultas con el ojo. El ojo del QR y el de la marca son los mismos ajustes de la pestaña Promoción." }
+        ]
+      },
+      {
+        "id": "escena",
+        "title": "Escena",
+        "blocks": [
+          { "t": "table", "head": ["Modo", "Qué se ve"], "rows": [
+            ["Escena completa", "El árbol con su escena de fondo."],
+            ["Solo el árbol", "El bloque se recorta al árbol, sin fondo."],
+            ["Escena de nieve", "El árbol sobre una escena de nieve dibujada para OBS, con suelo, copos, luces y brillo de colores editables."]
+          ] },
+          { "t": "p", "x": "En los tres modos puedes mostrar u ocultar los regalos bajo el árbol, los del salón, el saco con el contador y las decoraciones de las metas." }
+        ]
+      },
+      {
+        "id": "avisos",
+        "title": "Avisos",
+        "blocks": [
+          { "t": "p", "x": "Hay tres avisos: regalo nuevo (cuando se confirma un pago), robo de estrella y meta alcanzada. Cada uno se puede apagar y tiene título propio, disposición en fila o columna, datos visibles y tamaños. Al regalo nuevo además le pones un monto mínimo en US$: los regalos por debajo entran al árbol sin aviso ni sonido." },
+          { "t": "table", "head": ["Aviso", "Variables del título"], "rows": [
+            ["Regalo nuevo", "{username}, {amount}, {day}"],
+            ["Robo de estrella", "{username}, {amount}"],
+            ["Meta alcanzada", "{threshold}, {decoration}"]
+          ] },
+          { "t": "p", "x": "Los avisos salen de a uno, en el orden en que llegan. El aviso de regalo nuevo nunca muestra el mensaje: es secreto hasta abrirse." }
+        ]
+      },
+      {
+        "id": "apertura",
+        "title": "Apertura",
+        "blocks": [
+          { "t": "p", "x": "Al abrir un regalo la caja se sacude, estalla y aparece el contenido. La sacudida y el estallido se pueden apagar y tienen duración propia. El contenido puede ir con el dibujo al lado, el dibujo arriba, solo el mensaje o solo el dibujo; si el regalo no trae lo elegido, se muestra lo que sí trae. Variables del título y del texto bajo la caja: {username}, {amount}, {day}." },
+          { "t": "p", "x": "Solo se muestra el dibujo si está aprobado, y un regalo anónimo nunca revela la cuenta en el overlay." }
+        ]
+      },
+      {
+        "id": "tiempos",
+        "title": "Tema, texto, animaciones y sonido",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Tema y Texto: color de acento, fuente, colores, sombra y el texto bajo el QR.",
+            "Animaciones: cómo entran y salen los avisos y la apertura, segundos de cada aviso y segundos con el regalo abierto (se cuentan después de la voz).",
+            "Voces seguidas: si se abren muchos regalos a la vez (apertura automática), solo los primeros llevan voz; el resto sale sin voz para no llenar el directo ni gastar créditos de más. Abiertos a mano, cada uno lleva su voz.",
+            "Sonido: volumen y un interruptor para cada sonido (regalo que cae, apertura, robo de estrella y meta) y el confeti."
+          ] }
+        ]
+      }
+    ]
+  },
+  "chat": {
+    "title": "Árbol de regalos: avisos en el chat",
+    "subtitle": "Recordatorios y avisos del bot en Twitch y Kick",
+    "sections": [
+      {
+        "id": "donde",
+        "title": "Dónde y cuándo escribe",
+        "blocks": [
+          { "t": "p", "x": "Los mensajes se configuran en la pestaña Chat. El bot escribe solo en las plataformas donde estás en vivo en ese momento, y cada plataforma tiene su interruptor. El panel muestra el estado de cada una: en vivo, sin directo, no conectada o bot apagado." },
+          { "t": "note", "kind": "info", "x": "Si el bot está apagado en una plataforma, ahí no escribirá. No es un error: actívalo en la configuración del bot." },
+          { "t": "p", "x": "Con «Probar en el chat» mandas el texto que está escrito (aunque no lo hayas guardado) con «[Prueba]» delante, aunque no estés en vivo." }
+        ]
+      },
+      {
+        "id": "mensajes",
+        "title": "Mensajes",
+        "blocks": [
+          { "t": "table", "head": ["Mensaje", "Cuándo sale", "Variables"], "rows": [
+            ["Recordatorio", "Unas horas antes del desbloqueo de cada día (hasta 6 avisos). Opción «Solo los días que tienen regalos».", "{hours}, {day}, {url}"],
+            ["Al empezar el directo", "Una vez por directo, los minutos que elijas después de empezar. Deja de salir cuando se abre el último día.", "{count}, {day}, {url}"],
+            ["Regalo nuevo", "Cuando se confirma un regalo. Puedes poner un monto mínimo en US$.", "{user}, {amount}, {day}, {url}"],
+            ["Estrella", "Cuando alguien se queda con la estrella o se la roba a otra persona.", "{user}, {amount}, {url}"],
+            ["Apertura", "Cuando se abre un regalo.", "{user}, {amount}, {day}, {url}"],
+            ["Resumen de aperturas", "Si se abren a la vez esa cantidad de regalos o más, sale un solo mensaje por día.", "{count}, {day}, {url}"],
+            ["Meta", "Cuando se cumple una meta del salón.", "{count}, {decoration}, {url}"]
+          ] },
+          { "t": "p", "x": "Un texto vacío usa el mensaje por defecto en el idioma de tu canal." }
+        ]
+      },
+      {
+        "id": "reglas",
+        "title": "Reglas",
+        "blocks": [
+          { "t": "ul", "items": [
+            "En el chat nunca se escribe el mensaje ni el dibujo de un regalo. Un regalo anónimo sale como «anónimo».",
+            "Los regalos ocultos y los del modo prueba no se anuncian.",
+            "Si empiezas tarde, el recordatorio se manda igual dentro del margen que elijas («Si empiezas tarde»); después ya no.",
+            "Aperturas y metas solo se anuncian en vivo: no quedan en cola para después.",
+            "Si salen varios mensajes juntos, el bot espera los segundos que elijas entre uno y otro."
+          ] }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "title": "Árbol de regalos: compartir y después",
+    "subtitle": "Imágenes para redes, modo recuerdo, descarga de mensajes y el árbol del año siguiente",
+    "sections": [
+      {
+        "id": "compartir",
+        "title": "Imágenes para compartir",
+        "blocks": [
+          { "t": "p", "x": "En la pestaña Promoción del panel y con el botón Compartir de la página pública se crean imágenes del árbol con los regalos que tiene en ese momento, tu nombre, el año, un QR y el enlace. Desde el teléfono se comparten directo; en la computadora se descargan." },
+          { "t": "table", "head": ["Formato", "Para qué"], "rows": [
+            ["Historia", "Instagram, TikTok, WhatsApp"],
+            ["Cuadrada", "Publicaciones"],
+            ["Horizontal", "X, Discord, YouTube"]
+          ] },
+          { "t": "table", "head": ["Imagen", "Qué muestra"], "rows": [
+            ["El árbol", "El árbol con todos los regalos, la cantidad y quién tiene la estrella."],
+            ["Mi regalo", "Para quien dejó un regalo: su regalo resaltado y el día, nunca el monto."],
+            ["Resumen", "Con el árbol terminado: regalos, personas, metas cumplidas y quién se quedó la estrella."]
+          ] },
+          { "t": "note", "kind": "info", "x": "La imagen usa lo que está guardado. Un regalo anónimo u oculto nunca muestra el nombre, aunque la imagen la cree el streamer." }
+        ]
+      },
+      {
+        "id": "recuerdo",
+        "title": "Modo recuerdo",
+        "blocks": [
+          { "t": "p", "x": "Cuando el árbol se cierra o se desbloquea el último día, la página pasa a «Recuerdo» del año: ya no se puede regalar, se ven todos los regalos, cuántas personas participaron, las metas cumplidas y el botón «Imagen resumen»." }
+        ]
+      },
+      {
+        "id": "descargar",
+        "title": "Descargar los mensajes",
+        "blocks": [
+          { "t": "p", "x": "Al final del panel lateral, «Mensajes del árbol» descarga un ZIP con todos los regalos en una planilla CSV y los dibujos aprobados, para guardarlos o leerlos en directo. Puedes elegir el año." },
+          { "t": "note", "kind": "warning", "x": "Solo el dueño del canal puede descargarlo. Incluye los regalos ocultos (marcados como ocultos) y el nombre real de quien regaló como anónimo: no lo compartas tal cual. No incluye los correos." }
+        ]
+      },
+      {
+        "id": "anio",
+        "title": "El árbol del año siguiente",
+        "blocks": [
+          { "t": "p", "x": "Tu árbol vigente es siempre el más reciente. Cuando en tu zona horaria ya es otro año, el panel ofrece «Empezar el árbol de» ese año: copia tu configuración (árbol, escena, montos, metas y ajustes) sin regalos y lo deja en borrador. El árbol anterior se sigue viendo en modo recuerdo hasta que actives el nuevo." }
+        ]
+      },
+      {
+        "id": "correo",
+        "title": "Aviso por correo",
+        "blocks": [
+          { "t": "p", "x": "Si permites el aviso por correo, quien lo pidió recibe un correo cuando abres su regalo, con un enlace para verlo. Es uno por regalo, en español e inglés, y no se manda para regalos ocultos." }
+        ]
+      }
+    ]
+  }
+}

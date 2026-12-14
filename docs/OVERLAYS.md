@@ -20,6 +20,7 @@ Reference for the Decatron overlays: URLs, OBS setup, what each overlay does, it
 - [Shoutout Overlay](#shoutout-overlay)
 - [Promo Overlay](#promo-overlay)
 - [Giveaway](#giveaway)
+- [Gift Tree Overlay](#gift-tree-overlay)
 - [Other Overlays](#other-overlays)
 - [Speak Chat Overlay](#speak-chat-overlay)
 - [Chat Overlay and Emotes](#chat-overlay-and-emotes)
@@ -76,6 +77,7 @@ Replace `{channel_name}` with the channel login (lowercase).
 | Shoutout | `/overlay/shoutout?channel={name}` | |
 | Promo | `/overlay/promo?channel={name}` | `source=all`, `twitch` or `kick` |
 | Giveaway | `/overlay/giveaway?channel={name}` | |
+| Gift Tree | `/overlay/gift-tree?channel={name}` | |
 | Song Request (player) | `/overlay/songrequest?channel={name}&key={playerKey}` | `key` is private to the channel |
 | Song Request (display only) | `/overlay/songrequest?channel={name}` | |
 | Wheel | `/overlay/rueda?channel={name}&wheel={slug}` | |
@@ -565,6 +567,18 @@ The giveaway overlay (`/overlay/giveaway`) shows the giveaway card with the entr
 
 ---
 
+## Gift Tree Overlay
+
+The Gift Tree (`/overlay/gift-tree?channel={login}`, 1920 × 1080, transparent) shows the channel's tree on stream: gifts falling, the star being stolen, goals and each gift opening with its message, approved drawing and voice. The architecture is in [GIFT_TREE.md](GIFT_TREE.md) and the manual in `/dashboard/docs/gift-tree/overlay`.
+
+- **Connection.** The page reads `GET /api/gift-tree/overlay/{alias}` (anonymous; snapshot and overlay key), joins `overlay_{key}` on `/hubs/overlay`, registers as `gift_tree` and declares the variant `all`: one link works for Twitch and Kick. It also works while the tree is a draft.
+- **Events.** `GiftTreeState` carries the full snapshot (tree, scene, gifts, star, goals and the overlay settings) and is sent again after saving the panel or after moderation changes. `GiftTreeAlert` carries one alert with `kind`: `gift` (paid gift, never the message), `star` (star taken or stolen), `goal` (goal reached) or `open` (opened gift with message and approved drawing; an anonymous gift never reveals the account).
+- **Voice.** When a gift opens, the voice configured in the panel's Voice tab is generated only if a `gift_tree` overlay is connected, and it takes the channel's audio turn (`ChannelAudioGate`). With automatic opening, only the first N gifts in a row get a voice (`overlay.maxVoicesInRow`, 10 by default).
+- **Settings.** `settings.overlay` in `gift_tree_events.settings`: block positions and visibility (tree, alerts, opening, next goal, QR, Decatron brand), theme and text, animations and times, sounds, scene mode (`full`, `tree`, `snow`) with what is shown, alerts per type (switch, title with variables, layout, details, sizes, minimum USD for `gift`, filtered by the server) and the opening phases and layout (`side`, `top`, `message`, `drawing`).
+- **Panel.** `/features/gift-tree`, row «OBS overlay»: Link (with «Test», `POST /api/gift-tree/overlay-simulate`, which writes nothing), Editor, Theme, Text, Animations, Sound, Scene, Alerts, Opening. `GET /api/gift-tree/overlay-status` reports connected overlays and warns when the same overlay is open more than once.
+
+---
+
 ## Other Overlays
 
 These overlays are configured from their own dashboard pages; their manuals are in `/dashboard/docs`.
@@ -734,3 +748,4 @@ flowchart TB
 | `PetEvent`, `PetConfigChanged` | Pet stimulus, config | Pets |
 | `GameOverlayState`, `GameOverlayConfigChanged`, `LiveMatchState`, `LiveOverlayConfigChanged` | Match state, config | Games, Live match |
 | `ChatMessage` | Chat line with badges and emotes | Chat |
+| `GiftTreeState`, `GiftTreeAlert` | Tree snapshot; alert (`gift`, `star`, `goal`, `open`) | Gift Tree |

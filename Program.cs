@@ -551,7 +551,15 @@ try
     builder.Services.AddScoped<Decatron.Services.Payments.TipsRequestGuard>(); // espera entre donaciones y filtro de palabras de Tips
     builder.Services.AddScoped<Decatron.Services.Payments.MercadoPago.MercadoPagoService>();
     builder.Services.AddScoped<Decatron.Services.Payments.MercadoPago.MercadoPagoCheckoutService>();
+    builder.Services.AddScoped<Decatron.Services.Payments.PayPalOrders>(); // órdenes de PayPal del Árbol de regalos (mismas credenciales que Tips)
     builder.Services.AddHostedService<Decatron.Services.Payments.MercadoPago.MercadoPagoTokenRefreshService>(); // renueva a diario las conexiones de Mercado Pago que vencen en < 30 días
+    builder.Services.AddScoped<Decatron.Services.GiftTree.GiftTreeModerators>(); // Árbol de regalos A5: quién modera (dueño, editores, mods y Lead Moderator)
+    builder.Services.AddSingleton<Decatron.Services.GiftTree.LeadModeratorTracker>(); // recuerda la insignia de Lead Moderator vista en el chat
+    builder.Services.AddSingleton<Decatron.Services.Platforms.Kick.KickLiveStatus>(); // en directo o no en Kick (webhook + consulta)
+    builder.Services.AddSingleton<Decatron.Services.GiftTree.GiftTreeChatService>(); // Árbol de regalos A7: recordatorios y avisos en el chat (Twitch y Kick)
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<Decatron.Services.GiftTree.GiftTreeChatService>());
+    builder.Services.AddSingleton<Decatron.Services.GiftTree.GiftTreeOverlayService>(); // Árbol de regalos A6: overlay de OBS (foto, avisos, aperturas con voz)
+    builder.Services.AddHostedService<Decatron.Services.GiftTree.GiftTreeAutoOpenService>(); // abre solos los regalos de los días desbloqueados (modo «auto»)
     builder.Services.AddScoped<ISupportersService, SupportersService>();
     builder.Services.AddScoped<ISupporterInvoiceService, SupporterInvoiceService>();
     builder.Services.AddScoped<ICoinInvoiceService, CoinInvoiceService>();

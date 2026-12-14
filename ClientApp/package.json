@@ -19,6 +19,7 @@
     "@tremor/react": "^3.18.7",
     "@types/react-syntax-highlighter": "^15.5.13",
     "axios": "^1.13.1",
+    "html-to-image": "^1.11.13",
     "i18next": "^25.8.0",
     "i18next-http-backend": "^3.0.2",
     "lucide-react": "^0.552.0",

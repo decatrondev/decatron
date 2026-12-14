@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import {
     Book, HelpCircle, Rocket, Grid, MessageSquare, Plug, Zap, Code, Variable, Monitor, Dice6,
     Clock, Bell, Gift, Volume2, DollarSign, Shield, Sparkles, Music, Gamepad2, Radio, Cat,
-    BarChart3, Users, Code2, Settings, Lock, ListMusic, SlidersHorizontal, Terminal, Palette, History, PlayCircle, Disc, Coins, Trophy, MessageSquareText, Crosshair, Languages, Download, Mic, Tv2, Bot, UserCircle, Globe, Clapperboard, Megaphone, AtSign,
+    BarChart3, Users, Code2, Settings, Lock, ListMusic, SlidersHorizontal, Terminal, Palette, History, PlayCircle, Disc, Coins, Trophy, MessageSquareText, Crosshair, Languages, Download, Mic, Tv2, Bot, UserCircle, Globe, Clapperboard, Megaphone, AtSign, TreePine,
 } from 'lucide-react';
 
 // REGISTRO ÚNICO de las páginas de documentación. De aquí salen el menú lateral, las tarjetas de
@@ -13,7 +13,7 @@ import {
 // `node .dev/tools/docs_registry_check.mjs` avisa si algo de esto quedó a medias.
 
 export type DocScope = 'public' | 'private';
-export type DocGroup = 'start' | 'commands' | 'reference' | 'modules' | 'features' | 'song-request' | 'wheel' | 'tournament' | 'moderation' | 'translation' | 'discord' | 'spirits' | 'chat' | 'speak' | 'credits' | 'plans' | 'kick' | 'accounts' | 'coach' | 'overlays' | 'settings';
+export type DocGroup = 'start' | 'commands' | 'reference' | 'modules' | 'features' | 'song-request' | 'wheel' | 'tournament' | 'moderation' | 'translation' | 'discord' | 'spirits' | 'chat' | 'speak' | 'credits' | 'plans' | 'kick' | 'accounts' | 'coach' | 'gift-tree' | 'overlays' | 'settings';
 export type DocColor = 'blue' | 'green' | 'yellow' | 'purple' | 'red' | 'pink' | 'orange' | 'cyan';
 
 export interface DocPage {
@@ -39,7 +39,7 @@ export function docUrl(scope: DocScope, path: string): string {
 
 export const DOC_GROUP_ORDER: Record<DocScope, DocGroup[]> = {
     public: ['start', 'commands', 'modules', 'reference'],
-    private: ['start', 'commands', 'reference', 'features', 'song-request', 'wheel', 'tournament', 'moderation', 'translation', 'discord', 'spirits', 'chat', 'speak', 'credits', 'plans', 'kick', 'accounts', 'coach', 'overlays', 'settings'],
+    private: ['start', 'commands', 'reference', 'features', 'song-request', 'wheel', 'tournament', 'moderation', 'translation', 'discord', 'spirits', 'chat', 'speak', 'credits', 'plans', 'kick', 'accounts', 'coach', 'gift-tree', 'overlays', 'settings'],
 };
 
 const both: DocScope[] = ['public', 'private'];
@@ -97,6 +97,7 @@ export const DOC_PAGES: DocPage[] = [
     { id: 'multiview', scopes: pub, group: 'modules', path: 'multiview', icon: Tv2, color: 'blue' },
     { id: 'personal-page-overview', scopes: pub, group: 'modules', path: 'personal-page', icon: AtSign, color: 'blue' },
     { id: 'integrations-overview', scopes: pub, group: 'modules', path: 'integrations', icon: Plug, color: 'cyan' },
+    { id: 'gift-tree-overview', scopes: pub, group: 'modules', path: 'gift-tree', icon: TreePine, color: 'green' },
 
     { id: 'tournament-overview', scopes: pub, group: 'modules', path: 'tournaments', icon: Trophy, color: 'blue' },
 
@@ -136,6 +137,14 @@ export const DOC_PAGES: DocPage[] = [
     { id: 'wheel-raffle', scopes: priv, group: 'wheel', path: 'wheel/raffle', icon: Trophy, color: 'blue' },
     { id: 'wheel-commands', scopes: priv, group: 'wheel', path: 'wheel/commands', icon: MessageSquareText, color: 'blue' },
     { id: 'wheel-look', scopes: priv, group: 'wheel', path: 'wheel/look', icon: Palette, color: 'blue' },
+
+    // — Árbol de regalos: manual con cuenta —
+    { id: 'gift-tree-setup', scopes: priv, group: 'gift-tree', path: 'gift-tree/setup', icon: PlayCircle, color: 'green' },
+    { id: 'gift-tree-look', scopes: priv, group: 'gift-tree', path: 'gift-tree/look', icon: Palette, color: 'green' },
+    { id: 'gift-tree-moderation', scopes: priv, group: 'gift-tree', path: 'gift-tree/moderation', icon: Shield, color: 'green' },
+    { id: 'gift-tree-overlay', scopes: priv, group: 'gift-tree', path: 'gift-tree/overlay', icon: Monitor, color: 'green' },
+    { id: 'gift-tree-chat', scopes: priv, group: 'gift-tree', path: 'gift-tree/chat', icon: MessageSquareText, color: 'green' },
+    { id: 'gift-tree-after', scopes: priv, group: 'gift-tree', path: 'gift-tree/after', icon: Download, color: 'green' },
 
     // — Torneos: manual con cuenta —
     { id: 'tournament-setup', scopes: priv, group: 'tournament', path: 'tournaments/setup', icon: PlayCircle, color: 'blue' },

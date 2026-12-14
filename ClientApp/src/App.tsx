@@ -19,6 +19,7 @@ import WatchtimeConfig from './pages/commands/WatchtimeConfig';
 import RuletaConfig from './pages/commands/RuletaConfig';
 import ClipCommandConfig from './pages/commands/ClipCommandConfig';
 import ClipCommandAdmin from './pages/admin/ClipCommandAdmin';
+import MercadoPagoTestAdmin from './pages/admin/MercadoPagoTestAdmin';
 import DiscordServerAdmin from './pages/admin/DiscordServerAdmin';
 import PublicCommandsConfig from './pages/commands/PublicCommandsConfig';
 import FeaturesHub from './pages/features/FeaturesHub';
@@ -79,9 +80,11 @@ import SupportersPublic from './pages/SupportersPublic';
 import Credits from './pages/Credits';
 import PublicCommandsPage from './pages/PublicCommandsPage';
 import SongRequestPublicPage from './pages/SongRequestPublicPage';
+import GiftTreePublicPage from './pages/GiftTreePublicPage';
 import SongRequestPlaylistPage from './pages/SongRequestPlaylistPage';
 import SongRequestOverlay from './pages/SongRequestOverlay';
 import SongRequestConfig from './pages/features/SongRequestConfig';
+import GiftTreeConfig from './pages/features/GiftTreeConfig';
 import TranslatePublic from './pages/TranslatePublic';
 import IntegrationsPage from './pages/integrations/IntegrationsPage';
 import TournamentPublicPage from './pages/TournamentPublicPage';
@@ -120,6 +123,7 @@ import ShoutoutOverlay from './pages/ShoutoutOverlay';
 import SoundAlertsOverlay from './pages/SoundAlertsOverlay';
 import TimerOverlay from './pages/TimerOverlay';
 import GiveawayOverlay from './pages/GiveawayOverlay';
+import GiftTreeOverlay from './pages/GiftTreeOverlay';
 import PromoOverlay from './pages/PromoOverlay';
 import PromoConfig from './pages/features/PromoConfig';
 import GoalsOverlay from './pages/GoalsOverlay';
@@ -225,6 +229,7 @@ import ExtensionLogin from './pages/ExtensionLogin';
 import { MultiviewDoc } from './pages/docs/MultiviewDoc';
 import { PersonalPageDoc } from './pages/docs/PersonalPageDoc';
 import { IntegrationsDoc } from './pages/docs/IntegrationsDoc';
+import { GiftTreeDoc } from './pages/docs/GiftTreeDoc';
 import SpiritCollection from './pages/SpiritCollection';
 import MySpiritCollection from './pages/me/MySpiritCollection';
 import { PermissionsProvider } from './contexts/PermissionsContext';
@@ -269,6 +274,7 @@ function App() {
                 <Route path="/overlay/timer" element={<SafeRoute name="Timer Overlay"><TimerOverlay /></SafeRoute>} />
                 <Route path="/overlay/promo" element={<SafeRoute name="Promo Overlay"><PromoOverlay /></SafeRoute>} />
                 <Route path="/overlay/giveaway" element={<SafeRoute name="Giveaway Overlay"><GiveawayOverlay /></SafeRoute>} />
+                <Route path="/overlay/gift-tree" element={<SafeRoute name="Gift Tree Overlay"><GiftTreeOverlay /></SafeRoute>} />
                 <Route path="/overlay/goals" element={<SafeRoute name="Goals Overlay"><GoalsOverlay /></SafeRoute>} />
                 <Route path="/overlay/event-alerts" element={<SafeRoute name="Event Alerts Overlay"><EventAlertsOverlay /></SafeRoute>} />
                 <Route path="/overlay/pets" element={<SafeRoute name="Pets Overlay"><Suspense fallback={null}><PetsOverlay /></Suspense></SafeRoute>} />
@@ -305,6 +311,7 @@ function App() {
                 <Route path="/emotes/:channelName" element={<SafeRoute name="Channel Emotes"><ChannelEmotesPublic /></SafeRoute>} />
                 <Route path="/watchtime/:channelName" element={<SafeRoute name="Watchtime Ranking"><WatchtimePublicPage /></SafeRoute>} />
                 <Route path="/sr/:channelName" element={<SafeRoute name="Song Request Queue"><SongRequestPublicPage /></SafeRoute>} />
+                <Route path="/tree/:channelName" element={<SafeRoute name="Gift Tree"><GiftTreePublicPage /></SafeRoute>} />
                 <Route path="/sr/:channelName/p/:code" element={<SafeRoute name="Song Request Playlist"><SongRequestPlaylistPage /></SafeRoute>} />
                 <Route path="/convocatorias/fortnite-streamers" element={<SafeRoute name="Tournament Call"><TournamentCallPage /></SafeRoute>} />
                 <Route path="/docs/convocatorias" element={<SafeRoute name="Tournament Call Guide"><TournamentCallGuide /></SafeRoute>} />
@@ -356,6 +363,7 @@ function App() {
                     <Route path="multiview" element={<MultiviewDoc scope="public" />} />
                     <Route path="personal-page" element={<PersonalPageDoc scope="public" />} />
                     <Route path="integrations" element={<IntegrationsDoc scope="public" />} />
+                    <Route path="gift-tree" element={<GiftTreeDoc page="overview" scope="public" />} />
                     <Route path="tournaments" element={<TournamentDoc page="overview" scope="public" />} />
                     <Route path="moderation" element={<ModerationDoc page="overview" scope="public" />} />
                     <Route path="translation" element={<TranslationDoc page="overview" scope="public" />} />
@@ -408,6 +416,7 @@ function App() {
                     <Route path="credits" element={<SafeRoute name="Créditos"><Credits /></SafeRoute>} />
                     <Route path="features/decatron-chat" element={<SafeRoute name="Decatron Chat"><DecatronChat /></SafeRoute>} />
                     <Route path="features/tips" element={<SafeRoute name="Tips"><TipsConfig /></SafeRoute>} />
+                    <Route path="features/gift-tree" element={<SafeRoute name="Árbol de regalos"><GiftTreeConfig /></SafeRoute>} />
                     <Route path="features/speak-chat" element={<SafeRoute name="Speak Chat"><SpeakChatConfig /></SafeRoute>} />
 
                     {/* Rutas de Admin */}
@@ -429,6 +438,7 @@ function App() {
                     <Route path="admin/estilo" element={<SafeRoute name="Design Guide"><DesignGuide /></SafeRoute>} />
                     <Route path="admin/finance" element={<SafeRoute name="Finanzas"><Finance /></SafeRoute>} />
                     <Route path="admin/clip-command" element={<SafeRoute name="Clip Admin"><ClipCommandAdmin /></SafeRoute>} />
+                    <Route path="admin/mercadopago-test" element={<SafeRoute name="MP Test Admin"><MercadoPagoTestAdmin /></SafeRoute>} />
                     <Route path="admin/discord-server" element={<SafeRoute name="Discord Server"><DiscordServerAdmin /></SafeRoute>} />
                     <Route path="admin/tts-credits" element={<SafeRoute name="TTS Credits"><TtsCreditsAdmin /></SafeRoute>} />
                     <Route path="admin/fish-voices" element={<SafeRoute name="Fish Voices"><FishVoicesAdmin /></SafeRoute>} />
@@ -541,6 +551,12 @@ function App() {
                         <Route path="multiview" element={<MultiviewDoc scope="private" />} />
                         <Route path="personal-page" element={<PersonalPageDoc scope="private" />} />
                         <Route path="integrations" element={<IntegrationsDoc scope="private" />} />
+                        <Route path="gift-tree/setup" element={<GiftTreeDoc page="setup" scope="private" />} />
+                        <Route path="gift-tree/look" element={<GiftTreeDoc page="look" scope="private" />} />
+                        <Route path="gift-tree/moderation" element={<GiftTreeDoc page="moderation" scope="private" />} />
+                        <Route path="gift-tree/overlay" element={<GiftTreeDoc page="overlay" scope="private" />} />
+                        <Route path="gift-tree/chat" element={<GiftTreeDoc page="chat" scope="private" />} />
+                        <Route path="gift-tree/after" element={<GiftTreeDoc page="after" scope="private" />} />
                         <Route path="wheel/setup" element={<WheelDoc page="setup" scope="private" />} />
                         <Route path="wheel/prizes" element={<WheelDoc page="prizes" scope="private" />} />
                         <Route path="wheel/credits" element={<WheelDoc page="credits" scope="private" />} />

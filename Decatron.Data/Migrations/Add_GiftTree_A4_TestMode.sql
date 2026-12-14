@@ -18,9 +18,10 @@ DROP POLICY IF EXISTS tenant_isolation ON mercadopago_test_channels;
 CREATE POLICY tenant_isolation ON mercadopago_test_channels USING (tenant_id = (SELECT app_tenant_id())) WITH CHECK (tenant_id = (SELECT app_tenant_id()));
 ALTER TABLE mercadopago_test_channels OWNER TO decatron_user;
 
--- Marca de prueba en la conexión y los cobros.
+-- Marca de prueba en la conexión, los cobros y los regalos.
 ALTER TABLE mercadopago_connections ADD COLUMN IF NOT EXISTS test_mode boolean NOT NULL DEFAULT false;
 ALTER TABLE mercadopago_payments    ADD COLUMN IF NOT EXISTS test_mode boolean NOT NULL DEFAULT false;
+ALTER TABLE gift_tree_gifts         ADD COLUMN IF NOT EXISTS test_mode boolean NOT NULL DEFAULT false;
 
 DO $$ BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'decatron_app') THEN

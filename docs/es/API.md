@@ -709,6 +709,60 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `PUT` | `/api/game-overlays/{slug}` | JWT + `overlays` |
 | `GET` | `/api/game-overlays/{slug}/preview` | JWT + `overlays` |
 
+### Gift Tree
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/gift-tree/available` | JWT |
+| `GET` | `/api/gift-tree/chat-status` | JWT + `overlays` |
+| `POST` | `/api/gift-tree/chat-test` | JWT + `overlays` |
+| `GET` | `/api/gift-tree/config` | JWT + `overlays` |
+| `PUT` | `/api/gift-tree/config` | JWT + `overlays` |
+| `GET` | `/api/gift-tree/export` | JWT + `overlays` |
+| `POST` | `/api/gift-tree/next-year` | JWT + `overlays` |
+
+### Gift Tree Mod
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/gift-tree/mod/{channel}` | JWT |
+| `POST` | `/api/gift-tree/mod/{channel}/blocks` | JWT |
+| `DELETE` | `/api/gift-tree/mod/{channel}/blocks/{blockId}` | JWT |
+| `POST` | `/api/gift-tree/mod/{channel}/gifts/{id}/drawing` | JWT |
+| `POST` | `/api/gift-tree/mod/{channel}/gifts/{id}/hide` | JWT |
+| `POST` | `/api/gift-tree/mod/{channel}/gifts/{id}/open` | JWT |
+| `POST` | `/api/gift-tree/mod/{channel}/reports/{reportId}/dismiss` | JWT |
+
+### Gift Tree Overlay
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `POST` | `/api/gift-tree/overlay-simulate` | JWT + `overlays` |
+| `GET` | `/api/gift-tree/overlay-status` | JWT + `overlays` |
+| `GET` | `/api/gift-tree/overlay/{alias}` | Público |
+
+### Gift Tree Public
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/gift-tree/public/{channel}` | Público |
+| `POST` | `/api/gift-tree/public/{channel}/gifts` | JWT |
+| `DELETE` | `/api/gift-tree/public/{channel}/gifts/{id}` | JWT |
+| `GET` | `/api/gift-tree/public/{channel}/gifts/{id}` | JWT |
+| `PUT` | `/api/gift-tree/public/{channel}/gifts/{id}` | JWT |
+| `DELETE` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | JWT |
+| `GET` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | Público |
+| `PUT` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | JWT |
+| `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/paypal-capture` | JWT |
+| `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/report` | JWT |
+
+### Gift Tree Share Page
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/gift-tree/og/{tree}/{scene}.jpg` | Público |
+| `GET` | `/tree/{channel}` | Público |
+
 ### Giveaway
 
 | Método | Ruta | Acceso |

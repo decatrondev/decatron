@@ -137,6 +137,9 @@ namespace Decatron.Controllers
                         _ = _alertDispatcher.DispatchAsync(evt);
                         // Seguidores: el follow se guarda con platform = kick (rápido; nunca lanza)
                         if (evt.Type == PlatformEventType.Follow) await _followRecorder.RecordAsync(evt);
+                        // En directo o no (Árbol de regalos A7: el chat solo con el directo en vivo)
+                        if (evt.Type == PlatformEventType.StreamStatus && evt.IsLive is bool live)
+                            HttpContext.RequestServices.GetService<Services.Platforms.Kick.KickLiveStatus>()?.Set(evt.BroadcasterId, live, evt.OccurredAtUtc);
                     }
                 }
                 catch (Exception ex)
