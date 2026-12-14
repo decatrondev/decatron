@@ -245,6 +245,7 @@ namespace Decatron.Data
         public DbSet<TipHistory> TipsHistory { get; set; }
         public DbSet<MercadoPagoConnection> MercadoPagoConnections { get; set; }
         public DbSet<MercadoPagoPayment> MercadoPagoPayments { get; set; }
+        public DbSet<MercadoPagoTestChannel> MercadoPagoTestChannels { get; set; }
 
         // Now Playing / Music System
         public DbSet<NowPlayingConfig> NowPlayingConfigs { get; set; }
@@ -1663,11 +1664,23 @@ namespace Decatron.Data
                 if (encConverter != null) { entity.Property(e => e.AccessToken).HasConversion(encConverter); entity.Property(e => e.RefreshToken).HasConversion(encConverter); }
                 entity.Property(e => e.PublicKey).HasMaxLength(200).HasColumnName("public_key");
                 entity.Property(e => e.LiveMode).HasColumnName("live_mode");
+                entity.Property(e => e.TestMode).HasColumnName("test_mode");
                 entity.Property(e => e.ExpiresAt).HasColumnName("expires_at");
                 entity.Property(e => e.Status).HasMaxLength(20).HasColumnName("status");
                 entity.Property(e => e.LastError).HasMaxLength(500).HasColumnName("last_error");
                 entity.Property(e => e.ConnectedAt).HasColumnName("connected_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.HasIndex(e => e.ChannelOwnerId).IsUnique();
+            });
+
+            modelBuilder.Entity<MercadoPagoTestChannel>(entity =>
+            {
+                entity.ToTable("mercadopago_test_channels");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.HasIndex(e => e.ChannelOwnerId).IsUnique();
             });
 
@@ -1691,6 +1704,7 @@ namespace Decatron.Data
                 entity.Property(e => e.Status).HasMaxLength(30).HasColumnName("status");
                 entity.Property(e => e.MpPaymentId).HasColumnName("mp_payment_id");
                 entity.Property(e => e.TipId).HasColumnName("tip_id");
+                entity.Property(e => e.TestMode).HasColumnName("test_mode");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
                 entity.HasIndex(e => e.ExternalReference).IsUnique();

@@ -67,6 +67,9 @@ namespace Decatron.Controllers
                 currency = c?.Currency,
                 nickname = c?.Nickname,
                 liveMode = c?.LiveMode ?? false,
+                testMode = c?.TestMode ?? false,
+                testChannel = await _mp.IsTestChannelAsync(owner, HttpContext.RequestAborted),
+                notTestUser = c != null && c.TestMode && !MercadoPagoRules.LooksLikeTestUser(c.Nickname),
                 connectedAt = c?.ConnectedAt,
             });
         }

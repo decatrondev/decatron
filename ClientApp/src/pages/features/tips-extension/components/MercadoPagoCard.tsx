@@ -16,6 +16,9 @@ interface MpStatus {
     currency?: string | null;
     nickname?: string | null;
     liveMode?: boolean;
+    testMode?: boolean;
+    testChannel?: boolean;
+    notTestUser?: boolean;
 }
 
 const cardClass = 'rounded-lg border border-ds-border bg-ds-surface p-6';
@@ -101,11 +104,14 @@ export default function MercadoPagoCard() {
                                 <span className="text-ds-ok font-semibold">{t('tipsConfig.connected')}</span>
                                 {st.nickname && <span className="text-ds-soft">· {st.nickname}</span>}
                                 {country && <span className="text-ds-soft">· {country}{st.currency ? ` (${st.currency})` : ''}</span>}
-                                {!st.liveMode && <span className="rounded border border-ds-warn/40 bg-ds-warn/10 px-2 py-0.5 text-xs text-ds-warn">{t('tipsConfig.mp.testMode')}</span>}
+                                {(!st.liveMode || st.testMode) && <span className="rounded border border-ds-warn/40 bg-ds-warn/10 px-2 py-0.5 text-xs text-ds-warn">{t('tipsConfig.mp.testMode')}</span>}
                             </div>
                         ) : (
                             <p className="text-sm text-ds-soft">{t('tipsConfig.mp.connectDesc')}</p>
                         )}
+                        {st.testChannel && <p className="mt-2 text-sm text-ds-warn">{t('tipsConfig.mp.testChannel')}</p>}
+                        {st.testChannel && !st.connected && <p className="mt-1 text-sm text-ds-soft">{t('tipsConfig.mp.testChannelSteps')}</p>}
+                        {st.connected && st.notTestUser && <p className="mt-2 text-sm text-ds-danger font-semibold">{t('tipsConfig.mp.notTestUser')}</p>}
                     </div>
                 </div>
 

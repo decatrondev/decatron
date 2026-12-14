@@ -55,6 +55,8 @@ namespace Decatron.Services.Payments.MercadoPago
             if (quote == null) return new(false, "mp_unavailable");
             var token = await _mp.GetValidAccessTokenAsync(channelOwnerId, ct);
             if (token == null) return new(false, "mp_unavailable");
+            var conn = await _mp.GetConnectionAsync(channelOwnerId, ct);
+            var test = conn?.TestMode == true;
 
             var local = PaymentMath.ToLocal(amount, quote.Value.Rate, quote.Value.Currency);
             if (local <= 0) return new(false, "amount");
@@ -73,6 +75,7 @@ namespace Decatron.Services.Payments.MercadoPago
                 LocalCurrency = quote.Value.Currency,
                 Rate = quote.Value.Rate,
                 Status = "created",
+                TestMode = test,
                 CreatedAt = now,
                 UpdatedAt = now,
             };
@@ -110,6 +113,8 @@ namespace Decatron.Services.Payments.MercadoPago
                 using var doc = JsonDocument.Parse(text);
                 row.PreferenceId = doc.RootElement.TryGetProperty("id", out var id) ? id.GetString() : null;
                 var init = doc.RootElement.TryGetProperty("init_point", out var ip) ? ip.GetString() : null;
+                // Siempre init_point, también en modo prueba: con usuarios de prueba Mercado Pago pide el checkout normal.
+                // El de sandbox_init_point (sandbox.mercadopago...) se quedaba con el botón Pagar sin hacer nada (2026-12-12).
                 row.UpdatedAt = DateTime.UtcNow;
                 await _db.SaveChangesAsync(ct);
                 if (string.IsNullOrEmpty(init)) return new(false, "mp_error");
@@ -199,6 +204,9 @@ namespace Decatron.Services.Payments.MercadoPago
                 var tip = await _tips.RecordTip(row.ChannelName, row.DonorName, null, row.Amount, row.Currency, row.Message, $"MP-{mpPaymentId}", "mercadopago");
                 await _db.MercadoPagoPayments.Where(x => x.Id == row.Id)
                     .ExecuteUpdateAsync(u => u.SetProperty(x => x.TipId, tip.Id), ct);
+                // Tip de prueba: la alerta sale igual (sirve para probar), pero no cuenta en historial, rankings ni estadísticas.
+                if (row.TestMode)
+                    await _db.TipsHistory.Where(t => t.Id == tip.Id).ExecuteUpdateAsync(u => u.SetProperty(t => t.Status, "test"), ct);
                 _logger.LogInformation("[MercadoPago] Tip registrado: {Amount} {Cur} ({Local} {LocalCur}) de {Donor} a {Channel}", row.Amount, row.Currency, row.LocalAmount, row.LocalCurrency, row.DonorName, row.ChannelName);
                 return;
             }

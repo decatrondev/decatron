@@ -53,6 +53,17 @@ namespace Decatron.Services.Payments.MercadoPago
             return S.GetSection("PreviewUserIds").GetChildren().Any(c => long.TryParse(c.Value, out var id) && id == userId);
         }
 
+        // ------------------------------------------------------------------ Modo prueba por canal
+
+        /// <summary>
+        /// Canal en modo prueba: conecta con el vendedor de prueba (TESTUSER…) y sus cobros quedan marcados como prueba.
+        /// Sin test_token: con credenciales TEST- el checkout de prueba se quedaba con el botón Pagar sin responder (2026-12-12);
+        /// las credenciales APP_USR de un usuario de prueba no mueven dinero real. Por eso solo se acepta un usuario de prueba.
+        /// No es un interruptor global: los demás canales siguen en live.
+        /// </summary>
+        public Task<bool> IsTestChannelAsync(long channelOwnerId, CancellationToken ct = default)
+            => _db.MercadoPagoTestChannels.AsNoTracking().AnyAsync(t => t.ChannelOwnerId == channelOwnerId, ct);
+
         // ------------------------------------------------------------------ Conectar
 
         private sealed record PendingConnect(long ChannelOwnerId, string Verifier);
@@ -71,7 +82,8 @@ namespace Decatron.Services.Payments.MercadoPago
             if (!_cache.TryGetValue($"mp_oauth_{state}", out PendingConnect? pending) || pending == null) return new(false, "expired");
             _cache.Remove($"mp_oauth_{state}");
 
-            var token = await PostTokenAsync(new Dictionary<string, object?>
+            var test = await IsTestChannelAsync(pending.ChannelOwnerId, ct);
+            var body = new Dictionary<string, object?>
             {
                 ["client_id"] = ClientId,
                 ["client_secret"] = ClientSecret,
@@ -79,10 +91,18 @@ namespace Decatron.Services.Payments.MercadoPago
                 ["code"] = code,
                 ["redirect_uri"] = RedirectUri,
                 ["code_verifier"] = pending.Verifier,
-            }, ct);
+            };
+            var token = await PostTokenAsync(body, ct);
             if (token == null) return new(false, "token");
 
             var (siteId, nickname) = await GetAccountAsync(token.AccessToken, ct);
+            // Candado: en un canal en prueba solo entra un usuario de prueba; una cuenta real cobraría dinero de verdad.
+            if (test && !MercadoPagoRules.LooksLikeTestUser(nickname))
+            {
+                _logger.LogWarning("[MercadoPago] Canal {Owner} en prueba intentó conectar una cuenta que no es de prueba ({User}): rechazada",
+                    pending.ChannelOwnerId, token.UserId);
+                return new(false, "not_test_user");
+            }
             var now = DateTime.UtcNow;
             var row = await _db.MercadoPagoConnections.FirstOrDefaultAsync(c => c.ChannelOwnerId == pending.ChannelOwnerId, ct);
             if (row == null)
@@ -99,12 +119,13 @@ namespace Decatron.Services.Payments.MercadoPago
             row.RefreshToken = token.RefreshToken ?? "";
             row.PublicKey = token.PublicKey;
             row.LiveMode = token.LiveMode;
+            row.TestMode = test;
             row.ExpiresAt = MercadoPagoRules.ExpiresAt(now, token.ExpiresIn);
             row.Status = "connected";
             row.LastError = null;
             row.UpdatedAt = now;
             await _db.SaveChangesAsync(ct);
-            _logger.LogInformation("[MercadoPago] Canal {Owner} conectó su cuenta (sitio {Site}, live {Live})", pending.ChannelOwnerId, row.SiteId, row.LiveMode);
+            _logger.LogInformation("[MercadoPago] Canal {Owner} conectó su cuenta (sitio {Site}, live {Live}, prueba {Test})", pending.ChannelOwnerId, row.SiteId, row.LiveMode, test);
             return new(true);
         }
 
@@ -156,13 +177,14 @@ namespace Decatron.Services.Payments.MercadoPago
         private async Task RefreshAsync(MercadoPagoConnection row, CancellationToken ct)
         {
             if (string.IsNullOrEmpty(row.RefreshToken)) { row.Status = "refresh_failed"; row.LastError = "no_refresh_token"; await _db.SaveChangesAsync(ct); return; }
-            var token = await PostTokenAsync(new Dictionary<string, object?>
+            var body = new Dictionary<string, object?>
             {
                 ["client_id"] = ClientId,
                 ["client_secret"] = ClientSecret,
                 ["grant_type"] = "refresh_token",
                 ["refresh_token"] = row.RefreshToken,
-            }, ct);
+            };
+            var token = await PostTokenAsync(body, ct);
             var now = DateTime.UtcNow;
             if (token == null)
             {

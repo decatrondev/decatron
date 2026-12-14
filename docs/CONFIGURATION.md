@@ -286,6 +286,10 @@ The settings (`MercadoPagoSettings`) are described in [ENV_VARIABLES.md](ENV_VAR
 3. On `/tip/{channel}` the viewer picks the amount in the streamer's currency; Decatron converts it to the local currency with the day's rate and creates a Checkout Pro preference with the streamer's token (`mercadopago_payments` keeps each attempt).
 4. The tip is recorded once, in the streamer's currency, when Mercado Pago reports the payment as approved — by the signed webhook or by the viewer's return with `payment_id`, whichever comes first — and only if amount and currency match. Refunds and chargebacks mark the tip as refunded.
 
+### Test mode per channel
+
+The platform owner can put single channels in test mode from `/admin/mercadopago-test` (`api/admin/mercadopago/test-channels`, system owner only; table `mercadopago_test_channels`). It is not a global switch: every other channel stays live. A channel in test mode can only connect a Mercado Pago test user (nickname `TESTUSER…`); a real account is refused with `not_test_user`, because it would charge real money. Its payments are flagged `test_mode`: a test tip still shows its alert but is saved with status `test`, so it does not count in history, rankings or statistics. PayPal has no test mode here and always charges for real.
+
 ## Spotify Integration
 
 Spotify is an optional provider for the Now Playing overlay.

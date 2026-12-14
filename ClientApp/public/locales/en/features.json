@@ -157,6 +157,7 @@
       "connect": "Connect Mercado Pago",
       "confirmDisconnect": "Sure? Click again",
       "testMode": "Test mode",
+      "testChannel": "This channel is in test mode: connect Mercado Pago by signing in with your test user (seller). Payments are not real money and tips are stored as tests.",
       "ownerOnly": "Only the channel owner can connect or disconnect Mercado Pago, because the connected account decides where the money goes.",
       "revoked": "You removed Decatron's permission from Mercado Pago, so this account can no longer receive payments. Disconnect it and connect it again to keep receiving payments.",
       "refreshFailed": "The Mercado Pago connection could not be renewed. It is not your fault: disconnect and connect the account again to keep receiving payments.",
@@ -170,7 +171,8 @@
         "token": "Mercado Pago did not accept the connection. Try again in a few minutes.",
         "owner_only": "Only the channel owner can connect Mercado Pago.",
         "not_available": "Mercado Pago is not available for your account yet.",
-        "unknown": "The action could not be completed. Try again."
+        "unknown": "The action could not be completed. Try again.",
+        "not_test_user": "This channel is in test mode and the account you signed in with is not a test user, so it was not connected. Sign out of Mercado Pago (or use incognito) and sign in with the test seller's TESTUSER… user."
       },
       "sites": {
         "MPE": "Peru",
@@ -180,7 +182,9 @@
         "MLB": "Brazil",
         "MCO": "Colombia",
         "MLU": "Uruguay"
-      }
+      },
+      "testChannelSteps": "Before connecting: sign out of Mercado Pago in this browser (or use an incognito window). When you click Connect, sign in with the test seller's TESTUSER… user; if it asks for a code, it is the last 6 digits of its user number.",
+      "notTestUser": "The connected account is not a test user, so test payments will not work. Disconnect it, sign out of Mercado Pago in the browser and connect again by signing in with the test seller's TESTUSER… user."
     }
   },
   "donations": {

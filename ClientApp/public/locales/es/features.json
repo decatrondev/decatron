@@ -157,6 +157,7 @@
       "connect": "Conectar Mercado Pago",
       "confirmDisconnect": "¿Seguro? Clic otra vez",
       "testMode": "Modo de prueba",
+      "testChannel": "Este canal está en modo prueba: conecta Mercado Pago entrando con tu usuario de prueba (vendedor). Los cobros no son dinero real y los tips quedan como prueba.",
       "ownerOnly": "Solo el dueño del canal puede conectar o desconectar Mercado Pago, porque la cuenta conectada decide a dónde llega el dinero.",
       "revoked": "Quitaste el permiso a Decatron desde Mercado Pago, así que ya no se puede cobrar con esta cuenta. Desconéctala y vuelve a conectarla para seguir recibiendo pagos.",
       "refreshFailed": "No se pudo renovar la conexión con Mercado Pago. No es un error tuyo: desconecta y vuelve a conectar la cuenta para seguir recibiendo pagos.",
@@ -170,7 +171,8 @@
         "token": "Mercado Pago no aceptó la conexión. Vuelve a intentarlo en unos minutos.",
         "owner_only": "Solo el dueño del canal puede conectar Mercado Pago.",
         "not_available": "Mercado Pago todavía no está disponible para tu cuenta.",
-        "unknown": "No se pudo completar la acción. Vuelve a intentarlo."
+        "unknown": "No se pudo completar la acción. Vuelve a intentarlo.",
+        "not_test_user": "Este canal está en modo prueba y la cuenta con la que entraste no es un usuario de prueba, así que no se conectó. Cierra la sesión de Mercado Pago (o usa incógnito) y entra con el usuario TESTUSER… del vendedor de prueba."
       },
       "sites": {
         "MPE": "Perú",
@@ -180,7 +182,9 @@
         "MLB": "Brasil",
         "MCO": "Colombia",
         "MLU": "Uruguay"
-      }
+      },
+      "testChannelSteps": "Antes de conectar: cierra la sesión de Mercado Pago en este navegador (o usa una ventana de incógnito). Al pulsar Conectar, entra con el usuario TESTUSER… del vendedor de prueba; si te pide un código, son los últimos 6 dígitos de su número de usuario.",
+      "notTestUser": "La cuenta conectada no es un usuario de prueba, así que el pago de prueba no va a funcionar. Desconéctala, cierra la sesión de Mercado Pago en el navegador y conecta de nuevo entrando con el usuario TESTUSER… del vendedor de prueba."
     }
   },
   "donations": {

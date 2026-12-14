@@ -104,6 +104,16 @@ public class MercadoPagoRulesTests
         Assert.False(MercadoPagoRules.IsZeroDecimal("PEN"));
     }
 
+    [Fact]
+    public void Usuario_de_prueba_por_nickname()
+    {
+        Assert.True(MercadoPagoRules.LooksLikeTestUser("TESTUSER3927618186"));
+        Assert.True(MercadoPagoRules.LooksLikeTestUser(" testuser123 "));
+        Assert.False(MercadoPagoRules.LooksLikeTestUser("ANTHONYDECA"));
+        Assert.False(MercadoPagoRules.LooksLikeTestUser(null));
+        Assert.False(MercadoPagoRules.LooksLikeTestUser(""));
+    }
+
     private static string Hmac(string secret, string manifest)
         => Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(manifest))).ToLowerInvariant();
 }

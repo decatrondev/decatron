@@ -287,6 +287,10 @@ Los ajustes (`MercadoPagoSettings`) se describen en [ENV_VARIABLES.md](ENV_VARIA
 3. En `/tip/{canal}` quien dona elige el monto en la moneda del streamer; Decatron lo convierte a la moneda local con el tipo de cambio del día y crea una preferencia de Checkout Pro con el token del streamer (`mercadopago_payments` guarda cada intento).
 4. El tip se registra una sola vez, en la moneda del streamer, cuando Mercado Pago informa el pago como aprobado —por el webhook firmado o por la vuelta de quien dona con `payment_id`, lo que llegue primero— y solo si el monto y la moneda coinciden. Las devoluciones y los contracargos marcan el tip como devuelto.
 
+### Modo prueba por canal
+
+El dueño de la plataforma puede poner canales sueltos en modo prueba desde `/admin/mercadopago-test` (`api/admin/mercadopago/test-channels`, solo dueño del sistema; tabla `mercadopago_test_channels`). No es un interruptor global: los demás canales siguen en real. Un canal en prueba solo puede conectar un usuario de prueba de Mercado Pago (nickname `TESTUSER…`); una cuenta real se rechaza con `not_test_user`, porque cobraría dinero de verdad. Sus pagos quedan marcados `test_mode`: un tip de prueba muestra igual su alerta pero se guarda con estado `test`, así no cuenta en historial, rankings ni estadísticas. PayPal no tiene modo prueba aquí y siempre cobra de verdad.
+
 ## Integración con Spotify
 
 Spotify es un proveedor opcional para el overlay de Now Playing.

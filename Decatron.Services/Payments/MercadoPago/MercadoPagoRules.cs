@@ -33,6 +33,11 @@ namespace Decatron.Services.Payments.MercadoPago
         public static string CurrencyForSite(string? siteId)
             => siteId != null && SiteCurrencies.TryGetValue(siteId.Trim(), out var c) ? c : "";
 
+        /// <summary>Los usuarios de prueba de Mercado Pago tienen nickname TESTUSER… Un canal en modo prueba conectado con otra
+        /// cuenta (la real, por la sesión abierta en el navegador) no puede pagar en el checkout de prueba.</summary>
+        public static bool LooksLikeTestUser(string? nickname) =>
+            !string.IsNullOrWhiteSpace(nickname) && nickname.Trim().StartsWith("TESTUSER", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Monedas sin decimales en Mercado Pago (los montos se redondean a entero).</summary>
         public static bool IsZeroDecimal(string currency)
             => currency is "CLP" or "COP";

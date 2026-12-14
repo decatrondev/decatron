@@ -22,11 +22,22 @@ namespace Decatron.Core.Models
         public string RefreshToken { get; set; } = string.Empty;
         public string? PublicKey { get; set; }
         public bool LiveMode { get; set; }
+        /// <summary>Conectada en modo prueba (canal en mercadopago_test_channels, token pedido con test_token=true).</summary>
+        public bool TestMode { get; set; }
         public DateTime ExpiresAt { get; set; }
         /// <summary>connected | revoked (la desconectó desde Mercado Pago) | refresh_failed.</summary>
         public string Status { get; set; } = "connected";
         public string? LastError { get; set; }
         public DateTime ConnectedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>Canal en modo prueba de Mercado Pago (Add_GiftTree_A4_TestMode.sql). Lo maneja el dueño del sistema.</summary>
+    public class MercadoPagoTestChannel
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public long CreatedBy { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }
