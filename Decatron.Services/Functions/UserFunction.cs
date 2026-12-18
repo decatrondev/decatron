@@ -1,32 +1,29 @@
-﻿// UserFunction.cs adaptado
+// UserFunction.cs adaptado
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
-using System.Net.Http;
-using Newtonsoft.Json.Linq;
+using System.Collections.Generic;
+using System.Linq;
 using Decatron.Core.Helpers;
+using Decatron.Core.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Decatron.Core.Functions
 {
     public class UserFunction
     {
         private readonly IConfiguration _configuration;
-        private readonly HttpClient _httpClient;
-        private readonly string _clientId;
-        private string _accessToken;
+        private readonly Decatron.Services.TwitchApiService _twitchApi;
+        private readonly IBotListService _botList;
+        private readonly ILogger<UserFunction> _logger;
 
-        public UserFunction(IConfiguration configuration)
+        public UserFunction(IConfiguration configuration, Decatron.Services.TwitchApiService twitchApi,
+            IBotListService botList, ILogger<UserFunction> logger)
         {
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _httpClient = new HttpClient();
-
-            // Obtener ClientId desde configuración
-            _clientId = Decatron.Core.Interfaces.CredentialAccessor.TwitchClientId(_configuration);
-
-            if (string.IsNullOrEmpty(_clientId))
-            {
-                throw new InvalidOperationException("TwitchSettings:ClientId no está configurado");
-            }
+            _twitchApi = twitchApi;
+            _botList = botList;
+            _logger = logger;
         }
 
         public string Execute(string userName, string[] args)
@@ -42,61 +39,44 @@ namespace Decatron.Core.Functions
             return userName;
         }
 
+        /// <summary>Una persona al azar del chat; vacío si no se pudo leer o no hay nadie</summary>
         public async Task<string> GetRandomUser(string channelName)
+        {
+            var list = await GetRandomUsersAsync(channelName, 1);
+            return list.Count > 0 ? list[0] : "";
+        }
+
+        /// <summary>
+        /// Personas distintas al azar del chat de Twitch (todas las páginas de la lista), sin el bot
+        /// de Decatron ni los bots de la lista del canal (globales y propios). Si hay menos personas
+        /// que lugares, se repiten; si no se pudo leer el chat o no hay nadie, devuelve una lista vacía.
+        /// </summary>
+        public async Task<List<string>> GetRandomUsersAsync(string channelName, int count)
         {
             try
             {
-                // Usar el token del bot desde Utils
-                _accessToken ??= await Utils.GetBotAccessToken(_configuration);
-
-                if (string.IsNullOrEmpty(_accessToken))
-                {
-                    return "Error al obtener token de autenticación";
-                }
-
-                Utils.ConfigureTwitchApiHeaders(_httpClient, _configuration, _accessToken);
+                if (count <= 0 || string.IsNullOrWhiteSpace(channelName)) return new List<string>();
 
                 var broadcasterId = await Utils.GetBroadcasterIdFromDatabaseAsync(_configuration, channelName);
-                if (string.IsNullOrEmpty(broadcasterId))
-                {
-                    return "Error al obtener ID del canal";
-                }
+                if (string.IsNullOrEmpty(broadcasterId)) return new List<string>();
 
-                // Obtener ID del bot desde la base de datos
+                var (chatters, _) = await _twitchApi.GetAllChattersAsync(broadcasterId);
+                if (chatters == null || chatters.Count == 0) return new List<string>();
+
                 var botId = await Utils.GetBotIdFromDatabaseAsync(_configuration);
-                if (string.IsNullOrEmpty(botId))
-                {
-                    return "Error al obtener ID del bot";
-                }
+                var pool = chatters
+                    .Where(c => !string.IsNullOrWhiteSpace(c.user_login) && (string.IsNullOrEmpty(botId) || c.user_id != botId))
+                    .Select(c => c.user_login)
+                    .ToList();
 
-                var response = await _httpClient.GetAsync($"https://api.twitch.tv/helix/chat/chatters?broadcaster_id={broadcasterId}&moderator_id={botId}");
-                var content = await response.Content.ReadAsStringAsync();
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-                    {
-                        _accessToken = null;
-                        return await GetRandomUser(channelName);
-                    }
-                    return "Error al obtener lista de usuarios";
-                }
-
-                var json = JObject.Parse(content);
-                var chatters = json["data"] as JArray;
-
-                if (chatters == null || chatters.Count == 0)
-                {
-                    return "No hay usuarios activos en el chat";
-                }
-
-                var random = new Random();
-                var randomChatter = chatters[random.Next(chatters.Count)];
-                return randomChatter["user_login"].ToString();
+                return await RandomUserPicker.PickAsync(pool, count,
+                    async login => await _botList.GetEffectsAsync("twitch", channelName, login) != null,
+                    Random.Shared);
             }
             catch (Exception ex)
             {
-                return "Error al seleccionar usuario aleatorio";
+                _logger.LogWarning(ex, "No se pudo elegir personas al azar en {Channel}", channelName);
+                return new List<string>();
             }
         }
     }

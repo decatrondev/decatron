@@ -220,6 +220,8 @@ namespace Decatron.Scripting.Services
                 context.BuiltinVariables["game"] = "Just Chatting";
                 context.BuiltinVariables["uptime"] = "2h 30m";
                 context.BuiltinVariables["ruser"] = "RandomViewer";
+                foreach (var key in VariableResolver.FindRandomUserKeys(scriptContent))
+                    if (key != "ruser") context.BuiltinVariables[key] = "RandomViewer" + key[5..];
                 context.BuiltinVariables["touser"] = "MentionedUser";
 
                 // Ejecutar el script
@@ -308,7 +310,8 @@ namespace Decatron.Scripting.Services
             // Solo resolver variables dinámicas (API calls) si el script las usa
             var needsGame = scriptContent.Contains("$(game)");
             var needsUptime = scriptContent.Contains("$(uptime)");
-            var needsRuser = scriptContent.Contains("$(ruser)");
+            var ruserKeys = VariableResolver.FindRandomUserKeys(scriptContent);
+            var needsRuser = ruserKeys.Count > 0;
 
             if (needsGame || needsUptime || needsRuser)
             {
@@ -327,14 +330,15 @@ namespace Decatron.Scripting.Services
                     if (needsUptime)
                         context.BuiltinVariables["uptime"] = await variableResolver.ResolveAsync("$(uptime)", varContext);
                     if (needsRuser)
-                        context.BuiltinVariables["ruser"] = await variableResolver.ResolveAsync("$(ruser)", varContext);
+                        foreach (var (key, value) in await variableResolver.ResolveRandomUsersAsync(ruserKeys, varContext))
+                            context.BuiltinVariables[key] = value;
                 }
                 catch (Exception ex)
                 {
                     _logger.LogWarning("Error resolving dynamic variables: {Error}", ex.Message);
                     if (needsGame) context.BuiltinVariables.TryAdd("game", "Unknown");
                     if (needsUptime) context.BuiltinVariables.TryAdd("uptime", "Unknown");
-                    if (needsRuser) context.BuiltinVariables.TryAdd("ruser", executingUser);
+                    if (needsRuser) foreach (var key in ruserKeys) context.BuiltinVariables.TryAdd(key, executingUser);
                 }
             }
 

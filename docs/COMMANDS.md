@@ -160,7 +160,8 @@ Responses are resolved by `VariableResolver`. Variables use the `$(name)` form:
 |----------|-------------|
 | `$(user)` | The user who ran the command |
 | `$(touser)` | The user mentioned in the command; the sender if nobody is mentioned |
-| `$(ruser)` | A random user from the chat (uses the Twitch API) |
+| `$(ruser)` | A random user from the Twitch chat (reads the full list, without the Decatron bot or the bots in the channel's bot list). Repeated in the message, it is the same person |
+| `$(ruser1)` … `$(ruser99)` | Several random people in one message: same number = same person, different number = another person. If there are not enough people they repeat; if the chat cannot be read, the user who ran the command is used |
 | `$(channel)` | The channel name |
 | `$(game)` | The current category |
 | `$(uptime)` | How long the stream has been live |

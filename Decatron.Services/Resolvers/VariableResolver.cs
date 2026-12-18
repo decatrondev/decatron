@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Decatron.Core.Functions;
@@ -9,7 +10,7 @@ namespace Decatron.Core.Resolvers
     /// <summary>
     /// Resuelve todas las variables del sistema en un texto
     /// Variables soportadas:
-    /// - $(user), $(touser), $(ruser)
+    /// - $(user), $(touser), $(ruser), $(ruser1)…$(ruser99) (misma clave = misma persona, distinta = otra)
     /// - $(channel), $(game), $(title), $(uptime), $(viewers)
     /// - $(count), $(uses)
     /// - $(roll), $(roll:1-6), $(time), $(date), $(flip), $(8ball), $(choice:A,B,C), $(percent)
@@ -177,11 +178,12 @@ namespace Decatron.Core.Resolvers
                 text = text.Replace("$(uptime)", uptimeResult);
             }
 
-            // $(ruser) - Usuario aleatorio del chat
-            if (text.Contains("$(ruser)"))
+            // $(ruser) y $(ruser1), $(ruser2)…: personas al azar del chat
+            var ruserKeys = FindRandomUserKeys(text);
+            if (ruserKeys.Count > 0)
             {
-                var ruserResult = await _userFunction.GetRandomUser(context.ChannelName);
-                text = text.Replace("$(ruser)", ruserResult);
+                var picks = await ResolveRandomUsersAsync(ruserKeys, context);
+                text = RandomUserPattern.Replace(text, m => picks.TryGetValue(m.Value[2..^1], out var v) ? v : m.Value);
             }
 
             // $(followage) o $(followage:username)
@@ -191,6 +193,38 @@ namespace Decatron.Core.Resolvers
             text = await ResolveAccountageAsync(text, context);
 
             return text;
+        }
+
+        /// <summary>$(ruser) o $(ruserN) con N de 1 a 99</summary>
+        private static readonly Regex RandomUserPattern = new(@"\$\(ruser([1-9][0-9]?)?\)", RegexOptions.Compiled);
+
+        /// <summary>Claves usadas en el texto: "ruser", "ruser1", "ruser2"…, sin repetir y en orden de aparición</summary>
+        public static List<string> FindRandomUserKeys(string text)
+        {
+            var keys = new List<string>();
+            if (string.IsNullOrEmpty(text) || !text.Contains("$(ruser")) return keys;
+            foreach (Match m in RandomUserPattern.Matches(text))
+            {
+                var key = m.Value[2..^1];
+                if (!keys.Contains(key)) keys.Add(key);
+            }
+            return keys;
+        }
+
+        /// <summary>
+        /// Una persona por clave, distintas entre sí: la misma clave en un mensaje es la misma persona.
+        /// Si hay menos personas que claves se repiten; si no se pudo leer el chat, va quien usó el comando.
+        /// </summary>
+        public async Task<Dictionary<string, string>> ResolveRandomUsersAsync(IReadOnlyList<string> keys, VariableContext context)
+        {
+            var result = new Dictionary<string, string>();
+            if (keys.Count == 0) return result;
+
+            var picks = await _userFunction.GetRandomUsersAsync(context.ChannelName, keys.Count);
+            var fallback = context.UserName ?? "";
+            for (var i = 0; i < keys.Count; i++)
+                result[keys[i]] = i < picks.Count ? picks[i] : fallback;
+            return result;
         }
 
         private async Task<string> ResolveFollowageAsync(string text, VariableContext context)

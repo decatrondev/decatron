@@ -24,7 +24,7 @@ export const TEMPLATES: Record<string, string> = {
     conditional: 'set numero = roll(1, 10)\nwhen $(numero) >= 8 then\n    send "🎉 ¡Excelente! Obtuviste $(numero)"\nend\nwhen $(numero) < 8 then\n    send "😅 Obtuviste $(numero)"\nend',
 };
 
-export const VARIABLES = ['user', 'channel', 'game', 'uptime', 'ruser', 'touser'] as const;
+export const VARIABLES = ['user', 'channel', 'game', 'uptime', 'ruser', 'ruser1', 'touser'] as const;
 
 export const FUNCTIONS = [
     { id: 'roll', name: 'roll(min, max)', example: 'roll(1, 100)' },

@@ -394,6 +394,7 @@
         "game": "Current game/category",
         "uptime": "How long the stream has been live",
         "ruser": "Random chat user",
+        "ruser1": "Several random people: $(ruser1), $(ruser2)… (same number = same person)",
         "touser": "User mentioned with @"
       },
       "functions": {

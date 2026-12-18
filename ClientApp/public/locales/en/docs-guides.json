@@ -3258,8 +3258,13 @@
               ],
               [
                 "`$(ruser)`",
-                "A random chat user at that moment (uses the Twitch API)",
+                "Random user from the Twitch chat at that moment. It never picks the Decatron bot or the bots in your bot list. If it appears several times in the message, it is always the same person.",
                 "`🎁 $(ruser) won today's gift!` → 🎁 randomviewer123 won today's gift!"
+              ],
+              [
+                "`$(ruser1)`, `$(ruser2)`… up to `$(ruser99)`",
+                "Several random people in the same message. The same number is the same person; different numbers are different people. If there are fewer people in chat than numbers, someone is repeated.",
+                "`$(ruser1) marries $(ruser2) and $(ruser1) cries` → ana marries luis and ana cries"
               ]
             ]
           }
@@ -3547,6 +3552,11 @@
                 "`$(ruser)`",
                 "A random chat user",
                 "`send \"Random user: $(ruser)\"`"
+              ],
+              [
+                "`$(ruser1)`, `$(ruser2)`…",
+                "Random people, different from each other (same number = same person)",
+                "`send \"$(ruser1) challenges $(ruser2)\"`"
               ],
               [
                 "`$(touser)`",
