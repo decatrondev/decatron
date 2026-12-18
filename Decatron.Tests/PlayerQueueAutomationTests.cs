@@ -45,18 +45,27 @@ public class PlayerQueueAutomationTests
         Assert.True(t.RiotDue(T0.AddSeconds(60)));
     }
 
-    [Fact(DisplayName = "Cola F4: Desktop termina al instante con postgame; none o lobby no cuentan")]
+    [Fact(DisplayName = "Cola F4: Desktop termina al instante con postgame (o lobby si se saltó la pantalla de fin); none no cuenta")]
     public void Desktop()
     {
         var t = new LolMatchTracker();
         Assert.False(t.OnDesktopPhase("postgame", 2, T0)); // sin haber visto la partida
+        Assert.False(t.OnDesktopPhase("lobby", 2, T0));    // antes de jugar: no es fin
         Assert.False(t.OnDesktopPhase("champselect", 2, T0));
         Assert.False(t.OnDesktopPhase("ingame", 2, T0));
         Assert.False(t.OnDesktopPhase("none", 2, T0));     // el Desktop se desconectó: no es fin
-        Assert.False(t.OnDesktopPhase("lobby", 2, T0));
         Assert.True(t.WasInGame);
         Assert.True(t.OnDesktopPhase("postgame", 2, T0));
         Assert.False(t.OnDesktopPhase("postgame", 2, T0)); // solo una vez
+        Assert.False(t.OnDesktopPhase("lobby", 2, T0));    // ni otra vez al volver al lobby
+
+        // Saltó la pantalla de fin: de ingame directo a lobby (o a buscar otra partida) también es fin.
+        foreach (var after in new[] { "lobby", "matchmaking", "champselect" })
+        {
+            var u = new LolMatchTracker();
+            u.OnDesktopPhase("ingame", 3, T0);
+            Assert.True(u.OnDesktopPhase(after, 3, T0));
+        }
     }
 
     [Fact(DisplayName = "Cola F4: si alguien avanzó a mano durante la partida, no se avanza otra vez")]

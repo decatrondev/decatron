@@ -5,8 +5,10 @@ namespace Decatron.Services.PlayerQueue
     /// <summary>
     /// Detecta el fin de una partida de LoL del streamer para avanzar la cola sola (F4). Reglas puras, sin red ni base:
     /// <list type="bullet">
-    /// <item>Decatron Desktop (si está abierto con la misma cuenta): la fase <c>postgame</c> después de <c>ingame</c> es fin al instante.
-    /// Otras fases (none, lobby) no cuentan: «none» también aparece si el Desktop se desconecta a mitad de partida.</item>
+    /// <item>Decatron Desktop (si está abierto con la misma cuenta): después de <c>ingame</c>, la fase <c>postgame</c> es fin al instante,
+    /// y también <c>lobby</c>, <c>matchmaking</c> o <c>champselect</c> (el streamer saltó la pantalla de fin antes de que la cola la viera:
+    /// la fase sale del cliente real de LoL, así que fuera de partida = la partida terminó). «none» no cuenta: también aparece si el Desktop
+    /// se desconecta a mitad de partida, y entonces se sigue con la API de Riot.</item>
     /// <item>API de Riot (si no hay Desktop): fin = estaba en partida y llegan <see cref="EndReadings"/> lecturas seguidas de
     /// «no está en partida». Un error de la API (null) no cuenta ni borra lo anterior.</item>
     /// </list>
@@ -45,7 +47,7 @@ namespace Decatron.Services.PlayerQueue
             {
                 case "ingame":
                     Started(counter, now); return false;
-                case "postgame" when WasInGame:
+                case "postgame" or "lobby" or "matchmaking" or "champselect" when WasInGame:
                     return Ended(counter);
                 default:
                     return false;

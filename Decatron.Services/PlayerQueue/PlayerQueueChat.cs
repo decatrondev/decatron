@@ -26,7 +26,7 @@ namespace Decatron.Services.PlayerQueue
         public static readonly string[] MessageKeys =
         {
             "joined", "updated", "position", "in_group", "closed", "full", "wait", "followers_only", "role_required", "points_only",
-            "need_riot_id", "need_game_account", "invalid_riot_id", "need_role", "invalid_role", "no_mode",
+            "need_riot_id", "need_game_account", "need_riot_id_role", "need_game_account_role", "invalid_riot_id", "need_role", "invalid_role", "no_mode",
             "left", "not_in_queue", "called", "called_direct", "called_group", "called_group_direct", "ready_ok", "not_called", "missed", "expired",
             "list", "list_more", "list_empty", "opened", "already_open", "closed_now", "already_closed", "next_done", "next_none",
             "removed", "remove_usage", "remove_not_found", "cleared", "mode_set", "mode_usage", "mode_not_found", "no_permission", "points_refunded",

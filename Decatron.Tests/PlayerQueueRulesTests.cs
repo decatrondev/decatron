@@ -60,8 +60,19 @@ public class PlayerQueueRulesTests
         a = PlayerQueueRules.ParseJoinArgs("Deca#LAS medi", PlayerQueueRules.GameLol, Lol, true);
         Assert.Equal("medi", a.UnknownWord);
 
+        // El rol también puede ir al principio (lo escribieron así en el chat de prueba).
+        a = PlayerQueueRules.ParseJoinArgs("mid deca#deca", PlayerQueueRules.GameLol, Lol, true);
+        Assert.Equal(("deca#deca", "mid", (string?)null), (a.GameAccount, a.Role, a.UnknownWord));
+        a = PlayerQueueRules.ParseJoinArgs("sup Deca Tron#LAS", PlayerQueueRules.GameLol, Lol, true);
+        Assert.Equal(("Deca Tron#LAS", "support"), (a.GameAccount, a.Role));
+        // Si va al final, gana el final (un nombre que empieza con una palabra de rol no se rompe).
+        a = PlayerQueueRules.ParseJoinArgs("Mid Laner#LAS top", PlayerQueueRules.GameLol, Lol, true);
+        Assert.Equal(("Mid Laner#LAS", "top"), (a.GameAccount, a.Role));
+
         // ARAM (sin roles): el rol escrito se ignora.
         a = PlayerQueueRules.ParseJoinArgs("Deca#LAS mid", PlayerQueueRules.GameLol, new string[0], false);
+        Assert.Equal(("Deca#LAS", (string?)null, (string?)null), (a.GameAccount, a.Role, a.UnknownWord));
+        a = PlayerQueueRules.ParseJoinArgs("mid Deca#LAS", PlayerQueueRules.GameLol, new string[0], false);
         Assert.Equal(("Deca#LAS", (string?)null, (string?)null), (a.GameAccount, a.Role, a.UnknownWord));
 
         // Otro juego: todo lo que no es rol es la cuenta.

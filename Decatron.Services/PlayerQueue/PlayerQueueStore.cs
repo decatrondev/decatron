@@ -15,10 +15,10 @@ namespace Decatron.Services.PlayerQueue
 
     /// <summary>
     /// Code: ok | updated | already | duplicate (ese canje ya se procesó) | closed | command_disabled | points_disabled | followers_only | full | wait |
-    /// need_game_account | invalid_game_account | need_role | invalid_role | no_mode.
+    /// need_game_account | invalid_game_account | need_role | need_role_and_account | invalid_role | no_mode.
     /// Position: puesto en la fila (1 = el próximo); 0 si ya está en el grupo que juega.
     /// </summary>
-    public sealed record JoinResult(string Code, PlayerQueueEntry? Entry = null, int Position = 0, int WaitMatchesLeft = 0);
+    public sealed record JoinResult(string Code, PlayerQueueEntry? Entry = null, int Position = 0, int WaitMatchesLeft = 0, string? Role = null);
 
     /// <summary>Lo que pasó al terminar una partida: quiénes dejaron el grupo y a quiénes se llamó.</summary>
     public sealed record AdvanceResult(List<PlayerQueueEntry> Finished, List<PlayerQueueEntry> Called);
@@ -279,15 +279,16 @@ namespace Decatron.Services.PlayerQueue
             var max = Math.Min(s.MaxSize, limits.MaxQueueSize);
             if (ordered.Count >= max) return new JoinResult("full");
 
-            if (mode.UsesRoles && s.RoleRequired && args.Role == null) return new JoinResult("need_role");
-
-            if (account != null) await SaveProfileAsync(db, ch.ChannelOwnerId, req, mode.Game, account, now);
-            else if (mode.AsksGameAccount)
+            // Si faltan el rol y la cuenta, se piden juntos en un solo mensaje (no de a uno).
+            var needRole = mode.UsesRoles && s.RoleRequired && args.Role == null;
+            if (account == null && mode.AsksGameAccount)
             {
                 account = await db.PlayerQueueProfiles.Where(p => p.ChannelOwnerId == ch.ChannelOwnerId && p.Platform == req.Platform
                     && p.PlatformUserId == req.PlatformUserId && p.Game == mode.Game).Select(p => p.GameAccount).FirstOrDefaultAsync();
-                if (account == null) return new JoinResult("need_game_account");
+                if (account == null) return new JoinResult(needRole ? "need_role_and_account" : "need_game_account", Role: args.Role);
             }
+            else if (account != null && !needRole) await SaveProfileAsync(db, ch.ChannelOwnerId, req, mode.Game, account, now);
+            if (needRole) return new JoinResult("need_role");
 
             var prioritized = (req.Source == "points" && s.PointsGivePriority) || (s.SubsVipPriority && req.IsSubOrVip);
             var entry = new PlayerQueueEntry

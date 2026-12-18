@@ -179,6 +179,7 @@ namespace Decatron.Services.PlayerQueue
                 ["position"] = res.Position.ToString(), ["total"] = total.ToString(), ["max"] = max.ToString(),
                 ["matches"] = res.WaitMatchesLeft.ToString(), ["mode"] = mode?.Name ?? "",
                 ["roles"] = string.Join(", ", PlayerQueueStore.RolesOf(mode)),
+                ["role"] = res.Role ?? "",
             };
             switch (res.Code)
             {
@@ -197,6 +198,9 @@ namespace Decatron.Services.PlayerQueue
                     break;
                 case "need_game_account":
                     await run.ReplyAsync(mode?.Game == PlayerQueueRules.GameLol ? "need_riot_id" : "need_game_account", vars);
+                    break;
+                case "need_role_and_account":
+                    await run.ReplyAsync(mode?.Game == PlayerQueueRules.GameLol ? "need_riot_id_role" : "need_game_account_role", vars);
                     break;
                 case "command_disabled":
                     await run.ReplyAsync("points_only", vars);

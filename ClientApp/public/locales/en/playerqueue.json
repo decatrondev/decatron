@@ -367,7 +367,9 @@
       "mode_set": "Mode changed",
       "mode_usage": "Mode usage",
       "mode_not_found": "Mode not found",
-      "no_permission": "No permission (off by default)"
+      "no_permission": "No permission (off by default)",
+      "need_riot_id_role": "Missing Riot ID and role",
+      "need_game_account_role": "Missing game ID and role"
     }
   },
   "history": {

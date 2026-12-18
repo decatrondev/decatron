@@ -78,7 +78,10 @@ public class PlayerQueueDbTests
         await PlayerQueueStore.OpenAsync(db, ch, t0);
 
         // Validaciones de entrada.
-        Assert.Equal("need_game_account", (await PlayerQueueStore.JoinAsync(db, ch, s, limits, J("ana", "mid"), t0)).Code);
+        // Faltan los dos: se piden juntos en un solo mensaje.
+        Assert.Equal("need_role_and_account", (await PlayerQueueStore.JoinAsync(db, ch, s, limits, J("ana", ""), t0)).Code);
+        var nga = await PlayerQueueStore.JoinAsync(db, ch, s, limits, J("ana", "mid"), t0);
+        Assert.Equal(("need_game_account", "mid"), (nga.Code, nga.Role));
         Assert.Equal("invalid_game_account", (await PlayerQueueStore.JoinAsync(db, ch, s, limits, J("ana", "Ana#X mid"), t0)).Code);
         Assert.Equal("invalid_role", (await PlayerQueueStore.JoinAsync(db, ch, s, limits, J("ana", "Ana Uno#LAS medi"), t0)).Code);
         Assert.Equal("need_role", (await PlayerQueueStore.JoinAsync(db, ch, s, limits, J("ana", "Ana Uno#LAS"), t0)).Code);

@@ -1859,10 +1859,6 @@ namespace Decatron.Data
                 entity.Property(e => e.SentAt).HasColumnName("sent_at");
             });
 
-            modelBuilder.Entity<TwitchLeadModeratorSeen>(entity =>
-            {
-                entity.ToTable("twitch_lead_moderators_seen");
-                entity.HasKey(e => e.Id);
             // Cola de jugadores (Add_PlayerQueue.sql)
             modelBuilder.Entity<PlayerQueueChannel>(entity =>
             {
@@ -1973,6 +1969,10 @@ namespace Decatron.Data
                 entity.Property(e => e.PlayedAt).HasColumnName("played_at");
             });
 
+            modelBuilder.Entity<TwitchLeadModeratorSeen>(entity =>
+            {
+                entity.ToTable("twitch_lead_moderators_seen");
+                entity.HasKey(e => e.Id);
                 entity.Property(e => e.Id).HasColumnName("id");
                 entity.Property(e => e.BroadcasterTwitchId).HasMaxLength(64).HasColumnName("broadcaster_twitch_id");
                 entity.Property(e => e.UserTwitchId).HasMaxLength(64).HasColumnName("user_twitch_id");

@@ -18,7 +18,7 @@
           { "t": "ol", "items": [
             "Wait for the streamer to open the queue. The queue never opens by itself.",
             "Type !unirse in chat (or the name the channel chose). If the mode uses roles, add your role: !unirse mid.",
-            "In LoL, if the mode asks for a Riot ID, type it next to the role: !unirse Name#TAG mid. It is saved for next time.",
+            "In LoL, if the mode asks for a Riot ID, type it next to the role: !unirse Name#TAG mid (the role can also go first: !unirse mid Name#TAG). It is saved for next time. If something is missing, the bot asks for it in a single message.",
             "If the channel uses channel points, you can also get in by redeeming the queue reward.",
             "When it is your turn, the bot tells you in the chat you are in. If the channel asks for confirmation, reply !listo before time runs out."
           ] },
@@ -293,7 +293,7 @@
         "title": "Community commands",
         "blocks": [
           { "t": "table", "head": ["Command", "What it does"], "rows": [
-            ["!unirse (alias !cola)", "Join the queue or see your spot. With a role: !unirse mid. With Riot ID and role: !unirse Name#TAG mid."],
+            ["!unirse (alias !cola)", "Join the queue or see your spot. With a role: !unirse mid. With Riot ID and role: !unirse Name#TAG mid (or !unirse mid Name#TAG)."],
             ["!salir", "Leave the queue."],
             ["!lista", "Shows who is playing and who is next."],
             ["!listo", "Confirm when it is your turn."]
@@ -331,7 +331,7 @@
         "id": "mensajes",
         "title": "Bot messages",
         "blocks": [
-          { "t": "p", "x": "The Messages tab has the bot's 44 texts, grouped into Join, Turns, List and Management. Each one can be edited or turned off, and variables in braces are filled in automatically. «No permission» comes turned off so chat does not fill up." },
+          { "t": "p", "x": "The Messages tab has the bot's 46 texts, grouped into Join, Turns, List and Management. Each one can be edited or turned off, and variables in braces are filled in automatically. «No permission» comes turned off so chat does not fill up." },
           { "t": "ul", "items": [
             "Each person is notified in the chat of their platform. If several people are up at once, it goes in a single message.",
             "General notices in every chat (on): open, close, clear and mode change are announced on Twitch and Kick.",

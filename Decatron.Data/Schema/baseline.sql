@@ -6278,9 +6278,6 @@ CREATE TABLE public.player_pity_counter (
 
 
 --
--- Name: promo_channel_settings; Type: TABLE; Schema: public; Owner: -
---
---
 -- Name: player_queue_channels; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6521,6 +6518,9 @@ CREATE SEQUENCE public.player_queue_profiles_id_seq
 ALTER SEQUENCE public.player_queue_profiles_id_seq OWNED BY public.player_queue_profiles.id;
 
 
+--
+-- Name: promo_channel_settings; Type: TABLE; Schema: public; Owner: -
+--
 
 CREATE TABLE public.promo_channel_settings (
     id bigint NOT NULL,
@@ -13495,9 +13495,6 @@ ALTER TABLE ONLY public.player_pack_inventory ALTER COLUMN id SET DEFAULT nextva
 
 
 --
--- Name: promo_channel_settings id; Type: DEFAULT; Schema: public; Owner: -
---
---
 -- Name: player_queue_channels id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -13539,6 +13536,9 @@ ALTER TABLE ONLY public.player_queue_plays ALTER COLUMN id SET DEFAULT nextval('
 ALTER TABLE ONLY public.player_queue_profiles ALTER COLUMN id SET DEFAULT nextval('public.player_queue_profiles_id_seq'::regclass);
 
 
+--
+-- Name: promo_channel_settings id; Type: DEFAULT; Schema: public; Owner: -
+--
 
 ALTER TABLE ONLY public.promo_channel_settings ALTER COLUMN id SET DEFAULT nextval('public.promo_channel_settings_id_seq'::regclass);
 
@@ -15968,9 +15968,6 @@ ALTER TABLE ONLY public.player_pity_counter
 
 
 --
--- Name: promo_channel_settings promo_channel_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
---
 -- Name: player_queue_channels player_queue_channels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -16018,6 +16015,9 @@ ALTER TABLE ONLY public.player_queue_profiles
     ADD CONSTRAINT player_queue_profiles_pkey PRIMARY KEY (id);
 
 
+--
+-- Name: promo_channel_settings promo_channel_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
 
 ALTER TABLE ONLY public.promo_channel_settings
     ADD CONSTRAINT promo_channel_settings_pkey PRIMARY KEY (id);
@@ -20521,9 +20521,6 @@ CREATE INDEX ix_platform_webhook_events_received ON public.platform_webhook_even
 
 
 --
--- Name: ix_promo_own_card_counts_user_day; Type: INDEX; Schema: public; Owner: -
---
---
 -- Name: ix_player_queue_designs_owner; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -20565,6 +20562,9 @@ CREATE INDEX ix_player_queue_plays_time ON public.player_queue_plays USING btree
 CREATE INDEX ix_player_queue_plays_user ON public.player_queue_plays USING btree (tenant_id, channel_owner_id, platform, platform_user_id, match_number DESC);
 
 
+--
+-- Name: ix_promo_own_card_counts_user_day; Type: INDEX; Schema: public; Owner: -
+--
 
 CREATE INDEX ix_promo_own_card_counts_user_day ON public.promo_own_card_counts USING btree (user_id, day);
 
@@ -21522,9 +21522,6 @@ CREATE UNIQUE INDEX ux_platform_waitlist_email ON public.platform_waitlist USING
 
 
 --
--- Name: ux_song_request_playlists_share_code; Type: INDEX; Schema: public; Owner: -
---
---
 -- Name: ux_player_queue_channels_owner; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -21559,6 +21556,9 @@ CREATE UNIQUE INDEX ux_player_queue_modes_template ON public.player_queue_modes 
 CREATE UNIQUE INDEX ux_player_queue_profiles ON public.player_queue_profiles USING btree (tenant_id, channel_owner_id, platform, platform_user_id, game);
 
 
+--
+-- Name: ux_song_request_playlists_share_code; Type: INDEX; Schema: public; Owner: -
+--
 
 CREATE UNIQUE INDEX ux_song_request_playlists_share_code ON public.song_request_playlists USING btree (share_code);
 
@@ -23487,9 +23487,6 @@ ALTER TABLE ONLY public.player_pity_counter
 
 
 --
--- Name: promo_channel_settings promo_channel_settings_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
---
 -- Name: player_queue_channels player_queue_channels_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -23537,6 +23534,9 @@ ALTER TABLE ONLY public.player_queue_profiles
     ADD CONSTRAINT player_queue_profiles_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
+--
+-- Name: promo_channel_settings promo_channel_settings_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
 
 ALTER TABLE ONLY public.promo_channel_settings
     ADD CONSTRAINT promo_channel_settings_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
@@ -25627,9 +25627,6 @@ ALTER TABLE public.player_pack_inventory ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.player_pity_counter ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: promo_channel_settings; Type: ROW SECURITY; Schema: public; Owner: -
---
---
 -- Name: player_queue_channels; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -25665,6 +25662,9 @@ ALTER TABLE public.player_queue_plays ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.player_queue_profiles ENABLE ROW LEVEL SECURITY;
 
+--
+-- Name: promo_channel_settings; Type: ROW SECURITY; Schema: public; Owner: -
+--
 
 ALTER TABLE public.promo_channel_settings ENABLE ROW LEVEL SECURITY;
 
@@ -26785,9 +26785,6 @@ CREATE POLICY tenant_isolation ON public.player_pity_counter USING ((tenant_id =
 
 
 --
--- Name: promo_channel_settings tenant_isolation; Type: POLICY; Schema: public; Owner: -
---
---
 -- Name: player_queue_channels tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -26829,6 +26826,9 @@ CREATE POLICY tenant_isolation ON public.player_queue_plays USING ((tenant_id = 
 CREATE POLICY tenant_isolation ON public.player_queue_profiles USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
+--
+-- Name: promo_channel_settings tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
 
 CREATE POLICY tenant_isolation ON public.promo_channel_settings USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 

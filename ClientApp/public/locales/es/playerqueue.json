@@ -367,7 +367,9 @@
       "mode_set": "Modo cambiado",
       "mode_usage": "Uso de modo",
       "mode_not_found": "Modo no encontrado",
-      "no_permission": "Sin permiso (viene apagado)"
+      "no_permission": "Sin permiso (viene apagado)",
+      "need_riot_id_role": "Faltan el Riot ID y el rol",
+      "need_game_account_role": "Faltan el ID de juego y el rol"
     }
   },
   "history": {

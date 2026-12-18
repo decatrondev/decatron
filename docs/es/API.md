@@ -1029,7 +1029,6 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 |---|---|---|
 | `POST` | `/api/platform/webhooks/culqi/{secret}` | Público |
 
-### Promo Overlay
 ### Player Queue
 
 | Método | Ruta | Acceso |
@@ -1066,6 +1065,7 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `GET` | `/api/player-queue/overlay-status` | JWT + `overlays` |
 | `GET` | `/api/player-queue/overlay/{alias}` | Público |
 
+### Promo Overlay
 
 | Método | Ruta | Acceso |
 |---|---|---|

@@ -1029,7 +1029,6 @@ The endpoints below are the rest of the routes of the backend, generated from th
 |---|---|---|
 | `POST` | `/api/platform/webhooks/culqi/{secret}` | Public |
 
-### Promo Overlay
 ### Player Queue
 
 | Method | Route | Access |
@@ -1066,6 +1065,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/player-queue/overlay-status` | JWT + `overlays` |
 | `GET` | `/api/player-queue/overlay/{alias}` | Public |
 
+### Promo Overlay
 
 | Method | Route | Access |
 |---|---|---|

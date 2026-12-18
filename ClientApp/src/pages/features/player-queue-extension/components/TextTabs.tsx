@@ -112,7 +112,7 @@ export function CommandsTab({ cfg }: Props) {
 // ─────────────────────────────── Mensajes ───────────────────────────────
 
 const GROUPS: { id: string; keys: string[] }[] = [
-    { id: 'join', keys: ['joined', 'updated', 'position', 'in_group', 'closed', 'full', 'wait', 'followers_only', 'role_required', 'points_only', 'need_riot_id', 'need_game_account', 'invalid_riot_id', 'need_role', 'invalid_role', 'no_mode', 'points_refunded'] },
+    { id: 'join', keys: ['joined', 'updated', 'position', 'in_group', 'closed', 'full', 'wait', 'followers_only', 'role_required', 'points_only', 'need_riot_id', 'need_game_account', 'need_riot_id_role', 'need_game_account_role', 'invalid_riot_id', 'need_role', 'invalid_role', 'no_mode', 'points_refunded'] },
     { id: 'turn', keys: ['called', 'called_direct', 'called_group', 'called_group_direct', 'ready_ok', 'not_called', 'missed', 'expired', 'left', 'not_in_queue'] },
     { id: 'list', keys: ['list', 'list_more', 'list_empty'] },
     { id: 'manage', keys: ['opened', 'already_open', 'closed_now', 'already_closed', 'next_done', 'next_none', 'removed', 'remove_usage', 'remove_not_found', 'cleared', 'mode_set', 'mode_usage', 'mode_not_found', 'no_permission'] },

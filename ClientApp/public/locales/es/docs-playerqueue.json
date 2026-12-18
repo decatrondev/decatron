@@ -18,7 +18,7 @@
           { "t": "ol", "items": [
             "Espera a que el streamer abra la cola. La cola nunca se abre sola.",
             "Escribe !unirse en el chat (o el nombre que haya elegido el canal). Si el modo usa roles, agrega tu rol: !unirse mid.",
-            "En LoL, si el modo pide Riot ID, escríbelo junto al rol: !unirse Nombre#TAG mid. Se guarda para la próxima vez.",
+            "En LoL, si el modo pide Riot ID, escríbelo junto al rol: !unirse Nombre#TAG mid (el rol también puede ir primero: !unirse mid Nombre#TAG). Se guarda para la próxima vez. Si falta algo, el bot te pide lo que falta en un solo mensaje.",
             "Si el canal usa puntos de canal, también puedes entrar canjeando la recompensa de la cola.",
             "Cuando te toca, el bot te avisa en el chat donde estás. Si el canal pide confirmación, responde !listo antes de que se acabe el tiempo."
           ] },
@@ -293,7 +293,7 @@
         "title": "Comandos de la comunidad",
         "blocks": [
           { "t": "table", "head": ["Comando", "Qué hace"], "rows": [
-            ["!unirse (alias !cola)", "Entrar a la cola o ver tu puesto. Con rol: !unirse mid. Con Riot ID y rol: !unirse Nombre#TAG mid."],
+            ["!unirse (alias !cola)", "Entrar a la cola o ver tu puesto. Con rol: !unirse mid. Con Riot ID y rol: !unirse Nombre#TAG mid (o !unirse mid Nombre#TAG)."],
             ["!salir", "Salir de la cola."],
             ["!lista", "Muestra quién juega y quién sigue."],
             ["!listo", "Confirmar cuando te toca."]
@@ -330,7 +330,7 @@
         "id": "mensajes",
         "title": "Mensajes del bot",
         "blocks": [
-          { "t": "p", "x": "En la pestaña Mensajes están los 44 textos del bot, agrupados en Entrar, Turnos, Lista y Manejo. Cada uno se edita o se apaga, y las variables entre llaves se reemplazan solas. «Sin permiso» viene apagado para no llenar el chat." },
+          { "t": "p", "x": "En la pestaña Mensajes están los 46 textos del bot, agrupados en Entrar, Turnos, Lista y Manejo. Cada uno se edita o se apaga, y las variables entre llaves se reemplazan solas. «Sin permiso» viene apagado para no llenar el chat." },
           { "t": "ul", "items": [
             "A cada persona se le avisa en el chat de su plataforma. Si les toca a varios a la vez, va en un solo mensaje.",
             "Avisos generales en todos los chats (encendido): abrir, cerrar, vaciar y cambiar de modo se avisan en Twitch y Kick.",

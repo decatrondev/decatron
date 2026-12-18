@@ -112,7 +112,7 @@ namespace Decatron.Services.PlayerQueue
 
         /// <summary>
         /// Argumentos de !unirse: «Nombre con espacios#TAG mid», «mid», «Nombre#TAG», «Steve constructor».
-        /// La última palabra es el rol si coincide con uno del modo; el resto es la cuenta de juego.
+        /// El rol puede ir al final o al principio («mid Nombre#TAG»); el resto es la cuenta de juego.
         /// En LoL una palabra sola sin «#» que no es rol se devuelve como UnknownWord (rol mal escrito).
         /// </summary>
         public static JoinArgs ParseJoinArgs(string? args, string game, IReadOnlyList<string> modeRoles, bool usesRoles)
@@ -125,9 +125,18 @@ namespace Decatron.Services.PlayerQueue
             {
                 role = NormalizeRole(tokens[^1], game, modeRoles);
                 if (role != null) tokens.RemoveAt(tokens.Count - 1);
+                else if (tokens.Count > 1 && NormalizeRole(tokens[0], game, modeRoles) is { } first)
+                {
+                    role = first;
+                    tokens.RemoveAt(0);
+                }
             }
-            // En un modo de LoL sin roles (ARAM, Arena...), «!unirse mid» no es un error: el rol se ignora.
-            else if (game == GameLol && LolRoleAliases.ContainsKey(tokens[^1])) tokens.RemoveAt(tokens.Count - 1);
+            // En un modo de LoL sin roles (ARAM, Arena...), «!unirse mid» no es un error: el rol se ignora (al final o al principio).
+            else if (game == GameLol)
+            {
+                if (LolRoleAliases.ContainsKey(tokens[^1])) tokens.RemoveAt(tokens.Count - 1);
+                else if (tokens.Count > 1 && LolRoleAliases.ContainsKey(tokens[0])) tokens.RemoveAt(0);
+            }
             if (tokens.Count == 0) return new JoinArgs(null, role, null);
 
             // LoL: lo que viene después del Riot ID solo puede ser el rol; si no lo es, es un rol mal escrito.
