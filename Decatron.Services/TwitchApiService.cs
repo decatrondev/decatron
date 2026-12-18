@@ -163,6 +163,96 @@ namespace Decatron.Services
             }
         }
 
+        // ── Recompensas de puntos de canal (Cola de jugadores, F3) ──
+        // Solo se pueden editar, borrar y cumplir/devolver canjes de recompensas creadas por esta misma app (Client-ID).
+
+        /// <summary>Resultado de crear o editar una recompensa. Status = código HTTP (0 = sin token o error de red).</summary>
+        public sealed record CustomRewardResult(bool Ok, int Status, string? RewardId, string? Error);
+
+        /// <summary>Crea la recompensa (rewardId null) o la edita. body = campos de Helix (title, cost, prompt, is_paused...).</summary>
+        public async Task<CustomRewardResult> UpsertCustomRewardAsync(string broadcasterId, string? rewardId, Dictionary<string, object> body)
+        {
+            try
+            {
+                var token = await GetUserAccessTokenAsync(broadcasterId);
+                if (string.IsNullOrEmpty(token)) return new CustomRewardResult(false, 0, null, "no_token");
+                var url = $"{TwitchApiBaseUrl}/channel_points/custom_rewards?broadcaster_id={Uri.EscapeDataString(broadcasterId)}"
+                    + (rewardId != null ? $"&id={Uri.EscapeDataString(rewardId)}" : "");
+                var request = new HttpRequestMessage(rewardId == null ? HttpMethod.Post : HttpMethod.Patch, url)
+                {
+                    Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json")
+                };
+                request.Headers.Add("Client-ID", _credentials.GetTwitchApp().ClientId);
+                request.Headers.Add("Authorization", $"Bearer {token}");
+                var response = await _httpClient.SendAsync(request);
+                var text = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("[Recompensa] {Method} custom_rewards -> {Status}: {Body}", request.Method, (int)response.StatusCode, text);
+                    string? message = null;
+                    try { message = JsonDocument.Parse(text).RootElement.GetProperty("message").GetString(); } catch { }
+                    return new CustomRewardResult(false, (int)response.StatusCode, null, message);
+                }
+                using var doc = JsonDocument.Parse(text);
+                var id = doc.RootElement.GetProperty("data")[0].GetProperty("id").GetString();
+                return new CustomRewardResult(true, (int)response.StatusCode, id, null);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Recompensa] Error creando/editando la recompensa de {BroadcasterId}", broadcasterId);
+                return new CustomRewardResult(false, 0, null, "exception");
+            }
+        }
+
+        /// <summary>Borra la recompensa. Devuelve el código HTTP (204 = borrada, 404 = ya no existía, 0 = sin token o error).</summary>
+        public async Task<int> DeleteCustomRewardAsync(string broadcasterId, string rewardId)
+        {
+            try
+            {
+                var token = await GetUserAccessTokenAsync(broadcasterId);
+                if (string.IsNullOrEmpty(token)) return 0;
+                var request = new HttpRequestMessage(HttpMethod.Delete,
+                    $"{TwitchApiBaseUrl}/channel_points/custom_rewards?broadcaster_id={Uri.EscapeDataString(broadcasterId)}&id={Uri.EscapeDataString(rewardId)}");
+                request.Headers.Add("Client-ID", _credentials.GetTwitchApp().ClientId);
+                request.Headers.Add("Authorization", $"Bearer {token}");
+                var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                    _logger.LogWarning("[Recompensa] DELETE custom_rewards -> {Status}", (int)response.StatusCode);
+                return (int)response.StatusCode;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Recompensa] Error borrando la recompensa de {BroadcasterId}", broadcasterId);
+                return 0;
+            }
+        }
+
+        /// <summary>Cumplir (FULFILLED) o devolver los puntos (CANCELED) de un canje. Devuelve el código HTTP (0 = sin token o error de red).</summary>
+        public async Task<int> UpdateRedemptionStatusAsync(string broadcasterId, string rewardId, string redemptionId, string status)
+        {
+            try
+            {
+                var token = await GetUserAccessTokenAsync(broadcasterId);
+                if (string.IsNullOrEmpty(token)) return 0;
+                var request = new HttpRequestMessage(HttpMethod.Patch,
+                    $"{TwitchApiBaseUrl}/channel_points/custom_rewards/redemptions?broadcaster_id={Uri.EscapeDataString(broadcasterId)}&reward_id={Uri.EscapeDataString(rewardId)}&id={Uri.EscapeDataString(redemptionId)}")
+                {
+                    Content = new StringContent(JsonSerializer.Serialize(new { status }), Encoding.UTF8, "application/json")
+                };
+                request.Headers.Add("Client-ID", _credentials.GetTwitchApp().ClientId);
+                request.Headers.Add("Authorization", $"Bearer {token}");
+                var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                    _logger.LogWarning("[Recompensa] PATCH redemptions {Status} -> {Code}: {Body}", status, (int)response.StatusCode, await response.Content.ReadAsStringAsync());
+                return (int)response.StatusCode;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Recompensa] Error actualizando el canje {RedemptionId}", redemptionId);
+                return 0;
+            }
+        }
+
         /// <summary>
         /// Obtiene el User Access Token de un broadcaster desde la base de datos
         /// </summary>

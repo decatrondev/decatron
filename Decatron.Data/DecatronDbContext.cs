@@ -254,6 +254,14 @@ namespace Decatron.Data
         public DbSet<GiftTreeReport> GiftTreeReports { get; set; }
         public DbSet<GiftTreeBlock> GiftTreeBlocks { get; set; }
         public DbSet<GiftTreeChatSent> GiftTreeChatSent { get; set; }
+
+        // Cola de jugadores (Add_PlayerQueue.sql)
+        public DbSet<PlayerQueueChannel> PlayerQueueChannels { get; set; }
+        public DbSet<PlayerQueueMode> PlayerQueueModes { get; set; }
+        public DbSet<PlayerQueueEntry> PlayerQueueEntries { get; set; }
+        public DbSet<PlayerQueueProfile> PlayerQueueProfiles { get; set; }
+        public DbSet<PlayerQueuePlay> PlayerQueuePlays { get; set; }
+        public DbSet<PlayerQueueDesign> PlayerQueueDesigns { get; set; }
         public DbSet<TwitchLeadModeratorSeen> TwitchLeadModeratorsSeen { get; set; }
 
         // Now Playing / Music System
@@ -1851,6 +1859,116 @@ namespace Decatron.Data
             {
                 entity.ToTable("twitch_lead_moderators_seen");
                 entity.HasKey(e => e.Id);
+            // Cola de jugadores (Add_PlayerQueue.sql)
+            modelBuilder.Entity<PlayerQueueChannel>(entity =>
+            {
+                entity.ToTable("player_queue_channels");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.IsOpen).HasColumnName("is_open");
+                entity.Property(e => e.ActiveModeId).HasColumnName("active_mode_id");
+                entity.Property(e => e.MatchCounter).HasColumnName("match_counter");
+                entity.Property(e => e.MissingRoles).HasColumnName("missing_roles").HasColumnType("jsonb");
+                entity.Property(e => e.Settings).HasColumnName("settings").HasColumnType("jsonb");
+                entity.Property(e => e.OpenedAt).HasColumnName("opened_at");
+                entity.Property(e => e.TwitchRewardId).HasMaxLength(64).HasColumnName("twitch_reward_id");
+                entity.Property(e => e.KickRewardId).HasMaxLength(64).HasColumnName("kick_reward_id");
+                entity.Property(e => e.OverlayShowPromo).HasColumnName("overlay_show_promo");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<PlayerQueueDesign>(entity =>
+            {
+                entity.ToTable("player_queue_designs");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Name).HasMaxLength(60).HasColumnName("name");
+                entity.Property(e => e.IsActive).HasColumnName("is_active");
+                entity.Property(e => e.Data).HasColumnName("data").HasColumnType("jsonb");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<PlayerQueueMode>(entity =>
+            {
+                entity.ToTable("player_queue_modes");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Game).HasMaxLength(30).HasColumnName("game");
+                entity.Property(e => e.TemplateKey).HasMaxLength(30).HasColumnName("template_key");
+                entity.Property(e => e.Name).HasMaxLength(50).HasColumnName("name");
+                entity.Property(e => e.Slots).HasColumnName("slots");
+                entity.Property(e => e.UsesRoles).HasColumnName("uses_roles");
+                entity.Property(e => e.Roles).HasColumnName("roles").HasColumnType("jsonb");
+                entity.Property(e => e.AsksGameAccount).HasColumnName("asks_game_account");
+                entity.Property(e => e.SortOrder).HasColumnName("sort_order");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<PlayerQueueEntry>(entity =>
+            {
+                entity.ToTable("player_queue_entries");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Platform).HasMaxLength(10).HasColumnName("platform");
+                entity.Property(e => e.PlatformUserId).HasMaxLength(64).HasColumnName("platform_user_id");
+                entity.Property(e => e.Login).HasMaxLength(100).HasColumnName("login");
+                entity.Property(e => e.DisplayName).HasMaxLength(100).HasColumnName("display_name");
+                entity.Property(e => e.GameAccount).HasMaxLength(100).HasColumnName("game_account");
+                entity.Property(e => e.Role).HasMaxLength(30).HasColumnName("role");
+                entity.Property(e => e.Prioritized).HasColumnName("prioritized");
+                entity.Property(e => e.Source).HasMaxLength(10).HasColumnName("source");
+                entity.Property(e => e.RedemptionId).HasMaxLength(64).HasColumnName("redemption_id");
+                entity.Property(e => e.RedemptionState).HasMaxLength(12).HasColumnName("redemption_state");
+                entity.Property(e => e.RedemptionRewardId).HasMaxLength(64).HasColumnName("redemption_reward_id");
+                entity.Property(e => e.RedemptionTries).HasColumnName("redemption_tries");
+                entity.Property(e => e.Status).HasMaxLength(12).HasColumnName("status");
+                entity.Property(e => e.SortKey).HasColumnName("sort_key");
+                entity.Property(e => e.GamesThisTurn).HasColumnName("games_this_turn");
+                entity.Property(e => e.MissedCalls).HasColumnName("missed_calls");
+                entity.Property(e => e.JoinedAt).HasColumnName("joined_at");
+                entity.Property(e => e.CalledAt).HasColumnName("called_at");
+                entity.Property(e => e.CallDeadline).HasColumnName("call_deadline");
+                entity.Property(e => e.StartedAt).HasColumnName("started_at");
+                entity.Property(e => e.EndedAt).HasColumnName("ended_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<PlayerQueueProfile>(entity =>
+            {
+                entity.ToTable("player_queue_profiles");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Platform).HasMaxLength(10).HasColumnName("platform");
+                entity.Property(e => e.PlatformUserId).HasMaxLength(64).HasColumnName("platform_user_id");
+                entity.Property(e => e.Game).HasMaxLength(30).HasColumnName("game");
+                entity.Property(e => e.GameAccount).HasMaxLength(100).HasColumnName("game_account");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<PlayerQueuePlay>(entity =>
+            {
+                entity.ToTable("player_queue_plays");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Platform).HasMaxLength(10).HasColumnName("platform");
+                entity.Property(e => e.PlatformUserId).HasMaxLength(64).HasColumnName("platform_user_id");
+                entity.Property(e => e.Login).HasMaxLength(100).HasColumnName("login");
+                entity.Property(e => e.DisplayName).HasMaxLength(100).HasColumnName("display_name");
+                entity.Property(e => e.ModeName).HasMaxLength(50).HasColumnName("mode_name");
+                entity.Property(e => e.MatchNumber).HasColumnName("match_number");
+                entity.Property(e => e.PlayedAt).HasColumnName("played_at");
+            });
+
                 entity.Property(e => e.Id).HasColumnName("id");
                 entity.Property(e => e.BroadcasterTwitchId).HasMaxLength(64).HasColumnName("broadcaster_twitch_id");
                 entity.Property(e => e.UserTwitchId).HasMaxLength(64).HasColumnName("user_twitch_id");

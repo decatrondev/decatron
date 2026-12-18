@@ -11,7 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
--- It also includes Mercado Pago (connections, payments, test channels) and the Gift Tree (Add_GiftTree*.sql).
+-- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) and the Player Queue (Add_PlayerQueue*.sql, overlay designs included).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -22,8 +22,10 @@
 -- Row-level security is enabled but not forced: the owner role (decatron_user) is not filtered by it.
 -- A non-superuser application role is what makes the policies effective; see docs/PLATFORM.md.
 --
--- Snapshot date: 2026-12-13
+-- Snapshot date: 2026-12-17
 --
+--
+-- PostgreSQL database dump
 --
 --
 -- PostgreSQL database dump
@@ -6275,6 +6277,247 @@ CREATE TABLE public.player_pity_counter (
 --
 -- Name: promo_channel_settings; Type: TABLE; Schema: public; Owner: -
 --
+--
+-- Name: player_queue_channels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.player_queue_channels (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    is_open boolean DEFAULT false NOT NULL,
+    active_mode_id bigint,
+    match_counter integer DEFAULT 0 NOT NULL,
+    missing_roles jsonb DEFAULT '[]'::jsonb NOT NULL,
+    settings jsonb DEFAULT '{}'::jsonb NOT NULL,
+    opened_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    twitch_reward_id character varying(64),
+    kick_reward_id character varying(64),
+    overlay_show_promo boolean DEFAULT true NOT NULL
+);
+
+
+--
+-- Name: player_queue_channels_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.player_queue_channels_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: player_queue_channels_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.player_queue_channels_id_seq OWNED BY public.player_queue_channels.id;
+
+
+--
+-- Name: player_queue_designs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.player_queue_designs (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    name character varying(60) NOT NULL,
+    is_active boolean DEFAULT false NOT NULL,
+    data jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: player_queue_designs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.player_queue_designs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: player_queue_designs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.player_queue_designs_id_seq OWNED BY public.player_queue_designs.id;
+
+
+--
+-- Name: player_queue_entries; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.player_queue_entries (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    platform character varying(10) NOT NULL,
+    platform_user_id character varying(64) NOT NULL,
+    login character varying(100) NOT NULL,
+    display_name character varying(100) NOT NULL,
+    game_account character varying(100),
+    role character varying(30),
+    prioritized boolean DEFAULT false NOT NULL,
+    source character varying(10) DEFAULT 'command'::character varying NOT NULL,
+    redemption_id character varying(64),
+    redemption_state character varying(12),
+    status character varying(12) DEFAULT 'waiting'::character varying NOT NULL,
+    sort_key bigint DEFAULT 0 NOT NULL,
+    games_this_turn smallint DEFAULT 0 NOT NULL,
+    missed_calls smallint DEFAULT 0 NOT NULL,
+    joined_at timestamp without time zone NOT NULL,
+    called_at timestamp without time zone,
+    call_deadline timestamp without time zone,
+    started_at timestamp without time zone,
+    ended_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    redemption_reward_id character varying(64),
+    redemption_tries smallint DEFAULT 0 NOT NULL
+);
+
+
+--
+-- Name: player_queue_entries_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.player_queue_entries_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: player_queue_entries_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.player_queue_entries_id_seq OWNED BY public.player_queue_entries.id;
+
+
+--
+-- Name: player_queue_modes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.player_queue_modes (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    game character varying(30) DEFAULT 'lol'::character varying NOT NULL,
+    template_key character varying(30),
+    name character varying(50) NOT NULL,
+    slots smallint DEFAULT 1 NOT NULL,
+    uses_roles boolean DEFAULT false NOT NULL,
+    roles jsonb DEFAULT '[]'::jsonb NOT NULL,
+    asks_game_account boolean DEFAULT false NOT NULL,
+    sort_order smallint DEFAULT 0 NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: player_queue_modes_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.player_queue_modes_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: player_queue_modes_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.player_queue_modes_id_seq OWNED BY public.player_queue_modes.id;
+
+
+--
+-- Name: player_queue_plays; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.player_queue_plays (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    platform character varying(10) NOT NULL,
+    platform_user_id character varying(64) NOT NULL,
+    login character varying(100) NOT NULL,
+    display_name character varying(100) NOT NULL,
+    mode_name character varying(50) NOT NULL,
+    match_number integer NOT NULL,
+    played_at timestamp without time zone NOT NULL
+);
+
+
+--
+-- Name: player_queue_plays_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.player_queue_plays_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: player_queue_plays_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.player_queue_plays_id_seq OWNED BY public.player_queue_plays.id;
+
+
+--
+-- Name: player_queue_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.player_queue_profiles (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    platform character varying(10) NOT NULL,
+    platform_user_id character varying(64) NOT NULL,
+    game character varying(30) NOT NULL,
+    game_account character varying(100) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: player_queue_profiles_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.player_queue_profiles_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: player_queue_profiles_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.player_queue_profiles_id_seq OWNED BY public.player_queue_profiles.id;
+
+
 
 CREATE TABLE public.promo_channel_settings (
     id bigint NOT NULL,
@@ -13251,6 +13494,48 @@ ALTER TABLE ONLY public.player_pack_inventory ALTER COLUMN id SET DEFAULT nextva
 --
 -- Name: promo_channel_settings id; Type: DEFAULT; Schema: public; Owner: -
 --
+--
+-- Name: player_queue_channels id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_channels ALTER COLUMN id SET DEFAULT nextval('public.player_queue_channels_id_seq'::regclass);
+
+
+--
+-- Name: player_queue_designs id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_designs ALTER COLUMN id SET DEFAULT nextval('public.player_queue_designs_id_seq'::regclass);
+
+
+--
+-- Name: player_queue_entries id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_entries ALTER COLUMN id SET DEFAULT nextval('public.player_queue_entries_id_seq'::regclass);
+
+
+--
+-- Name: player_queue_modes id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_modes ALTER COLUMN id SET DEFAULT nextval('public.player_queue_modes_id_seq'::regclass);
+
+
+--
+-- Name: player_queue_plays id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_plays ALTER COLUMN id SET DEFAULT nextval('public.player_queue_plays_id_seq'::regclass);
+
+
+--
+-- Name: player_queue_profiles id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_profiles ALTER COLUMN id SET DEFAULT nextval('public.player_queue_profiles_id_seq'::regclass);
+
+
 
 ALTER TABLE ONLY public.promo_channel_settings ALTER COLUMN id SET DEFAULT nextval('public.promo_channel_settings_id_seq'::regclass);
 
@@ -15682,6 +15967,54 @@ ALTER TABLE ONLY public.player_pity_counter
 --
 -- Name: promo_channel_settings promo_channel_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+--
+-- Name: player_queue_channels player_queue_channels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_channels
+    ADD CONSTRAINT player_queue_channels_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: player_queue_designs player_queue_designs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_designs
+    ADD CONSTRAINT player_queue_designs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: player_queue_entries player_queue_entries_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_entries
+    ADD CONSTRAINT player_queue_entries_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: player_queue_modes player_queue_modes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_modes
+    ADD CONSTRAINT player_queue_modes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: player_queue_plays player_queue_plays_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_plays
+    ADD CONSTRAINT player_queue_plays_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: player_queue_profiles player_queue_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_profiles
+    ADD CONSTRAINT player_queue_profiles_pkey PRIMARY KEY (id);
+
+
 
 ALTER TABLE ONLY public.promo_channel_settings
     ADD CONSTRAINT promo_channel_settings_pkey PRIMARY KEY (id);
@@ -20187,6 +20520,48 @@ CREATE INDEX ix_platform_webhook_events_received ON public.platform_webhook_even
 --
 -- Name: ix_promo_own_card_counts_user_day; Type: INDEX; Schema: public; Owner: -
 --
+--
+-- Name: ix_player_queue_designs_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_player_queue_designs_owner ON public.player_queue_designs USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ix_player_queue_entries_active; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_player_queue_entries_active ON public.player_queue_entries USING btree (tenant_id, channel_owner_id, status, sort_key);
+
+
+--
+-- Name: ix_player_queue_entries_redemption; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_player_queue_entries_redemption ON public.player_queue_entries USING btree (tenant_id, redemption_state) WHERE ((redemption_state)::text = ANY ((ARRAY['fulfill'::character varying, 'refund'::character varying])::text[]));
+
+
+--
+-- Name: ix_player_queue_modes_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_player_queue_modes_owner ON public.player_queue_modes USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ix_player_queue_plays_time; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_player_queue_plays_time ON public.player_queue_plays USING btree (tenant_id, channel_owner_id, played_at);
+
+
+--
+-- Name: ix_player_queue_plays_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_player_queue_plays_user ON public.player_queue_plays USING btree (tenant_id, channel_owner_id, platform, platform_user_id, match_number DESC);
+
+
 
 CREATE INDEX ix_promo_own_card_counts_user_day ON public.promo_own_card_counts USING btree (user_id, day);
 
@@ -21146,6 +21521,41 @@ CREATE UNIQUE INDEX ux_platform_waitlist_email ON public.platform_waitlist USING
 --
 -- Name: ux_song_request_playlists_share_code; Type: INDEX; Schema: public; Owner: -
 --
+--
+-- Name: ux_player_queue_channels_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_player_queue_channels_owner ON public.player_queue_channels USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ux_player_queue_designs_active; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_player_queue_designs_active ON public.player_queue_designs USING btree (tenant_id, channel_owner_id) WHERE is_active;
+
+
+--
+-- Name: ux_player_queue_entries_one_active; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_player_queue_entries_one_active ON public.player_queue_entries USING btree (tenant_id, channel_owner_id, platform, platform_user_id) WHERE ((status)::text = ANY ((ARRAY['waiting'::character varying, 'called'::character varying, 'playing'::character varying])::text[]));
+
+
+--
+-- Name: ux_player_queue_modes_template; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_player_queue_modes_template ON public.player_queue_modes USING btree (tenant_id, channel_owner_id, template_key) WHERE (template_key IS NOT NULL);
+
+
+--
+-- Name: ux_player_queue_profiles; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_player_queue_profiles ON public.player_queue_profiles USING btree (tenant_id, channel_owner_id, platform, platform_user_id, game);
+
+
 
 CREATE UNIQUE INDEX ux_song_request_playlists_share_code ON public.song_request_playlists USING btree (share_code);
 
@@ -23076,6 +23486,54 @@ ALTER TABLE ONLY public.player_pity_counter
 --
 -- Name: promo_channel_settings promo_channel_settings_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+--
+-- Name: player_queue_channels player_queue_channels_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_channels
+    ADD CONSTRAINT player_queue_channels_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: player_queue_designs player_queue_designs_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_designs
+    ADD CONSTRAINT player_queue_designs_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: player_queue_entries player_queue_entries_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_entries
+    ADD CONSTRAINT player_queue_entries_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: player_queue_modes player_queue_modes_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_modes
+    ADD CONSTRAINT player_queue_modes_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: player_queue_plays player_queue_plays_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_plays
+    ADD CONSTRAINT player_queue_plays_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: player_queue_profiles player_queue_profiles_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.player_queue_profiles
+    ADD CONSTRAINT player_queue_profiles_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
 
 ALTER TABLE ONLY public.promo_channel_settings
     ADD CONSTRAINT promo_channel_settings_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
@@ -25168,6 +25626,42 @@ ALTER TABLE public.player_pity_counter ENABLE ROW LEVEL SECURITY;
 --
 -- Name: promo_channel_settings; Type: ROW SECURITY; Schema: public; Owner: -
 --
+--
+-- Name: player_queue_channels; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.player_queue_channels ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: player_queue_designs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.player_queue_designs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: player_queue_entries; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.player_queue_entries ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: player_queue_modes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.player_queue_modes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: player_queue_plays; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.player_queue_plays ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: player_queue_profiles; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.player_queue_profiles ENABLE ROW LEVEL SECURITY;
+
 
 ALTER TABLE public.promo_channel_settings ENABLE ROW LEVEL SECURITY;
 
@@ -26290,6 +26784,48 @@ CREATE POLICY tenant_isolation ON public.player_pity_counter USING ((tenant_id =
 --
 -- Name: promo_channel_settings tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
+--
+-- Name: player_queue_channels tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.player_queue_channels USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: player_queue_designs tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.player_queue_designs USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: player_queue_entries tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.player_queue_entries USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: player_queue_modes tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.player_queue_modes USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: player_queue_plays tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.player_queue_plays USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: player_queue_profiles tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.player_queue_profiles USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
 
 CREATE POLICY tenant_isolation ON public.promo_channel_settings USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
@@ -27859,3 +28395,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.mercadopago_connections, public.m
 GRANT USAGE, SELECT ON SEQUENCE public.mercadopago_connections_id_seq, public.mercadopago_payments_id_seq, public.mercadopago_test_channels_id_seq TO decatron_user, decatron_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.gift_tree_events, public.gift_tree_gifts, public.gift_tree_goals, public.gift_tree_reports, public.gift_tree_blocks, public.gift_tree_chat_sent, public.twitch_lead_moderators_seen TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.gift_tree_events_id_seq, public.gift_tree_gifts_id_seq, public.gift_tree_goals_id_seq, public.gift_tree_reports_id_seq, public.gift_tree_blocks_id_seq, public.gift_tree_chat_sent_id_seq, public.twitch_lead_moderators_seen_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.player_queue_channels, public.player_queue_modes, public.player_queue_entries, public.player_queue_profiles, public.player_queue_plays, public.player_queue_designs TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.player_queue_channels_id_seq, public.player_queue_modes_id_seq, public.player_queue_entries_id_seq, public.player_queue_profiles_id_seq, public.player_queue_plays_id_seq, public.player_queue_designs_id_seq TO decatron_user, decatron_app;

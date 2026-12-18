@@ -47,6 +47,97 @@ namespace Decatron.Services.Platforms.Kick
             }
         }
 
+        public async Task<(int Status, string? RewardId, string? Error)> UpsertRewardAsync(string accessToken, string? rewardId, Dictionary<string, object> body)
+        {
+            if (string.IsNullOrEmpty(accessToken)) return (0, null, "no_token");
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                var url = "https://api.kick.com/public/v1/channels/rewards" + (rewardId != null ? "/" + Uri.EscapeDataString(rewardId) : "");
+                var request = new HttpRequestMessage(rewardId == null ? HttpMethod.Post : HttpMethod.Patch, url)
+                {
+                    Content = new StringContent(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json")
+                };
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+                var response = await client.SendAsync(request);
+                var text = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("[Kick API] {Method} channels/rewards -> {Status}: {Body}", request.Method, (int)response.StatusCode, text);
+                    string? message = null;
+                    try { message = JsonDocument.Parse(text).RootElement.GetProperty("message").GetString(); } catch { }
+                    return ((int)response.StatusCode, null, message);
+                }
+                using var doc = JsonDocument.Parse(text);
+                var data = doc.RootElement.GetProperty("data");
+                var id = data.ValueKind == JsonValueKind.Array ? data[0].GetProperty("id").GetString() : data.GetProperty("id").GetString();
+                return ((int)response.StatusCode, id ?? rewardId, null);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Kick API] Excepcion creando/editando una recompensa");
+                return (0, null, "exception");
+            }
+        }
+
+        public async Task<int> DeleteRewardAsync(string accessToken, string rewardId)
+        {
+            if (string.IsNullOrEmpty(accessToken)) return 0;
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                var request = new HttpRequestMessage(HttpMethod.Delete, "https://api.kick.com/public/v1/channels/rewards/" + Uri.EscapeDataString(rewardId));
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+                var response = await client.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                    _logger.LogWarning("[Kick API] DELETE channels/rewards -> {Status}", (int)response.StatusCode);
+                return (int)response.StatusCode;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Kick API] Excepcion borrando una recompensa");
+                return 0;
+            }
+        }
+
+        public async Task<(int Status, Dictionary<string, string> Failed)> ResolveRedemptionsAsync(string accessToken, IReadOnlyList<string> ids, bool accept)
+        {
+            var failed = new Dictionary<string, string>();
+            if (string.IsNullOrEmpty(accessToken) || ids.Count == 0) return (0, failed);
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                var request = new HttpRequestMessage(HttpMethod.Post, "https://api.kick.com/public/v1/channels/rewards/redemptions/" + (accept ? "accept" : "reject"))
+                {
+                    Content = new StringContent(JsonSerializer.Serialize(new { ids = ids.Take(25).ToList() }), System.Text.Encoding.UTF8, "application/json")
+                };
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+                var response = await client.SendAsync(request);
+                var text = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("[Kick API] redemptions/{Action} -> {Status}: {Body}", accept ? "accept" : "reject", (int)response.StatusCode, text);
+                    return ((int)response.StatusCode, failed);
+                }
+                // La respuesta trae solo los que fallaron: [{ id, reason }] con UNKNOWN | NOT_PENDING | NOT_FOUND | NOT_OWNED.
+                try
+                {
+                    using var doc = JsonDocument.Parse(text);
+                    if (doc.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array)
+                        foreach (var f in data.EnumerateArray())
+                            if (f.TryGetProperty("id", out var fid) && fid.GetString() is { } idText)
+                                failed[idText] = f.TryGetProperty("reason", out var r) ? r.GetString() ?? "UNKNOWN" : "UNKNOWN";
+                }
+                catch (JsonException) { }
+                return ((int)response.StatusCode, failed);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Kick API] Excepcion resolviendo canjes");
+                return (0, failed);
+            }
+        }
+
         public async Task<bool> BanAsync(string accessToken, long broadcasterUserId, long userId, int? durationMinutes, string reason)
         {
             var body = new Dictionary<string, object>

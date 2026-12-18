@@ -21,6 +21,7 @@ Referencia de los overlays de Decatron: URLs, configuración en OBS, qué hace c
 - [Overlay de Promociones](#overlay-de-promociones)
 - [Sorteo](#sorteo)
 - [Overlay del Árbol de regalos](#overlay-del-árbol-de-regalos)
+- [Overlay de la cola de jugadores](#overlay-de-la-cola-de-jugadores)
 - [Otros overlays](#otros-overlays)
 - [Overlay de Speak Chat](#overlay-de-speak-chat)
 - [Overlay de chat y emotes](#overlay-de-chat-y-emotes)
@@ -78,6 +79,7 @@ Reemplaza `{nombre_del_canal}` por el login del canal (en minúsculas).
 | Promociones | `/overlay/promo?channel={nombre}` | `source=all`, `twitch` o `kick` |
 | Sorteo | `/overlay/giveaway?channel={nombre}` | |
 | Árbol de regalos | `/overlay/gift-tree?channel={nombre}` | |
+| Cola de jugadores | `/overlay/player-queue?channel={nombre}` | `source=all`, `twitch` o `kick` |
 | Song Request (reproductor) | `/overlay/songrequest?channel={nombre}&key={claveDelReproductor}` | `key` es privada del canal |
 | Song Request (solo visual) | `/overlay/songrequest?channel={nombre}` | |
 | Rueda | `/overlay/rueda?channel={nombre}&wheel={slug}` | |
@@ -579,6 +581,18 @@ El Árbol de regalos (`/overlay/gift-tree?channel={login}`, 1920 × 1080, transp
 
 ---
 
+## Overlay de la cola de jugadores
+
+El overlay de la Cola de jugadores (`/overlay/player-queue?channel={login}`, transparente) muestra quién juega, quién sigue y cómo entrar. La arquitectura está en [PLAYER_QUEUE.md](PLAYER_QUEUE.md) y el manual en `/dashboard/docs/player-queue/overlay`.
+
+- **Conexión.** La página lee `GET /api/player-queue/overlay/{alias}` (anónimo; estado público, diseño activo y clave del overlay), se une a `overlay_{clave}` en `/hubs/overlay`, se registra como `player_queue` y declara su variante: `all` por defecto, o `twitch` / `kick` con `source=` para mostrar solo a quienes entraron desde esa plataforma.
+- **Eventos.** `PlayerQueueState` trae el estado público (abierta o cerrada, modo, cupos, grupo, fila con plataforma, rol, prioridad y el plazo de `!listo`) y se manda con cada cambio de la cola. Nunca incluye el Riot ID ni el ID de juego.
+- **Diseños.** Tres diseños base (lista completa 520 × 780, barra horizontal 1920 × 110, tarjeta mínima 440 × 390) con cuatro bloques (encabezado, jugando ahora, siguen, cómo entrar) que se mueven, cambian de tamaño u ocultan; interruptores de contenido, cuántas personas se ven, títulos propios, qué hacer con la cola cerrada (ocultar o mostrar «Cola cerrada»), tema, fuente y animaciones (entra, le toca, pasa al final, cambio de modo, aparecer y desaparecer). Solo se dibuja a quien entra entero; el resto va a «… y N más». Los diseños se guardan en `player_queue_designs` (hasta el tope del plan) y uno es el activo; sin diseños guardados el overlay muestra la lista por defecto.
+- **Tarjeta de Decatron.** Sale en el plan gratis; desde Supporter se puede ocultar (`PUT /api/player-queue/overlay-promo`).
+- **Panel.** `/features/player-queue`, fila «Overlay de OBS»: Enlace (tres enlaces, diseños guardados, tarjeta de Decatron, overlays conectados con `GET /api/player-queue/overlay-status`), Editor, Contenido, Estilo, Animaciones, con su propio «Guardar diseño».
+
+---
+
 ## Otros overlays
 
 Estos overlays se configuran desde sus propias páginas del panel; sus manuales están en `/dashboard/docs`.
@@ -749,3 +763,4 @@ flowchart TB
 | `GameOverlayState`, `GameOverlayConfigChanged`, `LiveMatchState`, `LiveOverlayConfigChanged` | Estado de la partida, configuración | Juegos, Partida en vivo |
 | `ChatMessage` | Línea de chat con insignias y emotes | Chat |
 | `GiftTreeState`, `GiftTreeAlert` | Foto del árbol; aviso (`gift`, `star`, `goal`, `open`) | Árbol de regalos |
+| `PlayerQueueState` | Estado público de la cola (sin Riot ID ni ID de juego) | Cola de jugadores |

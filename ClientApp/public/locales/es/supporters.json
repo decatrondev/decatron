@@ -198,5 +198,10 @@
   "rPromoOwnTemplates": "Mis plantillas (Promociones)",
   "bPromoCards": "{{n}} promos propias en el overlay de Promociones",
   "tGroupTimer": "Timer",
-  "mascotAlt": "Mascota de Decatron"
+  "mascotAlt": "Mascota de Decatron",
+  "tGroupQueue": "Cola de jugadores",
+  "rQueueSize": "Personas en la fila",
+  "rQueueModes": "Modos propios (aparte de las plantillas)",
+  "rQueueDesigns": "Diseños de overlay guardados",
+  "rQueueHistory": "Días de historial de quién jugó"
 }

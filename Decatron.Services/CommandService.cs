@@ -36,6 +36,7 @@ namespace Decatron.Services
         private readonly Decatron.Services.SongRequest.SongRequestChatHandler _songRequestHandler;
         private readonly Decatron.Services.ClipCommand.ClipCommandService _clipCommand;
         private readonly Decatron.Services.Promo.PromoCommandService _promoCommand;
+        private readonly Decatron.Services.PlayerQueue.PlayerQueueChatHandler _playerQueueChat;
         private readonly Decatron.Services.Platforms.Kick.KickTitleCategoryHandler _kickTitleCategory;
         private readonly Dictionary<string, Dictionary<string, string>> _microCommandsCache;
         private readonly Decatron.Services.Pets.PetEventBridge _petEventBridge;
@@ -99,6 +100,7 @@ namespace Decatron.Services
             IBotListService botList,
             Decatron.Services.ClipCommand.ClipCommandService clipCommand,
             Decatron.Services.Promo.PromoCommandService promoCommand,
+            Decatron.Services.PlayerQueue.PlayerQueueChatHandler playerQueueChat,
             Decatron.Services.Platforms.Kick.KickTitleCategoryHandler kickTitleCategory,
             Decatron.Services.Tenancy.TenantShadow tenantShadow,
             Decatron.Core.Interfaces.IEntitlements? entitlements = null)
@@ -111,6 +113,7 @@ namespace Decatron.Services
             _kickTitleCategory.OnMicroCommandsChanged = RefreshMicroCommandsForChannelAsync;
             _clipCommand = clipCommand;
             _promoCommand = promoCommand;
+            _playerQueueChat = playerQueueChat;
             _songRequestHandler = songRequestHandler;
             _instanceId = ++_instanceCount;
             _petEventBridge = petEventBridge;
@@ -835,6 +838,15 @@ namespace Decatron.Services
                 {
                     var promoCtx = new CommandContext(username, channel, chatMessage, userId) { MessageId = messageId, IsModerator = isModerator, IsLeadModerator = isLeadModerator, IsVip = isVip, IsSubscriber = isSubscriber, IsBroadcaster = isBroadcaster, Metadata = metadata, ChannelUserId = channelUserId, ChannelTwitchId = channelTwitchId };
                     if (await _promoCommand.TryHandleAsync(promoCtx, _messageSender))
+                        return;
+                }
+
+                // 1h. Cola de jugadores — nombres configurables por canal; solo si el canal la configuró y la tiene encendida
+                // (si no, sigue de largo: un !lista propio del streamer no se pierde por no usar el módulo)
+                if (commandName.StartsWith("!") && channelUserId != null && await ModuleOnAsync("module.player_queue"))
+                {
+                    var queueCtx = new CommandContext(username, channel, chatMessage, userId) { MessageId = messageId, IsModerator = isModerator, IsLeadModerator = isLeadModerator, IsVip = isVip, IsSubscriber = isSubscriber, IsBroadcaster = isBroadcaster, Metadata = metadata, ChannelUserId = channelUserId, ChannelTwitchId = channelTwitchId };
+                    if (await _playerQueueChat.TryHandleAsync(queueCtx, _messageSender))
                         return;
                 }
 

@@ -139,6 +139,16 @@
         "Star steals and room goals",
         "QR to your tree page"
       ]
+    },
+    "playerQueue": {
+      "name": "Player queue",
+      "description": "Who plays with you, who is next and how to join, live on your stream.",
+      "features": [
+        "List, bar or card",
+        "Twitch and Kick in one queue",
+        "Countdown when it is someone's turn",
+        "Never shows the Riot ID"
+      ]
     }
   },
   "pets": {

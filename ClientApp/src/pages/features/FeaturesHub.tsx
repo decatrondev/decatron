@@ -38,6 +38,7 @@ export default function FeaturesHub() {
     const { has: planHas } = usePlanModules();
     const { t } = useTranslation('layout');
     const { t: tg } = useTranslation('gifttree');
+    const { t: tq } = useTranslation('playerqueue');
     // Árbol de regalos: lanzamiento por etapas (solo cuentas de prueba hasta abrir la página pública).
     const [giftTreeAvailable, setGiftTreeAvailable] = useState(false);
     useEffect(() => {
@@ -97,6 +98,14 @@ export default function FeaturesHub() {
             icon: <TreePine className="w-6 h-6 text-ds-accent-text" />,
             route: '/features/gift-tree',
             module: 'tips'
+        },
+        {
+            id: 'player-queue',
+            name: tq('title'),
+            description: tq('subtitle'),
+            icon: <Gamepad2 className="w-6 h-6 text-ds-accent-text" />,
+            route: '/features/player-queue',
+            module: 'player_queue'
         },
         {
             id: 'speak-chat',

@@ -7,6 +7,7 @@ using Decatron.Data;
 using Decatron.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Decatron.Controllers
 {
@@ -139,7 +140,12 @@ namespace Decatron.Controllers
                         if (evt.Type == PlatformEventType.Follow) await _followRecorder.RecordAsync(evt);
                         // En directo o no (Árbol de regalos A7: el chat solo con el directo en vivo)
                         if (evt.Type == PlatformEventType.StreamStatus && evt.IsLive is bool live)
+                        {
                             HttpContext.RequestServices.GetService<Services.Platforms.Kick.KickLiveStatus>()?.Set(evt.BroadcasterId, live, evt.OccurredAtUtc);
+                            // Cola de jugadores: vaciar y/o cerrar al terminar el directo (si no sigue en vivo en Twitch). Sin esperar.
+                            if (!live)
+                                _ = HttpContext.RequestServices.GetRequiredService<Decatron.Services.PlayerQueue.PlayerQueueAutomation>().OnStreamEndedAsync("kick", evt.BroadcasterId);
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -264,6 +270,26 @@ namespace Decatron.Controllers
 
                 var reward = payload.GetProperty("reward");
                 var redeemer = payload.GetProperty("redeemer");
+
+                // Cola de jugadores: solo el canje recién hecho («pending»). Kick vuelve a avisar cuando el canje se acepta o
+                // rechaza (accepted / rejected), y eso no es un canje nuevo.
+                var status = payload.TryGetProperty("status", out var statusProp) ? statusProp.GetString() : null;
+                if (status == "pending" && payload.TryGetProperty("id", out var redemptionIdProp))
+                {
+                    try
+                    {
+                        await HttpContext.RequestServices.GetRequiredService<Decatron.Services.PlayerQueue.PlayerQueueRewards>().OnRedemptionAsync(
+                            "kick", broadcasterId, reward.GetProperty("id").GetString() ?? "", redemptionIdProp.ToString(),
+                            redeemer.TryGetProperty("user_id", out var rid) ? rid.ToString() : "",
+                            redeemer.TryGetProperty("username", out var run) ? run.GetString() ?? "" : "",
+                            redeemer.TryGetProperty("username", out var rdn) ? rdn.GetString() : null,
+                            payload.TryGetProperty("user_input", out var ui) ? ui.GetString() : null);
+                    }
+                    catch (Exception queueEx)
+                    {
+                        _logger.LogError(queueEx, "[Kick Webhook] Error en la cola de jugadores con un canje");
+                    }
+                }
 
                 var redeemedAt = payload.TryGetProperty("redeemed_at", out var redeemedAtProp)
                     && DateTimeOffset.TryParse(redeemedAtProp.GetString(), out var parsedDate)

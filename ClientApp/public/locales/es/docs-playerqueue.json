@@ -1,0 +1,407 @@
+{
+  "overview": {
+    "title": "Cola de jugadores",
+    "subtitle": "Tu comunidad se anota para jugar contigo y el bot lleva los turnos, en Twitch y Kick a la vez",
+    "sections": [
+      {
+        "id": "que-es",
+        "title": "Qué es",
+        "blocks": [
+          { "t": "p", "x": "La cola de jugadores es una fila para quienes quieren jugar con el streamer. Cada persona se anota desde el chat o con puntos de canal, el bot avisa a quien le toca y, al terminar la partida, entran los siguientes." },
+          { "t": "p", "x": "Sirve para cualquier juego. League of Legends trae modos listos (SoloQ, Flex, ARAM, Personalizada y más) y puede avanzar la cola sola cuando termina la partida del streamer." }
+        ]
+      },
+      {
+        "id": "anotarse",
+        "title": "Cómo anotarse",
+        "blocks": [
+          { "t": "ol", "items": [
+            "Espera a que el streamer abra la cola. La cola nunca se abre sola.",
+            "Escribe !unirse en el chat (o el nombre que haya elegido el canal). Si el modo usa roles, agrega tu rol: !unirse mid.",
+            "En LoL, si el modo pide Riot ID, escríbelo junto al rol: !unirse Nombre#TAG mid. Se guarda para la próxima vez.",
+            "Si el canal usa puntos de canal, también puedes entrar canjeando la recompensa de la cola.",
+            "Cuando te toca, el bot te avisa en el chat donde estás. Si el canal pide confirmación, responde !listo antes de que se acabe el tiempo."
+          ] },
+          { "t": "note", "kind": "info", "x": "Con !lista ves quién juega y quién sigue, y con !salir dejas la cola. Los nombres de los comandos los puede cambiar cada canal." }
+        ]
+      },
+      {
+        "id": "como-funciona",
+        "title": "Cómo funciona",
+        "blocks": [
+          { "t": "table", "head": ["Qué", "Cómo"], "rows": [
+            ["Twitch y Kick", "Hay una sola cola para las dos plataformas. A cada persona se le avisa en el chat donde se anotó."],
+            ["Turnos", "Cada persona juega las partidas que elija el streamer y después deja su lugar al siguiente. Quien ya jugó puede tener que esperar antes de volver a anotarse."],
+            ["Confirmar turno", "Si el canal lo pide, hay unos minutos para responder !listo. Quien no responde pasa al final de la fila."],
+            ["Prioridad", "El canal puede adelantar a quien entra con puntos de canal y a subs y VIPs. La prioridad solo adelanta el lugar: la cola sigue siendo una sola."],
+            ["Solo seguidores", "En Twitch se revisa si sigues el canal. Kick no permite saberlo, así que en Kick entra cualquiera, salvo que el canal elija lo contrario."],
+            ["Puntos de canal", "Si entraste con puntos y no llegas a jugar, el bot devuelve el canje. En Kick, que los puntos vuelvan depende de Kick."]
+          ] }
+        ]
+      },
+      {
+        "id": "privacidad",
+        "title": "Privacidad",
+        "blocks": [
+          { "t": "ul", "items": [
+            "El Riot ID y el ID de juego solo los ven el streamer y sus moderadores, para invitarte a la partida.",
+            "El chat y el overlay del stream muestran solo tu nombre de Twitch o Kick.",
+            "El historial de quién jugó lo ve solo el canal y se borra solo según su plan. No hay rankings de jugadores."
+          ] }
+        ]
+      },
+      {
+        "id": "planes",
+        "title": "Gratis para todos",
+        "blocks": [
+          { "t": "p", "x": "Todas las funciones de la cola son gratis. El plan del canal solo cambia cantidades:" },
+          { "t": "limits", "rows": ["queueSize", "queueModes", "queueDesigns", "queueHistoryDays", "queueHidePromo"] }
+        ]
+      },
+      {
+        "id": "empezar",
+        "title": "Para streamers",
+        "blocks": [
+          { "t": "p", "x": "Inicia sesión en Decatron y entra a Funciones → Cola de jugadores. La primera pestaña es la Guía, con los pasos para dejarla funcionando en unos minutos." }
+        ]
+      }
+    ]
+  },
+  "setup": {
+    "title": "Cola de jugadores: puesta en marcha",
+    "subtitle": "Activa la cola, elige el modo y ábrela en tu directo",
+    "sections": [
+      {
+        "id": "panel",
+        "title": "1. Abre el panel",
+        "blocks": [
+          { "t": "p", "x": "Ve a Funciones → Cola de jugadores. La cola se crea la primera vez que entras, con las plantillas de LoL ya cargadas. Arriba a la derecha está el interruptor para encenderla: apagada, el bot no responde a ninguno de sus comandos y esos nombres quedan libres para otros comandos." },
+          { "t": "p", "x": "El panel lateral muestra el estado en tiempo real: abierta o cerrada, modo activo, quién juega, quién sigue y las partidas de la sesión." },
+          { "t": "note", "kind": "info", "x": "Pueden usar este panel el streamer y quienes tengan nivel de acceso Moderación o superior en el canal. Desde el chat, la cola la manejan moderadores, Lead Moderators y el streamer (pestaña Comandos)." }
+        ]
+      },
+      {
+        "id": "pestanas",
+        "title": "2. Qué hay en cada pestaña",
+        "blocks": [
+          { "t": "table", "head": ["Pestaña", "Para qué sirve"], "rows": [
+            ["Guía", "Pasos, comandos, avisos de Kick y lo que permite tu plan."],
+            ["En vivo", "Abrir, cerrar, terminar la partida, vaciar, cambiar de modo, marcar los roles que faltan y ordenar la fila a mano."],
+            ["Modos", "Plantillas de LoL y tus modos propios para cualquier juego."],
+            ["Entrada", "Comando, puntos de canal, quién puede entrar, máximo de la fila, solo seguidores, roles y prioridades."],
+            ["Puntos de canal", "La recompensa que el bot crea en Twitch y Kick."],
+            ["Rotación", "Partidas por turno, espera para volver, confirmación con !listo, avance automático en LoL y qué pasa al terminar el stream."],
+            ["Comandos", "Nombres y alias de los 10 comandos y quién puede manejar la cola por chat."],
+            ["Mensajes", "Los textos del bot: se editan o se apagan uno por uno."],
+            ["Historial", "Quién jugó, cuándo y en qué modo."],
+            ["Overlay de OBS", "Enlace, editor, contenido, estilo y animaciones del overlay."]
+          ] }
+        ]
+      },
+      {
+        "id": "pasos",
+        "title": "3. Déjala funcionando",
+        "blocks": [
+          { "t": "ol", "items": [
+            "En Modos, elige el modo con el que vas a jugar. Para otros juegos crea uno con sus cupos (cuántos espectadores juegan contigo en cada partida) y sus roles.",
+            "En Entrada, decide si se entra con el comando, con puntos de canal o con los dos, y el máximo de personas esperando.",
+            "Si usas puntos de canal, configura la recompensa en su pestaña y toca «Crear o actualizar la recompensa».",
+            "En Rotación, ajusta cuántas partidas juega cada persona y si tiene que confirmar con !listo.",
+            "Guarda. En tu directo abre la cola con el botón «Abrir cola» o con !abrircola.",
+            "Al terminar cada partida, toca «Terminó la partida» o escribe !siguiente. En LoL puede avanzar sola."
+          ] },
+          { "t": "note", "kind": "warning", "x": "Con el comando y los puntos de canal apagados a la vez, nadie puede entrar a la cola." }
+        ]
+      },
+      {
+        "id": "en-vivo",
+        "title": "4. Durante el directo",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Terminó la partida: suma la partida a quienes juegan, rota según tus ajustes y llama a los siguientes.",
+            "Cerrar la cola no saca a nadie: solo impide que entren más.",
+            "Cambiar a un modo con menos cupos no saca a nadie del grupo.",
+            "Roles que faltan: marca los roles que necesitas y se llama primero a quien tenga uno de ellos.",
+            "En la fila puedes subir, bajar, pasar al final, marcar listo o sacar a cada persona, y copiar su ID de juego para invitarla.",
+            "Lo que haces desde el panel se avisa en el chat como si usaras el comando (se puede apagar en Mensajes). A quien le toca jugar se le avisa siempre."
+          ] }
+        ]
+      },
+      {
+        "id": "plan",
+        "title": "5. Lo que cambia según tu plan",
+        "blocks": [
+          { "t": "p", "x": "Todo es gratis; el plan solo cambia cantidades. Bajar de plan no borra nada." },
+          { "t": "limits", "rows": ["queueSize", "queueModes", "queueDesigns", "queueHistoryDays", "queueHidePromo"] }
+        ]
+      }
+    ]
+  },
+  "modes": {
+    "title": "Modos y rotación",
+    "subtitle": "Plantillas de LoL, modos para cualquier juego, turnos y avance automático",
+    "sections": [
+      {
+        "id": "plantillas",
+        "title": "Plantillas de League of Legends",
+        "blocks": [
+          { "t": "p", "x": "Cada cola trae estas plantillas. Los cupos son los espectadores por partida: tú no cuentas. Puedes cambiar sus cupos, roles y si piden Riot ID, pero no borrarlas." },
+          { "t": "table", "head": ["Modo", "Cupos", "Roles"], "rows": [
+            ["SoloQ / Dúo", "1", "Sí"],
+            ["Flex", "4", "Sí"],
+            ["Normal", "4", "Sí"],
+            ["ARAM", "4", "No"],
+            ["Personalizada 5v5", "9", "No"],
+            ["Arena", "1", "No"],
+            ["Clash", "4", "Sí"],
+            ["URF", "4", "No"]
+          ] },
+          { "t": "p", "x": "Los roles de LoL son top, jungle, mid, adc y support, y el bot entiende sinónimos como jg, jungla o sup. En un modo sin roles, el rol escrito se ignora." }
+        ]
+      },
+      {
+        "id": "propios",
+        "title": "Modos propios",
+        "blocks": [
+          { "t": "p", "x": "Para otros juegos crea un modo con nombre, cupos por partida, si usa roles (y cuáles) y si pide un ID de juego al entrar. El ID se guarda por espectador para no pedirlo de nuevo y solo lo ven tú y tus moderadores. La cantidad de modos propios depende de tu plan." },
+          { "t": "p", "x": "El modo activo se cambia en pleno directo desde En vivo o con !modo seguido del nombre." }
+        ]
+      },
+      {
+        "id": "turnos",
+        "title": "Turnos",
+        "blocks": [
+          { "t": "table", "head": ["Ajuste", "Qué hace"], "rows": [
+            ["Partidas por turno", "Tras ese número de partidas la persona deja el grupo y entra la siguiente. Apagado, se queda hasta que salga o la saques. Por defecto, 1."],
+            ["Espera para volver a entrar", "Quien ya jugó espera ese número de partidas antes de anotarse otra vez. Por defecto, 1."],
+            ["Pedir confirmación", "Cuando le toca, la persona confirma con !listo. Apagado, pasa directo a jugar."],
+            ["Minutos para confirmar", "Por defecto, 3. Quien no confirma a tiempo pasa al final de la fila y pierde la prioridad."],
+            ["Turnos perdidos antes de salir", "Tras ese número de turnos sin confirmar, sale de la cola. 0 = sin límite (por defecto)."]
+          ] }
+        ]
+      },
+      {
+        "id": "lol-auto",
+        "title": "LoL: avance automático",
+        "blocks": [
+          { "t": "p", "x": "Con «Avanzar al terminar mi partida», la cola avanza sola cuando termina tu partida de LoL. Funciona solo con la cola abierta, un modo de LoL activo y alguien jugando." },
+          { "t": "ul", "items": [
+            "Necesita tu cuenta de LoL vinculada en Game Overlays (se usan hasta 3 cuentas activas). Sin cuenta vinculada, el avance es manual.",
+            "Con Decatron Desktop abierto en esa cuenta, avanza al instante al terminar la partida.",
+            "Sin Desktop, Decatron consulta a Riot cada minuto y avanza tras dos lecturas seguidas fuera de partida.",
+            "Quien entró al grupo con la partida ya empezada no suma esa partida: le cuenta la siguiente.",
+            "Si avanzaste a mano durante la partida, al terminar no avanza otra vez."
+          ] },
+          { "t": "note", "kind": "warning", "x": "Puede que Riot no muestre las partidas personalizadas. Si la partida no se detecta, el turno avanza a mano con !siguiente o con el botón del panel." },
+          { "t": "link", "to": "game-overlays" }
+        ]
+      },
+      {
+        "id": "fin-stream",
+        "title": "Al terminar el stream",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Vaciar la cola (encendido por defecto): quien canjeó puntos y no jugó recupera el canje.",
+            "Cerrar la cola (encendido por defecto). La cola siempre se vuelve a abrir a mano.",
+            "Si sigues en vivo en la otra plataforma, no se toca nada. Tampoco se escribe en el chat, porque el directo ya terminó."
+          ] }
+        ]
+      }
+    ]
+  },
+  "entry": {
+    "title": "Entrada y puntos de canal",
+    "subtitle": "Quién puede entrar, límites, seguidores, roles, prioridades y la recompensa del bot",
+    "sections": [
+      {
+        "id": "como",
+        "title": "Cómo se entra",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Comando del chat (!unirse, alias !cola): encendido por defecto. Quien ya está en la cola puede usarlo para ver su puesto o cambiar su rol o cuenta sin perder el lugar.",
+            "Recompensa de puntos de canal: el bot la crea en Twitch y Kick.",
+            "Se pueden usar los dos a la vez."
+          ] }
+        ]
+      },
+      {
+        "id": "ajustes",
+        "title": "Ajustes de la pestaña Entrada",
+        "blocks": [
+          { "t": "table", "head": ["Ajuste", "Qué hace"], "rows": [
+            ["Quién puede entrar con el comando", "Todos, suscriptores, VIP, moderadores, Lead Moderators o solo el streamer. Quien canjea puntos siempre puede entrar."],
+            ["Máximo de personas esperando", "Por defecto, 20, con el tope de tu plan. No cuenta a quienes ya juegan."],
+            ["Solo seguidores", "En Twitch se revisa la lista de seguidores; si Twitch no responde, se deja entrar. En Kick, ver abajo."],
+            ["Pedir el rol al entrar", "Solo en modos con roles. Apagado, quien no diga su rol entra igual, sin rol."],
+            ["Roles que faltan: estricto", "Con roles marcados como faltantes, solo se llama a quien tenga uno de ellos. Apagado (por defecto), si nadie lo tiene entra el siguiente."],
+            ["Quien entra con puntos se adelanta", "Encendido por defecto. Queda detrás de los otros con prioridad, en orden de llegada."],
+            ["Subs y VIPs con prioridad", "Se adelantan igual que quien entra con puntos. Apagado por defecto."]
+          ] }
+        ]
+      },
+      {
+        "id": "kick-seguidores",
+        "title": "Solo seguidores en Kick",
+        "blocks": [
+          { "t": "p", "x": "La API de Kick todavía no permite consultar si alguien sigue tu canal. Decatron solo conoce los follows que vio llegar mientras estaba conectado. Por eso, con «Solo seguidores» encendido, tienes dos opciones para Kick:" },
+          { "t": "table", "head": ["Opción", "Qué pasa"], "rows": [
+            ["Entra cualquiera (por defecto, recomendado)", "En Kick la regla no se aplica: puede entrar cualquier persona. En Twitch sí se revisa."],
+            ["Solo quien Decatron vio seguir el canal", "Entra solo quien siguió el canal mientras Decatron estaba conectado. Quien te seguía desde antes puede quedar afuera."]
+          ] },
+          { "t": "note", "kind": "info", "x": "Cuando Kick permita consultar seguidores, Kick tendrá el mismo trato que Twitch." }
+        ]
+      },
+      {
+        "id": "recompensa",
+        "title": "La recompensa de puntos de canal",
+        "blocks": [
+          { "t": "p", "x": "El bot crea y maneja su propia recompensa. Al guardar o tocar «Crear o actualizar la recompensa», la crea, la edita o la borra según tus ajustes. Si la borraste a mano en Twitch o Kick, ese botón la vuelve a crear." },
+          { "t": "table", "head": ["Ajuste", "Qué hace"], "rows": [
+            ["Nombre", "Vacío = el nombre por defecto. Hasta 45 caracteres."],
+            ["Costo en puntos", "Por defecto, 1000."],
+            ["Instrucción y pedir texto", "Para que escriban su Riot ID o ID de juego y su rol, igual que con el comando. Pedir texto viene encendido."],
+            ["Color", "El color de la recompensa."],
+            ["Pausar con la cola cerrada", "Encendido por defecto, para que nadie gaste puntos con la cola cerrada. Kick no tiene pausa: la recompensa se desactiva."],
+            ["Plataformas", "Crearla en Twitch, en Kick o en las dos."],
+            ["Límites (solo Twitch)", "Espera entre canjes, máximo por stream y máximo por persona por stream. 0 = sin límite. Kick no tiene estas opciones."]
+          ] },
+          { "t": "note", "kind": "warning", "x": "En Twitch los puntos de canal solo existen en canales Afiliado o Partner. Si el panel pide volver a conectar la plataforma, es para dar permiso de manejar recompensas." }
+        ]
+      },
+      {
+        "id": "canjes",
+        "title": "Qué pasa con cada canje",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Quien canjea entra a la cola igual que con el comando, con lo que escribió.",
+            "Si no puede entrar (cola cerrada o llena, ya estaba, le falta el rol), el bot le avisa en el chat y devuelve el canje.",
+            "Si juega, el canje se marca como cumplido.",
+            "Si sale, lo sacan, se vence su turno o se vacía la cola sin que juegue, se devuelve el canje.",
+            "Si resolviste el canje a mano en Twitch o Kick, el bot no lo toca."
+          ] },
+          { "t": "note", "kind": "warning", "x": "En Kick, Decatron rechaza el canje igual que en Twitch, pero que los puntos vuelvan depende de Kick." }
+        ]
+      }
+    ]
+  },
+  "commands": {
+    "title": "Comandos y mensajes",
+    "subtitle": "Los 10 comandos de la cola, quién los usa y los textos del bot",
+    "sections": [
+      {
+        "id": "comunidad",
+        "title": "Comandos de la comunidad",
+        "blocks": [
+          { "t": "table", "head": ["Comando", "Qué hace"], "rows": [
+            ["!unirse (alias !cola)", "Entrar a la cola o ver tu puesto. Con rol: !unirse mid. Con Riot ID y rol: !unirse Nombre#TAG mid."],
+            ["!salir", "Salir de la cola."],
+            ["!lista", "Muestra quién juega y quién sigue."],
+            ["!listo", "Confirmar cuando te toca."]
+          ] }
+        ]
+      },
+      {
+        "id": "manejo",
+        "title": "Comandos para manejar la cola",
+        "blocks": [
+          { "t": "table", "head": ["Comando", "Qué hace"], "rows": [
+            ["!abrircola", "Abre la cola."],
+            ["!cerrarcola", "Cierra la cola sin sacar a nadie."],
+            ["!siguiente", "Termina la partida y llama a los siguientes."],
+            ["!sacar @usuario", "Saca a alguien de la cola."],
+            ["!vaciarcola", "Saca a todos."],
+            ["!modo nombre", "Cambia el modo activo."]
+          ] },
+          { "t": "p", "x": "Por defecto los usan moderadores, Lead Moderators y el streamer. En la pestaña Comandos eliges desde qué rol se pueden usar; quien tiene control total del panel también puede." }
+        ]
+      },
+      {
+        "id": "nombres",
+        "title": "Nombres y alias",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Cada comando admite hasta 5 nombres. Sin nombres, ese comando queda apagado.",
+            "Si un nombre choca con otro comando de la cola, con un comando del bot o con uno de tus comandos propios, el panel lo avisa. La cola atiende primero sus comandos.",
+            "!lista tiene una espera entre dos listas (10 segundos por defecto) para no llenar el chat, y muestra hasta 10 nombres (configurable)."
+          ] }
+        ]
+      },
+      {
+        "id": "mensajes",
+        "title": "Mensajes del bot",
+        "blocks": [
+          { "t": "p", "x": "En la pestaña Mensajes están los 44 textos del bot, agrupados en Entrar, Turnos, Lista y Manejo. Cada uno se edita o se apaga, y las variables entre llaves se reemplazan solas. «Sin permiso» viene apagado para no llenar el chat." },
+          { "t": "ul", "items": [
+            "A cada persona se le avisa en el chat de su plataforma. Si les toca a varios a la vez, va en un solo mensaje.",
+            "Avisos generales en todos los chats (encendido): abrir, cerrar, vaciar y cambiar de modo se avisan en Twitch y Kick.",
+            "Avisar lo que hago desde el panel (encendido): lo hecho con los botones se anuncia como el comando."
+          ] }
+        ]
+      }
+    ]
+  },
+  "overlay": {
+    "title": "Overlay e historial",
+    "subtitle": "La cola en tu stream con OBS y el registro de quién jugó",
+    "sections": [
+      {
+        "id": "agregar",
+        "title": "Agregar el overlay a OBS",
+        "blocks": [
+          { "t": "ol", "items": [
+            "En el panel, abre Overlay de OBS → Enlace y copia el enlace.",
+            "En OBS: Fuentes → + → Navegador, y pega el enlace.",
+            "Pon el ancho y el alto del diseño activo, que aparecen debajo del enlace.",
+            "La cola se actualiza sola. Para cambiar el diseño no hace falta tocar OBS: guárdalo y actívalo en el panel."
+          ] },
+          { "t": "table", "head": ["Enlace", "Qué muestra"], "rows": [
+            ["Todo", "La cola completa, con la gente de Twitch y de Kick."],
+            ["Solo Twitch", "Solo quienes entraron desde Twitch, para una escena solo de Twitch."],
+            ["Solo Kick", "Solo quienes entraron desde Kick."]
+          ] },
+          { "t": "note", "kind": "info", "x": "El overlay muestra solo el nombre de Twitch o Kick. Nunca muestra el Riot ID, el ID de juego ni el rango." }
+        ]
+      },
+      {
+        "id": "disenos",
+        "title": "Diseños",
+        "blocks": [
+          { "t": "table", "head": ["Diseño base", "Para qué"], "rows": [
+            ["Lista completa", "Columna con encabezado, quién juega, quién sigue y cómo entrar. Para un costado de la pantalla."],
+            ["Barra horizontal", "Una franja a lo ancho, para arriba o abajo del stream."],
+            ["Tarjeta mínima", "Chica y compacta: quién juega y los próximos tres."]
+          ] },
+          { "t": "p", "x": "Puedes guardar varios diseños (la cantidad depende de tu plan); solo uno sale en OBS: el activo. Mientras no guardes ninguno, OBS muestra la lista completa." }
+        ]
+      },
+      {
+        "id": "editar",
+        "title": "Editor, contenido, estilo y animaciones",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Editor: arrastra y cambia el tamaño de los bloques Encabezado, Jugando ahora, Siguen y Cómo entrar, u ocúltalos.",
+            "Contenido: cada dato se puede apagar (estado, modo, cupos libres, cuántos esperan, puesto, ícono de plataforma, rol, prioridad y la cuenta regresiva de !listo), cuántas personas de la fila se ven, títulos propios y qué hacer con la cola cerrada (ocultar o mostrar «Cola cerrada»).",
+            "Estilo: fondo, borde, colores, fuente, tamaño y sombra del texto.",
+            "Animaciones: alguien entra, le toca a alguien, pasa al final y cambio de modo, más la entrada y salida al abrir y cerrar la cola.",
+            "En la fila solo se ve quien entra entero en el bloque; el resto aparece como «… y N más»."
+          ] }
+        ]
+      },
+      {
+        "id": "tarjeta",
+        "title": "Tarjeta de Decatron",
+        "blocks": [
+          { "t": "p", "x": "Cada cierto tiempo aparece unos segundos sobre el overlay con el logo de Decatron y un mensaje, como en los demás overlays. En el plan gratis sale siempre; desde Supporter se puede ocultar en Overlay de OBS → Enlace." }
+        ]
+      },
+      {
+        "id": "historial",
+        "title": "Historial",
+        "blocks": [
+          { "t": "p", "x": "La pestaña Historial muestra quién jugó, cuándo, en qué modo y en qué partida, con filtros de 24 horas, 7 días, 30 días o todo. Lo más viejo que permite tu plan se borra solo. No hay rankings ni estadísticas de jugadores." },
+          { "t": "limits", "rows": ["queueHistoryDays", "queueDesigns", "queueHidePromo"] }
+        ]
+      }
+    ]
+  }
+}

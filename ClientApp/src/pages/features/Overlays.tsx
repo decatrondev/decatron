@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import api from '../../services/api';
-import { Lock, Users, Settings, Sparkles, Clock, Gift, Volume2, Bell, Music, ChevronDown, Disc3, Gamepad2, Radio, Cat, ListMusic, MessageSquare, Megaphone, TreePine } from 'lucide-react';
+import { Lock, Users, Settings, Sparkles, Clock, Gift, Volume2, Bell, Music, ChevronDown, Disc3, Gamepad2, Radio, Cat, ListMusic, MessageSquare, Megaphone, TreePine, ListOrdered } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -9,7 +9,7 @@ import { usePlanModules } from '../../contexts/PlanModulesContext';
 // Módulo del plan que necesita cada tarjeta (las que no están aquí dependen solo de module.overlays).
 const OVERLAY_MODULE: Record<string, string> = {
     chat: 'ov_chat', shoutout: 'ov_shoutout', 'sound-alerts': 'ov_sound_alerts', 'event-alerts': 'ov_event_alerts', 'now-playing': 'ov_now_playing', live: 'ov_live', promo: 'ov_promo', gacha: 'gacha',
-    timer: 'timers', giveaways: 'giveaways', 'gift-tree': 'tips', 'song-request': 'song_request', games: 'game_overlays', pets: 'pets', wheel: 'roulette',
+    timer: 'timers', giveaways: 'giveaways', 'gift-tree': 'tips', 'player-queue': 'player_queue', 'song-request': 'song_request', games: 'game_overlays', pets: 'pets', wheel: 'roulette',
 };
 
 function parseJwtClaims(token: string | null): Record<string, string> {
@@ -124,6 +124,15 @@ export default function Overlays() {
             icon: <TreePine className="w-6 h-6 text-ds-accent-text" />,
             features: t('overlays:overlays.giftTree.features', { returnObjects: true } as any) as string[],
             kickReady: true, // los regalos llegan desde la página pública, no de una plataforma
+        },
+        {
+            id: 'player-queue',
+            name: t('overlays:overlays.playerQueue.name'),
+            description: t('overlays:overlays.playerQueue.description'),
+            status: 'active',
+            icon: <ListOrdered className="w-6 h-6 text-ds-accent-text" />,
+            features: t('overlays:overlays.playerQueue.features', { returnObjects: true } as any) as string[],
+            kickReady: true, // una sola cola para Twitch y Kick (.dev/plans/cola-jugadores)
         },
         {
             id: 'sound-alerts',
@@ -252,6 +261,7 @@ export default function Overlays() {
             'timer': '/overlays/timer',
             'giveaways': '/features/giveaways',
             'gift-tree': '/features/gift-tree?tab=obsLink',
+            'player-queue': '/features/player-queue?tab=obsLink',
             'sound-alerts': '/overlays/sound-alerts',
             'event-alerts': '/overlays/event-alerts',
             'now-playing': '/overlays/now-playing',

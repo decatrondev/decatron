@@ -128,7 +128,7 @@ function loadLimits(): Promise<TierLimits> {
     return limitsPromise;
 }
 
-const BOOLEAN_ROWS = new Set(['songHidePromo']);
+const BOOLEAN_ROWS = new Set(['songHidePromo', 'queueHidePromo']);
 
 function TierLimitsTable({ rows }: { rows: string[] }) {
     const { t, i18n } = useTranslation('docs');

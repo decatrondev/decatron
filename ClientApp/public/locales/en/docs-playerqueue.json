@@ -1,0 +1,408 @@
+{
+  "overview": {
+    "title": "Player queue",
+    "subtitle": "Your community signs up to play with you and the bot handles the turns, on Twitch and Kick at once",
+    "sections": [
+      {
+        "id": "que-es",
+        "title": "What it is",
+        "blocks": [
+          { "t": "p", "x": "The player queue is a line for people who want to play with the streamer. Each person signs up from chat or with channel points, the bot tells whoever is up and, when the match ends, the next ones get in." },
+          { "t": "p", "x": "It works for any game. League of Legends comes with ready-made modes (SoloQ, Flex, ARAM, Custom and more) and can move the queue forward on its own when the streamer's match ends." }
+        ]
+      },
+      {
+        "id": "anotarse",
+        "title": "How to sign up",
+        "blocks": [
+          { "t": "ol", "items": [
+            "Wait for the streamer to open the queue. The queue never opens by itself.",
+            "Type !unirse in chat (or the name the channel chose). If the mode uses roles, add your role: !unirse mid.",
+            "In LoL, if the mode asks for a Riot ID, type it next to the role: !unirse Name#TAG mid. It is saved for next time.",
+            "If the channel uses channel points, you can also get in by redeeming the queue reward.",
+            "When it is your turn, the bot tells you in the chat you are in. If the channel asks for confirmation, reply !listo before time runs out."
+          ] },
+          { "t": "note", "kind": "info", "x": "!lista shows who is playing and who is next, and !salir leaves the queue. Each channel can rename the commands." }
+        ]
+      },
+      {
+        "id": "como-funciona",
+        "title": "How it works",
+        "blocks": [
+          { "t": "table", "head": ["What", "How"], "rows": [
+            ["Twitch and Kick", "There is a single queue for both platforms. Each person is notified in the chat where they signed up."],
+            ["Turns", "Each person plays the number of matches the streamer chooses and then gives their spot to the next one. Someone who already played may have to wait before signing up again."],
+            ["Confirming your turn", "If the channel asks for it, there are a few minutes to reply !listo. Whoever does not reply moves to the end of the line."],
+            ["Priority", "The channel can move ahead people who join with channel points, and subs and VIPs. Priority only moves your spot up: it is still one queue."],
+            ["Followers only", "On Twitch the bot checks whether you follow the channel. Kick does not allow checking this, so on Kick anyone can join unless the channel chooses otherwise."],
+            ["Channel points", "If you joined with points and do not get to play, the bot refunds the redemption. On Kick, whether the points come back depends on Kick."]
+          ] }
+        ]
+      },
+      {
+        "id": "privacidad",
+        "title": "Privacy",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Your Riot ID and game ID are only visible to the streamer and their moderators, so they can invite you to the match.",
+            "Chat and the stream overlay only show your Twitch or Kick name.",
+            "The play history is only visible to the channel and is deleted automatically according to its plan. There are no player rankings."
+          ] }
+        ]
+      },
+      {
+        "id": "planes",
+        "title": "Free for everyone",
+        "blocks": [
+          { "t": "p", "x": "Every queue feature is free. The channel's plan only changes amounts:" },
+          { "t": "limits", "rows": ["queueSize", "queueModes", "queueDesigns", "queueHistoryDays", "queueHidePromo"] }
+        ]
+      },
+      {
+        "id": "empezar",
+        "title": "For streamers",
+        "blocks": [
+          { "t": "p", "x": "Log in to Decatron and go to Features → Player queue. The first tab is the Guide, with the steps to get it running in a few minutes." }
+        ]
+      }
+    ]
+  },
+  "setup": {
+    "title": "Player queue: getting started",
+    "subtitle": "Turn the queue on, pick the mode and open it on your stream",
+    "sections": [
+      {
+        "id": "panel",
+        "title": "1. Open the panel",
+        "blocks": [
+          { "t": "p", "x": "Go to Features → Player queue. The queue is created the first time you visit, with the LoL templates already loaded. The switch at the top right turns it on: while it is off, the bot does not answer any of its commands and those names stay free for other commands." },
+          { "t": "p", "x": "The side panel shows the live status: open or closed, active mode, who is playing, who is next and the matches of the session." },
+          { "t": "note", "kind": "info", "x": "This panel can be used by the streamer and anyone with the Moderation access level or higher on the channel. From chat, the queue is managed by moderators, Lead Moderators and the streamer (Commands tab)." }
+        ]
+      },
+      {
+        "id": "pestanas",
+        "title": "2. What each tab is for",
+        "blocks": [
+          { "t": "table", "head": ["Tab", "What it is for"], "rows": [
+            ["Guide", "Steps, commands, Kick notes and what your plan allows."],
+            ["Live", "Open, close, end the match, clear, change mode, mark missing roles and reorder the line by hand."],
+            ["Modes", "LoL templates and your own modes for any game."],
+            ["Entry", "Command, channel points, who can join, line size, followers only, roles and priorities."],
+            ["Channel points", "The reward the bot creates on Twitch and Kick."],
+            ["Rotation", "Matches per turn, wait before rejoining, !listo confirmation, LoL auto-advance and what happens when the stream ends."],
+            ["Commands", "Names and aliases of the 10 commands and who can manage the queue from chat."],
+            ["Messages", "The bot's texts: edit or turn off each one."],
+            ["History", "Who played, when and in which mode."],
+            ["OBS overlay", "Link, editor, content, style and animations of the overlay."]
+          ] }
+        ]
+      },
+      {
+        "id": "pasos",
+        "title": "3. Get it running",
+        "blocks": [
+          { "t": "ol", "items": [
+            "In Modes, pick the mode you will play. For other games create one with its slots (how many viewers play with you in each match) and its roles.",
+            "In Entry, decide whether people join with the command, with channel points or both, and the maximum number of people waiting.",
+            "If you use channel points, set up the reward in its tab and press «Create or update the reward».",
+            "In Rotation, set how many matches each person plays and whether they must confirm with !listo.",
+            "Save. On stream, open the queue with the «Open queue» button or with !abrircola.",
+            "After each match, press «Match ended» or type !siguiente. In LoL it can advance on its own."
+          ] },
+          { "t": "note", "kind": "warning", "x": "With both the command and channel points turned off, nobody can join the queue." }
+        ]
+      },
+      {
+        "id": "en-vivo",
+        "title": "4. During the stream",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Match ended: adds the match to the people playing, rotates according to your settings and calls the next ones.",
+            "Closing the queue does not remove anyone: it only stops new people from joining.",
+            "Switching to a mode with fewer slots does not remove anyone from the group.",
+            "Missing roles: mark the roles you need and people with one of them are called first.",
+            "In the line you can move each person up or down, send them to the end, mark them ready or remove them, and copy their game ID to invite them.",
+            "What you do from the panel is announced in chat as if you used the command (you can turn this off in Messages). The person whose turn it is is always notified."
+          ] }
+        ]
+      },
+      {
+        "id": "plan",
+        "title": "5. What your plan changes",
+        "blocks": [
+          { "t": "p", "x": "Everything is free; the plan only changes amounts. Downgrading does not delete anything." },
+          { "t": "limits", "rows": ["queueSize", "queueModes", "queueDesigns", "queueHistoryDays", "queueHidePromo"] }
+        ]
+      }
+    ]
+  },
+  "modes": {
+    "title": "Modes and rotation",
+    "subtitle": "LoL templates, modes for any game, turns and auto-advance",
+    "sections": [
+      {
+        "id": "plantillas",
+        "title": "League of Legends templates",
+        "blocks": [
+          { "t": "p", "x": "Every queue comes with these templates. Slots are viewers per match: you do not count. You can change their slots, roles and whether they ask for a Riot ID, but you cannot delete them." },
+          { "t": "table", "head": ["Mode", "Slots", "Roles"], "rows": [
+            ["SoloQ / Duo", "1", "Yes"],
+            ["Flex", "4", "Yes"],
+            ["Normal", "4", "Yes"],
+            ["ARAM", "4", "No"],
+            ["Custom 5v5", "9", "No"],
+            ["Arena", "1", "No"],
+            ["Clash", "4", "Yes"],
+            ["URF", "4", "No"]
+          ] },
+          { "t": "p", "x": "LoL roles are top, jungle, mid, adc and support, and the bot understands synonyms such as jg, jungla or sup. In a mode without roles, the role typed is ignored." }
+        ]
+      },
+      {
+        "id": "propios",
+        "title": "Your own modes",
+        "blocks": [
+          { "t": "p", "x": "For other games create a mode with a name, slots per match, whether it uses roles (and which) and whether it asks for a game ID when joining. The ID is saved per viewer so it is not asked again, and only you and your moderators can see it. How many custom modes you can have depends on your plan." },
+          { "t": "p", "x": "The active mode can be changed mid-stream from Live or with !modo followed by the name." }
+        ]
+      },
+      {
+        "id": "turnos",
+        "title": "Turns",
+        "blocks": [
+          { "t": "table", "head": ["Setting", "What it does"], "rows": [
+            ["Matches per turn", "After that many matches the person leaves the group and the next one gets in. Off, they stay until they leave or you remove them. Default: 1."],
+            ["Wait before rejoining", "Someone who already played waits that many matches before signing up again. Default: 1."],
+            ["Ask for confirmation", "When it is their turn, the person confirms with !listo. Off, they go straight to playing."],
+            ["Minutes to confirm", "Default: 3. Whoever does not confirm in time moves to the end of the line and loses priority."],
+            ["Missed turns before leaving", "After that many unconfirmed turns, they leave the queue. 0 = no limit (default)."]
+          ] }
+        ]
+      },
+      {
+        "id": "lol-auto",
+        "title": "LoL: auto-advance",
+        "blocks": [
+          { "t": "p", "x": "With «Advance when my match ends», the queue moves forward on its own when your LoL match ends. It only works with the queue open, a LoL mode active and someone playing." },
+          { "t": "ul", "items": [
+            "It needs your LoL account linked in Game Overlays (up to 3 active accounts are used). Without a linked account, advancing is manual.",
+            "With Decatron Desktop open on that account, it advances instantly when the match ends.",
+            "Without Desktop, Decatron checks Riot every minute and advances after two readings in a row out of a match.",
+            "Someone who joined the group after the match started does not get that match counted: the next one counts.",
+            "If you advanced by hand during the match, it does not advance again when the match ends."
+          ] },
+          { "t": "note", "kind": "warning", "x": "Riot may not show custom games. If the match is not detected, the turn advances by hand with !siguiente or the panel button." },
+          { "t": "link", "to": "game-overlays" }
+        ]
+      },
+      {
+        "id": "fin-stream",
+        "title": "When the stream ends",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Clear the queue (on by default): whoever redeemed points and did not play gets the redemption refunded.",
+            "Close the queue (on by default). The queue is always reopened by hand.",
+            "If you are still live on the other platform, nothing is touched. Nothing is posted in chat either, because the stream is over."
+          ] }
+        ]
+      }
+    ]
+  },
+  "entry": {
+    "title": "Entry and channel points",
+    "subtitle": "Who can join, limits, followers, roles, priorities and the bot's reward",
+    "sections": [
+      {
+        "id": "como",
+        "title": "How people join",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Chat command (!unirse, alias !cola): on by default. Someone already in the queue can use it to see their spot or change their role or account without losing their place.",
+            "Channel points reward: the bot creates it on Twitch and Kick.",
+            "Both can be used at the same time."
+          ] }
+        ]
+      },
+      {
+        "id": "ajustes",
+        "title": "Entry tab settings",
+        "blocks": [
+          { "t": "table", "head": ["Setting", "What it does"], "rows": [
+            ["Who can join with the command", "Everyone, subscribers, VIPs, moderators, Lead Moderators or only the streamer. Whoever redeems points can always join."],
+            ["Maximum people waiting", "Default: 20, up to your plan's limit. People already playing do not count."],
+            ["Followers only", "On Twitch the follower list is checked; if Twitch does not respond, the person is let in. For Kick, see below."],
+            ["Ask for the role when joining", "Only in modes with roles. Off, whoever does not give a role joins anyway, without one."],
+            ["Missing roles: strict", "With roles marked as missing, only people with one of them are called. Off (default), if nobody has one, the next person gets in."],
+            ["People joining with points move ahead", "On by default. They stay behind others with priority, in order of arrival."],
+            ["Subs and VIPs get priority", "They move ahead just like people joining with points. Off by default."]
+          ] }
+        ]
+      },
+      {
+        "id": "kick-seguidores",
+        "title": "Followers only on Kick",
+        "blocks": [
+          { "t": "p", "x": "Kick's API does not yet allow checking whether someone follows your channel. Decatron only knows the follows it saw arrive while it was connected. That is why, with «Followers only» on, you have two options for Kick:" },
+          { "t": "table", "head": ["Option", "What happens"], "rows": [
+            ["Anyone can join (default, recommended)", "On Kick the rule does not apply: anyone can join. On Twitch it is still checked."],
+            ["Only people Decatron saw follow the channel", "Only people who followed while Decatron was connected can join. Someone who followed you before may be left out."]
+          ] },
+          { "t": "note", "kind": "info", "x": "When Kick allows checking followers, Kick will get the same treatment as Twitch." }
+        ]
+      },
+      {
+        "id": "recompensa",
+        "title": "The channel points reward",
+        "blocks": [
+          { "t": "p", "x": "The bot creates and manages its own reward. When you save or press «Create or update the reward», it creates, edits or deletes it according to your settings. If you deleted it by hand on Twitch or Kick, that button creates it again." },
+          { "t": "table", "head": ["Setting", "What it does"], "rows": [
+            ["Name", "Empty = the default name. Up to 45 characters."],
+            ["Cost in points", "Default: 1000."],
+            ["Prompt and require text", "So viewers type their Riot ID or game ID and their role, just like with the command. Require text is on by default."],
+            ["Color", "The reward's color."],
+            ["Pause when the queue is closed", "On by default, so nobody spends points while the queue is closed. Kick has no pause: the reward is disabled."],
+            ["Platforms", "Create it on Twitch, on Kick or on both."],
+            ["Limits (Twitch only)", "Cooldown between redemptions, maximum per stream and maximum per person per stream. 0 = no limit. Kick does not have these options."]
+          ] },
+          { "t": "note", "kind": "warning", "x": "On Twitch, channel points only exist on Affiliate or Partner channels. If the panel asks you to reconnect the platform, it is to grant permission to manage rewards." }
+        ]
+      },
+      {
+        "id": "canjes",
+        "title": "What happens to each redemption",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Whoever redeems joins the queue just like with the command, using what they typed.",
+            "If they cannot join (queue closed or full, already in it, missing role), the bot tells them in chat and refunds the redemption.",
+            "If they play, the redemption is marked as fulfilled.",
+            "If they leave, are removed, miss their turn or the queue is cleared before they play, the redemption is refunded.",
+            "If you resolved the redemption by hand on Twitch or Kick, the bot leaves it alone."
+          ] },
+          { "t": "note", "kind": "warning", "x": "On Kick, Decatron rejects the redemption just like on Twitch, but whether the points come back depends on Kick." }
+        ]
+      }
+    ]
+  },
+  "commands": {
+    "title": "Commands and messages",
+    "subtitle": "The 10 queue commands, who uses them and the bot's texts",
+    "sections": [
+      {
+        "id": "comunidad",
+        "title": "Community commands",
+        "blocks": [
+          { "t": "table", "head": ["Command", "What it does"], "rows": [
+            ["!unirse (alias !cola)", "Join the queue or see your spot. With a role: !unirse mid. With Riot ID and role: !unirse Name#TAG mid."],
+            ["!salir", "Leave the queue."],
+            ["!lista", "Shows who is playing and who is next."],
+            ["!listo", "Confirm when it is your turn."]
+          ] }
+        ]
+      },
+      {
+        "id": "manejo",
+        "title": "Commands to manage the queue",
+        "blocks": [
+          { "t": "table", "head": ["Command", "What it does"], "rows": [
+            ["!abrircola", "Opens the queue."],
+            ["!cerrarcola", "Closes the queue without removing anyone."],
+            ["!siguiente", "Ends the match and calls the next ones."],
+            ["!sacar @user", "Removes someone from the queue."],
+            ["!vaciarcola", "Removes everyone."],
+            ["!modo name", "Changes the active mode."]
+          ] },
+          { "t": "p", "x": "By default they are used by moderators, Lead Moderators and the streamer. In the Commands tab you choose the minimum role; anyone with full control of the panel can use them too." }
+        ]
+      },
+      {
+        "id": "nombres",
+        "title": "Names and aliases",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Each command accepts up to 5 names. With no names, that command is off.",
+            "If a name clashes with another queue command, a bot command or one of your custom commands, the panel warns you. The queue handles its commands first.",
+            "!lista has a cooldown between two lists (10 seconds by default) so chat does not fill up, and shows up to 10 names (configurable)."
+          ] },
+          { "t": "note", "kind": "info", "x": "The default names are in Spanish (!unirse, !lista…). You can add English names such as !join or !queue as aliases in the Commands tab." }
+        ]
+      },
+      {
+        "id": "mensajes",
+        "title": "Bot messages",
+        "blocks": [
+          { "t": "p", "x": "The Messages tab has the bot's 44 texts, grouped into Join, Turns, List and Management. Each one can be edited or turned off, and variables in braces are filled in automatically. «No permission» comes turned off so chat does not fill up." },
+          { "t": "ul", "items": [
+            "Each person is notified in the chat of their platform. If several people are up at once, it goes in a single message.",
+            "General notices in every chat (on): open, close, clear and mode change are announced on Twitch and Kick.",
+            "Announce what I do from the panel (on): actions taken with the buttons are announced like the command."
+          ] }
+        ]
+      }
+    ]
+  },
+  "overlay": {
+    "title": "Overlay and history",
+    "subtitle": "The queue on your stream with OBS and the record of who played",
+    "sections": [
+      {
+        "id": "agregar",
+        "title": "Add the overlay to OBS",
+        "blocks": [
+          { "t": "ol", "items": [
+            "In the panel, open OBS overlay → Link and copy the link.",
+            "In OBS: Sources → + → Browser, and paste the link.",
+            "Set the width and height of the active design, shown below the link.",
+            "The queue updates on its own. To change the design you do not need to touch OBS: save it and activate it in the panel."
+          ] },
+          { "t": "table", "head": ["Link", "What it shows"], "rows": [
+            ["All", "The whole queue, with people from Twitch and Kick."],
+            ["Twitch only", "Only people who joined from Twitch, for a Twitch-only scene."],
+            ["Kick only", "Only people who joined from Kick."]
+          ] },
+          { "t": "note", "kind": "info", "x": "The overlay only shows the Twitch or Kick name. It never shows the Riot ID, game ID or rank." }
+        ]
+      },
+      {
+        "id": "disenos",
+        "title": "Designs",
+        "blocks": [
+          { "t": "table", "head": ["Base design", "Use"], "rows": [
+            ["Full list", "A column with header, who is playing, who is next and how to join. For one side of the screen."],
+            ["Horizontal bar", "A full-width strip, for the top or bottom of the stream."],
+            ["Minimal card", "Small and compact: who is playing and the next three."]
+          ] },
+          { "t": "p", "x": "You can save several designs (how many depends on your plan); only one shows in OBS: the active one. Until you save one, OBS shows the full list." }
+        ]
+      },
+      {
+        "id": "editar",
+        "title": "Editor, content, style and animations",
+        "blocks": [
+          { "t": "ul", "items": [
+            "Editor: drag and resize the Header, Playing now, Up next and How to join blocks, or hide them.",
+            "Content: each detail can be turned off (status, mode, free slots, how many are waiting, position, platform icon, role, priority and the !listo countdown), how many people from the line are shown, custom titles and what to do when the queue is closed (hide it or show «Queue closed»).",
+            "Style: background, border, colors, font, size and text shadow.",
+            "Animations: someone joins, someone is up, someone moves to the end and mode change, plus the entrance and exit when the queue opens and closes.",
+            "The line only shows people who fit entirely in the block; the rest appear as «… and N more»."
+          ] }
+        ]
+      },
+      {
+        "id": "tarjeta",
+        "title": "Decatron card",
+        "blocks": [
+          { "t": "p", "x": "Every so often it appears for a few seconds over the overlay with the Decatron logo and a message, like in the other overlays. On the free plan it always shows; from Supporter up you can hide it in OBS overlay → Link." }
+        ]
+      },
+      {
+        "id": "historial",
+        "title": "History",
+        "blocks": [
+          { "t": "p", "x": "The History tab shows who played, when, in which mode and in which match, with filters for 24 hours, 7 days, 30 days or everything. Anything older than your plan allows is deleted automatically. There are no player rankings or statistics." },
+          { "t": "limits", "rows": ["queueHistoryDays", "queueDesigns", "queueHidePromo"] }
+        ]
+      }
+    ]
+  }
+}

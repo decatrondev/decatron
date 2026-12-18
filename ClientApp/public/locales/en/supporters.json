@@ -198,5 +198,10 @@
   "rPromoOwnTemplates": "My templates (Promotions)",
   "bPromoCards": "{{n}} own promos on the Promotions overlay",
   "tGroupTimer": "Timer",
-  "mascotAlt": "Decatron mascot"
+  "mascotAlt": "Decatron mascot",
+  "tGroupQueue": "Player queue",
+  "rQueueSize": "People waiting in the queue",
+  "rQueueModes": "Custom modes (besides templates)",
+  "rQueueDesigns": "Saved overlay designs",
+  "rQueueHistory": "Days of play history"
 }

@@ -70,7 +70,8 @@
     "kick": "Kick",
     "accounts": "Game accounts",
     "coach": "LoL Coach",
-    "gift-tree": "Gift Tree"
+    "gift-tree": "Gift Tree",
+    "player-queue": "Player queue"
   },
   "layout": {
     "documentation": "Documentation",
@@ -658,6 +659,30 @@
     "gift-tree-after": {
       "title": "Sharing and afterwards",
       "description": "Images, keepsake, message download and next year"
+    },
+    "player-queue-overview": {
+      "title": "Player queue",
+      "description": "Your community signs up to play with you, on Twitch and Kick"
+    },
+    "player-queue-setup": {
+      "title": "Getting started",
+      "description": "Turning the queue on, tabs, first steps and going live"
+    },
+    "player-queue-modes": {
+      "title": "Modes and rotation",
+      "description": "LoL templates, custom modes, turns and auto-advance"
+    },
+    "player-queue-entry": {
+      "title": "Entry and channel points",
+      "description": "Who can join, Kick followers, roles, priorities and the reward"
+    },
+    "player-queue-commands": {
+      "title": "Commands and messages",
+      "description": "The 10 commands, aliases, permissions and bot texts"
+    },
+    "player-queue-overlay": {
+      "title": "Overlay and history",
+      "description": "OBS overlay, designs, Decatron card and history"
     }
   },
   "microCommands": {
@@ -752,7 +777,12 @@
       "translationListeners": "Simultaneous listeners",
       "promoOwnCards": "My promos (Promotions)",
       "promoVariables": "My variables (Promotions)",
-      "promoOwnTemplates": "My templates (Promotions)"
+      "promoOwnTemplates": "My templates (Promotions)",
+      "queueSize": "People waiting in the queue",
+      "queueModes": "Custom queue modes",
+      "queueDesigns": "Saved queue overlay designs",
+      "queueHistoryDays": "Days of queue history",
+      "queueHidePromo": "Hide the Decatron card in the queue"
     },
     "unlimited": "No limit",
     "yes": "Yes",

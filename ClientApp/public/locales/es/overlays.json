@@ -139,6 +139,16 @@
         "Robo de estrella y metas del salón",
         "QR a tu página del árbol"
       ]
+    },
+    "playerQueue": {
+      "name": "Cola de jugadores",
+      "description": "Quién juega contigo, quién sigue y cómo entrar, en vivo en tu stream.",
+      "features": [
+        "Lista, barra o tarjeta",
+        "Twitch y Kick en una sola cola",
+        "Cuenta regresiva cuando a alguien le toca",
+        "Nunca muestra el Riot ID"
+      ]
     }
   },
   "pets": {

@@ -630,6 +630,9 @@ namespace Decatron.Services
 
         internal static JObject BuildRedemptionJObject(ChannelPointsCustomRewardRedemption e) => new()
         {
+            // id del canje: hace falta para cumplirlo o devolver los puntos (Cola de jugadores)
+            ["id"] = e.Id,
+            ["user_name"] = e.UserName,
             ["reward"] = new JObject
             {
                 ["id"] = e.Reward?.Id,

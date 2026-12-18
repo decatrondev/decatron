@@ -15,6 +15,7 @@ Referencia de los comandos del bot de Decatron: los comandos por defecto, los co
 - [Microcomandos](#microcomandos)
 - [Comandos de Song Request](#comandos-de-song-request)
 - [Comandos de rueda y sorteo](#comandos-de-rueda-y-sorteo)
+- [Comandos de la cola de jugadores](#comandos-de-la-cola-de-jugadores)
 - [Comando de ruleta](#comando-de-ruleta)
 - [Comando de clip](#comando-de-clip)
 - [Comandos y sistema de moderación](#comandos-y-sistema-de-moderación)
@@ -404,6 +405,27 @@ Los créditos vienen de bits, subs regaladas, donaciones, recompensas de puntos 
 ---
 
 ## Comando de ruleta
+## Comandos de la cola de jugadores
+
+La [Cola de jugadores](PLAYER_QUEUE.md) funciona en Twitch y Kick con una sola cola para las dos; a cada persona se le responde en el chat de su plataforma. Los comandos solo responden si el canal tiene la cola encendida en el panel. Estos son los nombres por defecto: cada comando admite hasta 5 nombres (lista vacía = apagado) y el panel avisa de los choques.
+
+| Comando | Acceso | Descripción |
+|---------|--------|-------------|
+| `!unirse` (alias `!cola`) | Todos (configurable) | Entra a la cola o muestra el puesto. Con rol: `!unirse mid`. Con Riot ID y rol: `!unirse Nombre#TAG mid` (se guarda para la próxima). Usado otra vez, cambia el rol o la cuenta sin perder el lugar |
+| `!salir` | Todos | Sale de la cola |
+| `!lista` | Todos | Quién juega y quién sigue (espera de 10 s y hasta 10 nombres por defecto) |
+| `!listo` | Todos | Confirma el turno cuando el bot lo llama |
+| `!abrircola` | Mods, Lead Moderators, streamer (configurable) | Abre la cola (nunca se abre sola) |
+| `!cerrarcola` | Mods, Lead Moderators, streamer | Cierra la cola sin sacar a nadie |
+| `!siguiente` | Mods, Lead Moderators, streamer | Termina la partida, rota y llama a los siguientes |
+| `!sacar @usuario` | Mods, Lead Moderators, streamer | Saca a alguien de la cola |
+| `!vaciarcola` | Mods, Lead Moderators, streamer | Saca a todos |
+| `!modo <nombre>` | Mods, Lead Moderators, streamer | Cambia el modo activo |
+
+También se puede entrar con una recompensa de puntos de canal que el bot crea en Twitch y Kick. Los 44 mensajes del bot se editan o se apagan uno por uno en el panel.
+
+---
+
 
 `!ruleta` es un minijuego de chat estilo ruleta rusa, aparte de la Rueda. Quien lo escribe se apunta a sí mismo (`!ruleta`) o a otro usuario (`!ruleta @usuario`), y hay una probabilidad configurable (17 % por defecto) de recibir un timeout. El timeout se aplica mediante la API de Twitch, así que el bot debe ser moderador del canal. Apuntarle a un moderador requiere el rol Lead Moderator de Twitch.
 

@@ -70,7 +70,8 @@
     "kick": "Kick",
     "accounts": "Cuentas de juego",
     "coach": "Coach de LoL",
-    "gift-tree": "Árbol de regalos"
+    "gift-tree": "Árbol de regalos",
+    "player-queue": "Cola de jugadores"
   },
   "layout": {
     "documentation": "Documentación",
@@ -658,6 +659,30 @@
     "gift-tree-after": {
       "title": "Compartir y después",
       "description": "Imágenes, recuerdo, descarga de mensajes y año siguiente"
+    },
+    "player-queue-overview": {
+      "title": "Cola de jugadores",
+      "description": "Tu comunidad se anota para jugar contigo, en Twitch y Kick"
+    },
+    "player-queue-setup": {
+      "title": "Puesta en marcha",
+      "description": "Activar la cola, pestañas, primeros pasos y el directo"
+    },
+    "player-queue-modes": {
+      "title": "Modos y rotación",
+      "description": "Plantillas de LoL, modos propios, turnos y avance automático"
+    },
+    "player-queue-entry": {
+      "title": "Entrada y puntos de canal",
+      "description": "Quién entra, seguidores en Kick, roles, prioridades y recompensa"
+    },
+    "player-queue-commands": {
+      "title": "Comandos y mensajes",
+      "description": "Los 10 comandos, alias, permisos y textos del bot"
+    },
+    "player-queue-overlay": {
+      "title": "Overlay e historial",
+      "description": "Overlay de OBS, diseños, tarjeta de Decatron e historial"
     }
   },
   "microCommands": {
@@ -752,7 +777,12 @@
       "translationListeners": "Oyentes simultáneos",
       "promoOwnCards": "Mis promos (Promociones)",
       "promoVariables": "Mis variables (Promociones)",
-      "promoOwnTemplates": "Mis plantillas (Promociones)"
+      "promoOwnTemplates": "Mis plantillas (Promociones)",
+      "queueSize": "Personas en la fila de la cola",
+      "queueModes": "Modos propios de la cola",
+      "queueDesigns": "Diseños del overlay de la cola",
+      "queueHistoryDays": "Días de historial de la cola",
+      "queueHidePromo": "Ocultar la tarjeta de Decatron en la cola"
     },
     "unlimited": "Sin tope",
     "yes": "Sí",

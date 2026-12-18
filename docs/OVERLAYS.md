@@ -21,6 +21,7 @@ Reference for the Decatron overlays: URLs, OBS setup, what each overlay does, it
 - [Promo Overlay](#promo-overlay)
 - [Giveaway](#giveaway)
 - [Gift Tree Overlay](#gift-tree-overlay)
+- [Player Queue Overlay](#player-queue-overlay)
 - [Other Overlays](#other-overlays)
 - [Speak Chat Overlay](#speak-chat-overlay)
 - [Chat Overlay and Emotes](#chat-overlay-and-emotes)
@@ -78,6 +79,7 @@ Replace `{channel_name}` with the channel login (lowercase).
 | Promo | `/overlay/promo?channel={name}` | `source=all`, `twitch` or `kick` |
 | Giveaway | `/overlay/giveaway?channel={name}` | |
 | Gift Tree | `/overlay/gift-tree?channel={name}` | |
+| Player queue | `/overlay/player-queue?channel={name}` | `source=all`, `twitch` or `kick` |
 | Song Request (player) | `/overlay/songrequest?channel={name}&key={playerKey}` | `key` is private to the channel |
 | Song Request (display only) | `/overlay/songrequest?channel={name}` | |
 | Wheel | `/overlay/rueda?channel={name}&wheel={slug}` | |
@@ -579,6 +581,18 @@ The Gift Tree (`/overlay/gift-tree?channel={login}`, 1920 × 1080, transparent) 
 
 ---
 
+## Player Queue Overlay
+
+The Player queue overlay (`/overlay/player-queue?channel={login}`, transparent) shows who is playing, who is next and how to join. The architecture is in [PLAYER_QUEUE.md](PLAYER_QUEUE.md) and the manual in `/dashboard/docs/player-queue/overlay`.
+
+- **Connection.** The page reads `GET /api/player-queue/overlay/{alias}` (anonymous; public state, active design and overlay key), joins `overlay_{key}` on `/hubs/overlay`, registers as `player_queue` and declares its variant: `all` by default, or `twitch` / `kick` with `source=` to show only the people who joined from that platform.
+- **Events.** `PlayerQueueState` carries the public state (open or closed, mode, slots, group, line with platform, role, priority and the `!listo` deadline) and is sent on every change of the queue. Riot IDs and game IDs are never included.
+- **Designs.** Three base designs (full list 520 × 780, horizontal bar 1920 × 110, minimal card 440 × 390) with four blocks (header, playing now, up next, how to join) that can be moved, resized or hidden; content switches, number of people shown, custom titles, closed-queue behavior (hide or show «Queue closed»), theme, font and animations (join, called, to the end, mode change, show and hide). Only people that fit entirely are drawn; the rest become «… and N more». Designs are saved in `player_queue_designs` (up to the plan's limit) and one is active; without saved designs the overlay shows the default list.
+- **Decatron card.** Shown on the free plan; it can be hidden from Supporter up (`PUT /api/player-queue/overlay-promo`).
+- **Panel.** `/features/player-queue`, row «OBS overlay»: Link (three links, saved designs, Decatron card, connected overlays from `GET /api/player-queue/overlay-status`), Editor, Content, Style, Animations, with its own «Save design».
+
+---
+
 ## Other Overlays
 
 These overlays are configured from their own dashboard pages; their manuals are in `/dashboard/docs`.
@@ -749,3 +763,4 @@ flowchart TB
 | `GameOverlayState`, `GameOverlayConfigChanged`, `LiveMatchState`, `LiveOverlayConfigChanged` | Match state, config | Games, Live match |
 | `ChatMessage` | Chat line with badges and emotes | Chat |
 | `GiftTreeState`, `GiftTreeAlert` | Tree snapshot; alert (`gift`, `star`, `goal`, `open`) | Gift Tree |
+| `PlayerQueueState` | Public queue state (no Riot ID or game ID) | Player queue |

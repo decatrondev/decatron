@@ -15,6 +15,7 @@ Reference for the Decatron bot commands: the built-in commands, custom commands,
 - [Micro Commands](#micro-commands)
 - [Song Request Commands](#song-request-commands)
 - [Wheel and Raffle Commands](#wheel-and-raffle-commands)
+- [Player Queue Commands](#player-queue-commands)
 - [Roulette Command](#roulette-command)
 - [Clip Command](#clip-command)
 - [Moderation Commands and System](#moderation-commands-and-system)
@@ -404,6 +405,27 @@ Credits come from bits, gifted subs, donations, channel point rewards or deca co
 ---
 
 ## Roulette Command
+## Player Queue Commands
+
+The [Player queue](PLAYER_QUEUE.md) works on Twitch and Kick with one queue for both; each person is answered in the chat of their platform. The commands only answer when the channel has the queue turned on in the dashboard. These are the default names: every command accepts up to 5 names (an empty list turns it off) and the dashboard warns about clashes.
+
+| Command | Access | Description |
+|---------|--------|-------------|
+| `!unirse` (alias `!cola`) | Everyone (configurable) | Joins the queue or shows the sender's spot. With a role: `!unirse mid`. With Riot ID and role: `!unirse Name#TAG mid` (saved for next time). Used again, it changes role or account without losing the spot |
+| `!salir` | Everyone | Leaves the queue |
+| `!lista` | Everyone | Who is playing and who is next (10 s cooldown and up to 10 names by default) |
+| `!listo` | Everyone | Confirms the turn when the bot calls the sender |
+| `!abrircola` | Mods, Lead Moderators, streamer (configurable) | Opens the queue (it never opens by itself) |
+| `!cerrarcola` | Mods, Lead Moderators, streamer | Closes the queue without removing anyone |
+| `!siguiente` | Mods, Lead Moderators, streamer | Ends the match, rotates and calls the next ones |
+| `!sacar @user` | Mods, Lead Moderators, streamer | Removes someone from the queue |
+| `!vaciarcola` | Mods, Lead Moderators, streamer | Removes everyone |
+| `!modo <name>` | Mods, Lead Moderators, streamer | Changes the active mode |
+
+People can also join with a channel points reward that the bot creates on Twitch and Kick. The 44 bot messages can be edited or turned off one by one in the dashboard.
+
+---
+
 
 `!ruleta` is a Russian-roulette style chat mini-game, separate from the Wheel. The sender aims at themselves (`!ruleta`) or at another user (`!ruleta @user`), and there is a configurable chance (17% by default) of a timeout. The timeout is applied through the Twitch API, so the bot must be a moderator of the channel. Targeting a moderator requires the Twitch Lead Moderator role.
 

@@ -85,6 +85,7 @@ import SongRequestPlaylistPage from './pages/SongRequestPlaylistPage';
 import SongRequestOverlay from './pages/SongRequestOverlay';
 import SongRequestConfig from './pages/features/SongRequestConfig';
 import GiftTreeConfig from './pages/features/GiftTreeConfig';
+import PlayerQueueConfig from './pages/features/PlayerQueueConfig';
 import TranslatePublic from './pages/TranslatePublic';
 import IntegrationsPage from './pages/integrations/IntegrationsPage';
 import TournamentPublicPage from './pages/TournamentPublicPage';
@@ -124,6 +125,7 @@ import SoundAlertsOverlay from './pages/SoundAlertsOverlay';
 import TimerOverlay from './pages/TimerOverlay';
 import GiveawayOverlay from './pages/GiveawayOverlay';
 import GiftTreeOverlay from './pages/GiftTreeOverlay';
+import PlayerQueueOverlay from './pages/PlayerQueueOverlay';
 import PromoOverlay from './pages/PromoOverlay';
 import PromoConfig from './pages/features/PromoConfig';
 import GoalsOverlay from './pages/GoalsOverlay';
@@ -230,6 +232,7 @@ import { MultiviewDoc } from './pages/docs/MultiviewDoc';
 import { PersonalPageDoc } from './pages/docs/PersonalPageDoc';
 import { IntegrationsDoc } from './pages/docs/IntegrationsDoc';
 import { GiftTreeDoc } from './pages/docs/GiftTreeDoc';
+import { PlayerQueueDoc } from './pages/docs/PlayerQueueDoc';
 import SpiritCollection from './pages/SpiritCollection';
 import MySpiritCollection from './pages/me/MySpiritCollection';
 import { PermissionsProvider } from './contexts/PermissionsContext';
@@ -275,6 +278,7 @@ function App() {
                 <Route path="/overlay/promo" element={<SafeRoute name="Promo Overlay"><PromoOverlay /></SafeRoute>} />
                 <Route path="/overlay/giveaway" element={<SafeRoute name="Giveaway Overlay"><GiveawayOverlay /></SafeRoute>} />
                 <Route path="/overlay/gift-tree" element={<SafeRoute name="Gift Tree Overlay"><GiftTreeOverlay /></SafeRoute>} />
+                <Route path="/overlay/player-queue" element={<SafeRoute name="Player Queue Overlay"><PlayerQueueOverlay /></SafeRoute>} />
                 <Route path="/overlay/goals" element={<SafeRoute name="Goals Overlay"><GoalsOverlay /></SafeRoute>} />
                 <Route path="/overlay/event-alerts" element={<SafeRoute name="Event Alerts Overlay"><EventAlertsOverlay /></SafeRoute>} />
                 <Route path="/overlay/pets" element={<SafeRoute name="Pets Overlay"><Suspense fallback={null}><PetsOverlay /></Suspense></SafeRoute>} />
@@ -364,6 +368,7 @@ function App() {
                     <Route path="personal-page" element={<PersonalPageDoc scope="public" />} />
                     <Route path="integrations" element={<IntegrationsDoc scope="public" />} />
                     <Route path="gift-tree" element={<GiftTreeDoc page="overview" scope="public" />} />
+                    <Route path="player-queue" element={<PlayerQueueDoc page="overview" scope="public" />} />
                     <Route path="tournaments" element={<TournamentDoc page="overview" scope="public" />} />
                     <Route path="moderation" element={<ModerationDoc page="overview" scope="public" />} />
                     <Route path="translation" element={<TranslationDoc page="overview" scope="public" />} />
@@ -417,6 +422,7 @@ function App() {
                     <Route path="features/decatron-chat" element={<SafeRoute name="Decatron Chat"><DecatronChat /></SafeRoute>} />
                     <Route path="features/tips" element={<SafeRoute name="Tips"><TipsConfig /></SafeRoute>} />
                     <Route path="features/gift-tree" element={<SafeRoute name="Árbol de regalos"><GiftTreeConfig /></SafeRoute>} />
+                    <Route path="features/player-queue" element={<SafeRoute name="Cola de jugadores"><PlayerQueueConfig /></SafeRoute>} />
                     <Route path="features/speak-chat" element={<SafeRoute name="Speak Chat"><SpeakChatConfig /></SafeRoute>} />
 
                     {/* Rutas de Admin */}
@@ -557,6 +563,11 @@ function App() {
                         <Route path="gift-tree/overlay" element={<GiftTreeDoc page="overlay" scope="private" />} />
                         <Route path="gift-tree/chat" element={<GiftTreeDoc page="chat" scope="private" />} />
                         <Route path="gift-tree/after" element={<GiftTreeDoc page="after" scope="private" />} />
+                        <Route path="player-queue/setup" element={<PlayerQueueDoc page="setup" scope="private" />} />
+                        <Route path="player-queue/modes" element={<PlayerQueueDoc page="modes" scope="private" />} />
+                        <Route path="player-queue/entry" element={<PlayerQueueDoc page="entry" scope="private" />} />
+                        <Route path="player-queue/commands" element={<PlayerQueueDoc page="commands" scope="private" />} />
+                        <Route path="player-queue/overlay" element={<PlayerQueueDoc page="overlay" scope="private" />} />
                         <Route path="wheel/setup" element={<WheelDoc page="setup" scope="private" />} />
                         <Route path="wheel/prizes" element={<WheelDoc page="prizes" scope="private" />} />
                         <Route path="wheel/credits" element={<WheelDoc page="credits" scope="private" />} />

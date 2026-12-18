@@ -330,6 +330,18 @@ namespace Decatron.Services
                 _logger.LogInformation("🔴 [stream.offline] {Login} terminó stream", broadcasterUserLogin);
                 await _streamStatusService.SetStreamOfflineAsync(broadcasterUserId, broadcasterUserLogin.ToLower());
 
+                // Cola de jugadores: vaciar y/o cerrar al terminar el stream (si no sigue en vivo en Kick). Nunca frena lo demás.
+                try
+                {
+                    using var queueScope = _serviceScopeFactory.CreateScope();
+                    await queueScope.ServiceProvider.GetRequiredService<Decatron.Services.PlayerQueue.PlayerQueueAutomation>()
+                        .OnStreamEndedAsync("twitch", broadcasterUserLogin.ToLower());
+                }
+                catch (Exception queueEx)
+                {
+                    _logger.LogError(queueEx, "❌ [PlayerQueue] Error al terminar el stream de {Login}", broadcasterUserLogin);
+                }
+
                 // Rueda de la Suerte: caducidad `stream_end`. El histórico
                 // (lifetime_credits) no se toca, solo el saldo gastable.
                 try
@@ -582,6 +594,23 @@ namespace Decatron.Services
                 }
 
                 LogToFile($"EVENTO CANJE: {redeemerUserName} canjeó '{rewardTitle}' en el canal {broadcasterUserName}");
+
+                // Cola de jugadores: si es la recompensa que creó el bot para la cola, entra a la cola (o se devuelven los puntos).
+                var redemptionId = datosEvento["id"]?.ToString();
+                if (!string.IsNullOrEmpty(redemptionId) && !string.IsNullOrEmpty(redeemerUserId))
+                {
+                    try
+                    {
+                        using var queueScope = _serviceScopeFactory.CreateScope();
+                        await queueScope.ServiceProvider.GetRequiredService<Decatron.Services.PlayerQueue.PlayerQueueRewards>().OnRedemptionAsync(
+                            "twitch", broadcasterUserName, rewardId, redemptionId, redeemerUserId, redeemerUserName,
+                            datosEvento["user_name"]?.ToString(), datosEvento["user_input"]?.ToString());
+                    }
+                    catch (Exception queueEx)
+                    {
+                        _logger.LogError(queueEx, "❌ [PlayerQueue] Error procesando canje en [{Channel}]", broadcasterUserName);
+                    }
+                }
                 _logger.LogInformation($"Channel Points Redemption - Reward: {rewardTitle}, Redeemer: {redeemerUserName}, Channel: {broadcasterUserName}");
 
                 // Rueda de la Suerte: solo cuenta si es LA recompensa que el streamer

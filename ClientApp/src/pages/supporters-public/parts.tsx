@@ -243,6 +243,10 @@ export function PlanComparison() {
             { key: 'gamesAccounts', label: t('rGamesAccounts'), fmt: num }, { key: 'gamesInstances', label: t('rGamesInstances'), fmt: num },
             { key: 'gamesRecent', label: t('rGamesRecent'), fmt: num }, { key: 'gamesHistoryDays', label: t('rGamesHistory'), fmt: days },
             { key: 'gamesHidePromo', label: t('rHidePromo'), fmt: flag } ] },
+        { title: t('tGroupQueue'), rows: [
+            { key: 'queueSize', label: t('rQueueSize'), fmt: num }, { key: 'queueModes', label: t('rQueueModes'), fmt: num },
+            { key: 'queueDesigns', label: t('rQueueDesigns'), fmt: num }, { key: 'queueHistoryDays', label: t('rQueueHistory'), fmt: days },
+            { key: 'queueHidePromo', label: t('rHidePromo'), fmt: flag } ] },
         { title: t('tGroupTranslation'), rows: [
             { key: 'translationListeners', label: t('rTranslationListeners'), fmt: num } ] },
         { title: t('tGroupPromo'), rows: [

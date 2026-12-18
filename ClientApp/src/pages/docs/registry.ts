@@ -13,7 +13,7 @@ import {
 // `node .dev/tools/docs_registry_check.mjs` avisa si algo de esto quedó a medias.
 
 export type DocScope = 'public' | 'private';
-export type DocGroup = 'start' | 'commands' | 'reference' | 'modules' | 'features' | 'song-request' | 'wheel' | 'tournament' | 'moderation' | 'translation' | 'discord' | 'spirits' | 'chat' | 'speak' | 'credits' | 'plans' | 'kick' | 'accounts' | 'coach' | 'gift-tree' | 'overlays' | 'settings';
+export type DocGroup = 'start' | 'commands' | 'reference' | 'modules' | 'features' | 'song-request' | 'wheel' | 'tournament' | 'moderation' | 'translation' | 'discord' | 'spirits' | 'chat' | 'speak' | 'credits' | 'plans' | 'kick' | 'accounts' | 'coach' | 'gift-tree' | 'player-queue' | 'overlays' | 'settings';
 export type DocColor = 'blue' | 'green' | 'yellow' | 'purple' | 'red' | 'pink' | 'orange' | 'cyan';
 
 export interface DocPage {
@@ -39,7 +39,7 @@ export function docUrl(scope: DocScope, path: string): string {
 
 export const DOC_GROUP_ORDER: Record<DocScope, DocGroup[]> = {
     public: ['start', 'commands', 'modules', 'reference'],
-    private: ['start', 'commands', 'reference', 'features', 'song-request', 'wheel', 'tournament', 'moderation', 'translation', 'discord', 'spirits', 'chat', 'speak', 'credits', 'plans', 'kick', 'accounts', 'coach', 'gift-tree', 'overlays', 'settings'],
+    private: ['start', 'commands', 'reference', 'features', 'song-request', 'wheel', 'tournament', 'moderation', 'translation', 'discord', 'spirits', 'chat', 'speak', 'credits', 'plans', 'kick', 'accounts', 'coach', 'gift-tree', 'player-queue', 'overlays', 'settings'],
 };
 
 const both: DocScope[] = ['public', 'private'];
@@ -98,6 +98,7 @@ export const DOC_PAGES: DocPage[] = [
     { id: 'personal-page-overview', scopes: pub, group: 'modules', path: 'personal-page', icon: AtSign, color: 'blue' },
     { id: 'integrations-overview', scopes: pub, group: 'modules', path: 'integrations', icon: Plug, color: 'cyan' },
     { id: 'gift-tree-overview', scopes: pub, group: 'modules', path: 'gift-tree', icon: TreePine, color: 'green' },
+    { id: 'player-queue-overview', scopes: pub, group: 'modules', path: 'player-queue', icon: Users, color: 'blue' },
 
     { id: 'tournament-overview', scopes: pub, group: 'modules', path: 'tournaments', icon: Trophy, color: 'blue' },
 
@@ -145,6 +146,11 @@ export const DOC_PAGES: DocPage[] = [
     { id: 'gift-tree-overlay', scopes: priv, group: 'gift-tree', path: 'gift-tree/overlay', icon: Monitor, color: 'green' },
     { id: 'gift-tree-chat', scopes: priv, group: 'gift-tree', path: 'gift-tree/chat', icon: MessageSquareText, color: 'green' },
     { id: 'gift-tree-after', scopes: priv, group: 'gift-tree', path: 'gift-tree/after', icon: Download, color: 'green' },
+    { id: 'player-queue-setup', scopes: priv, group: 'player-queue', path: 'player-queue/setup', icon: PlayCircle, color: 'blue' },
+    { id: 'player-queue-modes', scopes: priv, group: 'player-queue', path: 'player-queue/modes', icon: SlidersHorizontal, color: 'blue' },
+    { id: 'player-queue-entry', scopes: priv, group: 'player-queue', path: 'player-queue/entry', icon: Coins, color: 'blue' },
+    { id: 'player-queue-commands', scopes: priv, group: 'player-queue', path: 'player-queue/commands', icon: MessageSquareText, color: 'blue' },
+    { id: 'player-queue-overlay', scopes: priv, group: 'player-queue', path: 'player-queue/overlay', icon: Monitor, color: 'blue' },
 
     // — Torneos: manual con cuenta —
     { id: 'tournament-setup', scopes: priv, group: 'tournament', path: 'tournaments/setup', icon: PlayCircle, color: 'blue' },

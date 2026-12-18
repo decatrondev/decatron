@@ -1029,6 +1029,42 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `POST` | `/api/platform/webhooks/culqi/{secret}` | Público |
 
 ### Promo Overlay
+### Player Queue
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/player-queue` | JWT + `moderation` |
+| `POST` | `/api/player-queue/clear` | JWT + `moderation` |
+| `POST` | `/api/player-queue/close` | JWT + `moderation` |
+| `POST` | `/api/player-queue/entries/{id}/move` | JWT + `moderation` |
+| `POST` | `/api/player-queue/entries/{id}/ready` | JWT + `moderation` |
+| `POST` | `/api/player-queue/entries/{id}/remove` | JWT + `moderation` |
+| `POST` | `/api/player-queue/entries/{id}/skip` | JWT + `moderation` |
+| `GET` | `/api/player-queue/history` | JWT + `moderation` |
+| `GET` | `/api/player-queue/live` | JWT + `moderation` |
+| `POST` | `/api/player-queue/missing-roles` | JWT + `moderation` |
+| `POST` | `/api/player-queue/mode/{id}` | JWT + `moderation` |
+| `POST` | `/api/player-queue/modes` | JWT + `moderation` |
+| `DELETE` | `/api/player-queue/modes/{id}` | JWT + `moderation` |
+| `PUT` | `/api/player-queue/modes/{id}` | JWT + `moderation` |
+| `POST` | `/api/player-queue/next` | JWT + `moderation` |
+| `POST` | `/api/player-queue/open` | JWT + `moderation` |
+| `POST` | `/api/player-queue/reward/sync` | JWT + `moderation` |
+| `PUT` | `/api/player-queue/settings` | JWT + `moderation` |
+
+### Player Queue Overlay
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/player-queue/designs` | JWT + `overlays` |
+| `POST` | `/api/player-queue/designs` | JWT + `overlays` |
+| `DELETE` | `/api/player-queue/designs/{id}` | JWT + `overlays` |
+| `PUT` | `/api/player-queue/designs/{id}` | JWT + `overlays` |
+| `POST` | `/api/player-queue/designs/{id}/activate` | JWT + `overlays` |
+| `PUT` | `/api/player-queue/overlay-promo` | JWT + `overlays` |
+| `GET` | `/api/player-queue/overlay-status` | JWT + `overlays` |
+| `GET` | `/api/player-queue/overlay/{alias}` | Público |
+
 
 | Método | Ruta | Acceso |
 |---|---|---|

@@ -702,6 +702,14 @@ try
     builder.Services.AddSingleton<ClipDownloadService>();
     builder.Services.AddSingleton<Decatron.Services.ClipCommand.ClipCommandService>();
     builder.Services.AddSingleton<Decatron.Services.Promo.PromoCommandService>(); // Comando de chat de Promociones (!dpromo)
+    builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueService>(); // Cola de jugadores: una operación a la vez por canal
+    builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueChatHandler>(); // Comandos de la cola (Twitch y Kick)
+    builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueRewards>(); // Recompensa de puntos de la cola (Twitch y Kick)
+    builder.Services.AddHostedService<Decatron.Services.PlayerQueue.PlayerQueueRedemptionWorker>(); // Cumple o devuelve los canjes de la cola
+    builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueAutomation>(); // Cola: plazo de !listo, fin de partida de LoL, historial, fin del stream
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<Decatron.Services.PlayerQueue.PlayerQueueAutomation>());
+    builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueNotifier>(); // Cola: avisa al panel por SignalR cuando cambia
+    builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueOverlay>(); // Cola F6: manda el estado público al overlay de OBS
     builder.Services.AddSingleton<Decatron.Services.Promo.PromoTriggerService>(); // Disparadores de Promociones (inicio de directo, raid)
     builder.Services.AddSingleton<Decatron.Services.Promo.PromoAudienceService>(); // Muestreo de directo/espectadores/contenido de marca para las entregas de Promociones
     builder.Services.AddHostedService(sp => sp.GetRequiredService<Decatron.Services.Promo.PromoAudienceService>());
@@ -989,6 +997,9 @@ try
     app.MapHub<Decatron.Hubs.EmotesHub>("/hubs/emotes"); // aviso en vivo de cambios de emotes a la extensión del espectador
     app.MapHub<Decatron.Services.Multiview.MultiviewChatHub>("/hubs/multiview"); // chat de lectura del Multi-view (anónimo)
     app.MapHub<Decatron.Services.SongRequest.SongRequestHub>("/hubs/songrequest"); // song request: reproductor, overlays, dashboard y cola pública
+    app.MapHub<Decatron.Services.PlayerQueue.PlayerQueueHub>("/hubs/playerqueue"); // cola de jugadores: aviso de cambios al panel y al overlay
+    app.Services.GetRequiredService<Decatron.Services.PlayerQueue.PlayerQueueNotifier>();
+    app.Services.GetRequiredService<Decatron.Services.PlayerQueue.PlayerQueueOverlay>();
 
     Log.Information("API ready on https://localhost:7264");
     Log.Information("SignalR Overlay Hub disponible en /hubs/overlay");
