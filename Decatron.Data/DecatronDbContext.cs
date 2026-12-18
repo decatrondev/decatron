@@ -255,6 +255,18 @@ namespace Decatron.Data
         public DbSet<GiftTreeBlock> GiftTreeBlocks { get; set; }
         public DbSet<GiftTreeChatSent> GiftTreeChatSent { get; set; }
 
+        // Biblioteca de sonidos (Add_SoundLibrary.sql)
+        public DbSet<SoundLibraryTag> SoundLibraryTags { get; set; }
+        public DbSet<SoundLibrarySound> SoundLibrarySounds { get; set; }
+        public DbSet<SoundLibraryFavorite> SoundLibraryFavorites { get; set; }
+        public DbSet<SoundBoardChannel> SoundBoardChannels { get; set; }
+        public DbSet<SoundBoard> SoundBoards { get; set; }
+        public DbSet<SoundBoardButton> SoundBoardButtons { get; set; }
+        public DbSet<SoundBoardButtonMedia> SoundBoardButtonMedia { get; set; }
+        public DbSet<SoundBoardButtonReward> SoundBoardButtonRewards { get; set; }
+        public DbSet<SoundBoardPlay> SoundBoardPlays { get; set; }
+        public DbSet<SoundLibraryReport> SoundLibraryReports { get; set; }
+
         // Cola de jugadores (Add_PlayerQueue.sql)
         public DbSet<PlayerQueueChannel> PlayerQueueChannels { get; set; }
         public DbSet<PlayerQueueMode> PlayerQueueModes { get; set; }
@@ -1857,6 +1869,183 @@ namespace Decatron.Data
                 entity.Property(e => e.Platform).HasMaxLength(10).HasColumnName("platform");
                 entity.Property(e => e.RefKey).HasMaxLength(80).HasColumnName("ref_key");
                 entity.Property(e => e.SentAt).HasColumnName("sent_at");
+            });
+
+            // Biblioteca de sonidos (Add_SoundLibrary.sql)
+            modelBuilder.Entity<SoundLibraryTag>(entity =>
+            {
+                entity.ToTable("sound_library_tags");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.Kind).HasColumnName("kind");
+                entity.Property(e => e.Slug).HasColumnName("slug");
+                entity.Property(e => e.NameEs).HasColumnName("name_es");
+                entity.Property(e => e.NameEn).HasColumnName("name_en");
+                entity.Property(e => e.SortOrder).HasColumnName("sort_order");
+                entity.Property(e => e.Active).HasColumnName("active");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<SoundLibrarySound>(entity =>
+            {
+                entity.ToTable("sound_library_sounds");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.Origin).HasColumnName("origin");
+                entity.Property(e => e.OwnerUserId).HasColumnName("owner_user_id");
+                entity.Property(e => e.MediaFileId).HasColumnName("media_file_id");
+                entity.Property(e => e.FilePath).HasColumnName("file_path");
+                entity.Property(e => e.MediaType).HasColumnName("media_type");
+                entity.Property(e => e.Name).HasColumnName("name");
+                entity.Property(e => e.Category).HasColumnName("category");
+                entity.Property(e => e.Moods).HasColumnName("moods").HasColumnType("jsonb");
+                entity.Property(e => e.Tags).HasColumnName("tags").HasColumnType("jsonb");
+                entity.Property(e => e.Adult).HasColumnName("adult");
+                entity.Property(e => e.Visibility).HasColumnName("visibility");
+                entity.Property(e => e.Status).HasColumnName("status");
+                entity.Property(e => e.DurationMs).HasColumnName("duration_ms");
+                entity.Property(e => e.SizeBytes).HasColumnName("size_bytes");
+                entity.Property(e => e.Processed).HasColumnName("processed");
+                entity.Property(e => e.RightsConfirmed).HasColumnName("rights_confirmed");
+                entity.Property(e => e.License).HasColumnName("license");
+                entity.Property(e => e.SourceUrl).HasColumnName("source_url");
+                entity.Property(e => e.PlaysCount).HasColumnName("plays_count");
+                entity.Property(e => e.AddsCount).HasColumnName("adds_count");
+                entity.Property(e => e.FavoritesCount).HasColumnName("favorites_count");
+                entity.Property(e => e.Featured).HasColumnName("featured");
+                entity.Property(e => e.PublishedAt).HasColumnName("published_at");
+                entity.Property(e => e.RemovedAt).HasColumnName("removed_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.HasOne(e => e.MediaFile).WithMany().HasForeignKey(e => e.MediaFileId);
+            });
+
+            modelBuilder.Entity<SoundLibraryFavorite>(entity =>
+            {
+                entity.ToTable("sound_library_favorites");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.UserId).HasColumnName("user_id");
+                entity.Property(e => e.SoundId).HasColumnName("sound_id");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<SoundBoardChannel>(entity =>
+            {
+                entity.ToTable("sound_board_channels");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Enabled).HasColumnName("enabled");
+                entity.Property(e => e.ActiveBoardId).HasColumnName("active_board_id");
+                entity.Property(e => e.QueuePaused).HasColumnName("queue_paused");
+                entity.Property(e => e.Settings).HasColumnName("settings").HasColumnType("jsonb");
+                entity.Property(e => e.MigratedAt).HasColumnName("migrated_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<SoundBoard>(entity =>
+            {
+                entity.ToTable("sound_boards");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Name).HasColumnName("name");
+                entity.Property(e => e.SortOrder).HasColumnName("sort_order");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<SoundBoardButton>(entity =>
+            {
+                entity.ToTable("sound_board_buttons");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.BoardId).HasColumnName("board_id");
+                entity.Property(e => e.Name).HasColumnName("name");
+                entity.Property(e => e.Enabled).HasColumnName("enabled");
+                entity.Property(e => e.SortOrder).HasColumnName("sort_order");
+                entity.Property(e => e.AllowedRole).HasColumnName("allowed_role");
+                entity.Property(e => e.Command).HasColumnName("command");
+                entity.Property(e => e.CommandEnabled).HasColumnName("command_enabled");
+                entity.Property(e => e.TipMin).HasColumnName("tip_min");
+                entity.Property(e => e.BitsAmount).HasColumnName("bits_amount");
+                entity.Property(e => e.CooldownS).HasColumnName("cooldown_s");
+                entity.Property(e => e.UserCooldownS).HasColumnName("user_cooldown_s");
+                entity.Property(e => e.PerStreamLimit).HasColumnName("per_stream_limit");
+                entity.Property(e => e.Volume).HasColumnName("volume");
+                entity.Property(e => e.Settings).HasColumnName("settings").HasColumnType("jsonb");
+                entity.Property(e => e.ThumbnailPath).HasColumnName("thumbnail_path");
+                entity.Property(e => e.LegacyRewardFileId).HasColumnName("legacy_reward_file_id");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<SoundBoardButtonMedia>(entity =>
+            {
+                entity.ToTable("sound_board_button_media");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ButtonId).HasColumnName("button_id");
+                entity.Property(e => e.SoundId).HasColumnName("sound_id");
+                entity.Property(e => e.Volume).HasColumnName("volume");
+                entity.Property(e => e.SortOrder).HasColumnName("sort_order");
+            });
+
+            modelBuilder.Entity<SoundBoardButtonReward>(entity =>
+            {
+                entity.ToTable("sound_board_button_rewards");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.ButtonId).HasColumnName("button_id");
+                entity.Property(e => e.Platform).HasColumnName("platform");
+                entity.Property(e => e.RewardId).HasColumnName("reward_id");
+                entity.Property(e => e.RewardTitle).HasColumnName("reward_title");
+            });
+
+            modelBuilder.Entity<SoundBoardPlay>(entity =>
+            {
+                entity.ToTable("sound_board_plays");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.ButtonId).HasColumnName("button_id");
+                entity.Property(e => e.SoundId).HasColumnName("sound_id");
+                entity.Property(e => e.ButtonName).HasColumnName("button_name");
+                entity.Property(e => e.Platform).HasColumnName("platform");
+                entity.Property(e => e.Via).HasColumnName("via");
+                entity.Property(e => e.ViewerId).HasColumnName("viewer_id");
+                entity.Property(e => e.ViewerLogin).HasColumnName("viewer_login");
+                entity.Property(e => e.Amount).HasColumnName("amount");
+                entity.Property(e => e.Currency).HasColumnName("currency");
+                entity.Property(e => e.Status).HasColumnName("status");
+                entity.Property(e => e.Reason).HasColumnName("reason");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<SoundLibraryReport>(entity =>
+            {
+                entity.ToTable("sound_library_reports");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.SoundId).HasColumnName("sound_id");
+                entity.Property(e => e.Kind).HasColumnName("kind");
+                entity.Property(e => e.Reason).HasColumnName("reason");
+                entity.Property(e => e.Detail).HasColumnName("detail");
+                entity.Property(e => e.ReporterUserId).HasColumnName("reporter_user_id");
+                entity.Property(e => e.ClaimantName).HasColumnName("claimant_name");
+                entity.Property(e => e.ClaimantEmail).HasColumnName("claimant_email");
+                entity.Property(e => e.Status).HasColumnName("status");
+                entity.Property(e => e.AppealText).HasColumnName("appeal_text");
+                entity.Property(e => e.AppealDeadline).HasColumnName("appeal_deadline");
+                entity.Property(e => e.DecidedBy).HasColumnName("decided_by");
+                entity.Property(e => e.DecidedAt).HasColumnName("decided_at");
+                entity.Property(e => e.StrikeExpiresAt).HasColumnName("strike_expires_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
 
             // Cola de jugadores (Add_PlayerQueue.sql)

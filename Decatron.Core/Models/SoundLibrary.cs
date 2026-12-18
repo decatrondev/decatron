@@ -1,0 +1,197 @@
+using System;
+
+namespace Decatron.Core.Models
+{
+    // Biblioteca de sonidos (Add_SoundLibrary.sql, plan en .dev/plans/biblioteca-sonidos/PLAN.md).
+    // Convive con el Sound Alerts de hoy (sound_alert_*): no lo reemplaza hasta que cada canal se prende.
+
+    /// <summary>Categoría o estado de ánimo de la biblioteca (los edita un admin).</summary>
+    public class SoundLibraryTag
+    {
+        public long Id { get; set; }
+        /// <summary>category | mood</summary>
+        public string Kind { get; set; } = "category";
+        public string Slug { get; set; } = string.Empty;
+        public string NameEs { get; set; } = string.Empty;
+        public string NameEn { get; set; } = string.Empty;
+        public short SortOrder { get; set; }
+        public bool Active { get; set; } = true;
+        public DateTime CreatedAt { get; set; }
+    }
+
+    /// <summary>
+    /// Un sonido de la biblioteca. Exactamente uno de MediaFileId (subida del streamer, vive en su galería)
+    /// o FilePath (sonido de Decatron en disco). Los públicos de otros se referencian, nunca se copian.
+    /// </summary>
+    public class SoundLibrarySound
+    {
+        public long Id { get; set; }
+        /// <summary>decatron | user</summary>
+        public string Origin { get; set; } = "user";
+        public long? OwnerUserId { get; set; }
+        public int? MediaFileId { get; set; }
+        public string? FilePath { get; set; }
+        /// <summary>sound | video | image | gif</summary>
+        public string MediaType { get; set; } = "sound";
+        public string Name { get; set; } = string.Empty;
+        public string? Category { get; set; }
+        /// <summary>JSON: slugs de estados de ánimo.</summary>
+        public string Moods { get; set; } = "[]";
+        /// <summary>JSON: palabras libres para buscar.</summary>
+        public string Tags { get; set; } = "[]";
+        public bool Adult { get; set; }
+        /// <summary>private | public</summary>
+        public string Visibility { get; set; } = "private";
+        /// <summary>active | hidden | removed</summary>
+        public string Status { get; set; } = "active";
+        public int? DurationMs { get; set; }
+        public long? SizeBytes { get; set; }
+        /// <summary>Volumen igualado y silencio recortado (F2).</summary>
+        public bool Processed { get; set; }
+        public bool RightsConfirmed { get; set; }
+        /// <summary>Sonidos de Decatron: cc0.</summary>
+        public string? License { get; set; }
+        public string? SourceUrl { get; set; }
+        public int PlaysCount { get; set; }
+        public int AddsCount { get; set; }
+        public int FavoritesCount { get; set; }
+        public bool Featured { get; set; }
+        public DateTime? PublishedAt { get; set; }
+        public DateTime? RemovedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+
+        public TimerMediaFile? MediaFile { get; set; }
+    }
+
+    public class SoundLibraryFavorite
+    {
+        public long Id { get; set; }
+        public long UserId { get; set; }
+        public long SoundId { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    /// <summary>Ajustes del módulo por cuenta. Enabled es el interruptor de lo nuevo: apagado por defecto.</summary>
+    public class SoundBoardChannel
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public bool Enabled { get; set; }
+        public long? ActiveBoardId { get; set; }
+        public bool QueuePaused { get; set; }
+        /// <summary>JSON: !sonido, ranking, +18, avisos (todo configurable).</summary>
+        public string Settings { get; set; } = "{}";
+        /// <summary>Cuándo se armó el tablero desde las recompensas de hoy.</summary>
+        public DateTime? MigratedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>Perfil de tablero («Jugando», «Charlando»…).</summary>
+    public class SoundBoard
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public short SortOrder { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    public class SoundBoardButton
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public long BoardId { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public bool Enabled { get; set; } = true;
+        public int SortOrder { get; set; }
+        /// <summary>everyone | followers | subs | vip | mods</summary>
+        public string AllowedRole { get; set; } = "everyone";
+        public string? Command { get; set; }
+        public bool CommandEnabled { get; set; } = true;
+        public decimal? TipMin { get; set; }
+        /// <summary>Bits (segunda revisión de la extensión; nunca en la categoría música).</summary>
+        public int? BitsAmount { get; set; }
+        public int CooldownS { get; set; } = 30;
+        public int UserCooldownS { get; set; } = 120;
+        public int? PerStreamLimit { get; set; }
+        /// <summary>NULL = volumen general.</summary>
+        public short? Volume { get; set; }
+        /// <summary>JSON: personalización (animación, texto, chat, qué se ve con un sonido).</summary>
+        public string Settings { get; set; } = "{}";
+        public string? ThumbnailPath { get; set; }
+        /// <summary>sound_alert_reward_files.id del que nació al migrar.</summary>
+        public long? LegacyRewardFileId { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    public class SoundBoardButtonMedia
+    {
+        public long Id { get; set; }
+        public long ButtonId { get; set; }
+        public long SoundId { get; set; }
+        public short Volume { get; set; } = 80;
+        public short SortOrder { get; set; }
+    }
+
+    public class SoundBoardButtonReward
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public long ButtonId { get; set; }
+        /// <summary>twitch | kick</summary>
+        public string Platform { get; set; } = "twitch";
+        public string RewardId { get; set; } = string.Empty;
+        public string RewardTitle { get; set; } = string.Empty;
+    }
+
+    /// <summary>Cada pedido de un botón: Actividad, ranking y estadísticas.</summary>
+    public class SoundBoardPlay
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public long? ButtonId { get; set; }
+        public long? SoundId { get; set; }
+        public string ButtonName { get; set; } = string.Empty;
+        /// <summary>twitch | kick | web</summary>
+        public string Platform { get; set; } = "twitch";
+        /// <summary>reward | command | tip | bits | extension | page | wheel | api | test</summary>
+        public string Via { get; set; } = "reward";
+        public string? ViewerId { get; set; }
+        public string? ViewerLogin { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        /// <summary>played | queued | skipped | failed</summary>
+        public string Status { get; set; } = "played";
+        /// <summary>disabled | system_off | cooldown | role | limit | no_file</summary>
+        public string? Reason { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    /// <summary>Pedido de retiro (supuesto dueño) o reporte, con apelación del streamer.</summary>
+    public class SoundLibraryReport
+    {
+        public long Id { get; set; }
+        public long SoundId { get; set; }
+        /// <summary>takedown | report</summary>
+        public string Kind { get; set; } = "report";
+        public string Reason { get; set; } = string.Empty;
+        public string Detail { get; set; } = string.Empty;
+        public long? ReporterUserId { get; set; }
+        public string? ClaimantName { get; set; }
+        public string? ClaimantEmail { get; set; }
+        /// <summary>open | accepted | rejected | appealed | appeal_accepted | appeal_rejected</summary>
+        public string Status { get; set; } = "open";
+        public string? AppealText { get; set; }
+        public DateTime? AppealDeadline { get; set; }
+        public long? DecidedBy { get; set; }
+        public DateTime? DecidedAt { get; set; }
+        /// <summary>Retiro confirmado: cuenta 12 meses para la regla de 3.</summary>
+        public DateTime? StrikeExpiresAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+}

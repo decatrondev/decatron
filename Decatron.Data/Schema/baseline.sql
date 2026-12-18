@@ -11,7 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
--- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) and the Player Queue (Add_PlayerQueue*.sql, overlay designs included).
+-- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -22,10 +22,7 @@
 -- Row-level security is enabled but not forced: the owner role (decatron_user) is not filtered by it.
 -- A non-superuser application role is what makes the policies effective; see docs/PLATFORM.md.
 --
--- Snapshot date: 2026-12-17
---
---
--- PostgreSQL database dump
+-- Snapshot date: 2026-12-18
 --
 --
 -- PostgreSQL database dump
@@ -8105,6 +8102,402 @@ ALTER SEQUENCE public.sound_alert_reward_files_id_seq OWNED BY public.sound_aler
 
 
 --
+-- Name: sound_board_button_media; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_board_button_media (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    button_id bigint NOT NULL,
+    sound_id bigint NOT NULL,
+    volume smallint DEFAULT 80 NOT NULL,
+    sort_order smallint DEFAULT 0 NOT NULL
+);
+
+
+--
+-- Name: sound_board_button_media_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_board_button_media_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_board_button_media_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_board_button_media_id_seq OWNED BY public.sound_board_button_media.id;
+
+
+--
+-- Name: sound_board_button_rewards; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_board_button_rewards (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    button_id bigint NOT NULL,
+    platform character varying(10) NOT NULL,
+    reward_id character varying(64) NOT NULL,
+    reward_title character varying(100) NOT NULL
+);
+
+
+--
+-- Name: sound_board_button_rewards_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_board_button_rewards_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_board_button_rewards_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_board_button_rewards_id_seq OWNED BY public.sound_board_button_rewards.id;
+
+
+--
+-- Name: sound_board_buttons; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_board_buttons (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    board_id bigint NOT NULL,
+    name character varying(60) NOT NULL,
+    enabled boolean DEFAULT true NOT NULL,
+    sort_order integer DEFAULT 0 NOT NULL,
+    allowed_role character varying(20) DEFAULT 'everyone'::character varying NOT NULL,
+    command character varying(40),
+    command_enabled boolean DEFAULT true NOT NULL,
+    tip_min numeric(10,2),
+    bits_amount integer,
+    cooldown_s integer DEFAULT 30 NOT NULL,
+    user_cooldown_s integer DEFAULT 120 NOT NULL,
+    per_stream_limit integer,
+    volume smallint,
+    settings jsonb DEFAULT '{}'::jsonb NOT NULL,
+    thumbnail_path character varying(500),
+    legacy_reward_file_id bigint,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_board_buttons_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_board_buttons_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_board_buttons_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_board_buttons_id_seq OWNED BY public.sound_board_buttons.id;
+
+
+--
+-- Name: sound_board_channels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_board_channels (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    active_board_id bigint,
+    queue_paused boolean DEFAULT false NOT NULL,
+    settings jsonb DEFAULT '{}'::jsonb NOT NULL,
+    migrated_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_board_channels_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_board_channels_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_board_channels_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_board_channels_id_seq OWNED BY public.sound_board_channels.id;
+
+
+--
+-- Name: sound_board_plays; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_board_plays (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    button_id bigint,
+    sound_id bigint,
+    button_name character varying(60) NOT NULL,
+    platform character varying(10) NOT NULL,
+    via character varying(12) NOT NULL,
+    viewer_id character varying(64),
+    viewer_login character varying(100),
+    amount numeric(10,2),
+    currency character varying(10),
+    status character varying(10) NOT NULL,
+    reason character varying(20),
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_board_plays_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_board_plays_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_board_plays_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_board_plays_id_seq OWNED BY public.sound_board_plays.id;
+
+
+--
+-- Name: sound_boards; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_boards (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    name character varying(40) NOT NULL,
+    sort_order smallint DEFAULT 0 NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_boards_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_boards_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_boards_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_boards_id_seq OWNED BY public.sound_boards.id;
+
+
+--
+-- Name: sound_library_favorites; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_library_favorites (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    user_id bigint NOT NULL,
+    sound_id bigint NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_library_favorites_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_library_favorites_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_library_favorites_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_library_favorites_id_seq OWNED BY public.sound_library_favorites.id;
+
+
+--
+-- Name: sound_library_reports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_library_reports (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    sound_id bigint NOT NULL,
+    kind character varying(10) NOT NULL,
+    reason character varying(30) NOT NULL,
+    detail text DEFAULT ''::text NOT NULL,
+    reporter_user_id bigint,
+    claimant_name character varying(100),
+    claimant_email character varying(200),
+    status character varying(20) DEFAULT 'open'::character varying NOT NULL,
+    appeal_text text,
+    appeal_deadline timestamp without time zone,
+    decided_by bigint,
+    decided_at timestamp without time zone,
+    strike_expires_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_library_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_library_reports_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_library_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_library_reports_id_seq OWNED BY public.sound_library_reports.id;
+
+
+--
+-- Name: sound_library_sounds; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_library_sounds (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    origin character varying(10) NOT NULL,
+    owner_user_id bigint,
+    media_file_id integer,
+    file_path character varying(500),
+    media_type character varying(10) NOT NULL,
+    name character varying(60) NOT NULL,
+    category character varying(40),
+    moods jsonb DEFAULT '[]'::jsonb NOT NULL,
+    tags jsonb DEFAULT '[]'::jsonb NOT NULL,
+    adult boolean DEFAULT false NOT NULL,
+    visibility character varying(10) DEFAULT 'private'::character varying NOT NULL,
+    status character varying(12) DEFAULT 'active'::character varying NOT NULL,
+    duration_ms integer,
+    size_bytes bigint,
+    processed boolean DEFAULT false NOT NULL,
+    rights_confirmed boolean DEFAULT false NOT NULL,
+    license character varying(30),
+    source_url character varying(500),
+    plays_count integer DEFAULT 0 NOT NULL,
+    adds_count integer DEFAULT 0 NOT NULL,
+    favorites_count integer DEFAULT 0 NOT NULL,
+    featured boolean DEFAULT false NOT NULL,
+    published_at timestamp without time zone,
+    removed_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    CONSTRAINT ck_sound_library_sounds_source CHECK (((media_file_id IS NOT NULL) <> (file_path IS NOT NULL)))
+);
+
+
+--
+-- Name: sound_library_sounds_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_library_sounds_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_library_sounds_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_library_sounds_id_seq OWNED BY public.sound_library_sounds.id;
+
+
+--
+-- Name: sound_library_tags; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_library_tags (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    kind character varying(10) NOT NULL,
+    slug character varying(40) NOT NULL,
+    name_es character varying(60) NOT NULL,
+    name_en character varying(60) NOT NULL,
+    sort_order smallint DEFAULT 0 NOT NULL,
+    active boolean DEFAULT true NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_library_tags_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_library_tags_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_library_tags_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_library_tags_id_seq OWNED BY public.sound_library_tags.id;
+
+
+--
 -- Name: speak_chat_config_history; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -13768,6 +14161,76 @@ ALTER TABLE ONLY public.sound_alert_reward_files ALTER COLUMN id SET DEFAULT nex
 
 
 --
+-- Name: sound_board_button_media id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_media ALTER COLUMN id SET DEFAULT nextval('public.sound_board_button_media_id_seq'::regclass);
+
+
+--
+-- Name: sound_board_button_rewards id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_rewards ALTER COLUMN id SET DEFAULT nextval('public.sound_board_button_rewards_id_seq'::regclass);
+
+
+--
+-- Name: sound_board_buttons id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_buttons ALTER COLUMN id SET DEFAULT nextval('public.sound_board_buttons_id_seq'::regclass);
+
+
+--
+-- Name: sound_board_channels id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_channels ALTER COLUMN id SET DEFAULT nextval('public.sound_board_channels_id_seq'::regclass);
+
+
+--
+-- Name: sound_board_plays id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_plays ALTER COLUMN id SET DEFAULT nextval('public.sound_board_plays_id_seq'::regclass);
+
+
+--
+-- Name: sound_boards id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_boards ALTER COLUMN id SET DEFAULT nextval('public.sound_boards_id_seq'::regclass);
+
+
+--
+-- Name: sound_library_favorites id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_favorites ALTER COLUMN id SET DEFAULT nextval('public.sound_library_favorites_id_seq'::regclass);
+
+
+--
+-- Name: sound_library_reports id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_reports ALTER COLUMN id SET DEFAULT nextval('public.sound_library_reports_id_seq'::regclass);
+
+
+--
+-- Name: sound_library_sounds id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_sounds ALTER COLUMN id SET DEFAULT nextval('public.sound_library_sounds_id_seq'::regclass);
+
+
+--
+-- Name: sound_library_tags id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_tags ALTER COLUMN id SET DEFAULT nextval('public.sound_library_tags_id_seq'::regclass);
+
+
+--
 -- Name: speak_chat_config_history id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -16389,6 +16852,86 @@ ALTER TABLE ONLY public.sound_alert_history
 
 ALTER TABLE ONLY public.sound_alert_reward_files
     ADD CONSTRAINT sound_alert_reward_files_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_board_button_media sound_board_button_media_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_media
+    ADD CONSTRAINT sound_board_button_media_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_board_button_rewards sound_board_button_rewards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_rewards
+    ADD CONSTRAINT sound_board_button_rewards_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_board_buttons sound_board_buttons_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_buttons
+    ADD CONSTRAINT sound_board_buttons_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_board_channels sound_board_channels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_channels
+    ADD CONSTRAINT sound_board_channels_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_board_plays sound_board_plays_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_plays
+    ADD CONSTRAINT sound_board_plays_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_boards sound_boards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_boards
+    ADD CONSTRAINT sound_boards_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_library_favorites sound_library_favorites_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_favorites
+    ADD CONSTRAINT sound_library_favorites_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_library_reports sound_library_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_reports
+    ADD CONSTRAINT sound_library_reports_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_library_sounds sound_library_sounds_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_sounds
+    ADD CONSTRAINT sound_library_sounds_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_library_tags sound_library_tags_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_tags
+    ADD CONSTRAINT sound_library_tags_pkey PRIMARY KEY (id);
 
 
 --
@@ -20605,6 +21148,90 @@ CREATE INDEX ix_sound_alert_history_tenant_id ON public.sound_alert_history USIN
 
 
 --
+-- Name: ix_sound_board_button_media_button; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_button_media_button ON public.sound_board_button_media USING btree (tenant_id, button_id);
+
+
+--
+-- Name: ix_sound_board_button_media_sound; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_button_media_sound ON public.sound_board_button_media USING btree (tenant_id, sound_id);
+
+
+--
+-- Name: ix_sound_board_buttons_board; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_buttons_board ON public.sound_board_buttons USING btree (tenant_id, board_id, sort_order);
+
+
+--
+-- Name: ix_sound_board_buttons_command; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_buttons_command ON public.sound_board_buttons USING btree (tenant_id, channel_owner_id, command) WHERE (command IS NOT NULL);
+
+
+--
+-- Name: ix_sound_board_buttons_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_buttons_owner ON public.sound_board_buttons USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ix_sound_board_plays_channel; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_plays_channel ON public.sound_board_plays USING btree (tenant_id, channel_owner_id, created_at DESC);
+
+
+--
+-- Name: ix_sound_board_plays_sound; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_plays_sound ON public.sound_board_plays USING btree (tenant_id, sound_id);
+
+
+--
+-- Name: ix_sound_boards_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_boards_owner ON public.sound_boards USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ix_sound_library_reports_sound; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_library_reports_sound ON public.sound_library_reports USING btree (tenant_id, sound_id);
+
+
+--
+-- Name: ix_sound_library_reports_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_library_reports_status ON public.sound_library_reports USING btree (tenant_id, status, created_at);
+
+
+--
+-- Name: ix_sound_library_sounds_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_library_sounds_owner ON public.sound_library_sounds USING btree (tenant_id, owner_user_id);
+
+
+--
+-- Name: ix_sound_library_sounds_public; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_library_sounds_public ON public.sound_library_sounds USING btree (tenant_id, visibility, status, category);
+
+
+--
 -- Name: ix_stream_chat_activities_tenant_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -21561,6 +22188,41 @@ CREATE UNIQUE INDEX ux_player_queue_profiles ON public.player_queue_profiles USI
 --
 
 CREATE UNIQUE INDEX ux_song_request_playlists_share_code ON public.song_request_playlists USING btree (share_code);
+
+
+--
+-- Name: ux_sound_board_button_rewards; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_board_button_rewards ON public.sound_board_button_rewards USING btree (tenant_id, channel_owner_id, platform, reward_id);
+
+
+--
+-- Name: ux_sound_board_channels_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_board_channels_owner ON public.sound_board_channels USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ux_sound_library_favorites; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_library_favorites ON public.sound_library_favorites USING btree (tenant_id, user_id, sound_id);
+
+
+--
+-- Name: ux_sound_library_sounds_media; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_library_sounds_media ON public.sound_library_sounds USING btree (tenant_id, media_file_id) WHERE (media_file_id IS NOT NULL);
+
+
+--
+-- Name: ux_sound_library_tags; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_library_tags ON public.sound_library_tags USING btree (tenant_id, kind, slug);
 
 
 --
@@ -23895,6 +24557,134 @@ ALTER TABLE ONLY public.sound_alert_reward_files
 
 
 --
+-- Name: sound_board_button_media sound_board_button_media_button_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_media
+    ADD CONSTRAINT sound_board_button_media_button_id_fkey FOREIGN KEY (button_id) REFERENCES public.sound_board_buttons(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sound_board_button_media sound_board_button_media_sound_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_media
+    ADD CONSTRAINT sound_board_button_media_sound_id_fkey FOREIGN KEY (sound_id) REFERENCES public.sound_library_sounds(id);
+
+
+--
+-- Name: sound_board_button_media sound_board_button_media_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_media
+    ADD CONSTRAINT sound_board_button_media_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_board_button_rewards sound_board_button_rewards_button_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_rewards
+    ADD CONSTRAINT sound_board_button_rewards_button_id_fkey FOREIGN KEY (button_id) REFERENCES public.sound_board_buttons(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sound_board_button_rewards sound_board_button_rewards_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_rewards
+    ADD CONSTRAINT sound_board_button_rewards_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_board_buttons sound_board_buttons_board_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_buttons
+    ADD CONSTRAINT sound_board_buttons_board_id_fkey FOREIGN KEY (board_id) REFERENCES public.sound_boards(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sound_board_buttons sound_board_buttons_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_buttons
+    ADD CONSTRAINT sound_board_buttons_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_board_channels sound_board_channels_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_channels
+    ADD CONSTRAINT sound_board_channels_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_board_plays sound_board_plays_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_plays
+    ADD CONSTRAINT sound_board_plays_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_boards sound_boards_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_boards
+    ADD CONSTRAINT sound_boards_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_library_favorites sound_library_favorites_sound_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_favorites
+    ADD CONSTRAINT sound_library_favorites_sound_id_fkey FOREIGN KEY (sound_id) REFERENCES public.sound_library_sounds(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sound_library_favorites sound_library_favorites_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_favorites
+    ADD CONSTRAINT sound_library_favorites_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_library_reports sound_library_reports_sound_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_reports
+    ADD CONSTRAINT sound_library_reports_sound_id_fkey FOREIGN KEY (sound_id) REFERENCES public.sound_library_sounds(id);
+
+
+--
+-- Name: sound_library_reports sound_library_reports_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_reports
+    ADD CONSTRAINT sound_library_reports_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_library_sounds sound_library_sounds_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_sounds
+    ADD CONSTRAINT sound_library_sounds_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_library_tags sound_library_tags_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_tags
+    ADD CONSTRAINT sound_library_tags_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: speak_chat_config_history speak_chat_config_history_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25879,6 +26669,66 @@ ALTER TABLE public.sound_alert_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sound_alert_reward_files ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: sound_board_button_media; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_board_button_media ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_board_button_rewards; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_board_button_rewards ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_board_buttons; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_board_buttons ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_board_channels; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_board_channels ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_board_plays; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_board_plays ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_boards; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_boards ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_library_favorites; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_library_favorites ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_library_reports; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_library_reports ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_library_sounds; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_library_sounds ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sound_library_tags; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_library_tags ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: speak_chat_config_history; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -27076,6 +27926,76 @@ CREATE POLICY tenant_isolation ON public.sound_alert_history USING ((tenant_id =
 --
 
 CREATE POLICY tenant_isolation ON public.sound_alert_reward_files USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_board_button_media tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_board_button_media USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_board_button_rewards tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_board_button_rewards USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_board_buttons tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_board_buttons USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_board_channels tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_board_channels USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_board_plays tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_board_plays USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_boards tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_boards USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_library_favorites tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_library_favorites USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_library_reports tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_library_reports USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_library_sounds tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_library_sounds USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_library_tags tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_library_tags USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -28367,6 +29287,7 @@ ALTER TABLE public.xp_transactions ENABLE ROW LEVEL SECURITY;
 
 
 
+
 -- Privileges (pg_dump runs with --no-privileges): the application role needs these on the tables added by migrations.
 GRANT SELECT,INSERT,REFERENCES,TRIGGER ON TABLE public.tournament_call_contribution_events TO decatron_user;
 GRANT SELECT,INSERT ON TABLE public.tournament_call_contribution_events TO decatron_app;
@@ -28400,3 +29321,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.gift_tree_events, public.gift_tre
 GRANT USAGE, SELECT ON SEQUENCE public.gift_tree_events_id_seq, public.gift_tree_gifts_id_seq, public.gift_tree_goals_id_seq, public.gift_tree_reports_id_seq, public.gift_tree_blocks_id_seq, public.gift_tree_chat_sent_id_seq, public.twitch_lead_moderators_seen_id_seq TO decatron_user, decatron_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.player_queue_channels, public.player_queue_modes, public.player_queue_entries, public.player_queue_profiles, public.player_queue_plays, public.player_queue_designs TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.player_queue_channels_id_seq, public.player_queue_modes_id_seq, public.player_queue_entries_id_seq, public.player_queue_profiles_id_seq, public.player_queue_plays_id_seq, public.player_queue_designs_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_library_tags, public.sound_library_sounds, public.sound_library_favorites, public.sound_board_channels, public.sound_boards, public.sound_board_buttons, public.sound_board_button_media, public.sound_board_button_rewards, public.sound_board_plays, public.sound_library_reports TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.sound_library_tags_id_seq, public.sound_library_sounds_id_seq, public.sound_library_favorites_id_seq, public.sound_board_channels_id_seq, public.sound_boards_id_seq, public.sound_board_buttons_id_seq, public.sound_board_button_media_id_seq, public.sound_board_button_rewards_id_seq, public.sound_board_plays_id_seq, public.sound_library_reports_id_seq TO decatron_user, decatron_app;
