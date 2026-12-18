@@ -5183,7 +5183,10 @@ CREATE TABLE public.mercadopago_connections (
     last_error character varying(500),
     connected_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
     updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    test_mode boolean DEFAULT false NOT NULL
+    test_mode boolean DEFAULT false NOT NULL,
+    auth_mode character varying(10) DEFAULT 'oauth'::character varying NOT NULL,
+    own_client_id character varying(100),
+    own_client_secret text
 );
 
 

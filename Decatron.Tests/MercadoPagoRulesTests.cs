@@ -125,6 +125,45 @@ public class MercadoPagoRulesTests
         Assert.True(MercadoPagoRules.SiteAllowed(new[] { " ", "" }, "MLC"));
     }
 
+    [Fact]
+    public void Credenciales_propias_cobran_en_cualquier_pais()
+    {
+        Assert.True(MercadoPagoRules.CanCharge("own", new[] { "MPE" }, "MLC"));
+        Assert.True(MercadoPagoRules.CanCharge("OWN", new[] { "MPE" }, null));
+        Assert.False(MercadoPagoRules.CanCharge("oauth", new[] { "MPE" }, "MLC"));
+        Assert.True(MercadoPagoRules.CanCharge("oauth", new[] { "MPE" }, "MPE"));
+        Assert.False(MercadoPagoRules.CanCharge(null, new[] { "MPE" }, "MLC"));
+    }
+
+    [Fact]
+    public void Renovacion_segun_modo()
+    {
+        var now = new DateTime(2026, 12, 14, 12, 0, 0, DateTimeKind.Utc);
+        // Credenciales propias: token de 6 h, se renueva con menos de 10 minutos.
+        Assert.False(MercadoPagoRules.NeedsRefresh("own", now.AddHours(5), now));
+        Assert.False(MercadoPagoRules.NeedsRefresh("own", now.AddMinutes(11), now));
+        Assert.True(MercadoPagoRules.NeedsRefresh("own", now.AddMinutes(9), now));
+        Assert.True(MercadoPagoRules.NeedsRefresh("own", now.AddMinutes(-1), now));
+        // OAuth: ventana de 30 días (token de 180).
+        Assert.True(MercadoPagoRules.NeedsRefresh("oauth", now.AddDays(29), now));
+        Assert.False(MercadoPagoRules.NeedsRefresh("oauth", now.AddDays(31), now));
+    }
+
+    [Fact]
+    public void Formato_de_credenciales_propias()
+    {
+        Assert.True(MercadoPagoRules.ValidClientId("8188248369874595"));
+        Assert.True(MercadoPagoRules.ValidClientId(" 2807201246161091 "));
+        Assert.False(MercadoPagoRules.ValidClientId("APP_USR-1234"));
+        Assert.False(MercadoPagoRules.ValidClientId("12345"));
+        Assert.False(MercadoPagoRules.ValidClientId(null));
+        Assert.True(MercadoPagoRules.ValidClientSecret("abcDEF0123456789abcDEF0123456789"));
+        Assert.False(MercadoPagoRules.ValidClientSecret("APP_USR-8188248369874595-121118-abcdef"));
+        Assert.False(MercadoPagoRules.ValidClientSecret("TEST-1234567890123456"));
+        Assert.False(MercadoPagoRules.ValidClientSecret("corto"));
+        Assert.False(MercadoPagoRules.ValidClientSecret(""));
+    }
+
     private static string Hmac(string secret, string manifest)
         => Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(manifest))).ToLowerInvariant();
 }

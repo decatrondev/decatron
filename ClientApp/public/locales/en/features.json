@@ -172,7 +172,9 @@
         "owner_only": "Only the channel owner can connect Mercado Pago.",
         "not_available": "Mercado Pago is not available for your account yet.",
         "unknown": "The action could not be completed. Try again.",
-        "not_test_user": "This channel is in test mode and the account you signed in with is not a test user, so it was not connected. Sign out of Mercado Pago (or use incognito) and sign in with the test seller's TESTUSER… user."
+        "not_test_user": "This channel is in test mode and the account you signed in with is not a test user, so it was not connected. Sign out of Mercado Pago (or use incognito) and sign in with the test seller's TESTUSER… user.",
+        "own_format": "The Client ID is only numbers and the Client Secret only letters and numbers, without dashes. Check that you did not paste the Public Key or the Access Token.",
+        "own_rejected": "Mercado Pago did not accept those credentials. Check that they are the production ones and fully copied."
       },
       "sites": {
         "MPE": "Peru",
@@ -185,7 +187,24 @@
       },
       "testChannelSteps": "Before connecting: sign out of Mercado Pago in this browser (or use an incognito window). When you click Connect, sign in with the test seller's TESTUSER… user; if it asks for a code, it is the last 6 digits of its user number.",
       "notTestUser": "The connected account is not a test user, so test payments will not work. Disconnect it, sign out of Mercado Pago in the browser and connect again by signing in with the test seller's TESTUSER… user.",
-      "siteUnsupported": "Your Mercado Pago account is from {{country}}, and for now the bot can only charge with accounts from Peru: Mercado Pago rejects the payment when the account is from another country. Until then the Mercado Pago button does not show on your page; people can use PayPal. We are enabling more countries."
+      "siteUnsupported": "Your Mercado Pago account is from {{country}} and you connected it with \"Connect Mercado Pago\", which for now only charges accounts from Peru: Mercado Pago rejects the payment when the account is from another country. To charge, connect with your credentials (below). Until then the Mercado Pago button does not show on your page.",
+      "own": {
+        "toggle": "Connect with my credentials (Client ID and Client Secret)",
+        "hint": "Use this option if your Mercado Pago account is not from Peru (Chile, Argentina, Mexico…). You charge with your own Mercado Pago credentials, like on other donation pages, and the money goes straight to your account.",
+        "howTitle": "How to get your credentials",
+        "step1": "Sign in to Mercado Pago Developers with the account where you want to receive the money.",
+        "openPanel": "Open Mercado Pago Developers",
+        "step2": "Open \"Production credentials\" (if you see a list, first open the one shown there).",
+        "step3": "Copy the Client ID and the Client Secret and paste them here.",
+        "important": "Important: you need the Client ID and the Client Secret. Do not use the Public Key or the Access Token.",
+        "clientId": "Client ID",
+        "clientSecret": "Client Secret",
+        "secretNote": "It is stored encrypted and never shown again. Do not share it with anyone else.",
+        "save": "Connect with my credentials",
+        "connectedWith": "with your credentials",
+        "refreshFailed": "Mercado Pago no longer accepts your credentials (maybe you renewed them or deleted the application). It is not a bot error: connect again with your current Client ID and Client Secret.",
+        "noCreds": "No credentials showing? Create them on that same page (online payments, Checkout Pro) and go back to step 2."
+      }
     }
   },
   "donations": {

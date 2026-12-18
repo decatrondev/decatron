@@ -64,7 +64,8 @@ namespace Decatron.Controllers
                 connected = c != null,
                 status = c?.Status,
                 siteId = c?.SiteId,
-                siteSupported = c == null || _mp.SiteSupported(c.SiteId),
+                siteSupported = c == null || _mp.CanCharge(c),
+                authMode = c?.AuthMode,
                 currency = c?.Currency,
                 nickname = c?.Nickname,
                 liveMode = c?.LiveMode ?? false,
@@ -93,6 +94,23 @@ namespace Decatron.Controllers
                 return Redirect("/features/tips?mp=error&reason=denied");
             var r = await _mp.CompleteConnectAsync(code, state, HttpContext.RequestAborted);
             return Redirect(r.Ok ? "/features/tips?mp=success" : $"/features/tips?mp=error&reason={Uri.EscapeDataString(r.Error ?? "unknown")}");
+        }
+
+        public sealed class ConnectOwnRequest
+        {
+            public string? ClientId { get; set; }
+            public string? ClientSecret { get; set; }
+        }
+
+        /// <summary>Conectar con el Client ID y Client Secret de la aplicación propia del streamer (para cuentas de cualquier país).</summary>
+        [Authorize]
+        [HttpPost("connect-own")]
+        public async Task<IActionResult> ConnectOwn([FromBody] ConnectOwnRequest req)
+        {
+            if (!Available) return NotFound(new { error = "not_available" });
+            if (ChannelOwnerId != UserId) return StatusCode(StatusCodes.Status403Forbidden, new { error = "owner_only" });
+            var r = await _mp.ConnectOwnAsync(UserId, req?.ClientId, req?.ClientSecret, HttpContext.RequestAborted);
+            return r.Ok ? Ok(new { success = true }) : BadRequest(new { error = r.Error });
         }
 
         [Authorize]
@@ -190,6 +208,17 @@ namespace Decatron.Controllers
                 Request.Headers["x-request-id"].ToString(), Request.Query["data.id"].ToString(), DateTime.UtcNow);
             if (!signed)
             {
+                // Cuenta conectada con su propia aplicación: Mercado Pago firma el aviso con el secreto de ESA aplicación, que no
+                // tenemos. Se acepta solo un aviso de pago de esa cuenta, y no se confía en su contenido: el pago se lee de
+                // Mercado Pago con el token del streamer y se exige nuestra referencia y el monto (SyncAsync).
+                if (type == "payment" && long.TryParse(dataId, out var ownPayment) && parsed
+                    && root.TryGetProperty("user_id", out var ou) && long.TryParse(ou.ToString(), out var ownUser)
+                    && await _mp.IsOwnCredentialsUserAsync(ownUser, HttpContext.RequestAborted))
+                {
+                    _logger.LogInformation("[MercadoPago] Aviso de pago {Payment} sin nuestra firma de una cuenta con aplicación propia: se consulta el pago", ownPayment);
+                    await _checkout.SyncFromWebhookAsync(ownPayment, ownUser, HttpContext.RequestAborted);
+                    return Ok();
+                }
                 _logger.LogWarning("[MercadoPago] Aviso con firma inválida (tipo {Type})", type);
                 return Unauthorized();
             }

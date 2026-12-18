@@ -1682,6 +1682,10 @@ namespace Decatron.Data
                 entity.Property(e => e.PublicKey).HasMaxLength(200).HasColumnName("public_key");
                 entity.Property(e => e.LiveMode).HasColumnName("live_mode");
                 entity.Property(e => e.TestMode).HasColumnName("test_mode");
+                entity.Property(e => e.AuthMode).HasMaxLength(10).HasColumnName("auth_mode");
+                entity.Property(e => e.OwnClientId).HasMaxLength(100).HasColumnName("own_client_id");
+                entity.Property(e => e.OwnClientSecret).HasColumnName("own_client_secret");
+                if (encConverter != null) entity.Property(e => e.OwnClientSecret).HasConversion(encConverter);
                 entity.Property(e => e.ExpiresAt).HasColumnName("expires_at");
                 entity.Property(e => e.Status).HasMaxLength(20).HasColumnName("status");
                 entity.Property(e => e.LastError).HasMaxLength(500).HasColumnName("last_error");

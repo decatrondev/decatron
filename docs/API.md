@@ -888,6 +888,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 |---|---|---|
 | `GET` | `/api/tips/mercadopago/callback` | Public |
 | `GET` | `/api/tips/mercadopago/connect` | JWT |
+| `POST` | `/api/tips/mercadopago/connect-own` | JWT |
 | `POST` | `/api/tips/mercadopago/create` | Public |
 | `POST` | `/api/tips/mercadopago/disconnect` | JWT |
 | `GET` | `/api/tips/mercadopago/payment/{reference}` | Public |

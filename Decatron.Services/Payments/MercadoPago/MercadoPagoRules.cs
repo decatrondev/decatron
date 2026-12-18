@@ -82,6 +82,45 @@ namespace Decatron.Services.Payments.MercadoPago
         public static bool NeedsRefresh(DateTime expiresAtUtc, DateTime nowUtc)
             => expiresAtUtc - nowUtc < RefreshWindow;
 
+        // ---------------------------------------------------------------- Credenciales propias (auth_mode = own)
+
+        public const string AuthOAuth = "oauth";
+        public const string AuthOwn = "own";
+
+        /// <summary>
+        /// El token de client_credentials dura horas (6 h) y no trae refresh_token: se pide otro cuando le quedan menos de 10 minutos.
+        /// </summary>
+        public static readonly TimeSpan OwnRefreshWindow = TimeSpan.FromMinutes(10);
+
+        public static bool NeedsRefresh(string? authMode, DateTime expiresAtUtc, DateTime nowUtc)
+            => IsOwn(authMode) ? expiresAtUtc - nowUtc < OwnRefreshWindow : NeedsRefresh(expiresAtUtc, nowUtc);
+
+        public static bool IsOwn(string? authMode) => string.Equals(authMode, AuthOwn, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Si la cuenta puede cobrar. Con la aplicación propia del streamer, la aplicación es del país de su cuenta y no hay
+        /// regla de país; con OAuth (aplicación de Decatron) la cuenta tiene que ser de un país de <paramref name="allowedSites"/>.
+        /// </summary>
+        public static bool CanCharge(string? authMode, IEnumerable<string> allowedSites, string? siteId)
+            => IsOwn(authMode) || SiteAllowed(allowedSites, siteId);
+
+        /// <summary>Client ID de Mercado Pago: solo dígitos (entre 6 y 30). Se recorta antes de validar.</summary>
+        public static bool ValidClientId(string? clientId)
+        {
+            var v = (clientId ?? "").Trim();
+            return v.Length is >= 6 and <= 30 && v.All(char.IsAsciiDigit);
+        }
+
+        /// <summary>
+        /// Client Secret: letras y números ASCII, entre 16 y 100 caracteres. Rechaza lo que se suele pegar por error
+        /// (Access Token APP_USR-… o TEST-…, Public Key), que traen guiones.
+        /// </summary>
+        public static bool ValidClientSecret(string? clientSecret)
+        {
+            var v = (clientSecret ?? "").Trim();
+            return v.Length is >= 16 and <= 100 && v.All(char.IsAsciiLetterOrDigit);
+        }
+
         // ---------------------------------------------------------------- Pagos
 
         /// <summary>

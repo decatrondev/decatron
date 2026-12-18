@@ -24,6 +24,12 @@ namespace Decatron.Core.Models
         public bool LiveMode { get; set; }
         /// <summary>Conectada en modo prueba (canal en mercadopago_test_channels, token pedido con test_token=true).</summary>
         public bool TestMode { get; set; }
+        /// <summary>oauth (vinculada con «Conectar», aplicación de Decatron) | own (Client ID y Client Secret de la aplicación del streamer).</summary>
+        public string AuthMode { get; set; } = "oauth";
+        /// <summary>Client ID de la aplicación propia (solo en modo own).</summary>
+        public string? OwnClientId { get; set; }
+        /// <summary>Client Secret de la aplicación propia (solo en modo own). Cifrado en la base, nunca se devuelve al panel.</summary>
+        public string? OwnClientSecret { get; set; }
         public DateTime ExpiresAt { get; set; }
         /// <summary>connected | revoked (la desconectó desde Mercado Pago) | refresh_failed.</summary>
         public string Status { get; set; } = "connected";

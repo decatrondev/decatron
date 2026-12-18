@@ -43,7 +43,10 @@ namespace Decatron.Services.Payments.MercadoPago
         public string WebhookSecret => S["WebhookSecret"] ?? "";
         /// <summary>Países (site_id) de las cuentas que puede cobrar nuestra aplicación (MercadoPagoSettings:SiteIds).</summary>
         public bool SiteSupported(string? siteId)
-            => MercadoPagoRules.SiteAllowed(S.GetSection("SiteIds").GetChildren().Select(c => c.Value ?? ""), siteId);
+            => MercadoPagoRules.SiteAllowed(SiteIds, siteId);
+        private IEnumerable<string> SiteIds => S.GetSection("SiteIds").GetChildren().Select(c => c.Value ?? "");
+        /// <summary>Si esta conexión puede cobrar: con credenciales propias siempre; con OAuth, solo cuentas de SiteIds.</summary>
+        public bool CanCharge(MercadoPagoConnection c) => MercadoPagoRules.CanCharge(c.AuthMode, SiteIds, c.SiteId);
         private string RedirectUri => S["RedirectUri"] ?? "";
 
         public bool IsConfigured => !string.IsNullOrEmpty(ClientId) && !string.IsNullOrEmpty(ClientSecret) && !string.IsNullOrEmpty(RedirectUri);
@@ -98,7 +101,7 @@ namespace Decatron.Services.Payments.MercadoPago
             var token = await PostTokenAsync(body, ct);
             if (token == null) return new(false, "token");
 
-            var (siteId, nickname) = await GetAccountAsync(token.AccessToken, ct);
+            var (_, siteId, nickname) = await GetAccountAsync(token.AccessToken, ct);
             // Candado: en un canal en prueba solo entra un usuario de prueba; una cuenta real cobraría dinero de verdad.
             if (test && !MercadoPagoRules.LooksLikeTestUser(nickname))
             {
@@ -123,6 +126,9 @@ namespace Decatron.Services.Payments.MercadoPago
             row.PublicKey = token.PublicKey;
             row.LiveMode = token.LiveMode;
             row.TestMode = test;
+            row.AuthMode = MercadoPagoRules.AuthOAuth;
+            row.OwnClientId = null;
+            row.OwnClientSecret = null;
             row.ExpiresAt = MercadoPagoRules.ExpiresAt(now, token.ExpiresIn);
             row.Status = "connected";
             row.LastError = null;
@@ -131,6 +137,71 @@ namespace Decatron.Services.Payments.MercadoPago
             _logger.LogInformation("[MercadoPago] Canal {Owner} conectó su cuenta (sitio {Site}, live {Live}, prueba {Test})", pending.ChannelOwnerId, row.SiteId, row.LiveMode, test);
             return new(true);
         }
+
+        /// <summary>
+        /// Conectar con el Client ID y Client Secret de la aplicación propia del streamer (grant client_credentials).
+        /// El cobro queda a nombre de su aplicación (marketplace NONE), así que no aplica la regla de país de la aplicación
+        /// de Decatron. Las credenciales se comprueban pidiendo un token antes de guardarlas; el secreto se guarda cifrado.
+        /// </summary>
+        public async Task<MercadoPagoConnectResult> ConnectOwnAsync(long channelOwnerId, string? clientId, string? clientSecret, CancellationToken ct = default)
+        {
+            var id = (clientId ?? "").Trim();
+            var secret = (clientSecret ?? "").Trim();
+            if (!MercadoPagoRules.ValidClientId(id) || !MercadoPagoRules.ValidClientSecret(secret)) return new(false, "own_format");
+
+            var token = await PostTokenAsync(new Dictionary<string, object?>
+            {
+                ["client_id"] = id,
+                ["client_secret"] = secret,
+                ["grant_type"] = "client_credentials",
+            }, ct);
+            if (token == null) return new(false, "own_rejected");
+
+            var (accountId, siteId, nickname) = await GetAccountAsync(token.AccessToken, ct);
+            var mpUserId = token.UserId > 0 ? token.UserId : accountId;
+            if (mpUserId <= 0 || string.IsNullOrEmpty(siteId)) return new(false, "own_rejected");
+
+            var test = await IsTestChannelAsync(channelOwnerId, ct);
+            if (test && !MercadoPagoRules.LooksLikeTestUser(nickname))
+            {
+                _logger.LogWarning("[MercadoPago] Canal {Owner} en prueba intentó conectar credenciales de una cuenta que no es de prueba ({User}): rechazada",
+                    channelOwnerId, mpUserId);
+                return new(false, "not_test_user");
+            }
+
+            var now = DateTime.UtcNow;
+            var row = await _db.MercadoPagoConnections.FirstOrDefaultAsync(c => c.ChannelOwnerId == channelOwnerId, ct);
+            if (row == null)
+            {
+                row = new MercadoPagoConnection { ChannelOwnerId = channelOwnerId, ConnectedAt = now };
+                _db.MercadoPagoConnections.Add(row);
+            }
+            else row.ConnectedAt = now;
+            row.MpUserId = mpUserId;
+            row.Nickname = nickname;
+            row.SiteId = siteId;
+            row.Currency = MercadoPagoRules.CurrencyForSite(siteId);
+            row.AccessToken = token.AccessToken;
+            row.RefreshToken = "";
+            row.PublicKey = token.PublicKey;
+            // client_credentials no siempre trae live_mode: con credenciales de producción es live salvo que diga lo contrario.
+            row.LiveMode = token.LiveModeKnown ? token.LiveMode : true;
+            row.TestMode = test;
+            row.AuthMode = MercadoPagoRules.AuthOwn;
+            row.OwnClientId = id;
+            row.OwnClientSecret = secret;
+            row.ExpiresAt = MercadoPagoRules.ExpiresAt(now, token.ExpiresIn > 0 ? token.ExpiresIn : 21600);
+            row.Status = "connected";
+            row.LastError = null;
+            row.UpdatedAt = now;
+            await _db.SaveChangesAsync(ct);
+            _logger.LogInformation("[MercadoPago] Canal {Owner} conectó su cuenta con credenciales propias (sitio {Site}, prueba {Test})", channelOwnerId, row.SiteId, test);
+            return new(true);
+        }
+
+        /// <summary>Si la cuenta de Mercado Pago está conectada con credenciales propias (sus avisos de pago no llevan nuestra firma).</summary>
+        public Task<bool> IsOwnCredentialsUserAsync(long mpUserId, CancellationToken ct = default)
+            => _db.MercadoPagoConnections.AsNoTracking().AnyAsync(c => c.MpUserId == mpUserId && c.AuthMode == MercadoPagoRules.AuthOwn, ct);
 
         public Task<MercadoPagoConnection?> GetConnectionAsync(long channelOwnerId, CancellationToken ct = default)
             => _db.MercadoPagoConnections.AsNoTracking().FirstOrDefaultAsync(c => c.ChannelOwnerId == channelOwnerId, ct);
@@ -163,7 +234,7 @@ namespace Decatron.Services.Payments.MercadoPago
         {
             var row = await _db.MercadoPagoConnections.FirstOrDefaultAsync(c => c.ChannelOwnerId == channelOwnerId, ct);
             if (row == null || row.Status == "revoked") return null;
-            if (MercadoPagoRules.NeedsRefresh(row.ExpiresAt, DateTime.UtcNow))
+            if (MercadoPagoRules.NeedsRefresh(row.AuthMode, row.ExpiresAt, DateTime.UtcNow))
                 await RefreshAsync(row, ct);
             return row.Status == "connected" || row.ExpiresAt > DateTime.UtcNow ? row.AccessToken : null;
         }
@@ -179,6 +250,7 @@ namespace Decatron.Services.Payments.MercadoPago
 
         private async Task RefreshAsync(MercadoPagoConnection row, CancellationToken ct)
         {
+            if (MercadoPagoRules.IsOwn(row.AuthMode)) { await RefreshOwnAsync(row, ct); return; }
             if (string.IsNullOrEmpty(row.RefreshToken)) { row.Status = "refresh_failed"; row.LastError = "no_refresh_token"; await _db.SaveChangesAsync(ct); return; }
             var body = new Dictionary<string, object?>
             {
@@ -208,9 +280,37 @@ namespace Decatron.Services.Payments.MercadoPago
             await _db.SaveChangesAsync(ct);
         }
 
+        /// <summary>Credenciales propias: se pide un token nuevo con client_credentials (no hay refresh_token).</summary>
+        private async Task RefreshOwnAsync(MercadoPagoConnection row, CancellationToken ct)
+        {
+            var now = DateTime.UtcNow;
+            TokenData? token = null;
+            if (!string.IsNullOrEmpty(row.OwnClientId) && !string.IsNullOrEmpty(row.OwnClientSecret))
+                token = await PostTokenAsync(new Dictionary<string, object?>
+                {
+                    ["client_id"] = row.OwnClientId,
+                    ["client_secret"] = row.OwnClientSecret,
+                    ["grant_type"] = "client_credentials",
+                }, ct);
+            if (token == null)
+            {
+                row.Status = "refresh_failed";
+                row.LastError = "own_credentials";
+            }
+            else
+            {
+                row.AccessToken = token.AccessToken;
+                row.ExpiresAt = MercadoPagoRules.ExpiresAt(now, token.ExpiresIn > 0 ? token.ExpiresIn : 21600);
+                row.Status = "connected";
+                row.LastError = null;
+            }
+            row.UpdatedAt = now;
+            await _db.SaveChangesAsync(ct);
+        }
+
         // ------------------------------------------------------------------ HTTP
 
-        private sealed record TokenData(string AccessToken, string? RefreshToken, long ExpiresIn, long UserId, string? PublicKey, bool LiveMode);
+        private sealed record TokenData(string AccessToken, string? RefreshToken, long ExpiresIn, long UserId, string? PublicKey, bool LiveMode, bool LiveModeKnown);
 
         private async Task<TokenData?> PostTokenAsync(Dictionary<string, object?> body, CancellationToken ct)
         {
@@ -237,7 +337,8 @@ namespace Decatron.Services.Payments.MercadoPago
                     r.TryGetProperty("expires_in", out var e) && e.TryGetInt64(out var ei) ? ei : 0,
                     r.TryGetProperty("user_id", out var u) && u.TryGetInt64(out var ui) ? ui : 0,
                     r.TryGetProperty("public_key", out var pk) ? pk.GetString() : null,
-                    r.TryGetProperty("live_mode", out var lm) && lm.ValueKind == JsonValueKind.True);
+                    r.TryGetProperty("live_mode", out var lm) && lm.ValueKind == JsonValueKind.True,
+                    r.TryGetProperty("live_mode", out var lk) && (lk.ValueKind == JsonValueKind.True || lk.ValueKind == JsonValueKind.False));
             }
             catch (Exception ex)
             {
@@ -246,7 +347,7 @@ namespace Decatron.Services.Payments.MercadoPago
             }
         }
 
-        private async Task<(string? SiteId, string? Nickname)> GetAccountAsync(string accessToken, CancellationToken ct)
+        private async Task<(long Id, string? SiteId, string? Nickname)> GetAccountAsync(string accessToken, CancellationToken ct)
         {
             try
             {
@@ -255,16 +356,17 @@ namespace Decatron.Services.Payments.MercadoPago
                 using var req = new HttpRequestMessage(HttpMethod.Get, $"{MercadoPagoRules.ApiBase}/users/me");
                 req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 using var res = await client.SendAsync(req, ct);
-                if (!res.IsSuccessStatusCode) { _logger.LogWarning("[MercadoPago] /users/me respondió {Status}", (int)res.StatusCode); return (null, null); }
+                if (!res.IsSuccessStatusCode) { _logger.LogWarning("[MercadoPago] /users/me respondió {Status}", (int)res.StatusCode); return (0, null, null); }
                 using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
                 var r = doc.RootElement;
-                return (r.TryGetProperty("site_id", out var s) ? s.GetString() : null,
+                return (r.TryGetProperty("id", out var i) && i.TryGetInt64(out var iv) ? iv : 0,
+                        r.TryGetProperty("site_id", out var s) ? s.GetString() : null,
                         r.TryGetProperty("nickname", out var n) ? n.GetString() : null);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[MercadoPago] Error al leer la cuenta");
-                return (null, null);
+                return (0, null, null);
             }
         }
 

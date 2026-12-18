@@ -172,7 +172,9 @@
         "owner_only": "Solo el dueño del canal puede conectar Mercado Pago.",
         "not_available": "Mercado Pago todavía no está disponible para tu cuenta.",
         "unknown": "No se pudo completar la acción. Vuelve a intentarlo.",
-        "not_test_user": "Este canal está en modo prueba y la cuenta con la que entraste no es un usuario de prueba, así que no se conectó. Cierra la sesión de Mercado Pago (o usa incógnito) y entra con el usuario TESTUSER… del vendedor de prueba."
+        "not_test_user": "Este canal está en modo prueba y la cuenta con la que entraste no es un usuario de prueba, así que no se conectó. Cierra la sesión de Mercado Pago (o usa incógnito) y entra con el usuario TESTUSER… del vendedor de prueba.",
+        "own_format": "El Client ID son solo números y el Client Secret solo letras y números, sin guiones. Revisa que no hayas pegado la Public Key o el Access Token.",
+        "own_rejected": "Mercado Pago no aceptó esas credenciales. Revisa que sean las de producción y que estén copiadas completas."
       },
       "sites": {
         "MPE": "Perú",
@@ -185,7 +187,24 @@
       },
       "testChannelSteps": "Antes de conectar: cierra la sesión de Mercado Pago en este navegador (o usa una ventana de incógnito). Al pulsar Conectar, entra con el usuario TESTUSER… del vendedor de prueba; si te pide un código, son los últimos 6 dígitos de su número de usuario.",
       "notTestUser": "La cuenta conectada no es un usuario de prueba, así que el pago de prueba no va a funcionar. Desconéctala, cierra la sesión de Mercado Pago en el navegador y conecta de nuevo entrando con el usuario TESTUSER… del vendedor de prueba.",
-      "siteUnsupported": "Tu cuenta de Mercado Pago es de {{country}} y por ahora el bot solo puede cobrar con cuentas de Perú: Mercado Pago rechaza el pago cuando la cuenta es de otro país. Mientras tanto el botón de Mercado Pago no aparece en tu página; quien done puede usar PayPal. Estamos habilitando más países."
+      "siteUnsupported": "Tu cuenta de Mercado Pago es de {{country}} y la conectaste con «Conectar Mercado Pago», que por ahora solo cobra con cuentas de Perú: Mercado Pago rechaza el pago cuando la cuenta es de otro país. Para cobrar, conecta con tus credenciales (abajo). Mientras tanto el botón de Mercado Pago no aparece en tu página.",
+      "own": {
+        "toggle": "Conectar con mis credenciales (Client ID y Client Secret)",
+        "hint": "Usa esta opción si tu cuenta de Mercado Pago no es de Perú (Chile, Argentina, México…). Cobras con tus propias credenciales de Mercado Pago, como en otras páginas de donaciones, y el dinero llega directo a tu cuenta.",
+        "howTitle": "Cómo obtener tus credenciales",
+        "step1": "Inicia sesión en Mercado Pago Developers con la cuenta donde quieres recibir el dinero.",
+        "openPanel": "Abrir Mercado Pago Developers",
+        "step2": "Abre «Credenciales de producción» (si ves una lista, entra primero a la que aparece).",
+        "step3": "Copia el Client ID y el Client Secret y pégalos aquí.",
+        "important": "Importante: necesitas el Client ID y el Client Secret. No uses la Public Key ni el Access Token.",
+        "clientId": "Client ID",
+        "clientSecret": "Client Secret",
+        "secretNote": "Se guarda cifrado y no se vuelve a mostrar. No lo compartas con nadie más.",
+        "save": "Conectar con mis credenciales",
+        "connectedWith": "con tus credenciales",
+        "refreshFailed": "Mercado Pago ya no acepta tus credenciales (quizá las renovaste o borraste la aplicación). No es un error del bot: vuelve a conectar con el Client ID y el Client Secret actuales.",
+        "noCreds": "¿No te aparecen credenciales? Crea una en esa misma página (pagos online, Checkout Pro) y vuelve al paso 2."
+      }
     }
   },
   "donations": {
