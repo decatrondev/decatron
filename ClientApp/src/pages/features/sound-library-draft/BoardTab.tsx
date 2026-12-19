@@ -29,6 +29,15 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
     const active = profile.buttons.filter(b => b.enabled).length;
     const visible = profile.buttons.filter(b => !q || b.name.toLowerCase().includes(q.toLowerCase()));
     const upd = (patch: Partial<BoardButton>) => sel && d.updateButton(profile.id, sel.id, patch);
+    // F4.4 — Un botón con costo (recompensa o propina) que también tiene comando se pide gratis por el chat: al ponerle costo el
+    // comando se apaga; si el streamer lo vuelve a prender, se avisa (decidido 2026-12-19).
+    const hasCost = (b: Pick<BoardButton, 'rewardTwitch' | 'rewardKick' | 'tipMin'>) => !!b.rewardTwitch || !!b.rewardKick || b.tipMin !== null;
+    const updCost = (patch: Partial<BoardButton>) => {
+        if (!sel) return;
+        const next = { ...sel, ...patch };
+        upd(!hasCost(sel) && hasCost(next) && sel.commandEnabled ? { ...patch, commandEnabled: false } : patch);
+    };
+    const currency = d.live ? (d as LiveDraft).tips?.currency ?? 'USD' : 'USD';
 
     const move = (id: number, dir: -1 | 1) => {
         const list = [...profile.buttons];
@@ -53,7 +62,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
         b.rewardTwitch && t('board.wayTwitch'),
         b.rewardKick && t('board.wayKick'),
         b.commandEnabled && (b.command ? `!${b.command}` : `!${d.live ? (d as LiveDraft).command.name : 'sonido'} ${b.name}`),
-        b.tipMin !== null && t('board.wayTip', { amount: b.tipMin }),
+        b.tipMin !== null && t('board.wayTip', { amount: b.tipMin, currency }),
     ].filter(Boolean) as string[];
 
     return (
@@ -94,7 +103,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                         <div className="h-10 mb-2"><Waveform seed={first?.id ?? b.id} bars={16} active={isSel} /></div>
                                         <p className="font-bold text-xs 3xl:text-sm text-ds-text truncate">{b.name}</p>
                                         <p className="text-[10px] 3xl:text-xs text-ds-soft truncate">{b.media.length > 1 ? t('board.randomOf', { count: b.media.length }) : first ? fmtDuration(first.duration) : '—'}</p>
-                                        {b.tipMin !== null && <span className="absolute top-1.5 right-1.5 rounded bg-ds-surface"><Tag>{b.tipMin} USD</Tag></span>}
+                                        {b.tipMin !== null && <span className="absolute top-1.5 right-1.5 rounded bg-ds-surface"><Tag>{b.tipMin} {currency}</Tag></span>}
                                     </button>
                                 );
                             })}
@@ -176,14 +185,14 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                 <div className="space-y-4">
                                     <Grid2>
                                         <Field label={t('board.rewardTwitch')}>
-                                            <select className={inputClass} value={sel.rewardTwitch ?? ''} onChange={e => upd({ rewardTwitch: e.target.value || null })}>
+                                            <select className={inputClass} value={sel.rewardTwitch ?? ''} onChange={e => updCost({ rewardTwitch: e.target.value || null })}>
                                                 <option value="">{t('board.none')}</option>
                                                 {d.twitchRewards.map(r => <option key={r} value={r}>{r}</option>)}
                                                 <option value="__new">{t('board.createReward')}</option>
                                             </select>
                                         </Field>
                                         <Field label={t('board.rewardKick')}>
-                                            <select className={inputClass} value={sel.rewardKick ?? ''} onChange={e => upd({ rewardKick: e.target.value || null })}>
+                                            <select className={inputClass} value={sel.rewardKick ?? ''} onChange={e => updCost({ rewardKick: e.target.value || null })}>
                                                 <option value="">{t('board.none')}</option>
                                                 {d.kickRewards.map(r => <option key={r} value={r}>{r}</option>)}
                                                 <option value="__new">{t('board.createReward')}</option>
@@ -200,9 +209,10 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                         const clash = d.live ? (d as LiveDraft).commandConflicts.find(x => x.buttonId === sel.id && x.command === sel.command) : undefined;
                                         return clash ? <Notice tone="warn">{t('board.commandClash', { word: clash.command, with: t(`req.with.${clash.with}`) })}</Notice> : null;
                                     })()}
+                                    {sel.commandEnabled && hasCost(sel) && <Notice tone="warn">{t('board.freeByCommand')}</Notice>}
                                     <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-4 items-end">
-                                        <Toggle checked={sel.tipMin !== null} onChange={v => upd({ tipMin: v ? 1 : null })} label={t('board.tip')} />
-                                        <Field label={t('board.tipMin')} hint={t('board.tipHint')}>
+                                        <Toggle checked={sel.tipMin !== null} onChange={v => updCost({ tipMin: v ? 1 : null })} label={t('board.tip')} />
+                                        <Field label={t('board.tipMin', { currency })} hint={t('board.tipHint')}>
                                             {sel.tipMin !== null ? <NumberInput value={sel.tipMin} min={1} max={1000} onChange={v => upd({ tipMin: v })} /> : <input className={inputClass} disabled value="—" />}
                                         </Field>
                                     </div>

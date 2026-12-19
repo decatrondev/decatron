@@ -230,14 +230,14 @@
     "commandWord": "Palabra del comando",
     "commandHint": "En el chat: !{{word}}. También sirve !{{name}} {{button}}.",
     "tip": "Con propina",
-    "tipMin": "Monto mínimo (USD)",
+    "tipMin": "Monto mínimo ({{currency}})",
     "tipHint": "Quien da una propina de este monto o más puede elegir este sonido en tu página de Tips.",
     "bits": "Bits en la extensión de Twitch",
     "bitsSoon": "Llega en una actualización de la extensión, cuando Twitch la apruebe.",
     "extensionAlways": "En la extensión de Twitch y en tu página pública el botón se muestra con las formas que elijas aquí.",
     "wayTwitch": "recompensa de Twitch",
     "wayKick": "recompensa de Kick",
-    "wayTip": "propina desde {{amount}} USD",
+    "wayTip": "propina desde {{amount}} {{currency}}",
     "limitsTitle": "Esperas y límites",
     "limitsDesc": "Además de la cola general, que ya existe.",
     "cooldown": "Espera del botón (s)",
@@ -274,7 +274,8 @@
     "dropped": "«{{file}}» quedaría asignado a «{{name}}» (en el borrador no se sube nada).",
     "dropHint": "También puedes arrastrar un archivo directo sobre un botón para asignarlo.",
     "typesHint": "Sirven sonidos, videos (mp4, webm), imágenes (png, jpg) y GIF, igual que hoy.",
-    "commandClash": "!{{word}} ya existe ({{with}}): ese comando gana y este botón no responde con él. Cambia la palabra."
+    "commandClash": "!{{word}} ya existe ({{with}}): ese comando gana y este botón no responde con él. Cambia la palabra.",
+    "freeByCommand": "Este botón también se puede pedir gratis con el comando, sin canjear la recompensa ni dar propina. Si no quieres eso, apaga «Comando»."
   },
   "rewards": {
     "intro": "Las recompensas de puntos de Twitch y Kick ahora se eligen en cada botón del Tablero. Aquí ves todas juntas y si siguen existiendo.",
@@ -372,7 +373,18 @@
       "bad_cooldown": "Las esperas van de 0 a 86 400 segundos.",
       "bad_role": "Rol no válido."
     },
-    "modNoteLive": "En el chat también vale en inglés (skip, pause, resume, clear). Sin permiso el bot no responde; con permiso confirma con un mensaje corto. Estas palabras ganan a un botón con el mismo nombre."
+    "modNoteLive": "En el chat también vale en inglés (skip, pause, resume, clear). Sin permiso el bot no responde; con permiso confirma con un mensaje corto. Estas palabras ganan a un botón con el mismo nombre.",
+    "tipsNoConfig": "Todavía no configuraste Tips: sin eso nadie puede elegir un sonido con una propina.",
+    "tipsGoConfig": "Configurar Tips",
+    "tipsDisabled": "Tu página de Tips está apagada: nadie puede elegir un sonido hasta que la prendas.",
+    "tipsPage": "Tu página de Tips:",
+    "tipsCurrency": "Los mínimos de cada botón van en la moneda de tu Tips: {{currency}}.",
+    "tipsNone": "Ningún botón del perfil activo tiene «Con propina». Actívalo en el botón, en la pestaña Tablero.",
+    "tipsList_one": "{{count}} sonido se puede elegir con una propina:",
+    "tipsList_other": "{{count}} sonidos se pueden elegir con una propina:",
+    "tipsRuleMin": "Si la propina no llega al mínimo del sonido elegido, se acepta igual pero sin sonido; la página lo avisa antes de pagar.",
+    "tipsRuleAlert": "La alerta de Tips sale como siempre; el sonido va además, en la cola de sonidos.",
+    "tipsRuleRole": "Quién puede pedir el botón no cuenta para las propinas: en la página de Tips no se sabe quién da la propina."
   },
   "act": {
     "queueTitle": "Cola",
@@ -674,7 +686,7 @@
     "ownerOnly": "Solo el dueño del canal puede aceptarlos: un moderador no."
   },
   "live": {
-    "banner": "Biblioteca de sonidos prendida en tu cuenta. Suenan las recompensas y el comando del chat desde el perfil activo, y la cola se modera desde aquí y desde el chat; las propinas llegan en el próximo paso.",
+    "banner": "Biblioteca de sonidos prendida en tu cuenta. Suenan las recompensas, el comando del chat y las propinas desde el perfil activo, y la cola se modera desde aquí y desde el chat.",
     "comesIn": "Esta parte llega en la fase {{phase}}. Lo que ves abajo es de ejemplo y no se guarda.",
     "notSounding": "El tablero todavía no está armado: los canjes siguen saliendo del Sound Alerts de siempre.",
     "loading": "Cargando…",

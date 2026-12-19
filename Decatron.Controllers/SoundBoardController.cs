@@ -224,6 +224,14 @@ namespace Decatron.Controllers
         /// Todo el tablero: ajustes de la cuenta, perfiles con sus botones (archivos con su sonido y recompensas), topes por plan,
         /// avisos («falta configurar algo») y si el tablero ya suena (en F3 siempre false: los canjes salen de lo de hoy).
         /// </summary>
+        private async Task<object?> TipsInfoAsync(long ownerId)
+        {
+            var members = (await OwnerAsync()).MemberIds.ToList();
+            var configs = await _db.TipsConfigs.AsNoTracking().Where(c => members.Contains(c.UserId) || c.UserId == ownerId).ToListAsync();
+            var c = configs.FirstOrDefault(x => x.UserId == ownerId) ?? configs.FirstOrDefault();
+            return c == null ? null : new { currency = c.Currency, enabled = c.IsEnabled, channel = c.ChannelName };
+        }
+
         [HttpGet("board")]
         public async Task<IActionResult> Board()
         {
@@ -287,6 +295,8 @@ namespace Decatron.Controllers
                 },
                 queueSettings = BoardQueueSettings.Parse(channel.Settings).ToJson(),
                 queuePaused = channel.QueuePaused,
+                // F4.4: el mínimo de propina de cada botón va en la moneda del Tips del canal.
+                tips = await TipsInfoAsync(ownerId.Value),
                 activeBoardId = channel.ActiveBoardId,
                 settings = JsonDocument.Parse(string.IsNullOrWhiteSpace(channel.Settings) ? "{}" : channel.Settings).RootElement,
                 limits = new { buttonsPerProfile = limits.ButtonsPerProfile, profiles = limits.Profiles },

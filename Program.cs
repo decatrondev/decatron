@@ -706,6 +706,7 @@ try
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundMediaProcessor>(); // Biblioteca de sonidos: ffprobe/ffmpeg (solo lo subido nuevo)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundBoardChatHandler>(); // Biblioteca de sonidos F4.2: comando del chat (Twitch y Kick)
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundBoardQueueService>(); // Biblioteca de sonidos F4.3: moderación de la cola
+    builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundBoardTipService>(); // Biblioteca de sonidos F4.4: sonidos en Tips
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueChatHandler>(); // Comandos de la cola (Twitch y Kick)
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueRewards>(); // Recompensa de puntos de la cola (Twitch y Kick)
     builder.Services.AddHostedService<Decatron.Services.PlayerQueue.PlayerQueueRedemptionWorker>(); // Cumple o devuelve los canjes de la cola

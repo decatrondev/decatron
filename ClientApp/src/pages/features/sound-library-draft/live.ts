@@ -46,6 +46,9 @@ export type QueueModerators = 'mods' | 'lead' | 'owner';
 
 export interface QueueState { loaded: boolean; paused: boolean; moderators: QueueModerators; overlays: QueueOverlay[]; events: QueueEvent[] }
 
+/** F4.4 — Tips del canal: el mínimo de propina de cada botón va en esta moneda. */
+export interface TipsInfo { currency: string; enabled: boolean; channel: string }
+
 export type LiveDraft = Draft & {
     actions: LiveActions;
     /** El tablero ya suena (está armado): los canjes salen del botón del perfil activo. */
@@ -56,6 +59,8 @@ export type LiveDraft = Draft & {
     /** Guarda el comando del chat; devuelve el código de error o null. */
     saveCommand: (c: CommandSettings) => Promise<string | null>;
     commandConflicts: CommandConflict[];
+    /** Tips del canal (null = todavía no lo configuró). */
+    tips: TipsInfo | null;
     queue: QueueState;
     /** Orden de moderación de la cola; devuelve el código de error o null. */
     queueAction: (a: QueueAction) => Promise<string | null>;
@@ -160,6 +165,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [trigger, setTriggerState] = useState<TriggerSettings>({ rewardsUseLimits: false, tipsUseLimits: false });
     const [command, setCommand] = useState<CommandSettings>(DEFAULT_COMMAND);
     const [commandConflicts, setCommandConflicts] = useState<CommandConflict[]>([]);
+    const [tips, setTips] = useState<TipsInfo | null>(null);
     const [plan, setPlan] = useState<PanelPlan>({ active: 30, profiles: 3, storageUsedMb: 0, storageMb: 0 });
     const [channelRewards, setChannelRewards] = useState<ChannelReward[]>([]);
     const [activity, setActivity] = useState<ActivityItem[]>([]);
@@ -220,6 +226,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setTriggerState({ rewardsUseLimits: !!board.data.triggerSettings?.rewardsUseLimits, tipsUseLimits: !!board.data.triggerSettings?.tipsUseLimits });
             setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
             setCommandConflicts(board.data.commandConflicts ?? []);
+            setTips(board.data.tips ?? null);
             const inf = (n: number) => (n < 0 ? Number.POSITIVE_INFINITY : n);
             const mb = (b: number) => Math.round(b / 1024 / 1024);
             setPlan({
@@ -401,6 +408,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             } catch (e) { return errCode(e); }
         },
         commandConflicts,
+        tips,
         queue,
         queueAction: async a => {
             try {

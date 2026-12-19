@@ -22,7 +22,7 @@
 -- Row-level security is enabled but not forced: the owner role (decatron_user) is not filtered by it.
 -- A non-superuser application role is what makes the policies effective; see docs/PLATFORM.md.
 --
--- Snapshot date: 2026-12-18
+-- Snapshot date: 2026-12-19
 --
 --
 -- PostgreSQL database dump
@@ -5231,7 +5231,8 @@ CREATE TABLE public.mercadopago_payments (
     created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
     updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
     gift_id bigint,
-    test_mode boolean DEFAULT false NOT NULL
+    test_mode boolean DEFAULT false NOT NULL,
+    sound_button_id bigint
 );
 
 

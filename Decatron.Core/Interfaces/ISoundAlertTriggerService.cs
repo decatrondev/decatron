@@ -36,7 +36,9 @@ namespace Decatron.Core.Interfaces
         string? ViewerId,
         string ViewerLogin,
         string Label,
-        bool ApplyButtonLimits
+        bool ApplyButtonLimits,
+        decimal? Amount = null,
+        string? Currency = null
     );
 
     /// <summary>

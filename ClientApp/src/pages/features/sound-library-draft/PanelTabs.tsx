@@ -141,8 +141,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                 </Grid2>
                 {d && <p className="mt-3 text-xs 3xl:text-sm text-ds-soft">{t('req.modNoteLive')}</p>}
             </Card>
-            {live && <PhaseNotice phase="4" />}
-
+            {d ? <LiveTipsCard d={d} /> : (
             <Card title={t('req.tipsTitle')} description={t('req.tipsDesc')}>
                 <div className="space-y-4">
                     <Toggle checked={tipsOn} onChange={setTipsOn} label={t('req.tipsOn')} hint={t('req.tipsOnHint')} />
@@ -153,6 +152,8 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                     <Notice tone="info">{t('req.tipsNote')}</Notice>
                 </div>
             </Card>
+            )}
+            {live && <PhaseNotice phase="4" />}
 
             <Card title={t('req.chatTitle')} description={t('req.chatDesc')}>
                 <Field label={t('req.chatMsg')} hint={t('board.vars')}><input className={inputClass} value={chatMsg} onChange={e => setChatMsg(e.target.value)} /></Field>
@@ -357,6 +358,53 @@ function LiveCommandCard({ d }: { d: LiveDraft }) {
                 )}
                 {msg && <Notice tone={msg.ok ? 'info' : 'warn'}>{msg.text}</Notice>}
                 <button type="button" className="ds-btn ds-btn--primary ds-btn--sm" disabled={busy} onClick={save}>{busy ? t('live.saving') : t('req.saveCommand')}</button>
+            </div>
+        </Card>
+    );
+}
+
+/** F4.4 — Propinas reales: qué botones se pueden elegir en la página de Tips, en qué moneda y el enlace a la página. */
+function LiveTipsCard({ d }: { d: LiveDraft }) {
+    const { t } = useTranslation('soundlibrary');
+    const profile = d.profiles.find(p => p.id === d.activeProfile);
+    const withTip = (profile?.buttons ?? []).filter(b => b.tipMin !== null);
+    const tips = d.tips;
+    const url = tips ? `${window.location.origin}/tip/${encodeURIComponent(tips.channel)}` : '';
+    return (
+        <Card title={t('req.tipsTitle')} description={t('req.tipsDesc')}>
+            <div className="space-y-4">
+                {!tips ? (
+                    <Notice tone="warn">{t('req.tipsNoConfig')} <a className="underline font-bold" href="/features/tips">{t('req.tipsGoConfig')}</a></Notice>
+                ) : (
+                    <>
+                        {!tips.enabled && <Notice tone="warn">{t('req.tipsDisabled')} <a className="underline font-bold" href="/features/tips">{t('req.tipsGoConfig')}</a></Notice>}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <p className="text-sm 3xl:text-base text-ds-soft min-w-0 break-all">{t('req.tipsPage')} <b className="text-ds-text">{url}</b></p>
+                            <CopyButton text={url} label={t('common.copy')} doneLabel={t('common.copied')} />
+                        </div>
+                        <p className="text-sm 3xl:text-base text-ds-soft">{t('req.tipsCurrency', { currency: tips.currency })}</p>
+                    </>
+                )}
+                {withTip.length === 0 ? (
+                    <p className="text-sm 3xl:text-base text-ds-soft">{t('req.tipsNone')}</p>
+                ) : (
+                    <div>
+                        <p className="text-sm 3xl:text-base font-semibold text-ds-text mb-2">{t('req.tipsList', { count: withTip.length })}</p>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-2">
+                            {withTip.map(b => (
+                                <li key={b.id} className="flex items-center justify-between gap-3 p-2 rounded-lg border border-ds-border bg-ds-bg">
+                                    <span className={`text-sm 3xl:text-base truncate ${b.enabled ? 'text-ds-text' : 'text-ds-soft line-through'}`}>{b.name}</span>
+                                    <Tag>{b.tipMin} {tips?.currency ?? 'USD'}</Tag>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+                <ul className="text-xs 3xl:text-sm text-ds-soft list-disc pl-5 space-y-1">
+                    <li>{t('req.tipsRuleMin')}</li>
+                    <li>{t('req.tipsRuleAlert')}</li>
+                    <li>{t('req.tipsRuleRole')}</li>
+                </ul>
             </div>
         </Card>
     );

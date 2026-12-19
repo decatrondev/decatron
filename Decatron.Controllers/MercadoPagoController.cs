@@ -131,6 +131,8 @@ namespace Decatron.Controllers
             public string? DonorName { get; set; }
             public decimal Amount { get; set; }
             public string? Message { get; set; }
+            /// <summary>Biblioteca de sonidos F4.4: botón elegido (opcional).</summary>
+            public long? SoundButtonId { get; set; }
         }
 
         /// <summary>Página pública de tips: crea el cobro y devuelve la URL de Mercado Pago a la que se manda al espectador.</summary>
@@ -150,7 +152,8 @@ namespace Decatron.Controllers
             var blocked = await guard.CheckAsync(config, donor, message, Decatron.Services.Payments.TipsRequestGuard.ClientIp(HttpContext));
             if (blocked != null) return BadRequest(new { error = blocked });
             var amount = Math.Round(req.Amount, 2);
-            var r = await _checkout.CreateTipAsync(config, config.UserId, donor.Replace("|", ""), message.Replace("|", ""), amount, HttpContext.RequestAborted);
+            var r = await _checkout.CreateTipAsync(config, config.UserId, donor.Replace("|", ""), message.Replace("|", ""), amount, HttpContext.RequestAborted,
+                req.SoundButtonId is > 0 ? req.SoundButtonId : null);
             if (!r.Ok) return BadRequest(new { error = r.Error });
             return Ok(new { initPoint = r.InitPoint, reference = r.Reference });
         }

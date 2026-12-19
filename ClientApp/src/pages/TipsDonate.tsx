@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Heart, DollarSign, MessageSquare, CheckCircle, AlertCircle, Loader2, Clock } from 'lucide-react';
+import { Heart, DollarSign, MessageSquare, CheckCircle, AlertCircle, Loader2, Clock, Volume2, Play, Square } from 'lucide-react';
 
 interface DonationPageConfig {
     channelName: string;
@@ -21,6 +21,19 @@ interface DonationPageConfig {
     paypalAvailable?: boolean;
     /** Mercado Pago del streamer: moneda local y cuántas unidades locales vale 1 de su moneda. */
     mercadoPago?: { currency: string; rate: number } | null;
+    /** Biblioteca de sonidos: sonidos que se pueden elegir con la propina (null/ausente = la página como siempre). */
+    sounds?: TipSound[] | null;
+}
+
+/** Un sonido del tablero del streamer: suena si la propina llega a su mínimo (en la moneda del Tips). */
+interface TipSound {
+    id: number;
+    name: string;
+    tipMin: number;
+    imageUrl?: string | null;
+    previewUrl?: string | null;
+    previewType?: string | null;
+    available: boolean;
 }
 
 type PayMethod = 'paypal' | 'mercadopago';
@@ -82,6 +95,9 @@ export default function TipsDonate() {
     const [customAmount, setCustomAmount] = useState('');
     const [message, setMessage] = useState('');
     const [useCustomAmount, setUseCustomAmount] = useState(false);
+    const [soundId, setSoundId] = useState<number | null>(null);
+    const [previewing, setPreviewing] = useState<number | null>(null);
+    const previewAudio = useRef<HTMLAudioElement | null>(null);
 
     const [status, setStatus] = useState<DonationStatus>('idle');
     const [statusMessage, setStatusMessage] = useState('');
@@ -153,7 +169,7 @@ export default function TipsDonate() {
             const timer = setTimeout(() => renderPayPalButtons(), 300);
             return () => clearTimeout(timer);
         }
-    }, [paypalReady, amount, customAmount, useCustomAmount, donorName, method]);
+    }, [paypalReady, amount, customAmount, useCustomAmount, donorName, method, soundId]);
 
     const getEffectiveAmount = useCallback(() => {
         if (useCustomAmount && customAmount) {
@@ -161,6 +177,38 @@ export default function TipsDonate() {
         }
         return amount;
     }, [useCustomAmount, customAmount, amount]);
+
+    const sounds = config?.sounds ?? [];
+    const chosenSound = sounds.find(s => s.id === soundId) ?? null;
+    /** El botón viaja solo si la propina llega a su mínimo: debajo se acepta sin sonido (la página lo avisa antes). */
+    const soundForPayment = () => {
+        const s = (config?.sounds ?? []).find(x => x.id === soundId);
+        return s && s.available && getEffectiveAmount() >= s.tipMin ? s.id : null;
+    };
+    const pickSound = (s: TipSound | null) => {
+        setSoundId(s?.id ?? null);
+        if (s && getEffectiveAmount() < s.tipMin) {
+            setCustomAmount(String(s.tipMin));
+            setUseCustomAmount(true);
+        }
+    };
+    const stopPreview = () => {
+        previewAudio.current?.pause();
+        previewAudio.current = null;
+        setPreviewing(null);
+    };
+    const togglePreview = (s: TipSound) => {
+        if (previewing === s.id) { stopPreview(); return; }
+        stopPreview();
+        if (!s.previewUrl) return;
+        const a = new Audio(s.previewUrl);
+        a.volume = 0.6;
+        a.onended = () => setPreviewing(p => (p === s.id ? null : p));
+        previewAudio.current = a;
+        setPreviewing(s.id);
+        a.play().catch(() => setPreviewing(null));
+    };
+    useEffect(() => () => { previewAudio.current?.pause(); }, []);
 
     const renderPayPalButtons = () => {
         try {
@@ -203,7 +251,8 @@ export default function TipsDonate() {
                         channelName: config.channelName,
                         donorName: donorName.trim(),
                         amount: effectiveAmount,
-                        message: message.trim()
+                        message: message.trim(),
+                        soundButtonId: soundForPayment()
                     })
                 });
 
@@ -300,7 +349,7 @@ export default function TipsDonate() {
             const r = await fetch('/api/tips/mercadopago/create', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ channelName: config.channelName, donorName: donorName.trim(), amount: getEffectiveAmount(), message: message.trim() })
+                body: JSON.stringify({ channelName: config.channelName, donorName: donorName.trim(), amount: getEffectiveAmount(), message: message.trim(), soundButtonId: soundForPayment() })
             });
             const d = await r.json().catch(() => ({}));
             if (r.ok && d.initPoint) { window.location.href = d.initPoint; return; }
@@ -500,6 +549,55 @@ export default function TipsDonate() {
                             {t('amountRange', { min: formatCurrency(config.minAmount), max: formatCurrency(config.maxAmount) })}
                         </p>
                     </div>
+
+                    {/* Sonido (biblioteca de sonidos): opcional, solo si el streamer tiene botones con propina */}
+                    {sounds.length > 0 && (
+                        <div>
+                            <label className="block text-sm font-medium text-ds-soft mb-2">
+                                <Volume2 className="inline w-4 h-4 mr-1" />
+                                {t('sound.title')}
+                            </label>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => pickSound(null)}
+                                    aria-pressed={soundId === null}
+                                    className={`min-h-[56px] px-3 py-2 rounded-lg text-sm font-semibold text-left transition-all ${soundId === null ? 'text-ds-text ring-2 ring-offset-2 ring-offset-ds-border' : 'bg-pub-bg border border-pub-border text-ds-soft hover:border-pub-accent/60'}`}
+                                    style={soundId === null ? { backgroundColor: config.pageAccentColor } : {}}
+                                >
+                                    {t('sound.none')}
+                                </button>
+                                {sounds.map(s => {
+                                    const on = soundId === s.id;
+                                    return (
+                                        <div key={s.id} className={`relative flex items-center gap-2 min-h-[56px] pl-2 pr-1 py-1 rounded-lg transition-all ${on ? 'ring-2 ring-offset-2 ring-offset-ds-border' : 'bg-pub-bg border border-pub-border hover:border-pub-accent/60'}`}
+                                            style={on ? { backgroundColor: config.pageAccentColor } : {}}>
+                                            <button type="button" onClick={() => pickSound(s)} aria-pressed={on} disabled={!s.available}
+                                                className="flex items-center gap-2 min-w-0 flex-1 text-left disabled:opacity-50">
+                                                {s.imageUrl
+                                                    ? <img src={s.imageUrl} alt="" className="w-9 h-9 rounded object-cover shrink-0" />
+                                                    : <span className="w-9 h-9 rounded bg-pub-surface flex items-center justify-center shrink-0"><Volume2 className="w-4 h-4 text-ds-soft" /></span>}
+                                                <span className="min-w-0">
+                                                    <span className="block text-sm font-semibold text-ds-text break-words line-clamp-2">{s.name}</span>
+                                                    <span className={`block text-xs ${on ? 'text-ds-text/80' : 'text-ds-soft'}`}>{s.available ? t('sound.from', { amount: formatCurrency(s.tipMin) }) : t('sound.unavailable')}</span>
+                                                </span>
+                                            </button>
+                                            {s.previewUrl && (s.previewType === 'sound' || s.previewType === 'video') && (
+                                                <button type="button" onClick={() => togglePreview(s)} aria-label={t(previewing === s.id ? 'sound.stop' : 'sound.preview', { name: s.name })}
+                                                    className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-ds-soft hover:text-ds-text">
+                                                    {previewing === s.id ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                                                </button>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                            <p className="text-xs text-ds-soft mt-1">{t('sound.hint')}</p>
+                            {chosenSound && getEffectiveAmount() < chosenSound.tipMin && (
+                                <p className="text-ds-warn text-sm mt-2">{t('sound.belowMin', { name: chosenSound.name, amount: formatCurrency(chosenSound.tipMin) })}</p>
+                            )}
+                        </div>
+                    )}
 
                     {/* Message */}
                     <div>

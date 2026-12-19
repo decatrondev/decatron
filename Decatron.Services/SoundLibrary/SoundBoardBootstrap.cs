@@ -188,7 +188,7 @@ namespace Decatron.Services.SoundLibrary
                         ChannelOwnerId = ownerId, BoardId = board.Id,
                         Name = SoundLibraryRules.CleanName(r.RewardTitle) is { Length: > 0 } n ? n : sound.Name,
                         Enabled = r.Enabled, SortOrder = order++, AllowedRole = cmdDefaults.Role,
-                        Command = null, CommandEnabled = true,
+                        Command = null, CommandEnabled = false, // nace de una recompensa: con costo, el comando nace apagado (2026-12-19)
                         CooldownS = cmdDefaults.SoundCooldownS, UserCooldownS = cmdDefaults.UserCooldownS,
                         Volume = r.Volume is int v ? (short)Math.Clamp(v, 0, 100) : null,
                         Settings = JsonSerializer.Serialize(LegacyButtonSettings(sound.MediaType, r.ShowImage, r.ImagePath, r.ImageName, r.ImageUrl, r.ImageSource)),

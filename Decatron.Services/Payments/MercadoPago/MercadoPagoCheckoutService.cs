@@ -36,10 +36,12 @@ namespace Decatron.Services.Payments.MercadoPago
 
         public MercadoPagoCheckoutService(DecatronDbContext db, MercadoPagoService mp, FxRates fx, ITipsService tips,
             IHttpClientFactory http, IConfiguration config, ILogger<MercadoPagoCheckoutService> logger,
-            Decatron.Services.GiftTree.GiftTreeOverlayService giftOverlay)
+            Decatron.Services.GiftTree.GiftTreeOverlayService giftOverlay, Decatron.Services.SoundLibrary.SoundBoardTipService tipSounds)
         {
-            _db = db; _mp = mp; _fx = fx; _tips = tips; _http = http; _config = config; _logger = logger; _giftOverlay = giftOverlay;
+            _db = db; _mp = mp; _fx = fx; _tips = tips; _http = http; _config = config; _logger = logger; _giftOverlay = giftOverlay; _tipSounds = tipSounds;
         }
+
+        private readonly Decatron.Services.SoundLibrary.SoundBoardTipService _tipSounds;
 
         private string PublicBase => (_config["MercadoPagoSettings:PublicBaseUrl"] ?? "https://decatron.net").TrimEnd('/');
 
@@ -54,11 +56,12 @@ namespace Decatron.Services.Payments.MercadoPago
             return rate == null ? null : (c.Currency, rate.Value);
         }
 
-        public async Task<MpCreateResult> CreateTipAsync(TipsConfig config, long channelOwnerId, string donorName, string? message, decimal amount, CancellationToken ct = default)
+        public async Task<MpCreateResult> CreateTipAsync(TipsConfig config, long channelOwnerId, string donorName, string? message, decimal amount, CancellationToken ct = default,
+            long? soundButtonId = null)
         {
             var back = $"{PublicBase}/tip/{Uri.EscapeDataString(config.ChannelName)}";
             return await CreateAsync(channelOwnerId, config.ChannelName, config.Currency, amount, "tip", null, donorName, message,
-                $"Tip para {config.ChannelName}", back, ct);
+                $"Tip para {config.ChannelName}", back, ct, soundButtonId);
         }
 
         /// <summary>
@@ -78,7 +81,7 @@ namespace Decatron.Services.Payments.MercadoPago
             => (await _mp.GetConnectionAsync(channelOwnerId, ct))?.TestMode == true;
 
         private async Task<MpCreateResult> CreateAsync(long channelOwnerId, string channelName, string currency, decimal amount,
-            string purpose, long? giftId, string donorName, string? message, string title, string backBase, CancellationToken ct)
+            string purpose, long? giftId, string donorName, string? message, string title, string backBase, CancellationToken ct, long? soundButtonId = null)
         {
             var quote = await QuoteAsync(channelOwnerId, currency, ct);
             if (quote == null) return new(false, "mp_unavailable");
@@ -106,6 +109,7 @@ namespace Decatron.Services.Payments.MercadoPago
                 Rate = quote.Value.Rate,
                 Status = "created",
                 TestMode = test,
+                SoundButtonId = purpose == "tip" ? soundButtonId : null,
                 CreatedAt = now,
                 UpdatedAt = now,
             };
@@ -246,6 +250,9 @@ namespace Decatron.Services.Payments.MercadoPago
                 if (row.TestMode)
                     await _db.TipsHistory.Where(t => t.Id == tip.Id).ExecuteUpdateAsync(u => u.SetProperty(t => t.Status, "test"), ct);
                 _logger.LogInformation("[MercadoPago] Tip registrado: {Amount} {Cur} ({Local} {LocalCur}) de {Donor} a {Channel}", row.Amount, row.Currency, row.LocalAmount, row.LocalCurrency, row.DonorName, row.ChannelName);
+                // Biblioteca de sonidos F4.4: el sonido elegido, después de registrar la propina (nunca lanza).
+                if (row.SoundButtonId != null)
+                    await _tipSounds.PlayForTipAsync(await _tips.GetConfigByChannel(row.ChannelName), row.SoundButtonId, row.Amount, row.Currency, row.DonorName);
                 return;
             }
 

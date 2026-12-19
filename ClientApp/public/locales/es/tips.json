@@ -55,5 +55,15 @@
   },
   "securePaypalMercadoPago": "Pagos seguros con PayPal y Mercado Pago",
   "secureMercadoPago": "Pagos seguros con Mercado Pago",
-  "fxAttribution": "Tipo de cambio: ExchangeRate-API"
+  "fxAttribution": "Tipo de cambio: ExchangeRate-API",
+  "sound": {
+    "title": "Elige un sonido (opcional)",
+    "none": "Sin sonido",
+    "from": "desde {{amount}}",
+    "unavailable": "No disponible ahora",
+    "preview": "Escuchar {{name}}",
+    "stop": "Detener {{name}}",
+    "hint": "Suena en el directo después de tu propina.",
+    "belowMin": "Con este monto la propina va sin sonido: «{{name}}» pide desde {{amount}}."
+  }
 }

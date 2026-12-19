@@ -27,6 +27,8 @@ namespace Decatron.Core.Models
         public long? GiftId { get; set; }
         /// <summary>Cobro hecho con una conexión de prueba: no es dinero real.</summary>
         public bool TestMode { get; set; }
+        /// <summary>Biblioteca de sonidos F4.4: botón del tablero elegido en la página de Tips (suena si la propina alcanza su mínimo).</summary>
+        public long? SoundButtonId { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }

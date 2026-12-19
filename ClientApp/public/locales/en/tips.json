@@ -55,5 +55,15 @@
   },
   "securePaypalMercadoPago": "Secure payments with PayPal and Mercado Pago",
   "secureMercadoPago": "Secure payments with Mercado Pago",
-  "fxAttribution": "Exchange rate: ExchangeRate-API"
+  "fxAttribution": "Exchange rate: ExchangeRate-API",
+  "sound": {
+    "title": "Pick a sound (optional)",
+    "none": "No sound",
+    "from": "from {{amount}}",
+    "unavailable": "Not available right now",
+    "preview": "Listen to {{name}}",
+    "stop": "Stop {{name}}",
+    "hint": "It plays on stream after your tip.",
+    "belowMin": "With this amount the tip goes without a sound: “{{name}}” needs at least {{amount}}."
+  }
 }

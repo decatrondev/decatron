@@ -1741,6 +1741,7 @@ namespace Decatron.Data
                 entity.Property(e => e.TipId).HasColumnName("tip_id");
                 entity.Property(e => e.GiftId).HasColumnName("gift_id");
                 entity.Property(e => e.TestMode).HasColumnName("test_mode");
+                entity.Property(e => e.SoundButtonId).HasColumnName("sound_button_id");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
                 entity.HasIndex(e => e.ExternalReference).IsUnique();

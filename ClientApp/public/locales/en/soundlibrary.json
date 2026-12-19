@@ -230,14 +230,14 @@
     "commandWord": "Command word",
     "commandHint": "In chat: !{{word}}. !{{name}} {{button}} works too.",
     "tip": "With a tip",
-    "tipMin": "Minimum amount (USD)",
+    "tipMin": "Minimum amount ({{currency}})",
     "tipHint": "Anyone who tips this amount or more can pick this sound on your Tips page.",
     "bits": "Bits in the Twitch extension",
     "bitsSoon": "Comes in an extension update, once Twitch approves it.",
     "extensionAlways": "In the Twitch extension and on your public page the button shows the ways you choose here.",
     "wayTwitch": "Twitch reward",
     "wayKick": "Kick reward",
-    "wayTip": "tip from {{amount}} USD",
+    "wayTip": "tip from {{amount}} {{currency}}",
     "limitsTitle": "Cooldowns and limits",
     "limitsDesc": "On top of the general queue, which already exists.",
     "cooldown": "Button cooldown (s)",
@@ -274,7 +274,8 @@
     "dropped": "\"{{file}}\" would be assigned to \"{{name}}\" (nothing is uploaded in the draft).",
     "dropHint": "You can also drag a file straight onto a button to assign it.",
     "typesHint": "Sounds, videos (mp4, webm), images (png, jpg) and GIFs work, same as today.",
-    "commandClash": "!{{word}} already exists ({{with}}): that command wins and this button won't respond to it. Change the word."
+    "commandClash": "!{{word}} already exists ({{with}}): that command wins and this button won't respond to it. Change the word.",
+    "freeByCommand": "This button can also be requested for free with the command, without redeeming the reward or tipping. If you don’t want that, turn off “Command”."
   },
   "rewards": {
     "intro": "Twitch and Kick channel point rewards are now chosen on each Board button. Here you see them all together and whether they still exist.",
@@ -372,7 +373,18 @@
       "bad_cooldown": "Waits go from 0 to 86,400 seconds.",
       "bad_role": "Invalid role."
     },
-    "modNoteLive": "In chat the English words work too (skip, pause, resume, clear) as well as Spanish (saltar, pausar, seguir, vaciar). Without permission the bot stays silent; with permission it confirms with a short message. These words win over a button with the same name."
+    "modNoteLive": "In chat the English words work too (skip, pause, resume, clear) as well as Spanish (saltar, pausar, seguir, vaciar). Without permission the bot stays silent; with permission it confirms with a short message. These words win over a button with the same name.",
+    "tipsNoConfig": "You haven’t set up Tips yet: without it nobody can pick a sound with a tip.",
+    "tipsGoConfig": "Set up Tips",
+    "tipsDisabled": "Your Tips page is off: nobody can pick a sound until you turn it on.",
+    "tipsPage": "Your Tips page:",
+    "tipsCurrency": "Each button’s minimum is in your Tips currency: {{currency}}.",
+    "tipsNone": "No button in the active profile has “With a tip”. Turn it on in the button, in the Board tab.",
+    "tipsList_one": "{{count}} sound can be picked with a tip:",
+    "tipsList_other": "{{count}} sounds can be picked with a tip:",
+    "tipsRuleMin": "If the tip doesn’t reach the chosen sound’s minimum, it is still accepted but without the sound; the page warns before paying.",
+    "tipsRuleAlert": "The Tips alert shows as always; the sound plays as well, in the sound queue.",
+    "tipsRuleRole": "Who can request the button doesn’t apply to tips: the Tips page doesn’t know who is tipping."
   },
   "act": {
     "queueTitle": "Queue",
@@ -674,7 +686,7 @@
     "ownerOnly": "Only the channel owner can accept them: not a moderator."
   },
   "live": {
-    "banner": "Sound library is on for your account. Rewards and the chat command play from the active profile, and the queue can be moderated here and from chat; tips come in the next step.",
+    "banner": "Sound library is on for your account. Rewards, the chat command and tips play from the active profile, and the queue can be moderated here and from chat.",
     "comesIn": "This part comes in phase {{phase}}. What you see below is an example and isn't saved.",
     "notSounding": "The board isn't set up yet: redemptions still come from the usual Sound Alerts.",
     "loading": "Loading…",

@@ -249,7 +249,8 @@ namespace Decatron.Controllers
         [HttpGet("page/{channelName}")]
         public async Task<IActionResult> GetDonationPage(string channelName,
             [FromServices] Decatron.Services.Payments.MercadoPago.MercadoPagoCheckoutService mpCheckout,
-            [FromServices] Decatron.Core.Interfaces.ITenantContext tenant)
+            [FromServices] Decatron.Core.Interfaces.ITenantContext tenant,
+            [FromServices] Decatron.Services.SoundLibrary.SoundBoardTipService tipSounds)
         {
             var config = await _tipsService.GetConfigByChannel(channelName);
 
@@ -283,6 +284,8 @@ namespace Decatron.Controllers
                 minAmount = config.MinAmount,
                 maxAmount = config.MaxAmount,
                 suggestedAmounts = config.SuggestedAmounts,
+                // Biblioteca de sonidos F4.4: null con la biblioteca apagada o sin armar (la página queda como hoy).
+                sounds = await tipSounds.PageSoundsAsync(config),
                 requireMessage = config.RequireMessage,
                 maxMessageLength = config.MaxMessageLength,
                 paypalClientId = clientId,
@@ -545,6 +548,9 @@ namespace Decatron.Controllers
                     {
                         new
                         {
+                            // Biblioteca de sonidos F4.4: el botón elegido viaja en reference_id («default» es el valor de PayPal sin él),
+                            // así custom_id (tope de 127) queda igual que antes.
+                            reference_id = request.SoundButtonId is long sb && sb > 0 ? $"sb{sb}" : "default",
                             amount = new
                             {
                                 currency_code = config.Currency,
@@ -591,7 +597,8 @@ namespace Decatron.Controllers
 
         [HttpPost("paypal/capture-order")]
         public async Task<IActionResult> CapturePayPalOrder([FromBody] CaptureOrderRequest request,
-            [FromServices] Decatron.Services.Payments.TipsRequestGuard guard)
+            [FromServices] Decatron.Services.Payments.TipsRequestGuard guard,
+            [FromServices] Decatron.Services.SoundLibrary.SoundBoardTipService tipSounds)
         {
             try
             {
@@ -686,7 +693,13 @@ namespace Decatron.Controllers
 
                     _logger.LogInformation("[Tips] Payment captured: {Amount} {Currency} from {Donor} to {Channel}",
                         amountValue, currency, donorName, channelName);
-                    guard.MarkCompleted(await _tipsService.GetConfigByChannel(channelName), Decatron.Services.Payments.TipsRequestGuard.ClientIp(HttpContext));
+                    var tipConfig = await _tipsService.GetConfigByChannel(channelName);
+                    guard.MarkCompleted(tipConfig, Decatron.Services.Payments.TipsRequestGuard.ClientIp(HttpContext));
+
+                    // Biblioteca de sonidos F4.4: el sonido elegido, después de registrar la propina (nunca lanza).
+                    var refId = firstUnit.TryGetProperty("reference_id", out var rid) ? rid.GetString() : null;
+                    if (refId != null && refId.StartsWith("sb") && long.TryParse(refId[2..], out var soundButtonId))
+                        await tipSounds.PlayForTipAsync(tipConfig, soundButtonId, amountValue, currency, donorName);
 
                     return Ok(new
                     {
@@ -944,6 +957,8 @@ namespace Decatron.Controllers
         public string DonorName { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string? Message { get; set; }
+        /// <summary>Biblioteca de sonidos F4.4: botón del tablero elegido (opcional).</summary>
+        public long? SoundButtonId { get; set; }
     }
 
     public class CaptureOrderRequest
