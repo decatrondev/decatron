@@ -19,6 +19,27 @@ namespace Decatron.Core.Interfaces
     );
 
     /// <summary>
+    /// Un pedido a un botón del tablero de la biblioteca de sonidos (F4) que no viene de una recompensa: comando del chat, propina…
+    /// </summary>
+    /// <param name="OwnerId">Dueño de la cuenta (users.id de la fila principal): de quién es el tablero.</param>
+    /// <param name="Platform">twitch | kick | web</param>
+    /// <param name="Via">command | tip | …  (sound_board_plays.via)</param>
+    /// <param name="Label">Lo que el texto de la alerta muestra como «recompensa» (el nombre del botón, el título de la recompensa…).</param>
+    /// <param name="ApplyButtonLimits">Si se revisan el enfriamiento del sonido, el de la persona y el límite por directo del botón.</param>
+    public record BoardButtonPlay(
+        long ChannelUserId,
+        string OverlayGroupKey,
+        long OwnerId,
+        long ButtonId,
+        string Platform,
+        string Via,
+        string? ViewerId,
+        string ViewerLogin,
+        string Label,
+        bool ApplyButtonLimits
+    );
+
+    /// <summary>
     /// Busca el archivo configurado para una recompensa, arma la alerta y la manda al overlay por SignalR: la
     /// parte de Sound Alerts que es igual sin importar de qué plataforma vino el canje. La usan el webhook de Kick,
     /// el canje de puntos de Twitch (EventSubNotificationHandler) y la Rueda; el aviso lleva un id único y la
@@ -27,6 +48,9 @@ namespace Decatron.Core.Interfaces
     public interface ISoundAlertTriggerService
     {
         Task TriggerAsync(SoundAlertRedemption redemption);
+
+        /// <summary>Hace sonar un botón del tablero. null si sonó; si no, el motivo (disabled, cooldown, no_file…).</summary>
+        Task<string?> PlayBoardButtonAsync(BoardButtonPlay play);
 
         /// <summary>
         /// Manda una alerta ya armada (la de prueba del panel, la de la API pública) a los overlays de la cuenta: al grupo

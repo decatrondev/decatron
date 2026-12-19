@@ -268,10 +268,13 @@ namespace Decatron.Services.SoundLibrary
         {
             var result = new Dictionary<long, string>();
             var sound = await db.SoundLibrarySounds.AsNoTracking().FirstOrDefaultAsync(s => s.Id == soundId);
+            // Rol y esperas de un botón nuevo: los valores del comando del chat de la cuenta (decisión F4.2).
+            var settings = await db.SoundBoardChannels.AsNoTracking().Where(c => c.ChannelOwnerId == ownerId).Select(c => c.Settings).FirstOrDefaultAsync();
+            var d = BoardCommandSettings.Parse(settings);
             foreach (var boardId in boardIds.Distinct())
             {
                 if (sound == null) { result[boardId] = "not_found"; continue; }
-                var r = await SaveButtonAsync(db, ownerId, boardId, null, new ButtonInput(sound.Name, true, "everyone", null, true, null, 30, 120, null, null, null,
+                var r = await SaveButtonAsync(db, ownerId, boardId, null, new ButtonInput(sound.Name, true, d.Role, null, true, null, d.SoundCooldownS, d.UserCooldownS, null, null, null,
                     new List<ButtonMediaInput> { new(soundId, SoundBoardRules.DefaultMediaVolume) }, null), limits, now);
                 result[boardId] = r.Error ?? "ok";
             }

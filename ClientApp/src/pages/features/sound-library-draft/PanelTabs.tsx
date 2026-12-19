@@ -102,7 +102,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                     </div>
                 </Card>
             )}
-            {live && <PhaseNotice phase="4" />}
+            {d ? <LiveCommandCard d={d} /> : (
             <Card title={t('req.cmdTitle')} description={t('req.cmdDesc')}>
                 <div className="space-y-4">
                     <Toggle checked={cmdOn} onChange={setCmdOn} label={t('req.cmdOn')} />
@@ -121,7 +121,8 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                     <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.cmdNote')}</p>
                 </div>
             </Card>
-
+            )}
+            {live && <PhaseNotice phase="4" />}
             <Card title={t('req.modsTitle')} description={t('req.modsDesc')}>
                 <Grid2>
                     <Field label={t('req.modRole')}>
@@ -315,5 +316,46 @@ export function TakedownsTab({ live = false }: { live?: boolean }) {
                 </Dialog>
             )}
         </div>
+    );
+}
+
+/** Tarjeta real del comando del chat (F4.2): se guarda con su botón y muestra los nombres que chocan con un comando existente. */
+function LiveCommandCard({ d }: { d: LiveDraft }) {
+    const { t } = useTranslation('soundlibrary');
+    const [c, setC] = useState(d.command);
+    const [aliases, setAliases] = useState(d.command.aliases.join(', '));
+    const [busy, setBusy] = useState(false);
+    const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+    const conflicts = d.commandConflicts.filter(x => x.buttonId == null);
+    const save = async () => {
+        setBusy(true); setMsg(null);
+        const err = await d.saveCommand({ ...c, aliases: aliases.split(',').map(a => a.trim()).filter(Boolean) });
+        setBusy(false);
+        setMsg(err ? { ok: false, text: t(`req.err.${err}`, { defaultValue: t('live.err.unknown') }) } : { ok: true, text: t('live.saved') });
+    };
+    return (
+        <Card title={t('req.cmdTitle')} description={t('req.cmdDesc')}>
+            <div className="space-y-4">
+                <Toggle checked={c.enabled} onChange={v => setC({ ...c, enabled: v })} label={t('req.cmdOn')} />
+                <Grid2>
+                    <Field label={t('req.cmdName')} hint={t('req.cmdNameHint', { name: c.name })}><input className={inputClass} value={c.name} onChange={e => setC({ ...c, name: e.target.value.replace(/\s/g, '').toLowerCase() })} /></Field>
+                    <Field label={t('req.aliases')} hint={t('req.aliasesHint')}><input className={inputClass} value={aliases} onChange={e => setAliases(e.target.value)} /></Field>
+                    <Field label={t('req.who')} hint={t('req.whoHint')}>
+                        <select className={inputClass} value={c.role} onChange={e => setC({ ...c, role: e.target.value as Role })}>
+                            {(['everyone', 'followers', 'subs', 'vip', 'mods'] as Role[]).map(r => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
+                        </select>
+                    </Field>
+                    <Field label={t('req.listCmd')} hint={t('req.listCmdHintLive', { name: c.listCommand })}><input className={inputClass} value={c.listCommand} onChange={e => setC({ ...c, listCommand: e.target.value.replace(/\s/g, '').toLowerCase() })} /></Field>
+                    <Field label={t('req.userCd')}><NumberInput value={c.userCooldownS} min={0} max={3600} onChange={v => setC({ ...c, userCooldownS: v })} /></Field>
+                    <Field label={t('req.soundCd')}><NumberInput value={c.soundCooldownS} min={0} max={3600} onChange={v => setC({ ...c, soundCooldownS: v })} /></Field>
+                </Grid2>
+                <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.cmdNoteLive')}</p>
+                {conflicts.length > 0 && (
+                    <Notice tone="warn">{t('req.conflicts', { list: conflicts.map(x => `!${x.command} (${t(`req.with.${x.with}`)})`).join(', ') })}</Notice>
+                )}
+                {msg && <Notice tone={msg.ok ? 'info' : 'warn'}>{msg.text}</Notice>}
+                <button type="button" className="ds-btn ds-btn--primary ds-btn--sm" disabled={busy} onClick={save}>{busy ? t('live.saving') : t('req.saveCommand')}</button>
+            </div>
+        </Card>
     );
 }

@@ -921,7 +921,17 @@ namespace Decatron.Services
                 }
 
                 // 4. COMANDOS CUSTOM del streamer (de la BD)
-                if (customOn) await ProcessCustomCommandAsync(username, channel, commandName, chatMessage);
+                if (customOn && await ProcessCustomCommandAsync(username, channel, commandName, chatMessage)) return;
+
+                // 5. BIBLIOTECA DE SONIDOS (F4.2): !sonido, !sonidos y el comando propio de cada botón (!pedo). Va al final para
+                // que un comando que ya existe siempre gane; solo responde si la cuenta tiene el tablero prendido y armado.
+                if (commandName.StartsWith("!") && channelUserId != null)
+                {
+                    var boardCtx = new CommandContext(username, channel, chatMessage, userId) { MessageId = messageId, IsModerator = isModerator, IsLeadModerator = isLeadModerator, IsVip = isVip, IsSubscriber = isSubscriber, IsBroadcaster = isBroadcaster, Metadata = metadata, ChannelUserId = channelUserId, ChannelTwitchId = channelTwitchId };
+                    using var boardScope = _serviceScopeFactory.CreateScope();
+                    if (await boardScope.ServiceProvider.GetRequiredService<Decatron.Services.SoundLibrary.SoundBoardChatHandler>().TryHandleAsync(boardCtx, _messageSender))
+                        return;
+                }
 
                 _logger.LogDebug($"Comando desconocido: {commandName} por {username} en {channel}");
             }
@@ -931,7 +941,8 @@ namespace Decatron.Services
             }
         }
 
-        public async Task ProcessCustomCommandAsync(string username, string channel, string commandName, string fullMessage)
+        /// <summary>true si el mensaje era un comando propio del canal (con script o normal) y se atendió.</summary>
+        public async Task<bool> ProcessCustomCommandAsync(string username, string channel, string commandName, string fullMessage)
         {
             try
             {
@@ -950,7 +961,7 @@ namespace Decatron.Services
                         _logger.LogInformation("[DEBUG] Executing scripted command {Cmd}", commandName);
                         await ExecuteScriptedCommand(commandName, username, channel, fullMessage, scriptingService);
                     }
-                    return;
+                    return true;
                 }
 
                 // Comparar por ChannelName (string) nunca fue confiable entre
@@ -968,7 +979,7 @@ namespace Decatron.Services
                 // tambien queda listo para YouTube sin tocar esta linea.
                 var channelInfo = await ChannelResolver.ResolveChannelInfoAsync(dbContext, channel);
                 if (channelInfo == null)
-                    return;
+                    return false;
 
                 // Verificar comando normal en la base de datos
                 var customCommand = await dbContext.CustomCommands
@@ -977,12 +988,14 @@ namespace Decatron.Services
                 if (customCommand != null)
                 {
                     await ExecuteNormalCustomCommand(customCommand, username, channel, fullMessage);
-                    return;
+                    return true;
                 }
+                return false;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error procesando comando personalizado {commandName} en {channel}");
+                return false;
             }
         }
 

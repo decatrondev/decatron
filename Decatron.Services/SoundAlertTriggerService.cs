@@ -274,36 +274,64 @@ namespace Decatron.Services
 
             var link = await _db.SoundBoardButtonRewards.AsNoTracking()
                 .FirstOrDefaultAsync(r => r.BoardId == target.BoardId && r.Platform == platform && r.RewardId == redemption.RewardId);
-            if (link == null)
+            var button = link == null ? null
+                : await _db.SoundBoardButtons.AsNoTracking().FirstOrDefaultAsync(b => b.Id == link.ButtonId && b.ChannelOwnerId == target.OwnerId);
+            if (button == null)
             {
                 // Recompensa sin botón en el perfil activo: no suena (decisión F4). Solo el historial de hoy, como cualquier canje sin sonido.
                 await RegistrarHistorialAsync(redemption, null, false, SoundBoardTrigger.HistoryReason("no_button"));
                 return;
             }
 
-            var button = await _db.SoundBoardButtons.AsNoTracking().FirstOrDefaultAsync(b => b.Id == link.ButtonId && b.ChannelOwnerId == target.OwnerId);
-            if (button == null)
+            var result = await PlayCoreAsync(new BoardButtonPlay(
+                ChannelUserId: redemption.ChannelUserId, OverlayGroupKey: redemption.OverlayGroupKey, OwnerId: target.OwnerId, ButtonId: button.Id,
+                Platform: platform, Via: "reward", ViewerId: redemption.RedeemerId, ViewerLogin: redemption.RedeemerUsername,
+                Label: redemption.RewardTitle, ApplyButtonLimits: BoardTriggerSettings.Parse(target.Settings).RewardsUseLimits), button, target.Account, now);
+            await RegistrarHistorialAsync(redemption, result.FilePath, result.Reason == null,
+                result.Reason == null ? null : SoundBoardTrigger.HistoryReason(result.Reason));
+        }
+
+        /// <summary>
+        /// Hace sonar un botón del tablero de la cuenta (comando del chat, propinas…). Devuelve null si sonó o el motivo si no
+        /// (disabled | system_off | cooldown | user_cooldown | limit | no_file | no_button). Lo que pide quién puede y los
+        /// enfriamientos propios de cada forma de pedir lo revisa quien llama.
+        /// </summary>
+        public async Task<string?> PlayBoardButtonAsync(BoardButtonPlay play)
+        {
+            try
             {
-                await RegistrarHistorialAsync(redemption, null, false, SoundBoardTrigger.HistoryReason("no_button"));
-                return;
+                var button = await _db.SoundBoardButtons.AsNoTracking().FirstOrDefaultAsync(b => b.Id == play.ButtonId && b.ChannelOwnerId == play.OwnerId);
+                if (button == null) return "no_button";
+                var account = await _accounts.ResolveByUserIdAsync(play.ChannelUserId);
+                return (await PlayCoreAsync(play, button, account, DateTime.UtcNow)).Reason;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[SoundBoard] Error disparando el botón {ButtonId} ({Via})", play.ButtonId, play.Via);
+                return "failed";
+            }
+        }
+
+        private sealed record PlayResult(string? Reason, string? FilePath);
+
+        private async Task<PlayResult> PlayCoreAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels? account, DateTime now)
+        {
+            async Task<PlayResult> Skip(string reason)
+            {
+                await RegistrarPlayAsync(play, button, null, "skipped", reason, now);
+                return new PlayResult(reason, null);
             }
 
-            async Task Skip(string reason, long? soundId = null, string? filePath = null)
+            if (!button.Enabled) return await Skip("disabled");
+
+            var config = await _db.SoundAlertConfigs.FirstOrDefaultAsync(c => c.UserId == play.ChannelUserId);
+            if (config != null && !config.GlobalEnabled) return await Skip("system_off");
+
+            if (play.ApplyButtonLimits)
             {
-                await RegistrarPlayAsync(target.OwnerId, button, soundId, platform, "reward", redemption, "skipped", reason, now);
-                await RegistrarHistorialAsync(redemption, filePath, false, SoundBoardTrigger.HistoryReason(reason));
-            }
-
-            if (!button.Enabled) { await Skip("disabled"); return; }
-
-            var config = await _db.SoundAlertConfigs.FirstOrDefaultAsync(c => c.UserId == redemption.ChannelUserId);
-            if (config != null && !config.GlobalEnabled) { await Skip("system_off"); return; }
-
-            if (BoardTriggerSettings.Parse(target.Settings).RewardsUseLimits)
-            {
-                var streamStart = button.PerStreamLimit != null ? await StreamStartAsync(target.Account, platform) : null;
-                var blocked = await SoundBoardTrigger.CheckLimitsAsync(_db, button, redemption.RedeemerId, streamStart, now);
-                if (blocked != null) { await Skip(blocked); return; }
+                var streamStart = button.PerStreamLimit != null ? await StreamStartAsync(account, play.Platform) : null;
+                var blocked = await SoundBoardTrigger.CheckLimitsAsync(_db, button, play.ViewerId, streamStart, now);
+                if (blocked != null) return await Skip(blocked);
             }
 
             // Archivos del botón que se pueden reproducir (activos o retirados que siguen en tableros: regla 13 del plan).
@@ -314,7 +342,7 @@ namespace Decatron.Services
                                select new { bm.Volume, Sound = snd }).ToListAsync();
             var playable = media.Where(m => m.Sound.MediaFile != null || !string.IsNullOrEmpty(m.Sound.FilePath)).ToList();
             var pick = SoundBoardTrigger.Pick(playable, Random.Shared);
-            if (pick == null) { await Skip("no_file"); return; }
+            if (pick == null) return await Skip("no_file");
 
             var sound = pick.Sound;
             var rawPath = sound.MediaFile?.FilePath ?? sound.FilePath!;
@@ -325,9 +353,9 @@ namespace Decatron.Services
             {
                 type = "soundalert",
                 id = Guid.NewGuid().ToString("N"),
-                platform,
-                redeemer = redemption.RedeemerUsername,
-                reward = redemption.RewardTitle,
+                platform = play.Platform,
+                redeemer = play.ViewerLogin,
+                reward = play.Label,
                 fileUrl = ToPublicPath(rawPath),
                 fileType,
                 imageUrl = visual.ImageUrl,
@@ -352,10 +380,10 @@ namespace Decatron.Services
                 }
             };
 
-            await EmitAsync(redemption.ChannelUserId, redemption.OverlayGroupKey, "ShowSoundAlert", alertData);
-            _logger.LogInformation("✅ [SoundBoard] Botón {ButtonId} sonó en canal {ChannelUserId} — Reward: {RewardTitle}", button.Id, redemption.ChannelUserId, redemption.RewardTitle);
+            await EmitAsync(play.ChannelUserId, play.OverlayGroupKey, "ShowSoundAlert", alertData);
+            _logger.LogInformation("✅ [SoundBoard] Botón {ButtonId} sonó en canal {ChannelUserId} ({Via})", button.Id, play.ChannelUserId, play.Via);
 
-            // Después de emitir: si algo de aquí falla, ya sonó (el catch de TriggerAsync no lo repite).
+            // Después de emitir: si algo de aquí falla, ya sonó (nadie lo repite).
             try
             {
                 if (sound.MediaFile != null)
@@ -370,21 +398,20 @@ namespace Decatron.Services
             {
                 _logger.LogError(ex, "[SoundBoard] Error sumando el uso del sonido {SoundId}", sound.Id);
             }
-            await RegistrarPlayAsync(target.OwnerId, button, sound.Id, platform, "reward", redemption, "played", null, now);
-            await RegistrarHistorialAsync(redemption, rawPath, true, null);
+            await RegistrarPlayAsync(play, button, sound.Id, "played", null, now);
+            return new PlayResult(null, rawPath);
         }
 
         private static string? Cut(string? v, int max) => v == null || v.Length <= max ? v : v[..max];
 
-        private async Task RegistrarPlayAsync(long ownerId, SoundBoardButton button, long? soundId, string platform, string via,
-            SoundAlertRedemption redemption, string status, string? reason, DateTime now)
+        private async Task RegistrarPlayAsync(BoardButtonPlay play, SoundBoardButton button, long? soundId, string status, string? reason, DateTime now)
         {
             try
             {
                 _db.SoundBoardPlays.Add(new SoundBoardPlay
                 {
-                    ChannelOwnerId = ownerId, ButtonId = button.Id, SoundId = soundId, ButtonName = button.Name,
-                    Platform = platform, Via = via, ViewerId = Cut(redemption.RedeemerId, 64), ViewerLogin = Cut(redemption.RedeemerUsername, 100),
+                    ChannelOwnerId = play.OwnerId, ButtonId = button.Id, SoundId = soundId, ButtonName = button.Name,
+                    Platform = play.Platform, Via = play.Via, ViewerId = Cut(play.ViewerId, 64), ViewerLogin = Cut(play.ViewerLogin, 100),
                     Status = status, Reason = reason, CreatedAt = now,
                 });
                 await _db.SaveChangesAsync();

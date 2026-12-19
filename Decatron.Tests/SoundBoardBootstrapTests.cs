@@ -124,7 +124,8 @@ public class SoundBoardBootstrapTests
         Assert.Equal("Principal", (await db.SoundBoards.SingleAsync(b => b.ChannelOwnerId == tw.Id)).Name);
         var buttons = await db.SoundBoardButtons.Where(b => b.ChannelOwnerId == tw.Id).OrderBy(b => b.SortOrder).ToListAsync();
         Assert.Equal(new long?[] { r1.Id, r2.Id, r3.Id, r4.Id, r5.Id }, buttons.Select(b => b.LegacyRewardFileId).ToArray());
-        Assert.All(buttons, b => Assert.Equal((0, 0, "everyone", (string?)null), (b.CooldownS, b.UserCooldownS, b.AllowedRole, b.Command)));
+        // Rol y esperas = los valores de los botones nuevos del comando del chat (F4.2); las recompensas no los respetan por defecto.
+        Assert.All(buttons, b => Assert.Equal((30, 120, "subs", (string?)null), (b.CooldownS, b.UserCooldownS, b.AllowedRole, b.Command)));
         Assert.Equal("Recompensa r1", buttons[0].Name);
         Assert.Equal(((short?)40, false), (buttons[1].Volume, buttons[3].Enabled));
         string Visual(SoundBoardButton b) => JsonDocument.Parse(b.Settings).RootElement.GetProperty("visual").GetString()!;

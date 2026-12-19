@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ACTIVITY, CHANNEL_REWARDS, KICK_REWARDS, PROFILES, SOUNDS, TRENDING_WORDS, TWITCH_REWARDS, type ActivityItem, type BoardButton, type ChannelReward, type LibrarySound, type Profile } from './data';
+import { ACTIVITY, CHANNEL_REWARDS, KICK_REWARDS, PROFILES, SOUNDS, TRENDING_WORDS, TWITCH_REWARDS, type ActivityItem, type BoardButton, type ChannelReward, type LibrarySound, type Profile, type Role } from './data';
 
 /** Topes y espacio de la cuenta (Infinity = sin tope). */
 export interface PanelPlan { active: number; profiles: number; storageUsedMb: number; storageMb: number }
@@ -35,10 +35,13 @@ export interface Draft {
 }
 
 /** Botón nuevo con los valores por defecto (enfriamientos 30 s y 120 s, como en el plan). */
-export const newButton = (id: number, sound: LibrarySound): BoardButton => ({
-    id, name: sound.name, enabled: true, media: [{ soundId: sound.id, volume: 80 }], role: 'everyone',
+/** Valores de un botón nuevo (en el panel real salen de los ajustes del comando del chat). */
+export interface ButtonDefaults { role: Role; cooldown: number; userCooldown: number }
+
+export const newButton = (id: number, sound: LibrarySound, defaults: ButtonDefaults = { role: 'everyone', cooldown: 30, userCooldown: 120 }): BoardButton => ({
+    id, name: sound.name, enabled: true, media: [{ soundId: sound.id, volume: 80 }], role: defaults.role,
     rewardTwitch: null, rewardKick: null, command: sound.name.toLowerCase().split(' ')[0], commandEnabled: true,
-    tipMin: null, cooldown: 30, userCooldown: 120, perStream: null, custom: false,
+    tipMin: null, cooldown: defaults.cooldown, userCooldown: defaults.userCooldown, perStream: null, custom: false,
     animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '',
     visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload',
 });

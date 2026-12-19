@@ -228,7 +228,7 @@
     "createReward": "+ Crear recompensa nueva",
     "command": "Comando de chat",
     "commandWord": "Palabra del comando",
-    "commandHint": "En el chat: !sonido {{word}}",
+    "commandHint": "En el chat: !{{word}}. También sirve !{{name}} {{button}}.",
     "tip": "Con propina",
     "tipMin": "Monto mínimo (USD)",
     "tipHint": "Quien da una propina de este monto o más puede elegir este sonido en tu página de Tips.",
@@ -273,7 +273,8 @@
     "listen": "Escuchar",
     "dropped": "«{{file}}» quedaría asignado a «{{name}}» (en el borrador no se sube nada).",
     "dropHint": "También puedes arrastrar un archivo directo sobre un botón para asignarlo.",
-    "typesHint": "Sirven sonidos, videos (mp4, webm), imágenes (png, jpg) y GIF, igual que hoy."
+    "typesHint": "Sirven sonidos, videos (mp4, webm), imágenes (png, jpg) y GIF, igual que hoy.",
+    "commandClash": "!{{word}} ya existe ({{with}}): ese comando gana y este botón no responde con él. Cambia la palabra."
   },
   "rewards": {
     "intro": "Las recompensas de puntos de Twitch y Kick ahora se eligen en cada botón del Tablero. Aquí ves todas juntas y si siguen existiendo.",
@@ -354,7 +355,23 @@
     "wheel": "Rueda de la suerte",
     "wheelBody": "el premio «Sound Alert» dispara un botón; los premios que ya tienes guardados siguen andando.",
     "api": "API pública",
-    "apiBody": "lista los botones y dispara uno desde otras herramientas."
+    "apiBody": "lista los botones y dispara uno desde otras herramientas.",
+    "listCmdHintLive": "!{{name}} responde en el chat con la lista de sonidos. Cuando exista tu página pública, responderá con su enlace.",
+    "cmdNoteLive": "Quién puede y las esperas son los valores de los botones nuevos; cada botón tiene los suyos y mandan esos. Si nadie tiene permiso o hay espera, el bot no responde en el chat.",
+    "conflicts": "Estos nombres ya los usa otro comando y no responden como del tablero: {{list}}.",
+    "with": {
+      "bot": "comando del bot",
+      "custom": "comando propio",
+      "board": "comando general del tablero"
+    },
+    "saveCommand": "Guardar comando",
+    "err": {
+      "command_required": "El nombre del comando y el de la lista no pueden quedar vacíos.",
+      "command_duplicate": "El comando y el de la lista no pueden ser iguales.",
+      "too_many_aliases": "Máximo 5 nombres más.",
+      "bad_cooldown": "Las esperas van de 0 a 86 400 segundos.",
+      "bad_role": "Rol no válido."
+    }
   },
   "act": {
     "queueTitle": "Cola",
@@ -656,7 +673,7 @@
     "ownerOnly": "Solo el dueño del canal puede aceptarlos: un moderador no."
   },
   "live": {
-    "banner": "Biblioteca de sonidos prendida en tu cuenta. Las recompensas suenan desde el botón del perfil activo; el comando del chat, las propinas y la cola llegan en los próximos pasos.",
+    "banner": "Biblioteca de sonidos prendida en tu cuenta. Suenan las recompensas y el comando del chat desde el perfil activo; las propinas y la cola llegan en los próximos pasos.",
     "comesIn": "Esta parte llega en la fase {{phase}}. Lo que ves abajo es de ejemplo y no se guarda.",
     "notSounding": "El tablero todavía no está armado: los canjes siguen saliendo del Sound Alerts de siempre.",
     "loading": "Cargando…",

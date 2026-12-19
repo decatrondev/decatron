@@ -228,7 +228,7 @@
     "createReward": "+ Create a new reward",
     "command": "Chat command",
     "commandWord": "Command word",
-    "commandHint": "In chat: !sonido {{word}}",
+    "commandHint": "In chat: !{{word}}. !{{name}} {{button}} works too.",
     "tip": "With a tip",
     "tipMin": "Minimum amount (USD)",
     "tipHint": "Anyone who tips this amount or more can pick this sound on your Tips page.",
@@ -273,7 +273,8 @@
     "listen": "Listen",
     "dropped": "\"{{file}}\" would be assigned to \"{{name}}\" (nothing is uploaded in the draft).",
     "dropHint": "You can also drag a file straight onto a button to assign it.",
-    "typesHint": "Sounds, videos (mp4, webm), images (png, jpg) and GIFs work, same as today."
+    "typesHint": "Sounds, videos (mp4, webm), images (png, jpg) and GIFs work, same as today.",
+    "commandClash": "!{{word}} already exists ({{with}}): that command wins and this button won't respond to it. Change the word."
   },
   "rewards": {
     "intro": "Twitch and Kick channel point rewards are now chosen on each Board button. Here you see them all together and whether they still exist.",
@@ -354,7 +355,23 @@
     "wheel": "Wheel of fortune",
     "wheelBody": "the \"Sound Alert\" prize triggers a button; prizes you already saved keep working.",
     "api": "Public API",
-    "apiBody": "lists the buttons and triggers one from other tools."
+    "apiBody": "lists the buttons and triggers one from other tools.",
+    "listCmdHintLive": "!{{name}} replies in chat with the list of sounds. Once your public page exists, it will reply with its link.",
+    "cmdNoteLive": "Who can and the waits are the values for new buttons; each button has its own and those rule. If someone isn't allowed or has to wait, the bot doesn't reply in chat.",
+    "conflicts": "These names are already used by another command and don't respond as the board: {{list}}.",
+    "with": {
+      "bot": "bot command",
+      "custom": "custom command",
+      "board": "board's general command"
+    },
+    "saveCommand": "Save command",
+    "err": {
+      "command_required": "The command name and the list name can't be empty.",
+      "command_duplicate": "The command and the list command can't be the same.",
+      "too_many_aliases": "Up to 5 extra names.",
+      "bad_cooldown": "Waits go from 0 to 86,400 seconds.",
+      "bad_role": "Invalid role."
+    }
   },
   "act": {
     "queueTitle": "Queue",
@@ -656,7 +673,7 @@
     "ownerOnly": "Only the channel owner can accept them: not a moderator."
   },
   "live": {
-    "banner": "Sound library is on for your account. Rewards play from the active profile's button; the chat command, tips and the queue come in the next steps.",
+    "banner": "Sound library is on for your account. Rewards and the chat command play from the active profile; tips and the queue come in the next steps.",
     "comesIn": "This part comes in phase {{phase}}. What you see below is an example and isn't saved.",
     "notSounding": "The board isn't set up yet: redemptions still come from the usual Sound Alerts.",
     "loading": "Loading…",

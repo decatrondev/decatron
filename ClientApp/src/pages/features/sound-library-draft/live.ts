@@ -24,6 +24,12 @@ export interface LiveActions {
     importClip: (clipId: string, mode: 'sound' | 'video', startMs: number, endMs: number, meta: NewSoundMeta, publish: boolean, rights: boolean) => Promise<string | null>;
 }
 
+/** Comando del chat de la cuenta (F4.2). Rol y esperas son los valores de los botones nuevos; manda lo de cada botón. */
+export interface CommandSettings { enabled: boolean; name: string; aliases: string[]; role: Role; userCooldownS: number; soundCooldownS: number; listCommand: string }
+
+/** Comando del tablero que choca con uno que ya existe (gana el existente). with: bot | custom | board */
+export interface CommandConflict { command: string; with: 'bot' | 'custom' | 'board'; buttonId: number | null }
+
 /** Ajustes de disparo de la cuenta (F4). Base: lo pagado (recompensas, propinas) suena siempre. */
 export interface TriggerSettings { rewardsUseLimits: boolean; tipsUseLimits: boolean }
 
@@ -33,7 +39,13 @@ export type LiveDraft = Draft & {
     sounding: boolean;
     trigger: TriggerSettings;
     setTrigger: (patch: Partial<TriggerSettings>) => void;
+    command: CommandSettings;
+    /** Guarda el comando del chat; devuelve el código de error o null. */
+    saveCommand: (c: CommandSettings) => Promise<string | null>;
+    commandConflicts: CommandConflict[];
 };
+
+const DEFAULT_COMMAND: CommandSettings = { enabled: true, name: 'sonido', aliases: ['sound'], role: 'subs', userCooldownS: 120, soundCooldownS: 30, listCommand: 'sonidos' };
 
 const errCode = (e: any): string => e?.response?.data?.error || e?.response?.data?.message || 'unknown';
 
@@ -129,6 +141,8 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [showAdult, setShowAdultState] = useState(false);
     const [sounding, setSounding] = useState(false);
     const [trigger, setTriggerState] = useState<TriggerSettings>({ rewardsUseLimits: false, tipsUseLimits: false });
+    const [command, setCommand] = useState<CommandSettings>(DEFAULT_COMMAND);
+    const [commandConflicts, setCommandConflicts] = useState<CommandConflict[]>([]);
     const [plan, setPlan] = useState<PanelPlan>({ active: 30, profiles: 3, storageUsedMb: 0, storageMb: 0 });
     const [channelRewards, setChannelRewards] = useState<ChannelReward[]>([]);
     const [activity, setActivity] = useState<ActivityItem[]>([]);
@@ -186,6 +200,8 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setShowAdultState(!!board.data.settings?.showAdult);
             setSounding(!!board.data.live);
             setTriggerState({ rewardsUseLimits: !!board.data.triggerSettings?.rewardsUseLimits, tipsUseLimits: !!board.data.triggerSettings?.tipsUseLimits });
+            setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
+            setCommandConflicts(board.data.commandConflicts ?? []);
             const inf = (n: number) => (n < 0 ? Number.POSITIVE_INFINITY : n);
             const mb = (b: number) => Math.round(b / 1024 / 1024);
             setPlan({
@@ -325,7 +341,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
         },
         setButtons: (profileId, buttons) => { setProfiles(prev => prev.map(p => (p.id === profileId ? { ...p, buttons } : p))); markDirty(); },
         addToProfiles: (sound, ids) => {
-            setProfiles(prev => prev.map(p => (!ids.includes(p.id) ? p : { ...p, buttons: [...p.buttons, newButton(tempId.current--, sound)] })));
+            setProfiles(prev => prev.map(p => (!ids.includes(p.id) ? p : { ...p, buttons: [...p.buttons, newButton(tempId.current--, sound, { role: command.role, cooldown: command.soundCooldownS, userCooldown: command.userCooldownS })] })));
             markDirty();
         },
         addProfile: name => {
@@ -344,6 +360,15 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setTriggerState(prev => ({ ...prev, ...patch }));
             api.put('/sound-library/board/settings', patch).catch(() => reload());
         },
+        command,
+        saveCommand: async c => {
+            try {
+                await api.put('/sound-library/board/settings', { command: c });
+                await reload();
+                return null;
+            } catch (e) { return errCode(e); }
+        },
+        commandConflicts,
         termsAccepted: !!status?.termsAccepted,
         setTermsAccepted: v => {
             if (!v || !status) return;

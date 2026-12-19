@@ -32,10 +32,33 @@ namespace Decatron.Controllers
         private const int PageSize = 24;
         private readonly DecatronDbContext _db;
         private readonly AccountChannelResolver _accounts;
+        private readonly Decatron.Services.CommandService _commands;
 
-        public SoundBoardController(DecatronDbContext db, AccountChannelResolver accounts)
+        public SoundBoardController(DecatronDbContext db, AccountChannelResolver accounts, Decatron.Services.CommandService commands)
         {
-            _db = db; _accounts = accounts;
+            _db = db; _accounts = accounts; _commands = commands;
+        }
+
+        /// <summary>
+        /// F4.2 — Comandos del tablero que chocan con uno que ya existe (gana el existente y el del tablero no responde): del bot o de
+        /// un módulo («bot»), propio del canal («custom») o con el comando general del tablero («board»).
+        /// </summary>
+        private async Task<List<object>> CommandConflictsAsync(long[] memberIds, BoardCommandSettings cmd, IEnumerable<SoundBoardButton> buttons)
+        {
+            var custom = (await _db.CustomCommands.AsNoTracking().Where(c => memberIds.Contains(c.UserId) && c.IsActive).Select(c => c.CommandName).ToListAsync())
+                .Select(c => c.Trim().TrimStart('!').ToLowerInvariant()).ToHashSet();
+            var general = new HashSet<string>(cmd.Aliases.Append(cmd.Name).Append(cmd.ListCommand));
+            string? With(string word) => _commands.IsReservedCommandName("!" + word) ? "bot" : custom.Contains(word) ? "custom" : null;
+
+            var result = new List<object>();
+            foreach (var w in general)
+                if (With(w) is string with) result.Add(new { command = w, with, buttonId = (long?)null });
+            foreach (var b in buttons.Where(b => b.Command != null))
+            {
+                var with = general.Contains(b.Command!) ? "board" : With(b.Command!);
+                if (with != null) result.Add(new { command = b.Command, with, buttonId = (long?)b.Id });
+            }
+            return result;
         }
 
         private long SessionChannelId()
@@ -255,6 +278,8 @@ namespace Decatron.Controllers
                 sessionPlatform,
                 // F4: el tablero suena (las recompensas salen del botón del perfil activo) en cuanto está armado.
                 live = channel.MigratedAt != null,
+                commandSettings = BoardCommandSettings.Parse(channel.Settings).ToJson(),
+                commandConflicts = await CommandConflictsAsync((await OwnerAsync()).MemberIds, BoardCommandSettings.Parse(channel.Settings), buttons),
                 triggerSettings = new
                 {
                     rewardsUseLimits = BoardTriggerSettings.Parse(channel.Settings).RewardsUseLimits,
@@ -275,7 +300,8 @@ namespace Decatron.Controllers
             });
         }
 
-        public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null);
+        public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
+        public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null);
 
         /// <summary>
         /// Ajustes de la cuenta: ver +18 en Explorar (F3) y si las recompensas y las propinas respetan los enfriamientos y el
@@ -291,6 +317,19 @@ namespace Decatron.Controllers
             if (request.ShowAdult is bool adult) dict["showAdult"] = JsonSerializer.SerializeToElement(adult);
             if (request.RewardsUseLimits is bool rul) dict["rewardsUseLimits"] = JsonSerializer.SerializeToElement(rul);
             if (request.TipsUseLimits is bool tul) dict["tipsUseLimits"] = JsonSerializer.SerializeToElement(tul);
+            if (request.Command is BoardCommandRequest c)
+            {
+                if (c.Role != null && !SoundBoardRules.Roles.Contains(c.Role)) return Fail("bad_role");
+                if (c.UserCooldownS < 0 || c.UserCooldownS > SoundBoardRules.CooldownMaxS || c.SoundCooldownS < 0 || c.SoundCooldownS > SoundBoardRules.CooldownMaxS) return Fail("bad_cooldown");
+                var name = SoundBoardRules.CleanCommand(c.Name);
+                var list = SoundBoardRules.CleanCommand(c.ListCommand);
+                if (name == null || list == null) return Fail("command_required");
+                var aliases = (c.Aliases ?? new()).Select(SoundBoardRules.CleanCommand).OfType<string>().Where(a => a != name && a != list).Distinct().ToList();
+                if (aliases.Count > BoardCommandSettings.AliasesMax) return Fail("too_many_aliases");
+                if (name == list) return Fail("command_duplicate");
+                var clean = new BoardCommandSettings(c.Enabled, name, aliases, c.Role ?? BoardCommandSettings.Default.Role, c.UserCooldownS, c.SoundCooldownS, list);
+                dict["command"] = JsonSerializer.SerializeToElement(clean.ToJson());
+            }
             channel.Settings = JsonSerializer.Serialize(dict);
             channel.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();

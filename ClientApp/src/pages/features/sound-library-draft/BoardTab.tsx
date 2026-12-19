@@ -6,6 +6,7 @@ import SoundVisual, { type VisualStyle } from './SoundVisual';
 import { Card, Field, NumberInput, Slider, Toggle, inputClass } from '../../../components/overlay-editor/ui';
 import { fmtDuration, soundById, type BoardButton, type Role } from './data';
 import { fmtMax, type Draft } from './store';
+import type { LiveDraft } from './live';
 import { Dialog, Grid2, Notice, Tag, Waveform, usePreview } from './shared';
 
 const ROLES: Role[] = ['everyone', 'followers', 'subs', 'vip', 'mods'];
@@ -51,7 +52,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
     const ways = (b: BoardButton) => [
         b.rewardTwitch && t('board.wayTwitch'),
         b.rewardKick && t('board.wayKick'),
-        b.commandEnabled && `!sonido ${b.command}`,
+        b.commandEnabled && (b.command ? `!${b.command}` : `!${d.live ? (d as LiveDraft).command.name : 'sonido'} ${b.name}`),
         b.tipMin !== null && t('board.wayTip', { amount: b.tipMin }),
     ].filter(Boolean) as string[];
 
@@ -191,10 +192,14 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                     </Grid2>
                                     <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-4 items-end">
                                         <Toggle checked={sel.commandEnabled} onChange={v => upd({ commandEnabled: v })} label={t('board.command')} />
-                                        <Field label={t('board.commandWord')} hint={t('board.commandHint', { word: sel.command || '…' })}>
+                                        <Field label={t('board.commandWord')} hint={t('board.commandHint', { word: sel.command || '…', name: d.live ? (d as LiveDraft).command.name : 'sonido', button: sel.name })}>
                                             <input className={inputClass} value={sel.command} disabled={!sel.commandEnabled} onChange={e => upd({ command: e.target.value.replace(/\s/g, '').toLowerCase() })} />
                                         </Field>
                                     </div>
+                                    {(() => {
+                                        const clash = d.live ? (d as LiveDraft).commandConflicts.find(x => x.buttonId === sel.id && x.command === sel.command) : undefined;
+                                        return clash ? <Notice tone="warn">{t('board.commandClash', { word: clash.command, with: t(`req.with.${clash.with}`) })}</Notice> : null;
+                                    })()}
                                     <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-4 items-end">
                                         <Toggle checked={sel.tipMin !== null} onChange={v => upd({ tipMin: v ? 1 : null })} label={t('board.tip')} />
                                         <Field label={t('board.tipMin')} hint={t('board.tipHint')}>

@@ -186,9 +186,24 @@ public class SoundBoardTriggerTests
         Assert.Equal(5, calls.Count);
         Assert.Equal("disabled", (await db.SoundBoardPlays.Where(p => p.ChannelOwnerId == me.Id).OrderByDescending(p => p.Id).FirstAsync()).Reason);
 
+        // 6b) F4.2: un pedido del chat (PlayBoardButtonAsync) respeta siempre los límites del botón y queda con su vía.
+        button.Enabled = true; await db.SaveChangesAsync();
+        var cmd = new BoardButtonPlay(me.Id, name, me.Id, button.Id, "twitch", "command", "v9", "v9_login", button.Name, ApplyButtonLimits: true);
+        Assert.Equal("cooldown", await svc.PlayBoardButtonAsync(cmd)); // sonó hace menos de 60 s (paso 5)
+        Assert.Equal(5, calls.Count);
+        button.CooldownS = 0; await db.SaveChangesAsync();
+        Assert.Null(await svc.PlayBoardButtonAsync(cmd));
+        Assert.Equal(6, calls.Count);
+        Assert.Equal("Bocina", Last().GetProperty("reward").GetString());
+        var viaCmd = await db.SoundBoardPlays.Where(p => p.ChannelOwnerId == me.Id).OrderByDescending(p => p.Id).FirstAsync();
+        Assert.Equal(("played", "command", "v9"), (viaCmd.Status, viaCmd.Via, viaCmd.ViewerId));
+        Assert.Equal("no_button", await svc.PlayBoardButtonAsync(cmd with { OwnerId = me.Id + 1_000_000 })); // botón de otra cuenta
+        var histBefore = (await History()).Count;
+        Assert.Equal(histBefore, (await History()).Count); // el chat no escribe en el historial de canjes
+
         // 7) Apagar el interruptor vuelve a lo de hoy al instante.
         channel.Enabled = false; await db.SaveChangesAsync();
         await svc.TriggerAsync(R("rw-hoy"));
-        Assert.Equal(6, calls.Count);
+        Assert.Equal(7, calls.Count);
     }
 }

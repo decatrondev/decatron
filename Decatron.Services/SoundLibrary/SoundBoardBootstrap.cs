@@ -18,7 +18,8 @@ namespace Decatron.Services.SoundLibrary
     /// Solo AGREGA filas nuevas: sound_alert_reward_files, timer_media_files y el Sound Alerts de hoy no se tocan.
     /// 1) Toda la galería de la cuenta pasa a la biblioteca como privada (sin procesar ningún archivo).
     /// 2) Los archivos de sistema que usa la cuenta pasan a sonidos «de Decatron» (una fila por archivo, privada: no salen en Explorar).
-    /// 3) Perfil «Principal» (activo) con un botón por cada asignación de hoy, enfriamientos en 0 para que suene igual que hoy.
+    /// 3) Perfil «Principal» (activo) con un botón por cada asignación de hoy. Rol y esperas = los valores de los botones nuevos del
+    /// comando del chat (sirven para !sonido); las recompensas suenan igual que hoy porque por defecto lo pagado no los respeta.
     /// Plan: .dev/plans/biblioteca-sonidos/PLAN.md §«Plan de F3».
     /// </summary>
     public static class SoundBoardBootstrap
@@ -96,6 +97,9 @@ namespace Decatron.Services.SoundLibrary
                     .FromSqlInterpolated($"SELECT * FROM sound_board_channels WHERE channel_owner_id = {ownerId} FOR UPDATE")
                     .FirstOrDefaultAsync();
                 if (channel == null || !channel.Enabled || channel.MigratedAt != null) return none;
+                // Rol y esperas de los botones migrados = los valores de los botones nuevos del comando del chat (decisión F4.2):
+                // las recompensas suenan igual que hoy porque, por defecto, lo pagado no respeta esos límites.
+                var cmdDefaults = BoardCommandSettings.Parse(channel.Settings);
 
                 // 1) Galería de la cuenta → privada en la biblioteca.
                 var gallery = await db.TimerMediaFiles
@@ -183,9 +187,9 @@ namespace Decatron.Services.SoundLibrary
                     {
                         ChannelOwnerId = ownerId, BoardId = board.Id,
                         Name = SoundLibraryRules.CleanName(r.RewardTitle) is { Length: > 0 } n ? n : sound.Name,
-                        Enabled = r.Enabled, SortOrder = order++, AllowedRole = "everyone",
+                        Enabled = r.Enabled, SortOrder = order++, AllowedRole = cmdDefaults.Role,
                         Command = null, CommandEnabled = true,
-                        CooldownS = 0, UserCooldownS = 0, // hoy no hay enfriamiento por botón: suena igual que hoy
+                        CooldownS = cmdDefaults.SoundCooldownS, UserCooldownS = cmdDefaults.UserCooldownS,
                         Volume = r.Volume is int v ? (short)Math.Clamp(v, 0, 100) : null,
                         Settings = JsonSerializer.Serialize(LegacyButtonSettings(sound.MediaType, r.ShowImage, r.ImagePath, r.ImageName, r.ImageUrl, r.ImageSource)),
                         LegacyRewardFileId = r.Id, CreatedAt = nowUtc, UpdatedAt = nowUtc,
