@@ -154,8 +154,8 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                 </div>
             </Card>
             )}
-            {live && <PhaseNotice phase="4" />}
             {d && <LiveRolesCard />}
+            {live && <PhaseNotice phase="4" />}
 
             <Card title={t('req.chatTitle')} description={t('req.chatDesc')}>
                 <Field label={t('req.chatMsg')} hint={t('board.vars')}><input className={inputClass} value={chatMsg} onChange={e => setChatMsg(e.target.value)} /></Field>

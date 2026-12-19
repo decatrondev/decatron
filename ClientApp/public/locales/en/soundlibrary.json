@@ -844,6 +844,14 @@
     "err": {
       "too_soon": "Wait a couple of minutes before checking again.",
       "not_enabled": "The library isn't turned on for this channel."
+    },
+    "event": {
+      "channel_subscribe": "new subscription",
+      "channel_subscription_end": "subscription ended",
+      "channel_vip_add": "VIP added",
+      "channel_vip_remove": "VIP removed",
+      "channel_moderator_add": "moderator added",
+      "channel_moderator_remove": "moderator removed"
     }
   }
 }

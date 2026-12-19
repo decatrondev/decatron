@@ -844,6 +844,14 @@
     "err": {
       "too_soon": "Espera un par de minutos antes de volver a revisar.",
       "not_enabled": "La biblioteca no está prendida en este canal."
+    },
+    "event": {
+      "channel_subscribe": "suscripción nueva",
+      "channel_subscription_end": "fin de suscripción",
+      "channel_vip_add": "VIP agregado",
+      "channel_vip_remove": "VIP quitado",
+      "channel_moderator_add": "moderador agregado",
+      "channel_moderator_remove": "moderador quitado"
     }
   }
 }

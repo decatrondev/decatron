@@ -101,7 +101,7 @@ export function LiveRolesCard() {
                             {listRow('mods', c.mods, c.platform === 'kick')}
                         </ul>
                         {c.platform === 'twitch' && c.events.status !== null && c.events.status !== 'ok' && (
-                            <div className="mt-2"><Notice tone="warn">{t('roles.eventsMissing', { list: c.events.missing.join(', ') })}</Notice></div>
+                            <div className="mt-2"><Notice tone="warn">{t('roles.eventsMissing', { list: c.events.missing.map(m => t(`roles.event.${m.replace(/\./g, '_')}`, { defaultValue: m })).join(', ') })}</Notice></div>
                         )}
                         {c.platform === 'kick' && <p className="mt-2 text-xs 3xl:text-sm text-ds-soft">{t('roles.kickNote')}</p>}
                     </div>
