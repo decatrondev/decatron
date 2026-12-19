@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Filter, LayoutGrid, List, Pause, Play, Plus, Search, Upload, Heart } from 'lucide-react';
 import { Card, Field, Toggle, inputClass } from '../../../components/overlay-editor/ui';
+import { TERMS_VERSION } from '../../legal/soundLibraryTerms';
 import { CATEGORIES, MEDIA_TYPES, MOODS, TRENDING_WORDS, fmtCount, fmtDuration, type Category, type LibrarySound, type MediaType, type Mood } from './data';
 import type { Draft } from './store';
 import { Chip, Dialog, Notice, SoundCard, SubTabs, Tag, Waveform, usePreview } from './shared';
@@ -250,6 +251,32 @@ function AddToProfilesDialog({ d, sound, onClose }: { d: Draft; sound: LibrarySo
     );
 }
 
+/** Antes de la primera subida: el dueño de la cuenta acepta los términos de la biblioteca (una vez por versión). */
+function TermsStep({ d, onClose }: { d: Draft; onClose: () => void }) {
+    const { t, i18n } = useTranslation('soundlibrary');
+    const [read, setRead] = useState(false);
+    const href = i18n.language?.startsWith('en') ? '/sound-library-terms' : '/terminos-biblioteca';
+    return (
+        <Dialog title={t('terms.title')} onClose={onClose} footer={
+            <>
+                <button type="button" className="ds-btn ds-btn--secondary" onClick={onClose}>{t('common.cancel')}</button>
+                <button type="button" className="ds-btn ds-btn--primary" disabled={!read} onClick={() => d.setTermsAccepted(true)}>{t('terms.accept')}</button>
+            </>
+        }>
+            <p className="text-sm 3xl:text-base text-ds-soft">{t('terms.intro')}</p>
+            <ul className="list-disc ml-5 space-y-1 text-sm 3xl:text-base text-ds-text">
+                {[1, 2, 3, 4, 5, 6].map(i => <li key={i}>{t(`terms.point${i}`)}</li>)}
+            </ul>
+            <a href={href} target="_blank" rel="noreferrer" className="inline-block text-sm 3xl:text-base font-semibold text-ds-accent-text hover:underline">{t('terms.readAll')} ↗</a>
+            <label className="flex items-start gap-2 text-sm 3xl:text-base text-ds-text cursor-pointer">
+                <input type="checkbox" className="mt-1" checked={read} onChange={e => setRead(e.target.checked)} />
+                <span>{t('terms.check', { version: TERMS_VERSION })}</span>
+            </label>
+            <p className="text-xs 3xl:text-sm text-ds-soft">{t('terms.ownerOnly')}</p>
+        </Dialog>
+    );
+}
+
 function CreateDialog({ d, onClose, onCreated }: { d: Draft; onClose: () => void; onCreated: () => void }) {
     const { t } = useTranslation('soundlibrary');
     const [source, setSource] = useState<'file' | 'clip'>('file');
@@ -278,6 +305,8 @@ function CreateDialog({ d, onClose, onCreated }: { d: Draft; onClose: () => void
         });
         onCreated();
     };
+
+    if (!d.termsAccepted) return <TermsStep d={d} onClose={onClose} />;
 
     return (
         <Dialog wide title={t('create.title')} onClose={onClose} footer={

@@ -8498,6 +8498,40 @@ ALTER SEQUENCE public.sound_library_tags_id_seq OWNED BY public.sound_library_ta
 
 
 --
+-- Name: sound_library_terms_acceptances; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_library_terms_acceptances (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    user_id bigint NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    version character varying(20) NOT NULL,
+    language character varying(5) DEFAULT 'es'::character varying NOT NULL,
+    accepted_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_library_terms_acceptances_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_library_terms_acceptances_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_library_terms_acceptances_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_library_terms_acceptances_id_seq OWNED BY public.sound_library_terms_acceptances.id;
+
+
+--
 -- Name: speak_chat_config_history; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -14231,6 +14265,13 @@ ALTER TABLE ONLY public.sound_library_tags ALTER COLUMN id SET DEFAULT nextval('
 
 
 --
+-- Name: sound_library_terms_acceptances id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_terms_acceptances ALTER COLUMN id SET DEFAULT nextval('public.sound_library_terms_acceptances_id_seq'::regclass);
+
+
+--
 -- Name: speak_chat_config_history id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -16932,6 +16973,14 @@ ALTER TABLE ONLY public.sound_library_sounds
 
 ALTER TABLE ONLY public.sound_library_tags
     ADD CONSTRAINT sound_library_tags_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_library_terms_acceptances sound_library_terms_acceptances_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_terms_acceptances
+    ADD CONSTRAINT sound_library_terms_acceptances_pkey PRIMARY KEY (id);
 
 
 --
@@ -22226,6 +22275,13 @@ CREATE UNIQUE INDEX ux_sound_library_tags ON public.sound_library_tags USING btr
 
 
 --
+-- Name: ux_sound_library_terms; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_library_terms ON public.sound_library_terms_acceptances USING btree (tenant_id, channel_owner_id, version);
+
+
+--
 -- Name: ux_t_accounts_b80bb7740288fda1f201890375a60c8f; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -24685,6 +24741,14 @@ ALTER TABLE ONLY public.sound_library_tags
 
 
 --
+-- Name: sound_library_terms_acceptances sound_library_terms_acceptances_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_terms_acceptances
+    ADD CONSTRAINT sound_library_terms_acceptances_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: speak_chat_config_history speak_chat_config_history_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -26729,6 +26793,12 @@ ALTER TABLE public.sound_library_sounds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sound_library_tags ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: sound_library_terms_acceptances; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_library_terms_acceptances ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: speak_chat_config_history; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -27996,6 +28066,13 @@ CREATE POLICY tenant_isolation ON public.sound_library_sounds USING ((tenant_id 
 --
 
 CREATE POLICY tenant_isolation ON public.sound_library_tags USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_library_terms_acceptances tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_library_terms_acceptances USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -29323,3 +29400,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.player_queue_channels, public.pla
 GRANT USAGE, SELECT ON SEQUENCE public.player_queue_channels_id_seq, public.player_queue_modes_id_seq, public.player_queue_entries_id_seq, public.player_queue_profiles_id_seq, public.player_queue_plays_id_seq, public.player_queue_designs_id_seq TO decatron_user, decatron_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_library_tags, public.sound_library_sounds, public.sound_library_favorites, public.sound_board_channels, public.sound_boards, public.sound_board_buttons, public.sound_board_button_media, public.sound_board_button_rewards, public.sound_board_plays, public.sound_library_reports TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.sound_library_tags_id_seq, public.sound_library_sounds_id_seq, public.sound_library_favorites_id_seq, public.sound_board_channels_id_seq, public.sound_boards_id_seq, public.sound_board_buttons_id_seq, public.sound_board_button_media_id_seq, public.sound_board_button_rewards_id_seq, public.sound_board_plays_id_seq, public.sound_library_reports_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_library_terms_acceptances TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.sound_library_terms_acceptances_id_seq TO decatron_user, decatron_app;

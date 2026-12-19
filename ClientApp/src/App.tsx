@@ -213,6 +213,7 @@ import TerminosPage from './pages/legal/TerminosPage';
 import PrivacidadPage from './pages/legal/PrivacidadPage';
 import DevolucionesPage from './pages/legal/DevolucionesPage';
 import LibroReclamacionesPage from './pages/legal/LibroReclamacionesPage';
+import SoundLibraryTermsPage from './pages/legal/SoundLibraryTermsPage';
 import MeOverview from './pages/me/MeOverview';
 import MeAccount from './pages/me/MeAccount';
 import MeCoins from './pages/me/MeCoins';
@@ -345,6 +346,9 @@ function App() {
                     <Route path="/privacidad" element={<PrivacidadPage />} />
                     <Route path="/devoluciones" element={<DevolucionesPage />} />
                     <Route path="/libro-reclamaciones" element={<LibroReclamacionesPage />} />
+                    {/* Biblioteca de sonidos: se aceptan en el panel de Sound Alerts (manda el español) */}
+                    <Route path="/terminos-biblioteca" element={<SoundLibraryTermsPage lang="es" />} />
+                    <Route path="/sound-library-terms" element={<SoundLibraryTermsPage lang="en" />} />
                 </Route>
 
                 {/* Public Documentation Routes */}

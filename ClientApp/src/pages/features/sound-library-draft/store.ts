@@ -10,6 +10,7 @@ export function useDraft() {
     const [favs, setFavs] = useState<Set<number>>(new Set([1, 5, 12, 21]));
     const [queuePaused, setQueuePaused] = useState(false);
     const [showAdult, setShowAdult] = useState(false);
+    const [termsAccepted, setTermsAccepted] = useState(false);
 
     const toggleFav = (id: number) => setFavs(prev => {
         const n = new Set(prev);
@@ -51,7 +52,7 @@ export function useDraft() {
 
     return {
         sounds, profiles, activeProfile, setActiveProfile, favs, toggleFav, updateSound, addSound,
-        updateButton, setButtons, addToProfiles, addProfile, queuePaused, setQueuePaused, showAdult, setShowAdult,
+        updateButton, setButtons, addToProfiles, addProfile, queuePaused, setQueuePaused, showAdult, setShowAdult, termsAccepted, setTermsAccepted,
     };
 }
 

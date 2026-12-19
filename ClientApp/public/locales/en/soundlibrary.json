@@ -634,5 +634,19 @@
     "play": "Play",
     "pause": "Pause",
     "test": "Test in OBS"
+  },
+  "terms": {
+    "title": "Before uploading: library terms",
+    "intro": "Only once (and again only if they change). The essentials:",
+    "point1": "You are responsible for what you upload; Decatron does not review it beforehand.",
+    "point2": "Everything starts private. If you publish it, other streamers can add it to their board.",
+    "point3": "If you make it private again, it stays on the boards that already had it.",
+    "point4": "Only publish what you have the right to share; no hate, harassment or explicit sexual content. Adult content must be marked 18+.",
+    "point5": "A rights holder can request a takedown; you have 14 days to appeal and an admin decides.",
+    "point6": "3 confirmed takedowns within 12 months remove your permission to publish.",
+    "readAll": "Read the full terms",
+    "check": "I have read and accept the sound library terms (version {{version}}).",
+    "accept": "Accept and continue",
+    "ownerOnly": "Only the channel owner can accept them: not a moderator."
   }
 }

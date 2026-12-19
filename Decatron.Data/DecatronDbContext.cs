@@ -266,6 +266,7 @@ namespace Decatron.Data
         public DbSet<SoundBoardButtonReward> SoundBoardButtonRewards { get; set; }
         public DbSet<SoundBoardPlay> SoundBoardPlays { get; set; }
         public DbSet<SoundLibraryReport> SoundLibraryReports { get; set; }
+        public DbSet<SoundLibraryTermsAcceptance> SoundLibraryTermsAcceptances { get; set; }
 
         // Cola de jugadores (Add_PlayerQueue.sql)
         public DbSet<PlayerQueueChannel> PlayerQueueChannels { get; set; }
@@ -2046,6 +2047,18 @@ namespace Decatron.Data
                 entity.Property(e => e.StrikeExpiresAt).HasColumnName("strike_expires_at");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<SoundLibraryTermsAcceptance>(entity =>
+            {
+                entity.ToTable("sound_library_terms_acceptances");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.UserId).HasColumnName("user_id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Version).HasMaxLength(20).HasColumnName("version");
+                entity.Property(e => e.Language).HasMaxLength(5).HasColumnName("language");
+                entity.Property(e => e.AcceptedAt).HasColumnName("accepted_at");
             });
 
             // Cola de jugadores (Add_PlayerQueue.sql)

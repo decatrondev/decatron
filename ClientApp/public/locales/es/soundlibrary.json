@@ -634,5 +634,19 @@
     "play": "Reproducir",
     "pause": "Pausar",
     "test": "Probar en OBS"
+  },
+  "terms": {
+    "title": "Antes de subir: términos de la biblioteca",
+    "intro": "Una sola vez (y otra vez solo si cambian). Lo principal:",
+    "point1": "Eres responsable de lo que subes; Decatron no lo revisa antes.",
+    "point2": "Todo nace privado. Si lo publicas, otros streamers pueden agregarlo a su tablero.",
+    "point3": "Si lo vuelves privado, sigue en los tableros que ya lo tenían.",
+    "point4": "Solo publica lo que tienes derecho a compartir; nada de odio, acoso ni contenido sexual explícito. Lo de adultos va marcado +18.",
+    "point5": "Un dueño de derechos puede pedir el retiro; tienes 14 días para apelar y decide un admin.",
+    "point6": "3 retiros confirmados en 12 meses quitan el permiso de publicar.",
+    "readAll": "Leer los términos completos",
+    "check": "Leí y acepto los términos de la biblioteca de sonidos (versión {{version}}).",
+    "accept": "Aceptar y continuar",
+    "ownerOnly": "Solo el dueño del canal puede aceptarlos: un moderador no."
   }
 }

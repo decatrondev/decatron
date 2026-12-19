@@ -194,4 +194,15 @@ namespace Decatron.Core.Models
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
+
+    /// <summary>Quién aceptó los términos de la biblioteca, qué versión y cuándo (Add_SoundLibrary_Terms.sql).</summary>
+    public class SoundLibraryTermsAcceptance
+    {
+        public long Id { get; set; }
+        public long UserId { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public string Version { get; set; } = string.Empty;
+        public string Language { get; set; } = "es";
+        public DateTime AcceptedAt { get; set; }
+    }
 }
