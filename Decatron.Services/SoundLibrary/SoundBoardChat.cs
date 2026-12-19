@@ -110,6 +110,16 @@ namespace Decatron.Services.SoundLibrary
         /// <summary>Nivel mínimo de un rol (everyone, followers, subs, vip, mods).</summary>
         public static int Need(string role) => Math.Max(0, Array.IndexOf(SoundBoardRules.Roles, role));
 
+        /// <summary>F4.3 — Respuesta corta del bot a una orden de moderación de la cola.</summary>
+        public static string QueueReply(string action, int affected, bool en) => action switch
+        {
+            "skip" => affected > 0 ? (en ? "🔊 Sound skipped." : "🔊 Sonido saltado.") : (en ? "🔊 Nothing is playing." : "🔊 No está sonando nada."),
+            "pause" => en ? "🔊 Sound queue paused." : "🔊 Cola de sonidos en pausa.",
+            "resume" => en ? "🔊 Sound queue resumed." : "🔊 La cola de sonidos sigue.",
+            "clear" => en ? $"🔊 Sound queue cleared ({affected})." : $"🔊 Cola de sonidos vaciada ({affected}).",
+            _ => "",
+        };
+
         /// <summary>Lista de comandos para el chat («!risa, !pedo, Aplausos…»), recortada al largo del chat.</summary>
         public static string ListText(string prefix, IEnumerable<SoundBoardButton> buttons, string commandName)
         {
@@ -187,6 +197,13 @@ namespace Decatron.Services.SoundLibrary
                     return true;
                 }
 
+                // F4.3 — «!sonido saltar|pausar|seguir|vaciar»: palabras reservadas para moderar la cola (ganan a un botón con ese nombre).
+                if (intent.ByName && SoundBoardQueueRules.ParseAction(intent.Word) is string action)
+                {
+                    await ModerateAsync(ctx, sender, scope.ServiceProvider, db, ownerId, channel.Settings, action);
+                    return true;
+                }
+
                 var button = SoundBoardChat.Find(buttons, intent);
                 if (button == null) return intent.ByName; // «!sonido algo» que no existe: es del tablero, sin respuesta; «!algo» sigue su camino
                 await PlayAsync(ctx, scope.ServiceProvider, db, account, ownerId, settings, button);
@@ -197,6 +214,27 @@ namespace Decatron.Services.SoundLibrary
                 _logger.LogError(ex, "[SoundBoard] Error con el comando del chat en {Channel}", ctx.Channel);
                 return false;
             }
+        }
+
+        /// <summary>
+        /// F4.3 — Orden de moderación de la cola desde el chat. Sin permiso: no responde (como los disparos). Con permiso: aplica la
+        /// orden y confirma con una respuesta corta (decidido 2026-12-18).
+        /// </summary>
+        private async Task ModerateAsync(CommandContext ctx, IMessageSender sender, IServiceProvider sp, DecatronDbContext db, long ownerId,
+            string? settingsJson, string action)
+        {
+            var who = BoardQueueSettings.Parse(settingsJson).Moderators;
+            if (!SoundBoardQueueRules.CanModerate(ctx, who))
+            {
+                _logger.LogDebug("[SoundBoard] {User} sin permiso para moderar la cola en {Channel}", ctx.Username, ctx.Channel);
+                return;
+            }
+            var affected = await sp.GetRequiredService<SoundBoardQueueService>()
+                .ApplyAsync(ownerId, action, "chat", PlatformOf(ctx), ctx.UserId, ctx.Username);
+            if (affected == null) return;
+            var lang = await db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.PreferredLanguage).FirstOrDefaultAsync();
+            var en = lang != null && lang.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+            await sender.SendMessageAsync(ctx.Channel, SoundBoardChat.QueueReply(action, affected.Value, en));
         }
 
         private async Task PlayAsync(CommandContext ctx, IServiceProvider sp, DecatronDbContext db, AccountChannels? account, long ownerId,

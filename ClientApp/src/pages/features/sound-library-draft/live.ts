@@ -5,7 +5,7 @@ import { newButton, type Draft, type PanelPlan } from './store';
 
 // Panel REAL de la biblioteca de sonidos (F3.3): mismos tipos y pestañas que el borrador, con datos de /api/sound-library.
 // Favoritos, +18 y términos se guardan al momento; el tablero (perfiles y botones) se guarda con «Guardar».
-// Durante F3 el tablero no suena: los canjes siguen saliendo del Sound Alerts de hoy (F4).
+// Desde F4 el tablero suena (recompensas y comando del chat); F4.3 suma la moderación de la cola, que vive en el overlay de OBS.
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -33,6 +33,19 @@ export interface CommandConflict { command: string; with: 'bot' | 'custom' | 'bo
 /** Ajustes de disparo de la cuenta (F4). Base: lo pagado (recompensas, propinas) suena siempre. */
 export interface TriggerSettings { rewardsUseLimits: boolean; tipsUseLimits: boolean }
 
+/** F4.3 — Cola de un overlay de Sound Alerts conectado, tal como la informó (la cola vive en OBS). */
+export interface QueueOverlay { variant: string; playing: boolean; current: string | null; waiting: number; paused: boolean; dropped: number; reportedAt: string }
+
+/** F4.3 — Una orden de moderación de la cola. */
+export interface QueueEvent { at: string; action: QueueAction; via: 'panel' | 'chat'; platform: string | null; actor: string | null; affected: number }
+
+export type QueueAction = 'skip' | 'pause' | 'resume' | 'clear';
+
+/** Quién modera la cola: mods = moderadores, Lead Moderators y el canal; lead = Lead Moderators y el canal; owner = solo el canal. */
+export type QueueModerators = 'mods' | 'lead' | 'owner';
+
+export interface QueueState { loaded: boolean; paused: boolean; moderators: QueueModerators; overlays: QueueOverlay[]; events: QueueEvent[] }
+
 export type LiveDraft = Draft & {
     actions: LiveActions;
     /** El tablero ya suena (está armado): los canjes salen del botón del perfil activo. */
@@ -43,6 +56,10 @@ export type LiveDraft = Draft & {
     /** Guarda el comando del chat; devuelve el código de error o null. */
     saveCommand: (c: CommandSettings) => Promise<string | null>;
     commandConflicts: CommandConflict[];
+    queue: QueueState;
+    /** Orden de moderación de la cola; devuelve el código de error o null. */
+    queueAction: (a: QueueAction) => Promise<string | null>;
+    setQueueModerators: (m: QueueModerators) => Promise<string | null>;
 };
 
 const DEFAULT_COMMAND: CommandSettings = { enabled: true, name: 'sonido', aliases: ['sound'], role: 'subs', userCooldownS: 120, soundCooldownS: 30, listCommand: 'sonidos' };
@@ -147,6 +164,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [channelRewards, setChannelRewards] = useState<ChannelReward[]>([]);
     const [activity, setActivity] = useState<ActivityItem[]>([]);
     const [trendingWords, setTrendingWords] = useState<string[]>([]);
+    const [queue, setQueue] = useState<QueueState>({ loaded: false, paused: false, moderators: 'mods', overlays: [], events: [] });
     const [dirty, setDirty] = useState(false);
     const snapshot = useRef<{ profiles: Profile[]; active: number }>({ profiles: [], active: 0 });
     const tempId = useRef(-1);
@@ -237,6 +255,20 @@ export function useLiveBoard(active: boolean): LiveBoard {
     }, [active]);
 
     useEffect(() => { if (active) reload(); else setSoundRegistry(null); return () => setSoundRegistry(null); }, [active, reload]);
+
+    // F4.3 — La cola vive en el overlay de OBS: se pregunta cada pocos segundos lo que informó (solo con la pestaña visible).
+    const loadQueue = useCallback(async () => {
+        try {
+            const r = (await api.get('/sound-library/board/queue')).data;
+            setQueue({ loaded: true, paused: !!r.paused, moderators: (r.moderators ?? 'mods') as QueueModerators, overlays: r.overlays ?? [], events: r.events ?? [] });
+        } catch { /* se reintenta en la próxima vuelta */ }
+    }, []);
+    useEffect(() => {
+        if (!active || !ready || !sounding) return;
+        loadQueue();
+        const id = window.setInterval(() => { if (document.visibilityState === 'visible') loadQueue(); }, 4000);
+        return () => window.clearInterval(id);
+    }, [active, ready, sounding, loadQueue]);
 
     const markDirty = () => setDirty(true);
 
@@ -350,8 +382,8 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setActiveProfileState(id);
             markDirty();
         },
-        queuePaused: false,
-        setQueuePaused: () => { /* F4: moderación de la cola */ },
+        queuePaused: queue.paused,
+        setQueuePaused: v => { setQueue(q => ({ ...q, paused: v })); api.post(`/sound-library/board/queue/${v ? 'pause' : 'resume'}`).then(loadQueue).catch(loadQueue); },
         showAdult,
         setShowAdult: v => { setShowAdultState(v); api.put('/sound-library/board/settings', { showAdult: v }).catch(() => reload()); },
         sounding,
@@ -369,6 +401,22 @@ export function useLiveBoard(active: boolean): LiveBoard {
             } catch (e) { return errCode(e); }
         },
         commandConflicts,
+        queue,
+        queueAction: async a => {
+            try {
+                if (a === 'pause' || a === 'resume') setQueue(q => ({ ...q, paused: a === 'pause' }));
+                await api.post(`/sound-library/board/queue/${a}`);
+                await loadQueue();
+                return null;
+            } catch (e) { await loadQueue(); return errCode(e); }
+        },
+        setQueueModerators: async m => {
+            try {
+                setQueue(q => ({ ...q, moderators: m }));
+                await api.put('/sound-library/board/settings', { queueModerators: m });
+                return null;
+            } catch (e) { await loadQueue(); return errCode(e); }
+        },
         termsAccepted: !!status?.termsAccepted,
         setTermsAccepted: v => {
             if (!v || !status) return;

@@ -4,8 +4,9 @@ import { FastForward, Pause, Play, Trash2 } from 'lucide-react';
 import { Card, CopyButton, Field, NumberInput, Toggle, inputClass } from '../../../components/overlay-editor/ui';
 import { TAKEDOWNS, soundById, type ActivityItem, type Role } from './data';
 import type { Draft } from './store';
-import type { LiveDraft } from './live';
+import type { LiveDraft, QueueModerators } from './live';
 import { Dialog, Grid2, Notice, PhaseNotice, PlatformTag, Tag } from './shared';
+import { LiveQueueCard } from './LiveQueue';
 
 // ─────────────────────────── Recompensas (lo de hoy, ahora atado a los botones) ───────────────────────────
 
@@ -122,23 +123,25 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                 </div>
             </Card>
             )}
-            {live && <PhaseNotice phase="4" />}
             <Card title={t('req.modsTitle')} description={t('req.modsDesc')}>
                 <Grid2>
                     <Field label={t('req.modRole')}>
-                        <select className={inputClass} value={modRole} onChange={e => setModRole(e.target.value)}>
+                        <select className={inputClass} value={d ? d.queue.moderators : modRole}
+                            onChange={e => (d ? d.setQueueModerators(e.target.value as QueueModerators) : setModRole(e.target.value))}>
                             <option value="mods">{t('req.modRoleMods')}</option>
                             <option value="lead">{t('req.modRoleLead')}</option>
                             <option value="owner">{t('req.modRoleOwner')}</option>
                         </select>
                     </Field>
                     <div className="text-sm 3xl:text-base text-ds-soft space-y-1">
-                        <p><b className="text-ds-text">!{cmdName} saltar</b> — {t('req.modSkip')}</p>
-                        <p><b className="text-ds-text">!{cmdName} pausa</b> · <b className="text-ds-text">!{cmdName} sigue</b> — {t('req.modPause')}</p>
-                        <p><b className="text-ds-text">!{cmdName} vaciar</b> — {t('req.modClear')}</p>
+                        <p><b className="text-ds-text">!{d ? d.command.name : cmdName} saltar</b> — {t('req.modSkip')}</p>
+                        <p><b className="text-ds-text">!{d ? d.command.name : cmdName} pausar</b> · <b className="text-ds-text">!{d ? d.command.name : cmdName} seguir</b> — {t('req.modPause')}</p>
+                        <p><b className="text-ds-text">!{d ? d.command.name : cmdName} vaciar</b> — {t('req.modClear')}</p>
                     </div>
                 </Grid2>
+                {d && <p className="mt-3 text-xs 3xl:text-sm text-ds-soft">{t('req.modNoteLive')}</p>}
             </Card>
+            {live && <PhaseNotice phase="4" />}
 
             <Card title={t('req.tipsTitle')} description={t('req.tipsDesc')}>
                 <div className="space-y-4">
@@ -209,9 +212,8 @@ export function ActivityTab({ d }: { d: Draft }) {
     const statusTone = (s: ActivityItem['status']) => (s === 'played' ? 'ok' : s === 'skipped' || s === 'failed' ? 'danger' : s === 'playing' ? 'accent' : 'warn') as 'ok' | 'danger' | 'accent' | 'warn';
     return (
         <div className="space-y-6">
-            <Card title={t('act.queueTitle')} description={t('act.queueDesc')}>
-                {d.live && <div className="mb-3"><PhaseNotice phase="4" /></div>}
-                <div className={`flex flex-wrap items-center gap-2 ${d.live ? 'opacity-50 pointer-events-none' : ''}`} aria-disabled={d.live}>
+            {d.live ? <LiveQueueCard d={d as LiveDraft} /> : <Card title={t('act.queueTitle')} description={t('act.queueDesc')}>
+                <div className="flex flex-wrap items-center gap-2">
                     {d.queuePaused
                         ? <button type="button" className="ds-btn ds-btn--primary ds-btn--sm" onClick={() => d.setQueuePaused(false)}><Play className="w-4 h-4" />{t('act.resume')}</button>
                         : <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => d.setQueuePaused(true)}><Pause className="w-4 h-4" />{t('act.pause')}</button>}
@@ -220,7 +222,7 @@ export function ActivityTab({ d }: { d: Draft }) {
                     <span className={`ml-auto text-sm 3xl:text-base font-bold ${d.queuePaused ? 'text-ds-warn' : 'text-ds-ok'}`}>{d.queuePaused ? t('act.paused') : t('act.running')}</span>
                 </div>
                 {d.queuePaused && <div className="mt-3"><Notice tone="warn">{t('act.pausedNote')}</Notice></div>}
-            </Card>
+            </Card>}
 
             <Card title={t('act.feedTitle')} description={t('act.feedDesc')} actions={
                 <div className="flex gap-1">

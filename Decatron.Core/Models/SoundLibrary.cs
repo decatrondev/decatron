@@ -173,6 +173,23 @@ namespace Decatron.Core.Models
         public DateTime CreatedAt { get; set; }
     }
 
+    /// <summary>F4.3 — Una orden de moderación de la cola (saltar, pausar, seguir, vaciar) desde el panel o el chat.</summary>
+    public class SoundBoardQueueEvent
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        /// <summary>skip | pause | resume | clear</summary>
+        public string Action { get; set; } = string.Empty;
+        /// <summary>panel | chat</summary>
+        public string Via { get; set; } = "panel";
+        public string? Platform { get; set; }
+        public string? ActorId { get; set; }
+        public string? ActorLogin { get; set; }
+        /// <summary>Sonidos cortados o descartados, según lo que informó el overlay.</summary>
+        public int Affected { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
     /// <summary>Pedido de retiro (supuesto dueño) o reporte, con apelación del streamer.</summary>
     public class SoundLibraryReport
     {

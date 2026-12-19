@@ -51,6 +51,19 @@ namespace Decatron.Hubs
             return result;
         }
 
+        /// <summary>
+        /// F4.3 — Lo que cada overlay de Sound Alerts informa de su cola (la cola vive en el navegador de OBS). Es aparte de
+        /// <c>_connections</c> para no cambiarle la forma a los demás módulos; se borra al desconectarse.
+        /// </summary>
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SoundQueueState> _soundQueues = new();
+
+        /// <summary>Cola informada por los overlays de Sound Alerts conectados a cualquiera de esos grupos (sin el prefijo "overlay_").</summary>
+        public static List<SoundQueueState> GetSoundQueues(IEnumerable<string> channels)
+        {
+            var set = new HashSet<string>(channels.Where(c => !string.IsNullOrEmpty(c)), StringComparer.OrdinalIgnoreCase);
+            return _soundQueues.Values.Where(q => set.Contains(q.Channel)).OrderBy(q => q.Variant).ToList();
+        }
+
         public static bool HasActiveClients(string channel) => _activeChannels.TryGetValue(channel, out var count) && count > 0;
         public static IEnumerable<string> GetActiveChannels() => _activeChannels.Where(kv => kv.Value > 0).Select(kv => kv.Key);
 
@@ -149,6 +162,25 @@ namespace Decatron.Hubs
             return Task.CompletedTask;
         }
 
+        /// <summary>
+        /// F4.3 — El overlay de Sound Alerts informa su cola: si algo suena (y qué), cuántos esperan, si está en pausa y cuántos
+        /// descartó por cola llena. Solo lo guarda una conexión ya registrada como "soundalerts"; los números se acotan.
+        /// </summary>
+        public Task ReportSoundQueue(bool playing, string? current, int waiting, bool paused, int dropped)
+        {
+            if (!_connections.TryGetValue(Context.ConnectionId, out var info) ||
+                !string.Equals(info.Type, "soundalerts", StringComparison.OrdinalIgnoreCase)) return Task.CompletedTask;
+            var cut = current == null ? null : current.Length <= 100 ? current : current[..100];
+            var state = new SoundQueueState(info.Channel, _variants.TryGetValue(Context.ConnectionId, out var v) ? v : "all",
+                playing, playing ? cut : null, Math.Clamp(waiting, 0, 1000), paused, Math.Clamp(dropped, 0, 1_000_000), DateTime.UtcNow);
+            var before = _soundQueues.TryGetValue(Context.ConnectionId, out var prev) ? prev.Dropped : 0;
+            _soundQueues[Context.ConnectionId] = state;
+            if (state.Dropped > before)
+                _logger.LogWarning("[SoundQueue] Cola llena en {Channel}: {Count} sonido(s) descartado(s) (total {Total})",
+                    info.Channel, state.Dropped - before, state.Dropped);
+            return Task.CompletedTask;
+        }
+
         /// <summary>Qué variante muestra esta conexión ("all", "twitch" o "kick"). Se llama después de RegisterOverlay</summary>
         public Task SetOverlayVariant(string variant)
         {
@@ -165,6 +197,7 @@ namespace Decatron.Hubs
                 _activeChannels.AddOrUpdate(channel, 0, (_, count) => Math.Max(0, count - 1));
                 _connections.TryRemove(Context.ConnectionId, out _);
                 _variants.TryRemove(Context.ConnectionId, out _);
+                _soundQueues.TryRemove(Context.ConnectionId, out _);
                 _logger.LogInformation("Client {ConnectionId} left overlay_{Channel} (active: {Count})", Context.ConnectionId, channel, _activeChannels.GetValueOrDefault(channel));
             }
             catch (Exception ex)
@@ -194,6 +227,7 @@ namespace Decatron.Hubs
                 // desaparece. Sin esto el contador solo subía, y un canal sin nadie
                 // mirando seguía diciendo que tenía ocho overlays conectados.
                 _variants.TryRemove(Context.ConnectionId, out _);
+                _soundQueues.TryRemove(Context.ConnectionId, out _);
                 if (_connections.TryRemove(Context.ConnectionId, out var info))
                 {
                     _activeChannels.AddOrUpdate(info.Channel, 0, (_, count) => Math.Max(0, count - 1));
@@ -219,4 +253,7 @@ namespace Decatron.Hubs
             }
         }
     }
+
+    /// <summary>F4.3 — Cola de un overlay de Sound Alerts, tal como la informó (Channel sin el prefijo "overlay_").</summary>
+    public sealed record SoundQueueState(string Channel, string Variant, bool Playing, string? Current, int Waiting, bool Paused, int Dropped, DateTime ReportedAt);
 }

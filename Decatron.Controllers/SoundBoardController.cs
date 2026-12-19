@@ -285,6 +285,8 @@ namespace Decatron.Controllers
                     rewardsUseLimits = BoardTriggerSettings.Parse(channel.Settings).RewardsUseLimits,
                     tipsUseLimits = BoardTriggerSettings.Parse(channel.Settings).TipsUseLimits,
                 },
+                queueSettings = BoardQueueSettings.Parse(channel.Settings).ToJson(),
+                queuePaused = channel.QueuePaused,
                 activeBoardId = channel.ActiveBoardId,
                 settings = JsonDocument.Parse(string.IsNullOrWhiteSpace(channel.Settings) ? "{}" : channel.Settings).RootElement,
                 limits = new { buttonsPerProfile = limits.ButtonsPerProfile, profiles = limits.Profiles },
@@ -301,7 +303,8 @@ namespace Decatron.Controllers
         }
 
         public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
-        public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null);
+        public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
+            string? QueueModerators = null);
 
         /// <summary>
         /// Ajustes de la cuenta: ver +18 en Explorar (F3) y si las recompensas y las propinas respetan los enfriamientos y el
@@ -317,6 +320,11 @@ namespace Decatron.Controllers
             if (request.ShowAdult is bool adult) dict["showAdult"] = JsonSerializer.SerializeToElement(adult);
             if (request.RewardsUseLimits is bool rul) dict["rewardsUseLimits"] = JsonSerializer.SerializeToElement(rul);
             if (request.TipsUseLimits is bool tul) dict["tipsUseLimits"] = JsonSerializer.SerializeToElement(tul);
+            if (request.QueueModerators is string qm)
+            {
+                if (!BoardQueueSettings.ModeratorOptions.Contains(qm)) return Fail("bad_moderators");
+                dict["queue"] = JsonSerializer.SerializeToElement(new BoardQueueSettings(qm).ToJson());
+            }
             if (request.Command is BoardCommandRequest c)
             {
                 if (c.Role != null && !SoundBoardRules.Roles.Contains(c.Role)) return Fail("bad_role");
@@ -460,6 +468,46 @@ namespace Decatron.Controllers
                     "reward", h.RedeemedBy, h.PlayedSuccessfully ? "played" : "failed", h.PlayedSuccessfully ? null : h.ErrorMessage)))
                 .OrderByDescending(r => r.At).Skip((page - 1) * size).Take(size).ToList();
             return Ok(new { success = true, page, pageSize = size, items = rows });
+        }
+
+        // ── Cola (F4.3) ──
+
+        /// <summary>
+        /// La cola tal como la informan los overlays de Sound Alerts conectados (la cola vive en OBS), si está en pausa (guardado) y
+        /// las últimas órdenes de moderación.
+        /// </summary>
+        [HttpGet("board/queue")]
+        public async Task<IActionResult> Queue([FromServices] SoundBoardQueueService queue)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var channel = await _db.SoundBoardChannels.AsNoTracking().FirstAsync(c => c.ChannelOwnerId == ownerId);
+            var overlays = await queue.QueuesAsync(ownerId.Value);
+            var events = await _db.SoundBoardQueueEvents.AsNoTracking().Where(e => e.ChannelOwnerId == ownerId)
+                .OrderByDescending(e => e.CreatedAt).Take(10)
+                .Select(e => new { at = e.CreatedAt, e.Action, e.Via, e.Platform, actor = e.ActorLogin, e.Affected }).ToListAsync();
+            return Ok(new
+            {
+                success = true,
+                live = channel.MigratedAt != null,
+                paused = channel.QueuePaused,
+                moderators = BoardQueueSettings.Parse(channel.Settings).Moderators,
+                overlays = overlays.Select(o => new { o.Variant, o.Playing, o.Current, o.Waiting, o.Paused, o.Dropped, o.ReportedAt }),
+                events,
+            });
+        }
+
+        /// <summary>Saltar (corta lo que suena), pausar, seguir o vaciar la cola desde el panel.</summary>
+        [HttpPost("board/queue/{action}")]
+        public async Task<IActionResult> QueueAction(string action, [FromServices] SoundBoardQueueService queue)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            if (!SoundBoardQueueRules.Actions.Contains(action)) return Fail("bad_action");
+            var login = User.FindFirst("login")?.Value ?? User.FindFirst(ClaimTypes.Name)?.Value;
+            var affected = await queue.ApplyAsync(ownerId.Value, action, "panel", null, User.FindFirstValue(ClaimTypes.NameIdentifier), login);
+            if (affected == null) return Fail("not_live");
+            return Ok(new { success = true, affected });
         }
 
         public record ActivityRow(DateTime At, string Source, string Name, string Platform, string Via, string? Viewer, string Status, string? Reason);

@@ -11,7 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
--- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql).
+-- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -8297,6 +8297,43 @@ ALTER SEQUENCE public.sound_board_plays_id_seq OWNED BY public.sound_board_plays
 
 
 --
+-- Name: sound_board_queue_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_board_queue_events (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    action character varying(10) NOT NULL,
+    via character varying(10) NOT NULL,
+    platform character varying(10),
+    actor_id character varying(64),
+    actor_login character varying(100),
+    affected integer DEFAULT 0 NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_board_queue_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_board_queue_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_board_queue_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_board_queue_events_id_seq OWNED BY public.sound_board_queue_events.id;
+
+
+--
 -- Name: sound_boards; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -14231,6 +14268,13 @@ ALTER TABLE ONLY public.sound_board_plays ALTER COLUMN id SET DEFAULT nextval('p
 
 
 --
+-- Name: sound_board_queue_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_queue_events ALTER COLUMN id SET DEFAULT nextval('public.sound_board_queue_events_id_seq'::regclass);
+
+
+--
 -- Name: sound_boards id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -16934,6 +16978,14 @@ ALTER TABLE ONLY public.sound_board_channels
 
 ALTER TABLE ONLY public.sound_board_plays
     ADD CONSTRAINT sound_board_plays_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_board_queue_events sound_board_queue_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_queue_events
+    ADD CONSTRAINT sound_board_queue_events_pkey PRIMARY KEY (id);
 
 
 --
@@ -21247,6 +21299,13 @@ CREATE INDEX ix_sound_board_plays_sound ON public.sound_board_plays USING btree 
 
 
 --
+-- Name: ix_sound_board_queue_events_channel; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_queue_events_channel ON public.sound_board_queue_events USING btree (tenant_id, channel_owner_id, created_at DESC);
+
+
+--
 -- Name: ix_sound_boards_owner; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -24694,6 +24753,14 @@ ALTER TABLE ONLY public.sound_board_plays
 
 
 --
+-- Name: sound_board_queue_events sound_board_queue_events_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_queue_events
+    ADD CONSTRAINT sound_board_queue_events_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: sound_boards sound_boards_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -26772,6 +26839,12 @@ ALTER TABLE public.sound_board_channels ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sound_board_plays ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: sound_board_queue_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_board_queue_events ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: sound_boards; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28040,6 +28113,13 @@ CREATE POLICY tenant_isolation ON public.sound_board_channels USING ((tenant_id 
 --
 
 CREATE POLICY tenant_isolation ON public.sound_board_plays USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_board_queue_events tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_board_queue_events USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -29376,6 +29456,8 @@ ALTER TABLE public.xp_transactions ENABLE ROW LEVEL SECURITY;
 
 
 
+
+
 -- Privileges (pg_dump runs with --no-privileges): the application role needs these on the tables added by migrations.
 GRANT SELECT,INSERT,REFERENCES,TRIGGER ON TABLE public.tournament_call_contribution_events TO decatron_user;
 GRANT SELECT,INSERT ON TABLE public.tournament_call_contribution_events TO decatron_app;
@@ -29413,3 +29495,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_library_tags, public.sound_
 GRANT USAGE, SELECT ON SEQUENCE public.sound_library_tags_id_seq, public.sound_library_sounds_id_seq, public.sound_library_favorites_id_seq, public.sound_board_channels_id_seq, public.sound_boards_id_seq, public.sound_board_buttons_id_seq, public.sound_board_button_media_id_seq, public.sound_board_button_rewards_id_seq, public.sound_board_plays_id_seq, public.sound_library_reports_id_seq TO decatron_user, decatron_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_library_terms_acceptances TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.sound_library_terms_acceptances_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_board_queue_events TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.sound_board_queue_events_id_seq TO decatron_user, decatron_app;

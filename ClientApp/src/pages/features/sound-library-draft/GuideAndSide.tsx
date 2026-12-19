@@ -4,6 +4,7 @@ import { Card } from '../../../components/overlay-editor/ui';
 import { LIMITS, type TabId } from './data';
 import { fmtMax, type Draft } from './store';
 import type { LiveDraft } from './live';
+import { LiveQueueCard } from './LiveQueue';
 import { Bar, Notice, PhaseNotice, PlatformTag } from './shared';
 import AlertPreview from './AlertPreview';
 import { useState } from 'react';
@@ -96,8 +97,8 @@ export function SidePanel({ d, onNavigate }: Props) {
                 </Notice>
             )}
 
-            <Card title={t('side.queueTitle')}>
-                {d.live ? <PhaseNotice phase="4" /> : <div className="space-y-4">
+            {d.live ? <LiveQueueCard d={d as LiveDraft} compact /> : <Card title={t('side.queueTitle')}>
+                <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <span className={`text-lg 3xl:text-xl font-black ${d.queuePaused ? 'text-ds-warn' : 'text-ds-ok'}`}>{d.queuePaused ? t('act.paused') : t('act.running')}</span>
                         <span className="text-xs 3xl:text-sm text-ds-soft">{t('side.inQueue', { count: queued.length })}</span>
@@ -109,8 +110,8 @@ export function SidePanel({ d, onNavigate }: Props) {
                             : <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => d.setQueuePaused(true)}><Pause className="w-4 h-4" />{t('act.pause')}</button>}
                         <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => onNavigate('activity')}><FastForward className="w-4 h-4" />{t('act.skip')}</button>
                     </div>
-                </div>}
-            </Card>
+                </div>
+            </Card>}
 
             <Card title={t('side.boardTitle')}>
                 <dl className="grid grid-cols-2 gap-3 text-sm 3xl:text-base">

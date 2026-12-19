@@ -371,7 +371,8 @@
       "too_many_aliases": "Máximo 5 nombres más.",
       "bad_cooldown": "Las esperas van de 0 a 86 400 segundos.",
       "bad_role": "Rol no válido."
-    }
+    },
+    "modNoteLive": "En el chat también vale en inglés (skip, pause, resume, clear). Sin permiso el bot no responde; con permiso confirma con un mensaje corto. Estas palabras ganan a un botón con el mismo nombre."
   },
   "act": {
     "queueTitle": "Cola",
@@ -382,7 +383,7 @@
     "clear_one": "Vaciar ({{count}})",
     "clear_other": "Vaciar ({{count}})",
     "paused": "Pausada",
-    "running": "Sonando",
+    "running": "En marcha",
     "pausedNote": "La cola está en pausa. Lo que llegue se guarda y suena al reanudar.",
     "feedTitle": "Actividad en vivo",
     "feedDesc": "Todo lo que se pide, en el momento.",
@@ -673,7 +674,7 @@
     "ownerOnly": "Solo el dueño del canal puede aceptarlos: un moderador no."
   },
   "live": {
-    "banner": "Biblioteca de sonidos prendida en tu cuenta. Suenan las recompensas y el comando del chat desde el perfil activo; las propinas y la cola llegan en los próximos pasos.",
+    "banner": "Biblioteca de sonidos prendida en tu cuenta. Suenan las recompensas y el comando del chat desde el perfil activo, y la cola se modera desde aquí y desde el chat; las propinas llegan en el próximo paso.",
     "comesIn": "Esta parte llega en la fase {{phase}}. Lo que ves abajo es de ejemplo y no se guarda.",
     "notSounding": "El tablero todavía no está armado: los canjes siguen saliendo del Sound Alerts de siempre.",
     "loading": "Cargando…",
@@ -756,5 +757,41 @@
       "too_many_rewards": "El botón tiene demasiadas recompensas."
     },
     "retry": "Reintentar"
+  },
+  "queue": {
+    "noOverlay": "No hay un overlay de Sound Alerts abierto en OBS. Las órdenes llegan cuando se abra; la pausa queda guardada.",
+    "unknown": "un sonido",
+    "nothing": "No está sonando nada.",
+    "waiting_one": "{{count}} sonido en espera.",
+    "waiting_other": "{{count}} sonidos en espera.",
+    "dropped_one": "{{count}} sonido se descartó por cola llena (tope de 100).",
+    "dropped_other": "{{count}} sonidos se descartaron por cola llena (tope de 100).",
+    "several_one": "Hay {{count}} overlay abierto; cada uno tiene su cola.",
+    "several_other": "Hay {{count}} overlays abiertos; cada uno tiene su cola y se muestra la más larga.",
+    "pausedNote": "La cola está en pausa: termina lo que suena y lo nuevo espera (hasta 100). Sigue en pausa aunque recargues OBS.",
+    "eventsTitle": "Últimas órdenes",
+    "someone": "Alguien",
+    "action": {
+      "skip_one": "saltó el sonido",
+      "skip_other": "saltó el sonido",
+      "pause_one": "pausó la cola",
+      "pause_other": "pausó la cola",
+      "resume_one": "reanudó la cola",
+      "resume_other": "reanudó la cola",
+      "clear_one": "vació la cola ({{count}})",
+      "clear_other": "vació la cola ({{count}})"
+    },
+    "via": {
+      "panel": "panel",
+      "chat": "chat"
+    },
+    "clearTitle": "¿Vaciar la cola?",
+    "clearBody_one": "Se descarta {{count}} sonido en espera. No se devuelven los puntos de canal.",
+    "clearBody_other": "Se descartan {{count}} sonidos en espera. No se devuelven los puntos de canal.",
+    "err": {
+      "not_live": "El tablero todavía no está armado.",
+      "not_enabled": "La biblioteca no está prendida en esta cuenta.",
+      "bad_action": "Orden desconocida."
+    }
   }
 }

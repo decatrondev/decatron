@@ -303,6 +303,27 @@ namespace Decatron.Default.Controllers
         }
 
         /// <summary>
+        /// Biblioteca de sonidos F4.3: si la cola del overlay está en pausa (guardado, para que sobreviva a recargar OBS). Solo con
+        /// el tablero prendido y armado; si no, siempre false y el overlay se comporta como siempre.
+        /// </summary>
+        private async Task<bool> BoardQueuePausedAsync(long? rowUserId)
+        {
+            if (rowUserId is not long row) return false;
+            try
+            {
+                var account = await HttpContext.RequestServices.GetRequiredService<Decatron.Services.Accounts.AccountChannelResolver>().ResolveByUserIdAsync(row);
+                var ownerId = account?.Principal.UserId ?? row;
+                return await _dbContext.SoundBoardChannels.AsNoTracking()
+                    .AnyAsync(c => c.ChannelOwnerId == ownerId && c.Enabled && c.MigratedAt != null && c.QueuePaused);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[SoundAlerts] No se pudo leer la pausa de la cola");
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Obtiene la configuración para el overlay público (sin autenticación)
         /// </summary>
         [AllowAnonymous]
@@ -327,6 +348,7 @@ namespace Decatron.Default.Controllers
                 var channelInfo = await ChannelResolver.ResolveChannelInfoAsync(_dbContext, channel);
                 var config = await _dbContext.SoundAlertConfigs
                     .FirstOrDefaultAsync(c => channelInfo != null ? c.UserId == channelInfo.UserId : c.Username == username);
+                var queuePaused = await BoardQueuePausedAsync(channelInfo?.UserId);
 
                 if (config == null)
                 {
@@ -334,6 +356,7 @@ namespace Decatron.Default.Controllers
                     return Ok(new
                     {
                         success = true,
+                        queuePaused,
                         config = new
                         {
                             globalVolume = 70,
@@ -377,6 +400,7 @@ namespace Decatron.Default.Controllers
                 return Ok(new
                 {
                     success = true,
+                    queuePaused,
                     config = new
                     {
                         globalVolume = config.GlobalVolume,

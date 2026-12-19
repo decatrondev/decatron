@@ -371,7 +371,8 @@
       "too_many_aliases": "Up to 5 extra names.",
       "bad_cooldown": "Waits go from 0 to 86,400 seconds.",
       "bad_role": "Invalid role."
-    }
+    },
+    "modNoteLive": "In chat the English words work too (skip, pause, resume, clear) as well as Spanish (saltar, pausar, seguir, vaciar). Without permission the bot stays silent; with permission it confirms with a short message. These words win over a button with the same name."
   },
   "act": {
     "queueTitle": "Queue",
@@ -382,7 +383,7 @@
     "clear_one": "Clear ({{count}})",
     "clear_other": "Clear ({{count}})",
     "paused": "Paused",
-    "running": "Playing",
+    "running": "Running",
     "pausedNote": "The queue is paused. New requests are kept and play when you resume.",
     "feedTitle": "Live activity",
     "feedDesc": "Everything that gets requested, as it happens.",
@@ -673,7 +674,7 @@
     "ownerOnly": "Only the channel owner can accept them: not a moderator."
   },
   "live": {
-    "banner": "Sound library is on for your account. Rewards and the chat command play from the active profile; tips and the queue come in the next steps.",
+    "banner": "Sound library is on for your account. Rewards and the chat command play from the active profile, and the queue can be moderated here and from chat; tips come in the next step.",
     "comesIn": "This part comes in phase {{phase}}. What you see below is an example and isn't saved.",
     "notSounding": "The board isn't set up yet: redemptions still come from the usual Sound Alerts.",
     "loading": "Loading…",
@@ -756,5 +757,41 @@
       "too_many_rewards": "The button has too many rewards."
     },
     "retry": "Retry"
+  },
+  "queue": {
+    "noOverlay": "No Sound Alerts overlay is open in OBS. Commands arrive when one opens; the pause is saved.",
+    "unknown": "a sound",
+    "nothing": "Nothing is playing.",
+    "waiting_one": "{{count}} sound waiting.",
+    "waiting_other": "{{count}} sounds waiting.",
+    "dropped_one": "{{count}} sound was dropped because the queue was full (limit 100).",
+    "dropped_other": "{{count}} sounds were dropped because the queue was full (limit 100).",
+    "several_one": "{{count}} overlay is open; each one has its own queue.",
+    "several_other": "{{count}} overlays are open; each one has its own queue and the longest is shown.",
+    "pausedNote": "The queue is paused: the current sound finishes and new ones wait (up to 100). It stays paused even if you reload OBS.",
+    "eventsTitle": "Latest commands",
+    "someone": "Someone",
+    "action": {
+      "skip_one": "skipped the sound",
+      "skip_other": "skipped the sound",
+      "pause_one": "paused the queue",
+      "pause_other": "paused the queue",
+      "resume_one": "resumed the queue",
+      "resume_other": "resumed the queue",
+      "clear_one": "cleared the queue ({{count}})",
+      "clear_other": "cleared the queue ({{count}})"
+    },
+    "via": {
+      "panel": "panel",
+      "chat": "chat"
+    },
+    "clearTitle": "Clear the queue?",
+    "clearBody_one": "{{count}} waiting sound is dropped. Channel points are not refunded.",
+    "clearBody_other": "{{count}} waiting sounds are dropped. Channel points are not refunded.",
+    "err": {
+      "not_live": "The board is not set up yet.",
+      "not_enabled": "The sound library is not on for this account.",
+      "bad_action": "Unknown command."
+    }
   }
 }

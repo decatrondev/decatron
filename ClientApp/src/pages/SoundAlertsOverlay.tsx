@@ -71,6 +71,11 @@ export default function SoundAlertsOverlay() {
     const variantRef = useRef<string | null>(null);
     const v2Ref = useRef(false);
     const seenRef = useRef<Map<string, number>>(new Map());
+    // Biblioteca de sonidos F4.3: moderación de la cola. La pausa viene guardada del servidor (sobrevive a recargar OBS);
+    // en pausa termina lo que suena y lo nuevo espera hasta el tope. Lo descartado por cola llena se cuenta y se informa.
+    const pausedRef = useRef(false);
+    const droppedRef = useRef(0);
+    const currentRef = useRef<string | null>(null);
 
     // Desbloquear autoplay con el primer clic
     useEffect(() => {
@@ -154,6 +159,7 @@ export default function SoundAlertsOverlay() {
         // Para que el servidor y el panel sepan qué overlay hay conectado y con qué variante
         await connection.invoke('RegisterOverlay', groupRef.current, 'soundalerts');
         if (v2Ref.current) await connection.invoke('SetOverlayVariant', variantRef.current ?? 'all');
+        reportQueue(connection);
     };
 
     /** Descarta un aviso ya reproducido (mismo id) o de otra plataforma que la de este overlay */
@@ -178,6 +184,12 @@ export default function SoundAlertsOverlay() {
             const res = await fetch(`/api/soundalerts/config/overlay/${channel}`);
             if (res.ok) {
                 const data = await res.json();
+                if (data.success && typeof data.queuePaused === 'boolean') {
+                    const was = pausedRef.current;
+                    pausedRef.current = data.queuePaused;
+                    if (was && !data.queuePaused) scheduleNext();
+                    reportQueue();
+                }
                 if (data.success && data.config) {
                     const config = data.config;
                     const newDuration = config.duration || 10;
@@ -215,6 +227,7 @@ export default function SoundAlertsOverlay() {
 
             // CRÍTICO: Configurar listeners ANTES de conectar
             connection.on('ShowSoundAlert', (data: SoundAlertData) => { if (accept(data)) enqueue(data); });
+            connection.on('SoundQueueControl', (cmd: { action?: string }) => queueControl(cmd?.action));
 
             // Ignorar mensajes del timer para evitar warnings en consola
             connection.on('TimerTick', () => {});
@@ -258,24 +271,55 @@ export default function SoundAlertsOverlay() {
         }
     };
 
+    /** Informa la cola al servidor (el panel la muestra). Sin conexión no hace nada: se vuelve a informar al reconectar. */
+    const reportQueue = (conn?: signalR.HubConnection) => {
+        const c = conn ?? connectionRef.current;
+        if (!c || c.state !== signalR.HubConnectionState.Connected) return;
+        c.invoke('ReportSoundQueue', playingRef.current, currentRef.current, queueRef.current.length, pausedRef.current, droppedRef.current)
+            .catch(() => { /* un servidor viejo sin el método: la cola sigue igual */ });
+    };
+
+    /** Órdenes de moderación del panel o del chat: saltar corta lo que suena; vaciar descarta lo que espera. */
+    const queueControl = (action?: string) => {
+        if (action === 'skip') {
+            if (playingRef.current) forceCleanup();
+        } else if (action === 'pause') {
+            pausedRef.current = true;
+            if (nextTimerRef.current) { clearTimeout(nextTimerRef.current); nextTimerRef.current = null; }
+        } else if (action === 'resume') {
+            pausedRef.current = false;
+            scheduleNext();
+        } else if (action === 'clear') {
+            queueRef.current = [];
+            if (nextTimerRef.current) { clearTimeout(nextTimerRef.current); nextTimerRef.current = null; }
+        }
+        reportQueue();
+    };
+
     const enqueue = (data: SoundAlertData) => {
         if (queueRef.current.length >= MAX_QUEUE) {
             console.warn(`⚠️ [SOUNDALERT] Cola llena (${MAX_QUEUE}), se descarta el canje de ${data.redeemer}`);
+            droppedRef.current += 1;
+            reportQueue();
             return;
         }
         queueRef.current.push(data);
         scheduleNext();
+        reportQueue();
     };
 
-    /** Pasa a la siguiente alerta de la cola cuando termina la actual y se cumple el cooldown. */
+    /** Pasa a la siguiente alerta de la cola cuando termina la actual y se cumple el cooldown. En pausa no avanza. */
     const scheduleNext = () => {
-        if (playingRef.current || nextTimerRef.current || queueRef.current.length === 0) return;
+        if (pausedRef.current || playingRef.current || nextTimerRef.current || queueRef.current.length === 0) return;
         const wait = Math.max(0, lastEndRef.current + cooldownRef.current - Date.now());
         nextTimerRef.current = setTimeout(() => {
             nextTimerRef.current = null;
+            if (pausedRef.current) return;
             const data = queueRef.current.shift();
             if (!data) return;
             playingRef.current = true;
+            currentRef.current = data.reward ? `${data.reward} · ${data.redeemer ?? ""}` : null;
+            reportQueue();
 
             // El diseño, el volumen y la duración de cada alerta vienen con su aviso
             setDesign(normalizeDesign(data));
@@ -290,8 +334,10 @@ export default function SoundAlertsOverlay() {
 
     const finishAlert = () => {
         playingRef.current = false;
+        currentRef.current = null;
         lastEndRef.current = Date.now();
         scheduleNext();
+        reportQueue();
     };
 
     /** Un archivo que no carga termina la alerta enseguida para no trabar la cola. La limpieza vacía el src y

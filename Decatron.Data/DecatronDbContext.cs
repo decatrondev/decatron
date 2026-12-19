@@ -265,6 +265,7 @@ namespace Decatron.Data
         public DbSet<SoundBoardButtonMedia> SoundBoardButtonMedia { get; set; }
         public DbSet<SoundBoardButtonReward> SoundBoardButtonRewards { get; set; }
         public DbSet<SoundBoardPlay> SoundBoardPlays { get; set; }
+        public DbSet<SoundBoardQueueEvent> SoundBoardQueueEvents { get; set; }
         public DbSet<SoundLibraryReport> SoundLibraryReports { get; set; }
         public DbSet<SoundLibraryTermsAcceptance> SoundLibraryTermsAcceptances { get; set; }
 
@@ -2025,6 +2026,21 @@ namespace Decatron.Data
                 entity.Property(e => e.Currency).HasColumnName("currency");
                 entity.Property(e => e.Status).HasColumnName("status");
                 entity.Property(e => e.Reason).HasColumnName("reason");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<SoundBoardQueueEvent>(entity =>
+            {
+                entity.ToTable("sound_board_queue_events");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Action).HasColumnName("action");
+                entity.Property(e => e.Via).HasColumnName("via");
+                entity.Property(e => e.Platform).HasColumnName("platform");
+                entity.Property(e => e.ActorId).HasColumnName("actor_id");
+                entity.Property(e => e.ActorLogin).HasColumnName("actor_login");
+                entity.Property(e => e.Affected).HasColumnName("affected");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             });
 
