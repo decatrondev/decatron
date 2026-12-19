@@ -4,6 +4,7 @@ import { FastForward, Pause, Play, Trash2 } from 'lucide-react';
 import { Card, CopyButton, Field, NumberInput, Toggle, inputClass } from '../../../components/overlay-editor/ui';
 import { TAKEDOWNS, soundById, type ActivityItem, type Role } from './data';
 import type { Draft } from './store';
+import type { LiveDraft } from './live';
 import { Dialog, Grid2, Notice, PhaseNotice, PlatformTag, Tag } from './shared';
 
 // ─────────────────────────── Recompensas (lo de hoy, ahora atado a los botones) ───────────────────────────
@@ -74,7 +75,7 @@ export function RewardsTab({ d, onGoBoard }: { d: Draft; onGoBoard: () => void }
 
 // ─────────────────────────── Formas de pedir (ajustes generales) ───────────────────────────
 
-export function RequestsTab({ live = false }: { live?: boolean }) {
+export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft }) {
     const { t } = useTranslation('soundlibrary');
     const [cmdOn, setCmdOn] = useState(true);
     const [cmdName, setCmdName] = useState('sonido');
@@ -92,6 +93,15 @@ export function RequestsTab({ live = false }: { live?: boolean }) {
     const [chatMsg, setChatMsg] = useState('🔊 {usuario} pidió «{sonido}»');
     return (
         <div className="space-y-6">
+            {d && (
+                <Card title={t('req.limitsTitle')} description={t('req.limitsDesc')}>
+                    <div className="space-y-3">
+                        <Toggle checked={d.trigger.rewardsUseLimits} onChange={v => d.setTrigger({ rewardsUseLimits: v })} label={t('req.rewardsUseLimits')} />
+                        <Toggle checked={d.trigger.tipsUseLimits} onChange={v => d.setTrigger({ tipsUseLimits: v })} label={t('req.tipsUseLimits')} />
+                        <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.limitsNote')}</p>
+                    </div>
+                </Card>
+            )}
             {live && <PhaseNotice phase="4" />}
             <Card title={t('req.cmdTitle')} description={t('req.cmdDesc')}>
                 <div className="space-y-4">

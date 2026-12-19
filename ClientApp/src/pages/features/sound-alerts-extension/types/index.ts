@@ -92,6 +92,8 @@ export interface AlertContent {
     fileUrl?: string;
     imageUrl?: string | null;
     showImage?: boolean;
+    /** Biblioteca de sonidos: animación de Decatron para un sonido sin imagen (reemplaza al 🎵). Solo la trae el tablero. */
+    soundVisual?: { style: 'mascot' | 'eq' | 'waves'; color?: string } | null;
 }
 
 /** La config completa que se edita y se guarda. */

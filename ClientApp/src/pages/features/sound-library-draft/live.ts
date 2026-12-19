@@ -24,7 +24,16 @@ export interface LiveActions {
     importClip: (clipId: string, mode: 'sound' | 'video', startMs: number, endMs: number, meta: NewSoundMeta, publish: boolean, rights: boolean) => Promise<string | null>;
 }
 
-export type LiveDraft = Draft & { actions: LiveActions };
+/** Ajustes de disparo de la cuenta (F4). Base: lo pagado (recompensas, propinas) suena siempre. */
+export interface TriggerSettings { rewardsUseLimits: boolean; tipsUseLimits: boolean }
+
+export type LiveDraft = Draft & {
+    actions: LiveActions;
+    /** El tablero ya suena (está armado): los canjes salen del botón del perfil activo. */
+    sounding: boolean;
+    trigger: TriggerSettings;
+    setTrigger: (patch: Partial<TriggerSettings>) => void;
+};
 
 const errCode = (e: any): string => e?.response?.data?.error || e?.response?.data?.message || 'unknown';
 
@@ -118,6 +127,8 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [activeProfile, setActiveProfileState] = useState(0);
     const [favs, setFavs] = useState<Set<number>>(new Set());
     const [showAdult, setShowAdultState] = useState(false);
+    const [sounding, setSounding] = useState(false);
+    const [trigger, setTriggerState] = useState<TriggerSettings>({ rewardsUseLimits: false, tipsUseLimits: false });
     const [plan, setPlan] = useState<PanelPlan>({ active: 30, profiles: 3, storageUsedMb: 0, storageMb: 0 });
     const [channelRewards, setChannelRewards] = useState<ChannelReward[]>([]);
     const [activity, setActivity] = useState<ActivityItem[]>([]);
@@ -173,6 +184,8 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setProfiles(profs);
             setActiveProfileState(act0);
             setShowAdultState(!!board.data.settings?.showAdult);
+            setSounding(!!board.data.live);
+            setTriggerState({ rewardsUseLimits: !!board.data.triggerSettings?.rewardsUseLimits, tipsUseLimits: !!board.data.triggerSettings?.tipsUseLimits });
             const inf = (n: number) => (n < 0 ? Number.POSITIVE_INFINITY : n);
             const mb = (b: number) => Math.round(b / 1024 / 1024);
             setPlan({
@@ -325,6 +338,12 @@ export function useLiveBoard(active: boolean): LiveBoard {
         setQueuePaused: () => { /* F4: moderación de la cola */ },
         showAdult,
         setShowAdult: v => { setShowAdultState(v); api.put('/sound-library/board/settings', { showAdult: v }).catch(() => reload()); },
+        sounding,
+        trigger,
+        setTrigger: patch => {
+            setTriggerState(prev => ({ ...prev, ...patch }));
+            api.put('/sound-library/board/settings', patch).catch(() => reload());
+        },
         termsAccepted: !!status?.termsAccepted,
         setTermsAccepted: v => {
             if (!v || !status) return;

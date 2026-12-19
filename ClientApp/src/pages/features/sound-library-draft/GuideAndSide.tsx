@@ -3,6 +3,7 @@ import { FastForward, Pause, Play } from 'lucide-react';
 import { Card } from '../../../components/overlay-editor/ui';
 import { LIMITS, type TabId } from './data';
 import { fmtMax, type Draft } from './store';
+import type { LiveDraft } from './live';
 import { Bar, Notice, PhaseNotice, PlatformTag } from './shared';
 import AlertPreview from './AlertPreview';
 import { useState } from 'react';
@@ -88,7 +89,7 @@ export function SidePanel({ d, onNavigate }: Props) {
                     <AlertPreview button={pbtn} compact />
                 </Card>
             )}
-            {d.live ? <Notice tone="warn">{t('live.notSounding')}</Notice> : (
+            {d.live ? (!(d as LiveDraft).sounding && <Notice tone="warn">{t('live.notSounding')}</Notice>) : (
                 <Notice tone="warn">
                     <p className="font-bold">{t('side.issueTitle')}</p>
                     <p>{t('side.issueBody')} <button type="button" className="underline font-bold" onClick={() => onNavigate('rewards')}>{t('tabs.rewards')}</button></p>

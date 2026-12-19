@@ -6,6 +6,7 @@ namespace Decatron.Core.Interfaces
     /// </summary>
     /// <param name="ChannelUserId">Id interno del canal (users.id), nunca el string visible — evita colisiones de nombre entre plataformas.</param>
     /// <param name="OverlayGroupKey">Clave exacta que el overlay usa para unirse al grupo de SignalR (mismo valor que "channelName" en la URL del overlay).</param>
+    /// <param name="FromWheel">Premio de la Rueda: sigue siempre por el camino de hoy aunque la biblioteca de sonidos esté prendida (decisión F4).</param>
     public record SoundAlertRedemption(
         long ChannelUserId,
         string OverlayGroupKey,
@@ -13,7 +14,8 @@ namespace Decatron.Core.Interfaces
         string RewardTitle,
         string RedeemerUsername,
         string? RedeemerId,
-        DateTimeOffset RedeemedAt
+        DateTimeOffset RedeemedAt,
+        bool FromWheel = false
     );
 
     /// <summary>

@@ -253,7 +253,13 @@ namespace Decatron.Controllers
             {
                 success = true,
                 sessionPlatform,
-                live = false, // F3: el tablero todavía no suena; los canjes salen del Sound Alerts de hoy (F4)
+                // F4: el tablero suena (las recompensas salen del botón del perfil activo) en cuanto está armado.
+                live = channel.MigratedAt != null,
+                triggerSettings = new
+                {
+                    rewardsUseLimits = BoardTriggerSettings.Parse(channel.Settings).RewardsUseLimits,
+                    tipsUseLimits = BoardTriggerSettings.Parse(channel.Settings).TipsUseLimits,
+                },
                 activeBoardId = channel.ActiveBoardId,
                 settings = JsonDocument.Parse(string.IsNullOrWhiteSpace(channel.Settings) ? "{}" : channel.Settings).RootElement,
                 limits = new { buttonsPerProfile = limits.ButtonsPerProfile, profiles = limits.Profiles },
@@ -269,9 +275,12 @@ namespace Decatron.Controllers
             });
         }
 
-        public record BoardSettingsRequest(bool? ShowAdult);
+        public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null);
 
-        /// <summary>Ajustes de la cuenta que entran en F3 (ver +18 en Explorar). Conserva el resto de las claves.</summary>
+        /// <summary>
+        /// Ajustes de la cuenta: ver +18 en Explorar (F3) y si las recompensas y las propinas respetan los enfriamientos y el
+        /// límite por directo de cada botón (F4; base: no, lo pagado suena siempre). Conserva el resto de las claves.
+        /// </summary>
         [HttpPut("board/settings")]
         public async Task<IActionResult> BoardSettings([FromBody] BoardSettingsRequest request)
         {
@@ -280,6 +289,8 @@ namespace Decatron.Controllers
             var channel = await _db.SoundBoardChannels.FirstAsync(c => c.ChannelOwnerId == ownerId);
             var dict = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(string.IsNullOrWhiteSpace(channel.Settings) ? "{}" : channel.Settings) ?? new();
             if (request.ShowAdult is bool adult) dict["showAdult"] = JsonSerializer.SerializeToElement(adult);
+            if (request.RewardsUseLimits is bool rul) dict["rewardsUseLimits"] = JsonSerializer.SerializeToElement(rul);
+            if (request.TipsUseLimits is bool tul) dict["tipsUseLimits"] = JsonSerializer.SerializeToElement(tul);
             channel.Settings = JsonSerializer.Serialize(dict);
             channel.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();

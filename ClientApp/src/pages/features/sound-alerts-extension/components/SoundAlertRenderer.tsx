@@ -2,6 +2,7 @@ import { useEffect, type CSSProperties, type ReactNode, type Ref, type VideoHTML
 import type { AlertContent, AlertDesign, Rect } from '../types';
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from '../constants/defaults';
 import { LINE_HEIGHT, replaceVariables } from '../model';
+import SoundVisual from '../../sound-library-draft/SoundVisual';
 
 interface Props {
     design: AlertDesign;
@@ -49,8 +50,9 @@ export function backgroundCss(s: AlertDesign['styles']): CSSProperties | null {
  * Qué se ve en la caja de la imagen para un audio: la imagen si hay y no está apagada;
  * el icono por defecto solo si el aviso pide la imagen de forma explícita.
  */
-export function audioVisual(content: AlertContent): 'image' | 'icon' | null {
+export function audioVisual(content: AlertContent): 'image' | 'decatron' | 'icon' | null {
     if (content.imageUrl) return content.showImage !== false ? 'image' : null;
+    if (content.showImage === true && content.soundVisual) return 'decatron';
     return content.showImage === true ? 'icon' : null;
 }
 
@@ -103,6 +105,11 @@ export default function SoundAlertRenderer({ design, content, scale, videoRef, v
             )}
 
             {visual === 'image' && <img src={content.imageUrl!} alt="" style={{ ...media, objectFit: 'scale-down' }} />}
+            {visual === 'decatron' && content.soundVisual && (
+                <div style={{ ...media, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: `${40 * scale}px` }}>
+                    <SoundVisual style={content.soundVisual.style} color={content.soundVisual.color} />
+                </div>
+            )}
             {visual === 'icon' && (
                 <div
                     style={{

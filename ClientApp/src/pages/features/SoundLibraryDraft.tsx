@@ -141,7 +141,7 @@ export default function SoundLibraryDraft() {
                             {tab === 'library' && <LibraryTab d={d} onNavigateTakedowns={() => go('takedowns')} />}
                             {tab === 'board' && <BoardTab d={d} onGoLibrary={() => go('library')} onGoDesign={() => go('obsBasic')} />}
                             {tab === 'rewards' && <RewardsTab d={d} onGoBoard={() => go('board')} />}
-                            {tab === 'requests' && <RequestsTab live={isLive} />}
+                            {tab === 'requests' && <RequestsTab live={isLive} d={isLive ? board.d : undefined} />}
                             {tab === 'activity' && <ActivityTab d={d} />}
                             {tab === 'stats' && <StatsTab d={d} />}
                             {tab === 'takedowns' && <TakedownsTab live={isLive} />}

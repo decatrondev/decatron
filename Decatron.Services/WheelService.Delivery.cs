@@ -288,7 +288,8 @@ namespace Decatron.Services
                 RewardTitle: alerta.RewardTitle,
                 RedeemerUsername: viewerLogin,
                 RedeemerId: null,
-                RedeemedAt: DateTimeOffset.UtcNow));
+                RedeemedAt: DateTimeOffset.UtcNow,
+                FromWheel: true));
 
             return new PrizeDelivery();
         }
