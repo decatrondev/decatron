@@ -65,7 +65,12 @@ export type LiveDraft = Draft & {
     /** Orden de moderación de la cola; devuelve el código de error o null. */
     queueAction: (a: QueueAction) => Promise<string | null>;
     setQueueModerators: (m: QueueModerators) => Promise<string | null>;
+    /** F4.5b — qué cuenta en «Populares entre suscriptores / seguidores»: ese rol y los de arriba (base) o solo ese rol. */
+    exploreRoleMode: ExploreRoleMode;
+    setExploreRoleMode: (m: ExploreRoleMode) => void;
 };
+
+export type ExploreRoleMode = 'and_up' | 'only';
 
 const DEFAULT_COMMAND: CommandSettings = { enabled: true, name: 'sonido', aliases: ['sound'], role: 'subs', userCooldownS: 120, soundCooldownS: 30, listCommand: 'sonidos' };
 
@@ -85,8 +90,8 @@ const toSound = (x: any, trend = 0): LibrarySound => ({
     tags: x.tags ?? [],
     duration: x.durationMs ? x.durationMs / 1000 : 0,
     plays: x.playsCount ?? 0,
-    subPlays: 0,
-    followerPlays: 0,
+    subPlays: x.subPlays ?? 0,
+    followerPlays: x.followerPlays ?? 0,
     trend,
     adult: !!x.adult,
     featured: !!x.featured,
@@ -161,6 +166,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [activeProfile, setActiveProfileState] = useState(0);
     const [favs, setFavs] = useState<Set<number>>(new Set());
     const [showAdult, setShowAdultState] = useState(false);
+    const [exploreRoleMode, setExploreRoleModeState] = useState<ExploreRoleMode>('and_up');
     const [sounding, setSounding] = useState(false);
     const [trigger, setTriggerState] = useState<TriggerSettings>({ rewardsUseLimits: false, tipsUseLimits: false });
     const [command, setCommand] = useState<CommandSettings>(DEFAULT_COMMAND);
@@ -222,6 +228,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setProfiles(profs);
             setActiveProfileState(act0);
             setShowAdultState(!!board.data.settings?.showAdult);
+            setExploreRoleModeState(board.data.exploreSettings?.roleMode === 'only' ? 'only' : 'and_up');
             setSounding(!!board.data.live);
             setTriggerState({ rewardsUseLimits: !!board.data.triggerSettings?.rewardsUseLimits, tipsUseLimits: !!board.data.triggerSettings?.tipsUseLimits });
             setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
@@ -417,6 +424,12 @@ export function useLiveBoard(active: boolean): LiveBoard {
                 await loadQueue();
                 return null;
             } catch (e) { await loadQueue(); return errCode(e); }
+        },
+        exploreRoleMode,
+        // Los conteos por rol los calcula el servidor con el ajuste guardado: se guarda y se vuelve a cargar
+        setExploreRoleMode: m => {
+            setExploreRoleModeState(m);
+            api.put('/sound-library/board/settings', { exploreRoleMode: m }).then(() => reload()).catch(() => reload());
         },
         setQueueModerators: async m => {
             try {

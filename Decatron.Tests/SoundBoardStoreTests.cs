@@ -207,6 +207,26 @@ public class SoundBoardStoreTests
         await db.SaveChangesAsync();
         Assert.Equal(new[] { "Campana " + tag, "Bocina" }, (await Explore(new(null, null, null, null, null, "trending"))).Where(n => n.Contains(tag) || n == "Bocina").Take(2).ToArray());
 
+        // F4.5b — Populares entre suscriptores / seguidores (usos de la semana por rol; el canal y lo que no se sabe no cuentan).
+        void Play(long soundId, string? role, bool? exact) => db.SoundBoardPlays.Add(new SoundBoardPlay { ChannelOwnerId = me.Id, SoundId = soundId,
+            ButtonName = "x", Platform = "twitch", Via = "test", Status = "played", ViewerRole = role, ViewerRoleExact = exact, CreatedAt = T0 });
+        Play(pub.Id, "sub", true); Play(pub.Id, "sub", false);        // Bocina: 2 suscriptores (uno «al menos»)
+        Play(deca.Id, "vip", true); Play(deca.Id, "mod", true); Play(deca.Id, "vip", false); // Campana: 3 de arriba, ningún suscriptor exacto
+        Play(deca.Id, "owner", true); Play(deca.Id, null, null); Play(deca.Id, "follower", true);
+        db.SoundBoardPlays.Add(new SoundBoardPlay { ChannelOwnerId = me.Id, SoundId = pub.Id, ButtonName = "x", Platform = "twitch", Via = "test",
+            Status = "skipped", ViewerRole = "sub", ViewerRoleExact = true, CreatedAt = T0 }); // no sonó: no cuenta
+        await db.SaveChangesAsync();
+        var mine2 = new[] { "Bocina", "Campana " + tag };
+        string[] Two(string[] all) => all.Where(mine2.Contains).ToArray();
+        Assert.Equal(new[] { "Campana " + tag, "Bocina" }, Two(await Explore(new(tag, null, null, null, null, "subs"))));            // ese rol y arriba: 3 contra 2
+        Assert.Equal(new[] { "Bocina", "Campana " + tag }, Two(await Explore(new(tag, null, null, null, null, "subs", BoardExploreSettings.Only)))); // solo: 1 contra 0
+        Assert.Equal(new[] { "Campana " + tag, "Bocina" }, Two(await Explore(new(tag, null, null, null, null, "followers"))));       // 4 contra 2
+        var recentQ = db.SoundBoardPlays.Where(p => p.ChannelOwnerId == me.Id && p.CreatedAt >= T0.AddDays(-7) && p.Status == "played");
+        Assert.Equal(5, await SoundBoardStore.RolePlays(recentQ, "sub", BoardExploreSettings.AndUp).CountAsync());
+        Assert.Equal(1, await SoundBoardStore.RolePlays(recentQ, "sub", BoardExploreSettings.Only).CountAsync());
+        Assert.Equal(6, await SoundBoardStore.RolePlays(recentQ, "follower", BoardExploreSettings.AndUp).CountAsync());
+        Assert.Equal(1, await SoundBoardStore.RolePlays(recentQ, "follower", BoardExploreSettings.Only).CountAsync());
+
         await tx.RollbackAsync();
     }
 }

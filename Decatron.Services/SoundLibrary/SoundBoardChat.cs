@@ -243,15 +243,18 @@ namespace Decatron.Services.SoundLibrary
             var platform = PlatformOf(ctx);
             var now = DateTime.UtcNow;
             var trigger = sp.GetRequiredService<ISoundAlertTriggerService>();
+            // F4.5b — rol de quien pide: las insignias del mensaje encima de la tabla de roles (para «Populares entre suscriptores / seguidores»)
+            var (viewerRole, viewerRoleExact) = await ChatRoleAsync(db, account, platform, ctx);
             var play = new BoardButtonPlay(ctx.ChannelUserId!.Value, (ctx.Channel ?? "").ToLowerInvariant(), ownerId, button.Id, platform, "command",
-                ctx.UserId, ctx.Username, button.Name, ApplyButtonLimits: true);
+                ctx.UserId, ctx.Username, button.Name, ApplyButtonLimits: true, ViewerRole: viewerRole, ViewerRoleExact: viewerRoleExact);
 
             async Task Skip(string reason)
             {
                 db.SoundBoardPlays.Add(new SoundBoardPlay
                 {
                     ChannelOwnerId = ownerId, ButtonId = button.Id, ButtonName = button.Name, Platform = platform, Via = "command",
-                    ViewerId = Cut(ctx.UserId, 64), ViewerLogin = Cut(ctx.Username, 100), Status = "skipped", Reason = reason, CreatedAt = now,
+                    ViewerId = Cut(ctx.UserId, 64), ViewerLogin = Cut(ctx.Username, 100), Status = "skipped", Reason = reason,
+                    ViewerRole = viewerRole, ViewerRoleExact = viewerRoleExact, CreatedAt = now,
                 });
                 await db.SaveChangesAsync();
             }
@@ -271,6 +274,19 @@ namespace Decatron.Services.SoundLibrary
                 await trigger.PlayBoardButtonAsync(play); // revisa los enfriamientos y el límite por directo del botón y registra el uso
             }
             finally { gate.Release(); }
+        }
+
+        private static async Task<(string? Role, bool? Exact)> ChatRoleAsync(DecatronDbContext db, AccountChannels? account, string platform, CommandContext ctx)
+        {
+            try
+            {
+                var broadcaster = platform == "kick" ? account?.KickId : account?.TwitchId ?? ctx.ChannelTwitchId;
+                var table = await new Decatron.Services.ViewerRoles.ViewerRoleService(db).GetAsync(platform, broadcaster, ctx.UserId);
+                var facts = Decatron.Services.ViewerRoles.ViewerRoleRules.MergeChat(platform, table, ctx.IsBroadcaster, ctx.IsLeadModerator,
+                    ctx.IsModerator, ctx.IsVip, ctx.IsSubscriber);
+                return Decatron.Services.ViewerRoles.ViewerRoleRules.ForPlay(facts);
+            }
+            catch (Exception) { return (null, null); } // el rol es solo para estadísticas: nunca frena el pedido
         }
 
         private static async Task<bool> IsFollowerAsync(DecatronDbContext db, AccountChannels? account, string platform, CommandContext ctx)

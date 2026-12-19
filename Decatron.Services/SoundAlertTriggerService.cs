@@ -318,7 +318,7 @@ namespace Decatron.Services
         {
             async Task<PlayResult> Skip(string reason)
             {
-                await RegistrarPlayAsync(play, button, null, "skipped", reason, now);
+                await RegistrarPlayAsync(play, button, account, null, "skipped", reason, now);
                 return new PlayResult(reason, null);
             }
 
@@ -398,22 +398,45 @@ namespace Decatron.Services
             {
                 _logger.LogError(ex, "[SoundBoard] Error sumando el uso del sonido {SoundId}", sound.Id);
             }
-            await RegistrarPlayAsync(play, button, sound.Id, "played", null, now);
+            await RegistrarPlayAsync(play, button, account, sound.Id, "played", null, now);
             return new PlayResult(null, rawPath);
         }
 
         private static string? Cut(string? v, int max) => v == null || v.Length <= max ? v : v[..max];
 
-        private async Task RegistrarPlayAsync(BoardButtonPlay play, SoundBoardButton button, long? soundId, string status, string? reason, DateTime now)
+        /// <summary>
+        /// F4.5b — Rol de quien pidió el sonido: el que trae el disparo (comando del chat, por las insignias) o el de la tabla de roles,
+        /// sin llamar a la plataforma. Propinas y lo que no es de Twitch o Kick: no se sabe. Nunca rompe el registro.
+        /// </summary>
+        private async Task<(string? Role, bool? Exact)> PlayRoleAsync(BoardButtonPlay play, AccountChannels? account)
+        {
+            if (play.ViewerRole != null) return (play.ViewerRole, play.ViewerRoleExact);
+            if (string.IsNullOrEmpty(play.ViewerId) || play.Platform is not ("twitch" or "kick")) return (null, null);
+            try
+            {
+                var broadcaster = play.Platform == "kick" ? account?.KickId : account?.TwitchId;
+                if (string.IsNullOrEmpty(broadcaster)) return (null, null);
+                var facts = await new Decatron.Services.ViewerRoles.ViewerRoleService(_db).GetAsync(play.Platform, broadcaster, play.ViewerId);
+                return Decatron.Services.ViewerRoles.ViewerRoleRules.ForPlay(facts);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[SoundBoard] No se pudo leer el rol de {Viewer}", play.ViewerId);
+                return (null, null);
+            }
+        }
+
+        private async Task RegistrarPlayAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels? account, long? soundId, string status, string? reason, DateTime now)
         {
             try
             {
+                var (role, exact) = await PlayRoleAsync(play, account);
                 _db.SoundBoardPlays.Add(new SoundBoardPlay
                 {
                     ChannelOwnerId = play.OwnerId, ButtonId = button.Id, SoundId = soundId, ButtonName = button.Name,
                     Platform = play.Platform, Via = play.Via, ViewerId = Cut(play.ViewerId, 64), ViewerLogin = Cut(play.ViewerLogin, 100),
                     Amount = play.Amount, Currency = Cut(play.Currency, 10),
-                    Status = status, Reason = reason, CreatedAt = now,
+                    Status = status, Reason = reason, ViewerRole = role, ViewerRoleExact = exact, CreatedAt = now,
                 });
                 await _db.SaveChangesAsync();
             }

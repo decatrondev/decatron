@@ -170,6 +170,10 @@ namespace Decatron.Core.Models
         public string Status { get; set; } = "played";
         /// <summary>disabled | system_off | cooldown | role | limit | no_file</summary>
         public string? Reason { get; set; }
+        /// <summary>F4.5b — rol de quien lo pidió: owner | lead_mod | mod | vip | sub | follower | none; null = no se sabe.</summary>
+        public string? ViewerRole { get; set; }
+        /// <summary>true = ningún rol de arriba quedó sin saber; false = es «al menos» ese rol.</summary>
+        public bool? ViewerRoleExact { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 

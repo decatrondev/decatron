@@ -129,6 +129,32 @@ namespace Decatron.Services.ViewerRoles
             return anyUnknown ? null : false;
         }
 
+        /// <summary>Roles que cuentan para «Populares entre suscriptores» con «ese rol y los de arriba» (el canal no cuenta).</summary>
+        public static readonly string[] SubOrAbove = { "lead_mod", "mod", "vip", "sub" };
+        /// <summary>Roles que cuentan para «Populares entre seguidores» con «ese rol y los de arriba» (el canal no cuenta).</summary>
+        public static readonly string[] FollowerOrAbove = { "lead_mod", "mod", "vip", "sub", "follower" };
+
+        /// <summary>Lo que se guarda en sound_board_plays: el rol más alto y si es exacto; (null, null) si no se sabe nada.</summary>
+        public static (string? Role, bool? Exact) ForPlay(ViewerRoleFacts f)
+        {
+            var h = Highest(f);
+            return h.Role == "unknown" ? (null, null) : (h.Role, h.Exact);
+        }
+
+        /// <summary>
+        /// Lo que dicen las insignias del mensaje que pidió el sonido, encima de la tabla. Twitch: las insignias son seguras (sí y no).
+        /// Kick: «suscriptor» del chat incluye «og» (ya no suscripto), así que un «sí» no alcanza y se usa la tabla; un «no» sí es seguro.
+        /// Kick no tiene Lead Moderator.
+        /// </summary>
+        public static ViewerRoleFacts MergeChat(string platform, ViewerRoleFacts table, bool isOwner, bool leadMod, bool mod, bool vip, bool sub)
+        {
+            if (isOwner) return new ViewerRoleFacts(true, false, false, false, 0, true);
+            if (platform == Kick)
+                return new ViewerRoleFacts(false, false, mod, vip, sub ? table.SubTier : (short)0, table.Follower);
+            short tier = sub ? (table.SubTier is > 0 ? table.SubTier.Value : (short)1) : (short)0;
+            return new ViewerRoleFacts(false, leadMod, mod || leadMod, vip, tier, table.Follower);
+        }
+
         /// <summary>
         /// Compara una lista completa de Twitch con lo guardado: los de la lista se escriben (alta o cambio de nivel) y los que la tabla
         /// tenía en «sí» y ya no figuran pasan a «no». Solo se llama con una lista COMPLETA; con una lista a medias no se toca nada.

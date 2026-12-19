@@ -158,6 +158,7 @@ public class SoundBoardTriggerTests
         Assert.Equal("rw-tab", alert.GetProperty("reward").GetString()); // el título viene del canje, como hoy
         var play = await db.SoundBoardPlays.SingleAsync(p => p.ChannelOwnerId == me.Id);
         Assert.Equal(("played", "reward", "v1", sound.Id), (play.Status, play.Via, play.ViewerId, play.SoundId!.Value));
+        Assert.Null(play.ViewerRole); // F4.5b: sin datos en la tabla de roles, el rol no se sabe (nunca se adivina)
         Assert.True((await History())[^1].PlayedSuccessfully);
         Assert.Equal(1, (await db.SoundLibrarySounds.SingleAsync(s => s.Id == sound.Id)).PlaysCount);
 

@@ -2029,6 +2029,8 @@ namespace Decatron.Data
                 entity.Property(e => e.Currency).HasColumnName("currency");
                 entity.Property(e => e.Status).HasColumnName("status");
                 entity.Property(e => e.Reason).HasColumnName("reason");
+                entity.Property(e => e.ViewerRole).HasMaxLength(10).HasColumnName("viewer_role");
+                entity.Property(e => e.ViewerRoleExact).HasColumnName("viewer_role_exact");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             });
 

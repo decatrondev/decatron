@@ -134,7 +134,19 @@
     "grid": "Cuadrícula",
     "list": "Lista",
     "noResults": "No hay sonidos con esos filtros.",
-    "noFavs": "Todavía no marcaste favoritos. Toca el corazón de un sonido para guardarlo aquí."
+    "noFavs": "Todavía no marcaste favoritos. Toca el corazón de un sonido para guardarlo aquí.",
+    "roleMode": {
+      "label": "Cuenta:",
+      "and_up": {
+        "subs": "Suscriptores, VIP y moderadores",
+        "followers": "Seguidores y todos los de arriba"
+      },
+      "only": {
+        "subs": "Solo suscriptores",
+        "followers": "Solo seguidores"
+      },
+      "note": "Usos de los últimos 7 días según el rol de quien pidió el sonido. Los usos de tu propio canal y los de propinas no cuentan; si no se sabe el rol, tampoco."
+    }
   },
   "mine": {
     "intro": "Lo que subes es privado: solo lo usas tú. Si lo publicas, aparece en la biblioteca para otros canales, con tu nombre como autor.",
@@ -768,7 +780,8 @@
       "too_many_media": "El botón tiene demasiados archivos.",
       "too_many_rewards": "El botón tiene demasiadas recompensas."
     },
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "exampleBelow": "Lo de abajo todavía es de ejemplo y no se guarda."
   },
   "queue": {
     "noOverlay": "No hay un overlay de Sound Alerts abierto en OBS. Las órdenes llegan cuando se abra; la pausa queda guardada.",

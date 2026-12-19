@@ -38,7 +38,10 @@ namespace Decatron.Core.Interfaces
         string Label,
         bool ApplyButtonLimits,
         decimal? Amount = null,
-        string? Currency = null
+        string? Currency = null,
+        // F4.5b — rol ya calculado por quien dispara (el comando del chat lo sabe por las insignias). null = se busca en la tabla de roles.
+        string? ViewerRole = null,
+        bool? ViewerRoleExact = null
     );
 
     /// <summary>

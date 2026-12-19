@@ -8274,7 +8274,9 @@ CREATE TABLE public.sound_board_plays (
     currency character varying(10),
     status character varying(10) NOT NULL,
     reason character varying(20),
-    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    viewer_role character varying(10),
+    viewer_role_exact boolean
 );
 
 
@@ -21407,6 +21409,13 @@ CREATE INDEX ix_sound_board_buttons_command ON public.sound_board_buttons USING 
 --
 
 CREATE INDEX ix_sound_board_buttons_owner ON public.sound_board_buttons USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ix_sound_board_plays_button; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_plays_button ON public.sound_board_plays USING btree (tenant_id, button_id, created_at DESC);
 
 
 --

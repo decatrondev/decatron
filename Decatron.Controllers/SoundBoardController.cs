@@ -174,10 +174,26 @@ namespace Decatron.Controllers
 
             var since = DateTime.UtcNow.AddDays(-7);
             var recent = _db.SoundBoardPlays.Where(p => p.CreatedAt >= since && p.Status == "played");
-            var (query, ordered) = SoundBoardStore.ExploreQuery(_db, new ExploreFilter(q, category, mood, type, duration, sort),
+            var settingsJson = await _db.SoundBoardChannels.AsNoTracking().Where(c => c.ChannelOwnerId == ownerId).Select(c => c.Settings).FirstOrDefaultAsync();
+            var roleMode = BoardExploreSettings.Parse(settingsJson).RoleMode;
+            var (query, ordered) = SoundBoardStore.ExploreQuery(_db, new ExploreFilter(q, category, mood, type, duration, sort, roleMode),
                 await ShowAdultAsync(ownerId.Value), since);
             var total = await query.CountAsync();
             var sounds = await ordered.Skip((page - 1) * PageSize).Take(PageSize).ToListAsync();
+
+            // F4.5b — usos de la semana por rol de cada sonido de la página (el panel ordena con esto «Populares entre suscriptores / seguidores»)
+            var pageIds = sounds.Select(s => s.Id).ToList();
+            var subCounts = await SoundBoardStore.RolePlays(recent, "sub", roleMode).Where(p => p.SoundId != null && pageIds.Contains(p.SoundId.Value))
+                .GroupBy(p => p.SoundId!.Value).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N);
+            var followerCounts = await SoundBoardStore.RolePlays(recent, "follower", roleMode).Where(p => p.SoundId != null && pageIds.Contains(p.SoundId.Value))
+                .GroupBy(p => p.SoundId!.Value).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N);
+            var pageDtos = (await SoundsDtoAsync(sounds, ownerId.Value)).Zip(sounds, (dto, s) =>
+            {
+                var d = JsonSerializer.SerializeToNode(dto)!.AsObject();
+                d["subPlays"] = subCounts.GetValueOrDefault(s.Id);
+                d["followerPlays"] = followerCounts.GetValueOrDefault(s.Id);
+                return (object)d;
+            }).ToList();
 
             object? featured = null;
             string[]? trendingWords = null;
@@ -194,7 +210,7 @@ namespace Decatron.Controllers
                 trendingWords = top.SelectMany(Json).GroupBy(t => t).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Take(8).Select(g => g.Key).ToArray();
             }
 
-            return Ok(new { success = true, total, page, pageSize = PageSize, sounds = await SoundsDtoAsync(sounds, ownerId.Value), featured, trendingWords });
+            return Ok(new { success = true, total, page, pageSize = PageSize, sounds = pageDtos, featured, trendingWords, roleMode });
         }
 
         /// <summary>Favoritos de la cuenta (solo los que todavía se pueden usar).</summary>
@@ -297,6 +313,7 @@ namespace Decatron.Controllers
                     tipsUseLimits = BoardTriggerSettings.Parse(channel.Settings).TipsUseLimits,
                 },
                 queueSettings = BoardQueueSettings.Parse(channel.Settings).ToJson(),
+                exploreSettings = BoardExploreSettings.Parse(channel.Settings).ToJson(),
                 queuePaused = channel.QueuePaused,
                 // F4.4: el mínimo de propina de cada botón va en la moneda del Tips del canal.
                 tips = await TipsInfoAsync(ownerId.Value),
@@ -317,7 +334,7 @@ namespace Decatron.Controllers
 
         public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
         public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
-            string? QueueModerators = null);
+            string? QueueModerators = null, string? ExploreRoleMode = null);
 
         /// <summary>
         /// Ajustes de la cuenta: ver +18 en Explorar (F3) y si las recompensas y las propinas respetan los enfriamientos y el
@@ -337,6 +354,11 @@ namespace Decatron.Controllers
             {
                 if (!BoardQueueSettings.ModeratorOptions.Contains(qm)) return Fail("bad_moderators");
                 dict["queue"] = JsonSerializer.SerializeToElement(new BoardQueueSettings(qm).ToJson());
+            }
+            if (request.ExploreRoleMode is string erm)
+            {
+                if (!BoardExploreSettings.RoleModes.Contains(erm)) return Fail("bad_role_mode");
+                dict["explore"] = JsonSerializer.SerializeToElement(new BoardExploreSettings(erm).ToJson());
             }
             if (request.Command is BoardCommandRequest c)
             {

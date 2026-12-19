@@ -10,7 +10,35 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Decatron.Services.SoundLibrary
 {
-    public record ExploreFilter(string? Q, string? Category, string? Mood, string? Type, string? Duration, string? Sort);
+    public record ExploreFilter(string? Q, string? Category, string? Mood, string? Type, string? Duration, string? Sort, string RoleMode = BoardExploreSettings.AndUp);
+
+    /// <summary>
+    /// F4.5b — Ajuste de Explorar en sound_board_channels.settings.explore.roleMode: qué cuenta en «Populares entre suscriptores /
+    /// seguidores». and_up (base) = ese rol y los de arriba (VIP, moderadores, Lead Moderators); only = solo ese rol, y solo cuando el rol
+    /// es seguro. El propio canal nunca cuenta.
+    /// </summary>
+    public record BoardExploreSettings(string RoleMode)
+    {
+        public const string AndUp = "and_up";
+        public const string Only = "only";
+        public static readonly string[] RoleModes = { AndUp, Only };
+        public static readonly BoardExploreSettings Default = new(AndUp);
+
+        public static BoardExploreSettings Parse(string? settingsJson)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(settingsJson)) return Default;
+                var root = JsonDocument.Parse(settingsJson).RootElement;
+                if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("explore", out var e) || e.ValueKind != JsonValueKind.Object) return Default;
+                var m = e.TryGetProperty("roleMode", out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                return m != null && RoleModes.Contains(m) ? new(m) : Default;
+            }
+            catch (JsonException) { return Default; }
+        }
+
+        public Dictionary<string, object> ToJson() => new() { ["roleMode"] = RoleMode };
+    }
     public record BoardLimits(long ButtonsPerProfile, long Profiles);
     public record ButtonResult(SoundBoardButton? Button, string? Error)
     {
@@ -315,13 +343,28 @@ namespace Decatron.Services.SoundLibrary
                 query = query.Where(s => EF.Functions.ILike(s.Name, like) || EF.Functions.JsonContains(s.Tags, tag));
             }
             var recent = db.SoundBoardPlays.Where(p => p.CreatedAt >= trendingSince && p.Status == "played");
+            var subs = RolePlays(recent, "sub", f.RoleMode);
+            var followers = RolePlays(recent, "follower", f.RoleMode);
             IQueryable<SoundLibrarySound> ordered = f.Sort switch
             {
                 "popular" => query.OrderByDescending(s => s.PlaysCount).ThenByDescending(s => s.AddsCount).ThenByDescending(s => s.Id),
                 "new" => query.OrderByDescending(s => s.PublishedAt).ThenByDescending(s => s.Id),
+                "subs" => query.OrderByDescending(s => subs.Count(p => p.SoundId == s.Id)).ThenByDescending(s => recent.Count(p => p.SoundId == s.Id)).ThenByDescending(s => s.Id),
+                "followers" => query.OrderByDescending(s => followers.Count(p => p.SoundId == s.Id)).ThenByDescending(s => recent.Count(p => p.SoundId == s.Id)).ThenByDescending(s => s.Id),
                 _ => query.OrderByDescending(s => recent.Count(p => p.SoundId == s.Id)).ThenByDescending(s => s.PlaysCount).ThenByDescending(s => s.Id),
             };
             return (query, ordered);
+        }
+
+        /// <summary>
+        /// F4.5b — Usos que cuentan para «Populares entre suscriptores» (<paramref name="role"/> = sub) o «entre seguidores» (follower).
+        /// and_up: ese rol o cualquiera de arriba (aunque no se sepa si tenía uno más alto: igual cumple). only: exactamente ese rol y seguro.
+        /// </summary>
+        public static IQueryable<SoundBoardPlay> RolePlays(IQueryable<SoundBoardPlay> plays, string role, string roleMode)
+        {
+            if (roleMode == BoardExploreSettings.Only) return plays.Where(p => p.ViewerRole == role && p.ViewerRoleExact == true);
+            var set = role == "sub" ? Decatron.Services.ViewerRoles.ViewerRoleRules.SubOrAbove : Decatron.Services.ViewerRoles.ViewerRoleRules.FollowerOrAbove;
+            return plays.Where(p => p.ViewerRole != null && set.Contains(p.ViewerRole));
         }
 
         // ── Favoritos ──

@@ -34,8 +34,8 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
     const [publishing, setPublishing] = useState<LibrarySound | null>(null);
     const [mineMsg, setMineMsg] = useState<string | null>(null);
     const live = d.live ? (d as LiveDraft) : null;
-    // Panel real: los órdenes por rol (suscriptores/seguidores) llegan en F4; mientras tanto, «Nuevos».
-    const sorts: Sort[] = live ? ['trend', 'popular', 'new'] : ['trend', 'popular', 'subs', 'followers'];
+    // Panel real: los órdenes por rol (F4.5b) cuentan los usos de la semana según el rol de quien pidió; además «Nuevos».
+    const sorts: Sort[] = live ? ['trend', 'popular', 'subs', 'followers', 'new'] : ['trend', 'popular', 'subs', 'followers'];
 
     const toggle = <T,>(set: Set<T>, v: T, fn: (s: Set<T>) => void) => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); fn(n); };
 
@@ -102,7 +102,7 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
                 <>
                     <div className="space-y-3">
                         <div className="flex flex-col lg:flex-row gap-3">
-                            <div className="relative flex-1">
+                            <div className="relative flex-1 lg:min-w-[16rem]">
                                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ds-soft" />
                                 <input className={`${inputClass} pl-9`} value={q} onChange={e => setQ(e.target.value)} placeholder={t('library.searchPh')} />
                             </div>
@@ -112,6 +112,15 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
                                 ))}
                             </div>
                         </div>
+                        {live && (sort === 'subs' || sort === 'followers') && (
+                            <label className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm 3xl:text-base text-ds-soft">
+                                <span className="shrink-0">{t('library.roleMode.label')}</span>
+                                <select className={`${inputClass} sm:w-auto`} value={live.exploreRoleMode} onChange={e => live.setExploreRoleMode(e.target.value as 'and_up' | 'only')}>
+                                    <option value="and_up">{t(`library.roleMode.and_up.${sort}`)}</option>
+                                    <option value="only">{t(`library.roleMode.only.${sort}`)}</option>
+                                </select>
+                            </label>
+                        )}
                         <p className="text-sm 3xl:text-base text-ds-soft">
                             <span className="mr-1">{t('library.trendingWords')}</span>
                             {d.trendingWords.map((w, i) => (
@@ -171,6 +180,7 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
 
                             <div className="flex items-center justify-between gap-3">
                                 <h3 className="font-bold text-ds-text text-base 3xl:text-lg">{t(`library.sort.${sort}`)} <span className="text-sm font-normal text-ds-soft">· {t('library.results', { count: filtered.length })}</span></h3>
+                                {live && (sort === 'subs' || sort === 'followers') && <p className="text-xs 3xl:text-sm text-ds-soft">{t('library.roleMode.note')}</p>}
                                 <div className="flex gap-1">
                                     <button type="button" aria-label={t('library.grid')} onClick={() => setView('grid')} className={view === 'grid' ? 'ds-btn ds-btn--primary ds-btn--sm ds-icon-btn' : 'ds-btn ds-btn--secondary ds-btn--sm ds-icon-btn'}><LayoutGrid className="w-4 h-4" /></button>
                                     <button type="button" aria-label={t('library.list')} onClick={() => setView('list')} className={view === 'list' ? 'ds-btn ds-btn--primary ds-btn--sm ds-icon-btn' : 'ds-btn ds-btn--secondary ds-btn--sm ds-icon-btn'}><List className="w-4 h-4" /></button>

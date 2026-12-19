@@ -134,7 +134,19 @@
     "grid": "Grid",
     "list": "List",
     "noResults": "No sounds match those filters.",
-    "noFavs": "You have no favorites yet. Tap the heart on a sound to keep it here."
+    "noFavs": "You have no favorites yet. Tap the heart on a sound to keep it here.",
+    "roleMode": {
+      "label": "Count:",
+      "and_up": {
+        "subs": "Subscribers, VIPs and moderators",
+        "followers": "Followers and every role above"
+      },
+      "only": {
+        "subs": "Subscribers only",
+        "followers": "Followers only"
+      },
+      "note": "Plays from the last 7 days by the role of whoever requested the sound. Plays from your own channel and from tips don’t count; neither do plays whose role is unknown."
+    }
   },
   "mine": {
     "intro": "What you upload is private: only you use it. If you publish it, it shows up in the library for other channels, with you as the author.",
@@ -768,7 +780,8 @@
       "too_many_media": "The button has too many files.",
       "too_many_rewards": "The button has too many rewards."
     },
-    "retry": "Retry"
+    "retry": "Retry",
+    "exampleBelow": "What follows is still an example and isn’t saved."
   },
   "queue": {
     "noOverlay": "No Sound Alerts overlay is open in OBS. Commands arrive when one opens; the pause is saved.",

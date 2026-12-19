@@ -84,6 +84,34 @@ public class ViewerRoleTests
         Assert.Null(ViewerRoleRules.Resolve("twitch", false, null, paused, false, false, null).SubTier);
     }
 
+    [Fact(DisplayName = "Biblioteca F4.5b: rol que se guarda en cada uso, insignias del pedido y ajuste de Explorar")]
+    public void PlayRole()
+    {
+        Assert.Equal((null, null), ViewerRoleRules.ForPlay(ViewerRoleFacts.Unknown));
+        Assert.Equal(("owner", true), ViewerRoleRules.ForPlay(new ViewerRoleFacts(true, null, null, null, null, null)));
+        Assert.Equal(("sub", false), ViewerRoleRules.ForPlay(new ViewerRoleFacts(false, null, null, false, 1, null)));
+        Assert.Equal(("none", true), ViewerRoleRules.ForPlay(new ViewerRoleFacts(false, false, false, false, 0, false)));
+
+        // Twitch: las insignias son seguras; el nivel guardado se conserva; seguidor sale de la tabla
+        var table = new ViewerRoleFacts(false, null, null, null, 3, true);
+        Assert.Equal(new ViewerRoleFacts(false, false, false, false, 3, true), ViewerRoleRules.MergeChat("twitch", table, false, false, false, false, true));
+        Assert.Equal(("sub", true), ViewerRoleRules.ForPlay(ViewerRoleRules.MergeChat("twitch", table, false, false, false, false, true)));
+        Assert.Equal(new ViewerRoleFacts(false, false, false, false, 0, true), ViewerRoleRules.MergeChat("twitch", table, false, false, false, false, false));
+        Assert.Equal((short)1, ViewerRoleRules.MergeChat("twitch", ViewerRoleFacts.Unknown, false, false, false, false, true).SubTier);
+        Assert.Equal(("lead_mod", true), ViewerRoleRules.ForPlay(ViewerRoleRules.MergeChat("twitch", ViewerRoleFacts.Unknown, false, true, false, false, false)));
+        Assert.Equal(("owner", true), ViewerRoleRules.ForPlay(ViewerRoleRules.MergeChat("twitch", ViewerRoleFacts.Unknown, true, false, false, false, false)));
+        // Kick: «suscriptor» del chat incluye og → manda la tabla; sin insignia sí es seguro que no
+        Assert.Null(ViewerRoleRules.MergeChat("kick", ViewerRoleFacts.Unknown, false, false, false, false, true).SubTier);
+        Assert.Equal((short)1, ViewerRoleRules.MergeChat("kick", new ViewerRoleFacts(false, false, null, null, 1, null), false, false, false, false, true).SubTier);
+        Assert.Equal((short)0, ViewerRoleRules.MergeChat("kick", new ViewerRoleFacts(false, false, null, null, 1, null), false, false, false, false, false).SubTier);
+        Assert.False(ViewerRoleRules.MergeChat("kick", ViewerRoleFacts.Unknown, false, true, true, false, false).LeadMod);
+
+        Assert.Equal("and_up", Decatron.Services.SoundLibrary.BoardExploreSettings.Parse(null).RoleMode);
+        Assert.Equal("only", Decatron.Services.SoundLibrary.BoardExploreSettings.Parse("{\"explore\":{\"roleMode\":\"only\"}}").RoleMode);
+        Assert.Equal("and_up", Decatron.Services.SoundLibrary.BoardExploreSettings.Parse("{\"explore\":{\"roleMode\":\"x\"}}").RoleMode);
+        Assert.Equal("and_up", Decatron.Services.SoundLibrary.BoardExploreSettings.Parse("no es json").RoleMode);
+    }
+
     [Fact(DisplayName = "Roles F4.5a: comparar una lista completa, niveles de Twitch e insignias")]
     public void ListsAndTiers()
     {
