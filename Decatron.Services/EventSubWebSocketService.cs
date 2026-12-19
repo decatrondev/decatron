@@ -254,6 +254,17 @@ namespace Decatron.Services
                 DespacharEvento(shardId, "channel.subscription.gift", BuildGiftSubJObject(e.Payload.Event));
             client.ChannelSubscriptionMessage += (_, e) =>
                 DespacharEvento(shardId, "channel.subscription.message", BuildResubJObject(e.Payload.Event));
+            // Roles de los espectadores (Biblioteca de sonidos F4.5a): solo alimentan la tabla de roles
+            client.ChannelSubscriptionEnd += (_, e) =>
+                DespacharEvento(shardId, "channel.subscription.end", BuildSubscriptionEndJObject(e.Payload.Event));
+            client.ChannelVipAdd += (_, e) =>
+                DespacharEvento(shardId, "channel.vip.add", BuildVipJObject(e.Payload.Event));
+            client.ChannelVipRemove += (_, e) =>
+                DespacharEvento(shardId, "channel.vip.remove", BuildVipJObject(e.Payload.Event));
+            client.ChannelModeratorAdd += (_, e) =>
+                DespacharEvento(shardId, "channel.moderator.add", BuildModeratorJObject(e.Payload.Event));
+            client.ChannelModeratorRemove += (_, e) =>
+                DespacharEvento(shardId, "channel.moderator.remove", BuildModeratorJObject(e.Payload.Event));
             client.ChannelRaid += (_, e) =>
                 DespacharEvento(shardId, "channel.raid", BuildRaidJObject(e.Payload.Event));
             client.ChannelHypeTrainBeginV2 += (_, e) =>
@@ -659,6 +670,8 @@ namespace Decatron.Services
         {
             ["broadcaster_user_id"] = e.BroadcasterUserId,
             ["broadcaster_user_login"] = e.BroadcasterUserLogin,
+            ["user_id"] = e.UserId,
+            ["user_login"] = e.UserLogin,
             ["user_name"] = e.UserName,
             ["tier"] = e.Tier,
             ["is_gift"] = e.IsGift
@@ -676,10 +689,38 @@ namespace Decatron.Services
         {
             ["broadcaster_user_id"] = e.BroadcasterUserId,
             ["broadcaster_user_login"] = e.BroadcasterUserLogin,
+            ["user_id"] = e.UserId,
+            ["user_login"] = e.UserLogin,
             ["user_name"] = e.UserName,
             ["tier"] = e.Tier,
             ["cumulative_months"] = e.CumulativeMonths,
             ["message"] = new JObject { ["text"] = e.Message?.Text }
+        };
+
+        internal static JObject BuildSubscriptionEndJObject(ChannelSubscriptionEnd e) => new()
+        {
+            ["broadcaster_user_id"] = e.BroadcasterUserId,
+            ["broadcaster_user_login"] = e.BroadcasterUserLogin,
+            ["user_id"] = e.UserId,
+            ["user_login"] = e.UserLogin,
+            ["tier"] = e.Tier,
+            ["is_gift"] = e.IsGift
+        };
+
+        internal static JObject BuildVipJObject(ChannelVip e) => new()
+        {
+            ["broadcaster_user_id"] = e.BroadcasterUserId,
+            ["broadcaster_user_login"] = e.BroadcasterUserLogin,
+            ["user_id"] = e.UserId,
+            ["user_login"] = e.UserLogin
+        };
+
+        internal static JObject BuildModeratorJObject(ChannelModerator e) => new()
+        {
+            ["broadcaster_user_id"] = e.BroadcasterUserId,
+            ["broadcaster_user_login"] = e.BroadcasterUserLogin,
+            ["user_id"] = e.UserId,
+            ["user_login"] = e.UserLogin
         };
 
         internal static JObject BuildRaidJObject(ChannelRaid e) => new()

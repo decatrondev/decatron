@@ -14,6 +14,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Decatron.Controllers
 {
@@ -518,6 +521,83 @@ namespace Decatron.Controllers
             var affected = await queue.ApplyAsync(ownerId.Value, action, "panel", null, User.FindFirstValue(ClaimTypes.NameIdentifier), login);
             if (affected == null) return Fail("not_live");
             return Ok(new { success = true, affected });
+        }
+
+        // ===== F4.5a — Roles de los espectadores =====
+
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<long, DateTime> RoleSyncRunning = new();
+
+        /// <summary>
+        /// Cómo está la tabla de roles del canal: cada lista de Twitch (suscriptores, VIP, moderadores) con su estado, los avisos de
+        /// Twitch y qué permiso le falta al token. Kick solo se llena con el chat.
+        /// </summary>
+        [HttpGet("board/roles")]
+        public async Task<IActionResult> Roles([FromServices] Decatron.Services.ViewerRoles.ViewerRoleSyncService sync,
+            [FromServices] Decatron.Services.LiveTranslation.StreamerRoleService streamerRoles)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            await sync.RefreshChannelsAsync(HttpContext.RequestAborted);
+            var rows = await _db.ViewerRoleChannels.AsNoTracking().Where(c => c.OwnerUserId == ownerId && c.Enabled).ToListAsync();
+            var channels = new List<object>();
+            foreach (var c in rows.OrderBy(r => r.Platform))
+            {
+                var q = _db.ViewerRoles.AsNoTracking().Where(r => r.Platform == c.Platform && r.BroadcasterId == c.BroadcasterId);
+                channels.Add(new
+                {
+                    platform = c.Platform,
+                    subs = new { status = c.SubsStatus, syncedAt = c.SubsSyncedAt, count = c.Platform == "kick" ? await q.CountAsync(r => r.SubTier > 0) : c.SubsCount },
+                    vips = new { status = c.VipsStatus, syncedAt = c.VipsSyncedAt, count = c.Platform == "kick" ? await q.CountAsync(r => r.IsVip == true) : c.VipsCount },
+                    mods = new { status = c.ModsStatus, syncedAt = c.ModsSyncedAt, count = c.Platform == "kick" ? await q.CountAsync(r => r.IsMod == true) : c.ModsCount },
+                    events = new { status = c.EventsStatus, missing = c.EventsMissing?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>(), checkedAt = c.EventsCheckedAt },
+                    people = await q.CountAsync(),
+                    lastError = c.LastError,
+                });
+            }
+            var availability = await streamerRoles.GetAvailabilityAsync(ownerId.Value);
+            return Ok(new
+            {
+                success = true,
+                channels,
+                tokenValid = availability.TokenValid,
+                missingScopes = availability.Missing.Where(kv => kv.Value.Length > 0 && kv.Key != "followers").ToDictionary(kv => kv.Key, kv => kv.Value),
+                syncing = RoleSyncRunning.ContainsKey(ownerId.Value),
+            });
+        }
+
+        /// <summary>
+        /// Revisar ahora (en segundo plano: un canal grande tarda). Una a la vez por cuenta y como mucho cada 2 minutos.
+        /// </summary>
+        [HttpPost("board/roles/sync")]
+        public async Task<IActionResult> RolesSync([FromServices] IServiceScopeFactory scopes, [FromServices] Microsoft.Extensions.Caching.Memory.IMemoryCache cache,
+            [FromServices] ILogger<SoundBoardController> logger)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var throttleKey = $"vr-manual:{Decatron.Core.Interfaces.TenantAmbient.Current ?? 1}:{ownerId}";
+            if (RoleSyncRunning.ContainsKey(ownerId.Value)) return Ok(new { success = true, started = false, reason = "running" });
+            if (cache.TryGetValue(throttleKey, out _)) return Fail("too_soon");
+            if (!RoleSyncRunning.TryAdd(ownerId.Value, DateTime.UtcNow)) return Ok(new { success = true, started = false, reason = "running" });
+            cache.Set(throttleKey, true, TimeSpan.FromMinutes(2));
+
+            var owner = ownerId.Value;
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    using var scope = scopes.CreateScope();
+                    var sync = scope.ServiceProvider.GetRequiredService<Decatron.Services.ViewerRoles.ViewerRoleSyncService>();
+                    var channels = await sync.RefreshChannelsAsync();
+                    foreach (var c in channels.Where(c => c.OwnerUserId == owner && c.Platform == "twitch"))
+                        await sync.SyncAsync(c);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "[ViewerRoles] Falló la revisión pedida desde el panel ({Owner})", owner);
+                }
+                finally { RoleSyncRunning.TryRemove(owner, out _); }
+            });
+            return Ok(new { success = true, started = true });
         }
 
         public record ActivityRow(DateTime At, string Source, string Name, string Platform, string Via, string? Viewer, string Status, string? Reason);

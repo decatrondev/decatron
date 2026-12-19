@@ -18,7 +18,9 @@ namespace Decatron.Core.Interfaces
         bool IsModerator,
         bool IsVip,
         bool IsSubscriber,
-        bool IsBroadcaster
+        bool IsBroadcaster,
+        // Suscripción activa de verdad (en Kick, IsSubscriber también cuenta «og», que ya no está suscripto). Para la tabla de roles.
+        bool IsActiveSubscriber = false
     );
 
     /// <summary>

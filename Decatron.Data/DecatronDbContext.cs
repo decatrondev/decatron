@@ -277,6 +277,8 @@ namespace Decatron.Data
         public DbSet<PlayerQueuePlay> PlayerQueuePlays { get; set; }
         public DbSet<PlayerQueueDesign> PlayerQueueDesigns { get; set; }
         public DbSet<TwitchLeadModeratorSeen> TwitchLeadModeratorsSeen { get; set; }
+        public DbSet<ViewerRoleChannel> ViewerRoleChannels { get; set; }
+        public DbSet<ViewerRoleEntry> ViewerRoles { get; set; }
 
         // Now Playing / Music System
         public DbSet<NowPlayingConfig> NowPlayingConfigs { get; set; }
@@ -2197,6 +2199,56 @@ namespace Decatron.Data
                 entity.Property(e => e.BroadcasterTwitchId).HasMaxLength(64).HasColumnName("broadcaster_twitch_id");
                 entity.Property(e => e.UserTwitchId).HasMaxLength(64).HasColumnName("user_twitch_id");
                 entity.Property(e => e.LastSeenAt).HasColumnName("last_seen_at");
+            });
+
+            modelBuilder.Entity<ViewerRoleChannel>(entity =>
+            {
+                entity.ToTable("viewer_role_channels");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.Platform).HasMaxLength(10).HasColumnName("platform");
+                entity.Property(e => e.BroadcasterId).HasMaxLength(64).HasColumnName("broadcaster_id");
+                entity.Property(e => e.OwnerUserId).HasColumnName("owner_user_id");
+                entity.Property(e => e.Enabled).HasColumnName("enabled");
+                entity.Property(e => e.SubsStatus).HasMaxLength(20).HasColumnName("subs_status");
+                entity.Property(e => e.SubsSyncedAt).HasColumnName("subs_synced_at");
+                entity.Property(e => e.SubsCount).HasColumnName("subs_count");
+                entity.Property(e => e.VipsStatus).HasMaxLength(20).HasColumnName("vips_status");
+                entity.Property(e => e.VipsSyncedAt).HasColumnName("vips_synced_at");
+                entity.Property(e => e.VipsCount).HasColumnName("vips_count");
+                entity.Property(e => e.ModsStatus).HasMaxLength(20).HasColumnName("mods_status");
+                entity.Property(e => e.ModsSyncedAt).HasColumnName("mods_synced_at");
+                entity.Property(e => e.ModsCount).HasColumnName("mods_count");
+                entity.Property(e => e.EventsStatus).HasMaxLength(20).HasColumnName("events_status");
+                entity.Property(e => e.EventsMissing).HasMaxLength(300).HasColumnName("events_missing");
+                entity.Property(e => e.EventsCheckedAt).HasColumnName("events_checked_at");
+                entity.Property(e => e.LastError).HasMaxLength(300).HasColumnName("last_error");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<ViewerRoleEntry>(entity =>
+            {
+                entity.ToTable("viewer_roles");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.Platform).HasMaxLength(10).HasColumnName("platform");
+                entity.Property(e => e.BroadcasterId).HasMaxLength(64).HasColumnName("broadcaster_id");
+                entity.Property(e => e.UserId).HasMaxLength(64).HasColumnName("user_id");
+                entity.Property(e => e.UserLogin).HasMaxLength(100).HasColumnName("user_login");
+                entity.Property(e => e.SubTier).HasColumnName("sub_tier");
+                entity.Property(e => e.SubIsGift).HasColumnName("sub_is_gift");
+                entity.Property(e => e.SubSource).HasMaxLength(10).HasColumnName("sub_source");
+                entity.Property(e => e.SubAt).HasColumnName("sub_at");
+                entity.Property(e => e.IsVip).HasColumnName("is_vip");
+                entity.Property(e => e.VipSource).HasMaxLength(10).HasColumnName("vip_source");
+                entity.Property(e => e.VipAt).HasColumnName("vip_at");
+                entity.Property(e => e.IsMod).HasColumnName("is_mod");
+                entity.Property(e => e.ModSource).HasMaxLength(10).HasColumnName("mod_source");
+                entity.Property(e => e.ModAt).HasColumnName("mod_at");
+                entity.Property(e => e.IsLeadMod).HasColumnName("is_lead_mod");
+                entity.Property(e => e.LeadAt).HasColumnName("lead_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
 
             // TipsConfig Configuration

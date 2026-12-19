@@ -805,5 +805,45 @@
       "not_enabled": "The sound library is not on for this account.",
       "bad_action": "Unknown command."
     }
+  },
+  "roles": {
+    "title": "Your viewers' roles",
+    "desc": "When someone redeems a reward, Twitch doesn't say whether they're a subscriber, VIP or moderator. Decatron keeps those roles separately so it knows without asking Twitch on every redemption.",
+    "noChannels": "There are no channels to check yet. Open this tab again in a few seconds.",
+    "people_one": "{{count}} person with a saved role",
+    "people_other": "{{count}} people with a saved role",
+    "list": {
+      "subs": "Subscribers",
+      "vips": "VIPs",
+      "mods": "Moderators"
+    },
+    "count_one": "{{count}} on the list",
+    "count_other": "{{count}} on the list",
+    "seenInChat_one": "{{count}} seen in chat",
+    "seenInChat_other": "{{count}} seen in chat",
+    "status": {
+      "ok": "Up to date",
+      "missing_scope": "Missing permission",
+      "failed": "Couldn't read",
+      "pending": "Not checked yet"
+    },
+    "never": "never",
+    "eventsMissing": "Twitch didn't accept some change notifications ({{list}}). Changes will show up in the hourly check.",
+    "tokenInvalid": "Your Twitch connection expired. Log in with Twitch again so roles can be read.",
+    "missingScopes": "Missing Twitch permission for: {{list}}. Log in with Twitch again and accept the permissions; until then, those roles stay as \"unknown\".",
+    "scope": {
+      "subscribers": "subscribers",
+      "vip": "VIPs",
+      "mods": "moderators"
+    },
+    "kickNote": "Kick doesn't let us read these lists: roles are saved when the person writes in chat. Anyone who never wrote stays as \"unknown\".",
+    "leadNote": "Twitch doesn't mark Lead Moderators in its lists: they're recognized by their badge when they write in chat. Until then they count as moderators.",
+    "syncNow": "Check now",
+    "syncing": "Checking…",
+    "auto": "It checks itself every hour and updates right away with Twitch's notifications.",
+    "err": {
+      "too_soon": "Wait a couple of minutes before checking again.",
+      "not_enabled": "The library isn't turned on for this channel."
+    }
   }
 }

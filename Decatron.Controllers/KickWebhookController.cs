@@ -167,6 +167,12 @@ namespace Decatron.Controllers
                 // Overlay de chat (no espera: si no hay overlay conectado no hace nada)
                 _ = _chatOverlay.PublishKickAsync(payload);
 
+                // Roles de los espectadores (Biblioteca de sonidos F4.5a): la API de Kick no lista roles, se toman de las insignias.
+                var viewerRoles = HttpContext?.RequestServices.GetService<Services.ViewerRoles.ViewerRoleTracker>();
+                if (viewerRoles != null)
+                    _ = viewerRoles.SeenInChatAsync(Services.ViewerRoles.ViewerRoleRules.Kick, msg.Channel, msg.UserId, msg.Username,
+                        msg.IsActiveSubscriber ? (short)1 : (short)0, msg.IsVip, msg.IsModerator);
+
                 // channel = kick_id numerico del broadcaster — ChannelResolver ya
                 // sabe resolver esto (seccion 8.8).
                 await _commandService.ProcessMessageAsync(

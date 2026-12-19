@@ -555,6 +555,11 @@ try
     builder.Services.AddHostedService<Decatron.Services.Payments.MercadoPago.MercadoPagoTokenRefreshService>(); // renueva a diario las conexiones de Mercado Pago que vencen en < 30 días
     builder.Services.AddScoped<Decatron.Services.GiftTree.GiftTreeModerators>(); // Árbol de regalos A5: quién modera (dueño, editores, mods y Lead Moderator)
     builder.Services.AddSingleton<Decatron.Services.GiftTree.LeadModeratorTracker>(); // recuerda la insignia de Lead Moderator vista en el chat
+    builder.Services.AddSingleton<Decatron.Services.ViewerRoles.ViewerRoleChannelCache>(); // F4.5a: qué canales tienen activa la tabla de roles
+    builder.Services.AddSingleton<Decatron.Services.ViewerRoles.ViewerRoleTracker>(); // F4.5a: roles al día por avisos de Twitch e insignias del chat
+    builder.Services.AddScoped<Decatron.Services.ViewerRoles.ViewerRoleSyncService>(); // F4.5a: listas completas de suscriptores, VIP y moderadores
+    builder.Services.AddScoped<Decatron.Services.ViewerRoles.ViewerRoleService>(); // F4.5a: lee el rol de una persona sin llamar a la plataforma
+    builder.Services.AddHostedService<Decatron.Services.ViewerRoles.ViewerRolesBackgroundService>(); // F4.5a: revisión cada hora (canales con la biblioteca prendida)
     builder.Services.AddSingleton<Decatron.Services.Platforms.Kick.KickLiveStatus>(); // en directo o no en Kick (webhook + consulta)
     builder.Services.AddSingleton<Decatron.Services.GiftTree.GiftTreeChatService>(); // Árbol de regalos A7: recordatorios y avisos en el chat (Twitch y Kick)
     builder.Services.AddHostedService(sp => sp.GetRequiredService<Decatron.Services.GiftTree.GiftTreeChatService>());

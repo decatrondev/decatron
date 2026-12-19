@@ -805,5 +805,45 @@
       "not_enabled": "La biblioteca no está prendida en esta cuenta.",
       "bad_action": "Orden desconocida."
     }
+  },
+  "roles": {
+    "title": "Roles de tus espectadores",
+    "desc": "Cuando alguien canjea una recompensa, Twitch no dice si es suscriptor, VIP o moderador. Decatron guarda esos roles aparte para saberlo sin preguntarle a Twitch en cada canje.",
+    "noChannels": "Todavía no hay canales que revisar. Vuelve a abrir esta pestaña en unos segundos.",
+    "people_one": "{{count}} persona con rol guardado",
+    "people_other": "{{count}} personas con rol guardado",
+    "list": {
+      "subs": "Suscriptores",
+      "vips": "VIP",
+      "mods": "Moderadores"
+    },
+    "count_one": "{{count}} en la lista",
+    "count_other": "{{count}} en la lista",
+    "seenInChat_one": "{{count}} visto en el chat",
+    "seenInChat_other": "{{count}} vistos en el chat",
+    "status": {
+      "ok": "Al día",
+      "missing_scope": "Falta permiso",
+      "failed": "No se pudo leer",
+      "pending": "Sin revisar"
+    },
+    "never": "nunca",
+    "eventsMissing": "Twitch no aceptó algunos avisos de cambios ({{list}}). Los cambios se verán en la revisión de cada hora.",
+    "tokenInvalid": "La conexión con Twitch venció. Vuelve a iniciar sesión con Twitch para que se puedan leer los roles.",
+    "missingScopes": "Falta permiso de Twitch para: {{list}}. Vuelve a iniciar sesión con Twitch y acepta los permisos; mientras tanto, esos roles quedan como «no se sabe».",
+    "scope": {
+      "subscribers": "suscriptores",
+      "vip": "VIP",
+      "mods": "moderadores"
+    },
+    "kickNote": "Kick no permite leer estas listas: los roles se guardan cuando la persona escribe en el chat. Quien nunca escribió queda como «no se sabe».",
+    "leadNote": "Twitch no distingue a los Lead Moderators en sus listas: se reconocen por la insignia cuando escriben en el chat. Hasta entonces cuentan como moderadores.",
+    "syncNow": "Revisar ahora",
+    "syncing": "Revisando…",
+    "auto": "Se revisa sola cada hora y se actualiza al momento con los avisos de Twitch.",
+    "err": {
+      "too_soon": "Espera un par de minutos antes de volver a revisar.",
+      "not_enabled": "La biblioteca no está prendida en este canal."
+    }
   }
 }

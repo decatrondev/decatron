@@ -185,6 +185,11 @@ public sealed class TenantEventSubHub : IHostedService
         client.ChannelSubscribe += (_, e) => D("channel.subscribe", EventSubWebSocketService.BuildSubscribeJObject(e.Payload.Event));
         client.ChannelSubscriptionGift += (_, e) => D("channel.subscription.gift", EventSubWebSocketService.BuildGiftSubJObject(e.Payload.Event));
         client.ChannelSubscriptionMessage += (_, e) => D("channel.subscription.message", EventSubWebSocketService.BuildResubJObject(e.Payload.Event));
+        client.ChannelSubscriptionEnd += (_, e) => D("channel.subscription.end", EventSubWebSocketService.BuildSubscriptionEndJObject(e.Payload.Event));
+        client.ChannelVipAdd += (_, e) => D("channel.vip.add", EventSubWebSocketService.BuildVipJObject(e.Payload.Event));
+        client.ChannelVipRemove += (_, e) => D("channel.vip.remove", EventSubWebSocketService.BuildVipJObject(e.Payload.Event));
+        client.ChannelModeratorAdd += (_, e) => D("channel.moderator.add", EventSubWebSocketService.BuildModeratorJObject(e.Payload.Event));
+        client.ChannelModeratorRemove += (_, e) => D("channel.moderator.remove", EventSubWebSocketService.BuildModeratorJObject(e.Payload.Event));
         client.ChannelRaid += (_, e) => D("channel.raid", EventSubWebSocketService.BuildRaidJObject(e.Payload.Event));
         client.ChannelHypeTrainBeginV2 += (_, e) => D("channel.hype_train.begin", EventSubWebSocketService.BuildHypeTrainJObject(e.Payload.Event));
         client.ChannelHypeTrainProgressV2 += (_, e) => D("channel.hype_train.progress", new JObject { ["broadcaster_user_login"] = e.Payload.Event.BroadcasterUserLogin, ["level"] = e.Payload.Event.Level });

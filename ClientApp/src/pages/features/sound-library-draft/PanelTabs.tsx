@@ -7,6 +7,7 @@ import type { Draft } from './store';
 import type { LiveDraft, QueueModerators } from './live';
 import { Dialog, Grid2, Notice, PhaseNotice, PlatformTag, Tag } from './shared';
 import { LiveQueueCard } from './LiveQueue';
+import { LiveRolesCard } from './LiveRoles';
 
 // ─────────────────────────── Recompensas (lo de hoy, ahora atado a los botones) ───────────────────────────
 
@@ -154,6 +155,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
             </Card>
             )}
             {live && <PhaseNotice phase="4" />}
+            {d && <LiveRolesCard />}
 
             <Card title={t('req.chatTitle')} description={t('req.chatDesc')}>
                 <Field label={t('req.chatMsg')} hint={t('board.vars')}><input className={inputClass} value={chatMsg} onChange={e => setChatMsg(e.target.value)} /></Field>

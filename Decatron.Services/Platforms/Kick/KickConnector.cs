@@ -150,7 +150,8 @@ namespace Decatron.Services.Platforms.Kick
                 IsModerator: isMod,
                 IsVip: isVip,
                 IsSubscriber: countsAsSubscriber,
-                IsBroadcaster: isBroadcaster
+                IsBroadcaster: isBroadcaster,
+                IsActiveSubscriber: isSub
             );
         }
 

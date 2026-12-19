@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -513,6 +514,78 @@ namespace Decatron.Services
                     Message = ex.Message,
                     ResponseBody = null
                 };
+            }
+        }
+
+        /// <summary>Avisos de Twitch que mantienen al día la tabla de roles de los espectadores (Biblioteca de sonidos F4.5a).</summary>
+        public static readonly string[] ViewerRoleEventTypes =
+        {
+            "channel.subscribe", "channel.subscription.end",
+            "channel.vip.add", "channel.vip.remove",
+            "channel.moderator.add", "channel.moderator.remove",
+        };
+
+        /// <summary>
+        /// Crea los avisos de roles que le falten a un canal (los que ya existen no se tocan). Lista solo las suscripciones de ese
+        /// canal (filtro user_id de Twitch) y usa el conduit si hay; si no, webhook, igual que EventSubBackgroundService.
+        /// Devuelve los tipos que no se pudieron crear (por ejemplo, el streamer no dio el permiso).
+        /// </summary>
+        public async Task<(bool Ok, List<string> Missing, string? Error)> EnsureViewerRoleEventsAsync(string broadcasterUserId)
+        {
+            var missing = new List<string>();
+            try
+            {
+                var accessToken = await GetBotAppAccessTokenAsync();
+                var clientId = _credentials.GetTwitchApp().ClientId;
+                var existing = new HashSet<string>(StringComparer.Ordinal);
+                string? cursor = null;
+                for (var page = 0; page < 10; page++)
+                {
+                    var url = $"https://api.twitch.tv/helix/eventsub/subscriptions?user_id={Uri.EscapeDataString(broadcasterUserId)}&first=100";
+                    if (!string.IsNullOrEmpty(cursor)) url += $"&after={Uri.EscapeDataString(cursor)}";
+                    using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                    request.Headers.Add("Client-ID", clientId);
+                    request.Headers.Add("Authorization", $"Bearer {accessToken}");
+                    using var response = await _httpClient.SendAsync(request);
+                    var body = await response.Content.ReadAsStringAsync();
+                    if (!response.IsSuccessStatusCode)
+                        return (false, new List<string>(ViewerRoleEventTypes), $"list {(int)response.StatusCode}");
+                    var json = JsonSerializer.Deserialize<JsonElement>(body);
+                    foreach (var s in json.GetProperty("data").EnumerateArray())
+                    {
+                        var status = s.GetProperty("status").GetString();
+                        if (status != "enabled" && status != "webhook_callback_verification_pending") continue;
+                        var cond = s.GetProperty("condition");
+                        if (cond.TryGetProperty("broadcaster_user_id", out var b) && b.GetString() == broadcasterUserId)
+                            existing.Add(s.GetProperty("type").GetString() ?? "");
+                    }
+                    cursor = json.TryGetProperty("pagination", out var p) && p.TryGetProperty("cursor", out var c) ? c.GetString() : null;
+                    if (string.IsNullOrEmpty(cursor)) break;
+                }
+
+                var toCreate = ViewerRoleEventTypes.Where(t => !existing.Contains(t)).ToList();
+                if (toCreate.Count == 0) return (true, missing, null);
+
+                var mode = EventSubTransportMode.Webhook;
+                string? conduitId = null;
+                var conduits = await GetConduitsAsync();
+                if (conduits.Success && !string.IsNullOrEmpty(conduits.ResponseBody))
+                {
+                    var data = JsonSerializer.Deserialize<JsonElement>(conduits.ResponseBody).GetProperty("data");
+                    if (data.GetArrayLength() > 0) { conduitId = data[0].GetProperty("id").GetString(); mode = EventSubTransportMode.Conduit; }
+                }
+
+                foreach (var type in toCreate)
+                {
+                    var r = await CreateSubscriptionAsync(type, "1", new { broadcaster_user_id = broadcasterUserId }, mode, conduitId);
+                    if (!r.Success) missing.Add(type);
+                }
+                return (missing.Count == 0, missing, missing.Count == 0 ? null : "create");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error asegurando los avisos de roles para broadcaster {Broadcaster}", broadcasterUserId);
+                return (false, new List<string>(ViewerRoleEventTypes), "exception");
             }
         }
 

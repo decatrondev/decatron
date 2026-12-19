@@ -51,6 +51,7 @@ namespace Decatron.Services
         // Cache para evitar procesar el mismo mensaje de chat dos veces
         private readonly Decatron.Core.Interfaces.IEntitlements? _entitlements;
         private readonly Decatron.Services.GiftTree.LeadModeratorTracker? _leadModerators;
+        private readonly Decatron.Services.ViewerRoles.ViewerRoleTracker? _viewerRoles;
         private static readonly ConcurrentDictionary<string, DateTime> _processedMessages = new ConcurrentDictionary<string, DateTime>();
 
         // Cuando alguien comparte su resub, Twitch manda channel.subscribe (al instante) y 1-55 s despues
@@ -99,10 +100,12 @@ namespace Decatron.Services
             Decatron.Services.Tenancy.TenantShadow tenantShadow,
             Decatron.Core.Interfaces.ICredentialProvider credentials,
             Decatron.Core.Interfaces.IEntitlements? entitlements = null,
-            Decatron.Services.GiftTree.LeadModeratorTracker? leadModerators = null)
+            Decatron.Services.GiftTree.LeadModeratorTracker? leadModerators = null,
+            Decatron.Services.ViewerRoles.ViewerRoleTracker? viewerRoles = null)
         {
             _entitlements = entitlements;
             _leadModerators = leadModerators;
+            _viewerRoles = viewerRoles;
             _credentials = credentials;
             _tenantShadow = tenantShadow;
             _chatOverlay = chatOverlay;
@@ -155,6 +158,10 @@ namespace Decatron.Services
             // Raids traen el canal destino en to_broadcaster_user_id; en el resto, broadcaster_user_id.
             var claveCanal = broadcasterId != "?" ? broadcasterId : datosEvento?["to_broadcaster_user_id"]?.ToString();
             _tenantShadow.Observe("EventSub." + tipoEvento, claveCanal);
+
+            // Roles de los espectadores (Biblioteca de sonidos F4.5a): suscripción, VIP y moderador. Aparte de lo demás y sin romperlo.
+            if (_viewerRoles != null && Decatron.Services.ViewerRoles.ViewerRoleTracker.Handles(tipoEvento))
+                await _viewerRoles.ApplyEventAsync(tipoEvento, datosEvento);
 
             if (tipoEvento == "channel.follow")
             {
@@ -211,6 +218,11 @@ namespace Decatron.Services
             else if (tipoEvento == "channel.update")
             {
                 await ManejarChannelUpdate(datosEvento);
+            }
+            else if (tipoEvento is "channel.subscription.end" or "channel.vip.add" or "channel.vip.remove"
+                or "channel.moderator.add" or "channel.moderator.remove")
+            {
+                // Solo alimentan la tabla de roles (arriba)
             }
             else
             {
@@ -453,6 +465,10 @@ namespace Decatron.Services
                 bool isVip = false;
                 bool isSubscriber = false;
                 bool isBroadcaster = chatterUserId == broadcasterUserId;
+                // Para la tabla de roles (F4.5a): solo la insignia «moderator» (staff/admin no son moderadores del canal) y el nivel de
+                // la suscripción (null = el mensaje no trae insignias y no se sabe).
+                bool chatMod = false;
+                short? chatSubTier = badges != null ? (short)0 : null;
 
                 var metadata = new Dictionary<string, object>();
                 string badgeInfoStr = "";
@@ -482,10 +498,14 @@ namespace Decatron.Services
                             isModerator = true;
                         }
 
+                        if (badgeId == "moderator") chatMod = true;
                         if (badgeId == "vip") isVip = true;
                         if (badgeId == "subscriber" || badgeId == "founder")
                         {
                             isSubscriber = true;
+                            chatSubTier = badgeId == "subscriber"
+                                ? Decatron.Services.ViewerRoles.ViewerRoleRules.TierFromBadge(badgeVersion, null)
+                                : chatSubTier > 0 ? chatSubTier : Decatron.Services.ViewerRoles.ViewerRoleRules.SubTierUnknownLevel; // «founder» no trae el nivel
                             // Nivel de la suscripción: la versión de la insignia trae 1000/2000/3000 como base en Tier 2 y 3
                             if (int.TryParse(badgeVersion, out var badgeVersionNum))
                                 metadata["sub-tier"] = (byte)(badgeVersionNum >= 3000 ? 3 : badgeVersionNum >= 2000 ? 2 : 1);
@@ -506,6 +526,12 @@ namespace Decatron.Services
                     // Árbol de regalos (A5): la API de Twitch no distingue al Lead Moderator; se recuerda la insignia del chat
                     if (isLeadModerator && _leadModerators != null)
                         _ = _leadModerators.SeenAsync(broadcasterUserId, chatterUserId);
+
+                    // Roles de los espectadores (F4.5a): lo que dicen las insignias. En chat compartido las insignias pueden ser de
+                    // otro canal: no se usan.
+                    if (_viewerRoles != null && (string.IsNullOrEmpty(sourceBroadcasterUserId) || sourceBroadcasterUserId == broadcasterUserId))
+                        _ = _viewerRoles.SeenInChatAsync(Decatron.Services.ViewerRoles.ViewerRoleRules.Twitch, broadcasterUserId, chatterUserId, chatterUserName,
+                            chatSubTier, isVip, chatMod || isLeadModerator, isLeadModerator);
 
                     if (allBadgesLog.Any())
                     {
