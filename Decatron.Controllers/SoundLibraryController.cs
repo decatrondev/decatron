@@ -131,6 +131,7 @@ namespace Decatron.Controllers
                 enabled,
                 termsVersion = SoundLibraryRules.TermsVersion,
                 termsAccepted = enabled && await SoundLibraryStore.TermsAcceptedAsync(_db, ownerId),
+                boardReady = enabled && await _db.SoundBoardChannels.AsNoTracking().AnyAsync(c => c.ChannelOwnerId == ownerId && c.MigratedAt != null),
                 canAcceptTerms = members.Contains(LoggedUserId()),
                 limits = new
                 {
@@ -141,6 +142,23 @@ namespace Decatron.Controllers
                     publishesPerDay = SoundLibraryRules.PublishesPerDay,
                 },
             });
+        }
+
+        /// <summary>
+        /// F3.1: arma el tablero la primera vez (galería → privada, sonidos de sistema usados → de Decatron, perfil «Principal» con un
+        /// botón por recompensa de hoy). Idempotente: si ya estaba armado no hace nada. Las filas de hoy no se tocan.
+        /// </summary>
+        [HttpPost("board/bootstrap")]
+        public async Task<IActionResult> Bootstrap()
+        {
+            var (ownerId, members) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            var galleryName = await SoundLibraryGallery.ChannelNameAsync(_db, ownerId);
+            var result = await SoundBoardBootstrap.RunAsync(_db, ownerId, members, galleryName, DateTime.UtcNow);
+            if (result.Ran)
+                _logger.LogInformation("[SoundLibrary] Tablero armado para la cuenta {OwnerId}: {Gallery} de la galería, {System} de sistema, {Buttons} botones (perfil {BoardId})",
+                    ownerId, result.GalleryRegistered, result.SystemSounds, result.Buttons, result.BoardId);
+            return Ok(new { success = true, ran = result.Ran, gallery = result.GalleryRegistered, systemSounds = result.SystemSounds, buttons = result.Buttons, boardId = result.BoardId });
         }
 
         public record AcceptTermsRequest(string Version, string? Language);
