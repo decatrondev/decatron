@@ -656,7 +656,7 @@
     "ownerOnly": "Only the channel owner can accept them: not a moderator."
   },
   "live": {
-    "banner": "The sound library is on for your account. For now the board doesn't play: redemptions still come from the usual Sound Alerts until the next phase.",
+    "banner": "Sound library is on for your account. Rewards play from the active profile's button; the chat command, tips and the queue come in the next steps.",
     "comesIn": "This part comes in phase {{phase}}. What you see below is an example and isn't saved.",
     "notSounding": "The board isn't set up yet: redemptions still come from the usual Sound Alerts.",
     "loading": "Loading…",

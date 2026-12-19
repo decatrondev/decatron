@@ -656,7 +656,7 @@
     "ownerOnly": "Solo el dueño del canal puede aceptarlos: un moderador no."
   },
   "live": {
-    "banner": "Biblioteca de sonidos prendida en tu cuenta. Por ahora el tablero no suena: los canjes siguen saliendo del Sound Alerts de siempre hasta la siguiente fase.",
+    "banner": "Biblioteca de sonidos prendida en tu cuenta. Las recompensas suenan desde el botón del perfil activo; el comando del chat, las propinas y la cola llegan en los próximos pasos.",
     "comesIn": "Esta parte llega en la fase {{phase}}. Lo que ves abajo es de ejemplo y no se guarda.",
     "notSounding": "El tablero todavía no está armado: los canjes siguen saliendo del Sound Alerts de siempre.",
     "loading": "Cargando…",
