@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FastForward, Pause, Play, Trash2 } from 'lucide-react';
 import { Card, CopyButton, Field, NumberInput, Toggle, inputClass } from '../../../components/overlay-editor/ui';
-import { ACTIVITY, CHANNEL_REWARDS, KICK_REWARDS, TAKEDOWNS, soundById, type ActivityItem, type Role } from './data';
+import { TAKEDOWNS, soundById, type ActivityItem, type Role } from './data';
 import type { Draft } from './store';
-import { Dialog, Grid2, Notice, PlatformTag, Tag } from './shared';
+import { Dialog, Grid2, Notice, PhaseNotice, PlatformTag, Tag } from './shared';
 
 // ─────────────────────────── Recompensas (lo de hoy, ahora atado a los botones) ───────────────────────────
 
@@ -15,11 +15,11 @@ export function RewardsTab({ d, onGoBoard }: { d: Draft; onGoBoard: () => void }
     const [msg, setMsg] = useState<string | null>(null);
     const PER = 9;
     const buttons = d.profiles.flatMap(p => p.buttons.map(b => ({ ...b, profile: p.name })));
-    const rows = CHANNEL_REWARDS.map(r => ({
+    const rows = d.channelRewards.map(r => ({
         ...r,
         button: buttons.find(b => (r.platform === 'twitch' ? b.rewardTwitch : b.rewardKick) === r.title) ?? null,
     }));
-    const missing = buttons.filter(b => b.rewardKick && !KICK_REWARDS.includes(b.rewardKick));
+    const missing = buttons.filter(b => b.rewardKick && !d.kickRewards.includes(b.rewardKick));
     const pages = Math.max(1, Math.ceil(rows.length / PER));
     const shown = rows.slice((page - 1) * PER, page * PER);
     return (
@@ -34,7 +34,7 @@ export function RewardsTab({ d, onGoBoard }: { d: Draft; onGoBoard: () => void }
                         return (
                             <div key={key}
                                 onDragOver={e => { e.preventDefault(); setDragOver(key); }} onDragLeave={() => setDragOver(null)}
-                                onDrop={e => { e.preventDefault(); setDragOver(null); const f = e.dataTransfer.files?.[0]; if (f) setMsg(t('board.dropped', { file: f.name, name: r.title })); }}
+                                onDrop={e => { e.preventDefault(); setDragOver(null); const f = e.dataTransfer.files?.[0]; if (f) setMsg(d.live ? t('live.dropSoon') : t('board.dropped', { file: f.name, name: r.title })); }}
                                 className={`rounded-lg border-2 p-3 bg-ds-bg transition-colors ${dragOver === key ? 'border-ds-accent border-dashed' : 'border-ds-border'}`}>
                                 <div className="flex items-center gap-2 mb-2">
                                     <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: r.color }} />
@@ -74,7 +74,7 @@ export function RewardsTab({ d, onGoBoard }: { d: Draft; onGoBoard: () => void }
 
 // ─────────────────────────── Formas de pedir (ajustes generales) ───────────────────────────
 
-export function RequestsTab() {
+export function RequestsTab({ live = false }: { live?: boolean }) {
     const { t } = useTranslation('soundlibrary');
     const [cmdOn, setCmdOn] = useState(true);
     const [cmdName, setCmdName] = useState('sonido');
@@ -92,6 +92,7 @@ export function RequestsTab() {
     const [chatMsg, setChatMsg] = useState('🔊 {usuario} pidió «{sonido}»');
     return (
         <div className="space-y-6">
+            {live && <PhaseNotice phase="4" />}
             <Card title={t('req.cmdTitle')} description={t('req.cmdDesc')}>
                 <div className="space-y-4">
                     <Toggle checked={cmdOn} onChange={setCmdOn} label={t('req.cmdOn')} />
@@ -182,7 +183,8 @@ export function RequestsTab() {
 
 export function ActivityTab({ d }: { d: Draft }) {
     const { t } = useTranslation('soundlibrary');
-    const [items, setItems] = useState<ActivityItem[]>(ACTIVITY);
+    const [localItems, setItems] = useState<ActivityItem[]>(d.activity);
+    const items = d.live ? d.activity : localItems;
     const [filter, setFilter] = useState<'all' | 'twitch' | 'kick'>('all');
     const skipCurrent = () => setItems(prev => {
         const list = prev.map(x => (x.status === 'playing' ? { ...x, status: 'skipped' as const } : x));
@@ -197,7 +199,8 @@ export function ActivityTab({ d }: { d: Draft }) {
     return (
         <div className="space-y-6">
             <Card title={t('act.queueTitle')} description={t('act.queueDesc')}>
-                <div className="flex flex-wrap items-center gap-2">
+                {d.live && <div className="mb-3"><PhaseNotice phase="4" /></div>}
+                <div className={`flex flex-wrap items-center gap-2 ${d.live ? 'opacity-50 pointer-events-none' : ''}`} aria-disabled={d.live}>
                     {d.queuePaused
                         ? <button type="button" className="ds-btn ds-btn--primary ds-btn--sm" onClick={() => d.setQueuePaused(false)}><Play className="w-4 h-4" />{t('act.resume')}</button>
                         : <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => d.setQueuePaused(true)}><Pause className="w-4 h-4" />{t('act.pause')}</button>}
@@ -214,6 +217,7 @@ export function ActivityTab({ d }: { d: Draft }) {
                 </div>
             }>
                 <p className="mb-3 text-xs 3xl:text-sm text-ds-soft">{t('act.historyNote')}</p>
+                {shown.length === 0 && <Notice tone="info">{t('live.noActivity')}</Notice>}
                 <ul className="divide-y divide-ds-border">
                     {shown.map(x => (
                         <li key={x.id} className="py-2.5 flex flex-wrap items-center gap-3 text-sm 3xl:text-base">
@@ -225,6 +229,7 @@ export function ActivityTab({ d }: { d: Draft }) {
                             <span className="text-xs 3xl:text-sm text-ds-soft">{t(`act.via.${x.via}`)}{x.amount ? ` · ${x.amount}` : ''}</span>
                             <span className="ml-auto flex items-center gap-2">
                                 {x.reason && <span className="text-xs 3xl:text-sm text-ds-danger">{t(`act.reason.${x.reason}`)}</span>}
+                                {x.reasonText && <span className="text-xs 3xl:text-sm text-ds-danger">{x.reasonText}</span>}
                                 <Tag tone={statusTone(x.status)}>{t(`act.status.${x.status}`)}</Tag>
                             </span>
                         </li>
@@ -237,13 +242,14 @@ export function ActivityTab({ d }: { d: Draft }) {
 
 // ─────────────────────────── Retiros y reportes ───────────────────────────
 
-export function TakedownsTab() {
+export function TakedownsTab({ live = false }: { live?: boolean }) {
     const { t } = useTranslation('soundlibrary');
     const [appealing, setAppealing] = useState<number | null>(null);
     const [text, setText] = useState('');
     const [sent, setSent] = useState<Set<number>>(new Set());
     return (
         <div className="space-y-6">
+            {live && <PhaseNotice phase="5" />}
             <Card title={t('td.countTitle')}>
                 <div className="flex flex-wrap items-center gap-6">
                     <div><p className="text-3xl font-black text-ds-text">0 / 3</p><p className="text-xs 3xl:text-sm text-ds-soft">{t('td.countLabel')}</p></div>

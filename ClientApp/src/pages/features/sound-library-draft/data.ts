@@ -1,4 +1,5 @@
-// BORRADOR (.dev/plans/biblioteca-sonidos): datos de ejemplo, sin backend. Nada de esto se guarda.
+// Tipos del panel de la biblioteca y DATOS DE EJEMPLO del borrador (.dev/plans/biblioteca-sonidos). El panel real (live.ts)
+// usa los mismos tipos con datos de la API; soundById mira primero el registro que llena el panel real.
 
 export type TabId =
     | 'guide' | 'library' | 'board' | 'rewards' | 'requests' | 'activity' | 'stats' | 'takedowns'
@@ -36,6 +37,10 @@ export interface LibrarySound {
     featured: boolean;
     visibility: Visibility;
     takedown?: 'hidden' | 'removed';
+    /** Panel real: URL del archivo (escuchar antes). */
+    fileUrl?: string | null;
+    /** Panel real: cuándo se publicó (orden «Nuevos»). */
+    publishedAt?: string | null;
 }
 
 const s = (id: number, name: string, origin: Origin, author: string, category: Category, moods: Mood[], tags: string[], duration: number, plays: number, trend: number, extra: Partial<LibrarySound> = {}): LibrarySound => ({
@@ -110,6 +115,8 @@ export interface BoardButton {
     visualStyle: 'mascot' | 'eq' | 'waves';
     visualColor: string;
     ownImage: 'upload' | 'url';
+    /** Panel real: lo que el panel no edita y se conserva al guardar (volumen del botón, otras claves de ajustes, ids de recompensas). */
+    keep?: { volume: number | null; settings: Record<string, unknown>; rewardIds: { twitch?: string; kick?: string } };
 }
 
 export interface Profile { id: number; name: string; buttons: BoardButton[] }
@@ -149,7 +156,7 @@ export const PROFILES: Profile[] = [
     },
 ];
 
-export interface ChannelReward { platform: 'twitch' | 'kick'; title: string; cost: number; color: string }
+export interface ChannelReward { platform: 'twitch' | 'kick'; title: string; cost: number; color: string; id?: string }
 export const CHANNEL_REWARDS: ChannelReward[] = [
     { platform: 'twitch', title: 'Aplausos', cost: 300, color: '#3b82f6' },
     { platform: 'twitch', title: 'Grillos', cost: 200, color: '#64748b' },
@@ -171,7 +178,7 @@ export const KICK_REWARDS = CHANNEL_REWARDS.filter(r => r.platform === 'kick').m
 export type Via = 'reward' | 'command' | 'tip' | 'extension' | 'wheel';
 export type ActivityStatus = 'played' | 'queued' | 'skipped' | 'playing' | 'failed';
 
-export interface ActivityItem { id: number; minutesAgo: number; user: string; platform: 'twitch' | 'kick'; button: string; via: Via; status: ActivityStatus; amount?: string; reason?: 'noFile' | 'disabled' | 'systemOff' | 'cooldown' | 'role' }
+export interface ActivityItem { id: number; minutesAgo: number; user: string; platform: 'twitch' | 'kick'; button: string; via: Via; status: ActivityStatus; amount?: string; reason?: 'noFile' | 'disabled' | 'systemOff' | 'cooldown' | 'role'; reasonText?: string | null }
 
 export const ACTIVITY: ActivityItem[] = [
     { id: 1, minutesAgo: 0, user: 'mateo_juega', platform: 'twitch', button: 'Susto', via: 'tip', status: 'playing', amount: '5,00 USD' },
@@ -221,6 +228,9 @@ export const LIMITS = {
     fundador: { active: null, profiles: null, storage: '15 GB' },
 } as const;
 
-export const soundById = (id: number) => SOUNDS.find(x => x.id === id);
+let registry: LibrarySound[] | null = null;
+/** El panel real registra aquí sus sonidos; null = datos de ejemplo del borrador. */
+export const setSoundRegistry = (list: LibrarySound[] | null) => { registry = list; };
+export const soundById = (id: number) => (registry ?? SOUNDS).find(x => x.id === id);
 export const fmtDuration = (sec: number) => (sec < 10 ? `${sec.toString().replace('.', ',')} s` : `${Math.round(sec)} s`);
 export const fmtCount = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.', ',')} k` : `${n}`);

@@ -93,6 +93,7 @@ namespace Decatron.Controllers
             addsCount = s.AddsCount,
             favoritesCount = s.FavoritesCount,
             featured = s.Featured,
+            publishedAt = s.PublishedAt,
             favorite = favorites.Contains(s.Id),
             fileUrl = FileUrl(s),
         };
@@ -244,9 +245,14 @@ namespace Decatron.Controllers
             foreach (var m in media.Where(m => sounds.FirstOrDefault(s => s.Id == m.SoundId)?.Status == "removed"))
                 issues.Add(new { code = "sound_removed", buttonId = m.ButtonId, soundId = m.SoundId });
 
+            // La lista de recompensas de hoy (/soundalerts/channel-points-rewards) es de la plataforma de la sesión.
+            var sessionRow = SessionChannelId();
+            var sessionPlatform = await _db.Users.AsNoTracking().AnyAsync(u => u.Id == sessionRow && u.TwitchId != null && u.TwitchId != "") ? "twitch" : "kick";
+
             return Ok(new
             {
                 success = true,
+                sessionPlatform,
                 live = false, // F3: el tablero todavía no suena; los canjes salen del Sound Alerts de hoy (F4)
                 activeBoardId = channel.ActiveBoardId,
                 settings = JsonDocument.Parse(string.IsNullOrWhiteSpace(channel.Settings) ? "{}" : channel.Settings).RootElement,

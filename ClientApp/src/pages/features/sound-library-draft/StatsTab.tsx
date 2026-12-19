@@ -4,7 +4,7 @@ import { Download } from 'lucide-react';
 import { Card, Field, Toggle, inputClass } from '../../../components/overlay-editor/ui';
 import { MONTHLY, TOP_USERS } from './data';
 import type { Draft } from './store';
-import { Bar, Grid2, Notice, PlatformTag, SubTabs, Tag } from './shared';
+import { Bar, Grid2, Notice, PlatformTag, SubTabs, Tag, PhaseNotice } from './shared';
 
 type Sub = 'summary' | 'users' | 'sounds' | 'income' | 'authored';
 type Period = 'stream' | 'week' | 'month' | 'all';
@@ -36,6 +36,7 @@ export default function StatsTab({ d }: { d: Draft }) {
 
     return (
         <div className="space-y-6">
+            {d.live && <PhaseNotice phase="9" />}
             <SubTabs<Sub> value={sub} onChange={setSub} items={[
                 { id: 'summary', label: t('stats.summary') }, { id: 'users', label: t('stats.users') }, { id: 'sounds', label: t('stats.sounds') },
                 { id: 'income', label: t('stats.income') }, { id: 'authored', label: t('stats.authored') },

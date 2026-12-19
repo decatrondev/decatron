@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Save } from 'lucide-react';
 import { Toggle } from '../../components/overlay-editor/ui';
 import type { TabId } from './sound-library-draft/data';
-import { useDraft } from './sound-library-draft/store';
+import { useDraft, type Draft } from './sound-library-draft/store';
+import { useLiveBoard } from './sound-library-draft/live';
+import { Notice } from './sound-library-draft/shared';
+import api from '../../services/api';
 import LibraryTab from './sound-library-draft/LibraryTab';
 import BoardTab from './sound-library-draft/BoardTab';
 import StatsTab from './sound-library-draft/StatsTab';
@@ -13,8 +16,9 @@ import { ActivityTab, RequestsTab, RewardsTab, TakedownsTab } from './sound-libr
 import { GuideTab, SidePanel } from './sound-library-draft/GuideAndSide';
 import { ObsLinkTab, ObsSameTab, ObsWidgetsTab } from './sound-library-draft/ObsTabs';
 
-// BORRADOR de la biblioteca de sonidos (.dev/plans/biblioteca-sonidos/PLAN.md). Ruta oculta, datos de ejemplo,
-// sin backend: nada se guarda y Sound Alerts de hoy no se toca. Mismo patrón que Song Request / Cola de jugadores.
+// Biblioteca de sonidos (.dev/plans/biblioteca-sonidos/PLAN.md). Ruta oculta. Si la cuenta tiene la biblioteca prendida
+// (sound_board_channels.enabled) es el panel real (live.ts); si no, el borrador con datos de ejemplo, donde nada se guarda.
+// En los dos casos el Sound Alerts de hoy no se toca.
 
 const TABS: { id: TabId; icon: string }[] = [
     { id: 'guide', icon: '📚' },
@@ -40,9 +44,29 @@ const ALL = [...TABS, ...OBS_TABS];
 export default function SoundLibraryDraft() {
     const { t } = useTranslation('soundlibrary');
     const navigate = useNavigate();
-    const d = useDraft();
+    const draft = useDraft();
+    const [liveOn, setLiveOn] = useState<boolean | null>(null);
+    useEffect(() => {
+        api.get('/sound-library/status').then(r => setLiveOn(!!r.data?.enabled)).catch(() => setLiveOn(false));
+    }, []);
+    const board = useLiveBoard(liveOn === true);
+    const isLive = liveOn === true;
+    const d: Draft = isLive ? board.d : draft;
     const [enabled, setEnabled] = useState(true);
     const [saved, setSaved] = useState(false);
+    const [saveError, setSaveError] = useState<string | null>(null);
+    const onSave = async () => {
+        if (!isLive) { setSaved(true); return; }
+        setSaveError(null);
+        const err = await board.save();
+        if (err) setSaveError(err); else setSaved(true);
+    };
+    useEffect(() => {
+        if (!isLive || !board.dirty) return;
+        const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [isLive, board.dirty]);
     const [tab, setTab] = useState<TabId>(() => {
         const fromUrl = new URLSearchParams(window.location.search).get('tab') as TabId | null;
         if (fromUrl && ALL.some(x => x.id === fromUrl)) return fromUrl;
@@ -60,8 +84,8 @@ export default function SoundLibraryDraft() {
         <button key={item.id} onClick={() => go(item.id)}
             className={tab === item.id ? 'ds-btn ds-btn--primary ds-btn--sm whitespace-nowrap' : 'ds-btn ds-btn--secondary ds-btn--sm whitespace-nowrap'}>
             <TabIcon emoji={item.icon} />{t(`tabs.${item.id}`)}
-            {item.id === 'takedowns' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] 3xl:text-xs font-black bg-ds-warn text-ds-on-accent">1</span>}
-            {item.id === 'rewards' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] 3xl:text-xs font-black bg-ds-warn text-ds-on-accent">!</span>}
+            {!isLive && item.id === 'takedowns' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] 3xl:text-xs font-black bg-ds-warn text-ds-on-accent">1</span>}
+            {!isLive && item.id === 'rewards' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] 3xl:text-xs font-black bg-ds-warn text-ds-on-accent">!</span>}
         </button>
     );
 
@@ -69,7 +93,7 @@ export default function SoundLibraryDraft() {
         <div className="min-h-screen bg-ds-bg p-4 sm:p-6 lg:p-8">
             <div className="panel-scale max-w-[1920px] mx-auto">
                 <div className="mb-6 p-3 rounded-lg border border-ds-accent/40 bg-ds-accent/10 text-sm 3xl:text-base text-ds-accent-text font-semibold">
-                    {t('draftBanner')}
+                    {isLive ? t('live.banner') : t('draftBanner')}
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
@@ -83,14 +107,24 @@ export default function SoundLibraryDraft() {
                         </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-4">
-                        <Toggle checked={enabled} onChange={setEnabled} label={enabled ? t('enabledOn') : t('enabledOff')} />
-                        <button onClick={() => setSaved(true)} className="px-6 py-3 rounded-lg transition-all flex items-center gap-2 font-bold bg-ds-accent hover:bg-ds-accent-hover text-ds-on-accent">
-                            <Save className="w-5 h-5" />{t('common.save')}
+                        {!isLive && <Toggle checked={enabled} onChange={setEnabled} label={enabled ? t('enabledOn') : t('enabledOff')} />}
+                        {isLive && board.dirty && <span className="text-sm 3xl:text-base font-semibold text-ds-warn">{t('live.unsaved')}</span>}
+                        <button onClick={onSave} disabled={isLive && (!board.dirty || board.saving)} className="px-6 py-3 rounded-lg transition-all flex items-center gap-2 font-bold bg-ds-accent hover:bg-ds-accent-hover text-ds-on-accent disabled:opacity-50">
+                            <Save className="w-5 h-5" />{board.saving ? t('live.saving') : t('common.save')}
                         </button>
                     </div>
                 </div>
 
-                {saved && <div className="mb-6 p-4 rounded-lg border bg-ds-ok/10 border-ds-ok/40 text-ds-ok">{t('draftSaved')}</div>}
+                {saved && <div className="mb-6 p-4 rounded-lg border bg-ds-ok/10 border-ds-ok/40 text-ds-ok">{isLive ? t('live.saved') : t('draftSaved')}</div>}
+                {saveError && <div className="mb-6"><Notice tone="warn">{t(`live.err.${saveError}`, { defaultValue: t('live.err.unknown') })}</Notice></div>}
+                {isLive && board.error && !saveError && <div className="mb-6"><Notice tone="warn">{t(`live.err.${board.error}`, { defaultValue: t('live.err.unknown') })}</Notice></div>}
+                {(liveOn === null || (isLive && (!board.ready || d.profiles.length === 0))) ? (
+                    <div className="p-10 text-center text-ds-soft">
+                        {isLive && board.error && !board.loading
+                            ? <button type="button" className="ds-btn ds-btn--secondary" onClick={() => board.reload()}>{t('live.retry')}</button>
+                            : t('live.loading')}
+                    </div>
+                ) : (
 
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                     <div className={`${wide ? 'xl:col-span-3' : 'xl:col-span-2'} space-y-6 min-w-0`}>
@@ -107,11 +141,11 @@ export default function SoundLibraryDraft() {
                             {tab === 'library' && <LibraryTab d={d} onNavigateTakedowns={() => go('takedowns')} />}
                             {tab === 'board' && <BoardTab d={d} onGoLibrary={() => go('library')} onGoDesign={() => go('obsBasic')} />}
                             {tab === 'rewards' && <RewardsTab d={d} onGoBoard={() => go('board')} />}
-                            {tab === 'requests' && <RequestsTab />}
+                            {tab === 'requests' && <RequestsTab live={isLive} />}
                             {tab === 'activity' && <ActivityTab d={d} />}
                             {tab === 'stats' && <StatsTab d={d} />}
-                            {tab === 'takedowns' && <TakedownsTab />}
-                            {tab === 'obsLink' && <ObsLinkTab />}
+                            {tab === 'takedowns' && <TakedownsTab live={isLive} />}
+                            {tab === 'obsLink' && <ObsLinkTab live={isLive} />}
                             {(['obsBasic', 'obsTexts', 'obsBackground', 'obsAnimation', 'obsEditor'] as TabId[]).includes(tab) && <ObsSameTab tab={tab} />}
                             {tab === 'obsWidgets' && <ObsWidgetsTab d={d} />}
                         </div>
@@ -122,6 +156,7 @@ export default function SoundLibraryDraft() {
                         </div>
                     )}
                 </div>
+                )}
             </div>
         </div>
     );

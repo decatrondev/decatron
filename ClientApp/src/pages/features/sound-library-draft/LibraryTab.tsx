@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Filter, LayoutGrid, List, Pause, Play, Plus, Search, Upload, Heart } from 'lucide-react';
 import { Card, Field, Toggle, inputClass } from '../../../components/overlay-editor/ui';
 import { TERMS_VERSION } from '../../legal/soundLibraryTerms';
-import { CATEGORIES, MEDIA_TYPES, MOODS, TRENDING_WORDS, fmtCount, fmtDuration, type Category, type LibrarySound, type MediaType, type Mood } from './data';
+import { CATEGORIES, MEDIA_TYPES, MOODS, fmtCount, fmtDuration, type Category, type LibrarySound, type MediaType, type Mood } from './data';
 import type { Draft } from './store';
+import type { LiveDraft } from './live';
+import { LiveCreateDialog, PublishDialog } from './LiveCreate';
 import { Chip, Dialog, Notice, SoundCard, SubTabs, Tag, Waveform, usePreview } from './shared';
 
 type Sub = 'explore' | 'mine' | 'favs';
-type Sort = 'trend' | 'popular' | 'subs' | 'followers';
+type Sort = 'trend' | 'popular' | 'subs' | 'followers' | 'new';
 type Dur = 'short' | 'medium' | 'long';
 
 const durOf = (d: number): Dur => (d < 2 ? 'short' : d <= 7 ? 'medium' : 'long');
@@ -29,6 +31,11 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
     const [adding, setAdding] = useState<LibrarySound | null>(null);
     const [creating, setCreating] = useState(false);
     const [featIdx, setFeatIdx] = useState(0);
+    const [publishing, setPublishing] = useState<LibrarySound | null>(null);
+    const [mineMsg, setMineMsg] = useState<string | null>(null);
+    const live = d.live ? (d as LiveDraft) : null;
+    // Panel real: los órdenes por rol (suscriptores/seguidores) llegan en F4; mientras tanto, «Nuevos».
+    const sorts: Sort[] = live ? ['trend', 'popular', 'new'] : ['trend', 'popular', 'subs', 'followers'];
 
     const toggle = <T,>(set: Set<T>, v: T, fn: (s: Set<T>) => void) => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); fn(n); };
 
@@ -44,7 +51,7 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
             && (durs.size === 0 || durs.has(durOf(s.duration)))
             && (cats.size === 0 || cats.has(s.category))
             && (moods.size === 0 || s.moods.some(m => moods.has(m))));
-        const key: Record<Sort, (s: LibrarySound) => number> = { trend: s => s.trend, popular: s => s.plays, subs: s => s.subPlays, followers: s => s.followerPlays };
+        const key: Record<Sort, (s: LibrarySound) => number> = { trend: s => s.trend, popular: s => s.plays, subs: s => s.subPlays, followers: s => s.followerPlays, new: s => (s.publishedAt ? Date.parse(s.publishedAt) : 0) };
         return [...list].sort((a, b) => key[sort](b) - key[sort](a));
     }, [library, q, origins, types, durs, cats, moods, sort, d.showAdult]);
 
@@ -100,15 +107,15 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
                                 <input className={`${inputClass} pl-9`} value={q} onChange={e => setQ(e.target.value)} placeholder={t('library.searchPh')} />
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                {(['trend', 'popular', 'subs', 'followers'] as Sort[]).map(x => (
+                                {sorts.map(x => (
                                     <button key={x} type="button" onClick={() => setSort(x)} className={sort === x ? 'ds-btn ds-btn--primary ds-btn--sm' : 'ds-btn ds-btn--secondary ds-btn--sm'}>{t(`library.sort.${x}`)}</button>
                                 ))}
                             </div>
                         </div>
                         <p className="text-sm 3xl:text-base text-ds-soft">
                             <span className="mr-1">{t('library.trendingWords')}</span>
-                            {TRENDING_WORDS.map((w, i) => (
-                                <span key={w}><button type="button" className="font-semibold text-ds-text hover:text-ds-accent-text" onClick={() => setQ(w)}>{w}</button>{i < TRENDING_WORDS.length - 1 ? ', ' : ''}</span>
+                            {d.trendingWords.map((w, i) => (
+                                <span key={w}><button type="button" className="font-semibold text-ds-text hover:text-ds-accent-text" onClick={() => setQ(w)}>{w}</button>{i < d.trendingWords.length - 1 ? ', ' : ''}</span>
                             ))}
                         </p>
                     </div>
@@ -178,6 +185,8 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
             {sub === 'mine' && (
                 <div className="space-y-4">
                     <Notice tone="info">{t('mine.intro')}</Notice>
+                    {mineMsg && <Notice tone="warn">{mineMsg}</Notice>}
+                    {live && mine.length === 0 && <Notice tone="info">{t('live.noMine')}</Notice>}
                     <div className="space-y-2">
                         {mine.map(s => (
                             <div key={s.id} className="flex flex-wrap items-center gap-3 p-3 rounded-lg border border-ds-border bg-ds-surface">
@@ -191,7 +200,11 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
                                 {s.takedown === 'hidden'
                                     ? <button type="button" onClick={onNavigateTakedowns}><Tag tone="warn">{t('mine.takedownHidden')}</Tag></button>
                                     : <Tag tone={s.visibility === 'public' ? 'ok' : undefined}>{t(`visibility.${s.visibility}`)}</Tag>}
-                                <button type="button" disabled={!!s.takedown} className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => d.updateSound(s.id, { visibility: s.visibility === 'public' ? 'private' : 'public' })}>
+                                <button type="button" disabled={!!s.takedown} className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => {
+                                    if (!live) { d.updateSound(s.id, { visibility: s.visibility === 'public' ? 'private' : 'public' }); return; }
+                                    if (s.visibility !== 'public') { setPublishing(s); return; }
+                                    live.actions.unpublish(s.id).then(err => setMineMsg(err ? t(`live.err.${err}`, { defaultValue: t('live.err.unknown') }) : null));
+                                }}>
                                     {s.visibility === 'public' ? t('mine.makePrivate') : t('mine.publish')}
                                 </button>
                                 <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => setAdding(s)}><Plus className="w-4 h-4" />{t('card.add')}</button>
@@ -206,6 +219,7 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
 
             {adding && <AddToProfilesDialog d={d} sound={adding} onClose={() => setAdding(null)} />}
             {creating && <CreateDialog d={d} onClose={() => setCreating(false)} onCreated={() => { setCreating(false); setSub('mine'); }} />}
+            {publishing && live && <PublishDialog d={live} sound={publishing} onClose={() => setPublishing(null)} />}
         </div>
     );
 }
@@ -307,6 +321,7 @@ function CreateDialog({ d, onClose, onCreated }: { d: Draft; onClose: () => void
     };
 
     if (!d.termsAccepted) return <TermsStep d={d} onClose={onClose} />;
+    if (d.live) return <LiveCreateDialog d={d as LiveDraft} onClose={onClose} onCreated={onCreated} />;
 
     return (
         <Dialog wide title={t('create.title')} onClose={onClose} footer={

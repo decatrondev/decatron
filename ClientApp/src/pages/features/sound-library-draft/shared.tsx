@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Heart, Pause, Play, Plus } from 'lucide-react';
-import { fmtCount, fmtDuration, type LibrarySound } from './data';
+import { fmtCount, fmtDuration, soundById, type LibrarySound } from './data';
 
 export { Notice, PlatformTag, Grid2 } from '../player-queue-extension/components/ui';
+import { Notice as NoticeBox } from '../player-queue-extension/components/ui';
+
+/** Panel real: esta parte llega en una fase posterior (lo de abajo es de ejemplo). */
+export function PhaseNotice({ phase }: { phase: string }) {
+    const { t } = useTranslation('soundlibrary');
+    return <NoticeBox tone="info">{t('live.comesIn', { phase })}</NoticeBox>;
+}
 
 const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(' ');
 
@@ -20,21 +27,35 @@ export function Waveform({ seed, bars = 28, className, active }: { seed: number;
 }
 
 /**
- * Vista previa de sonido del borrador: genera un tono corto con WebAudio (no hay archivos de verdad).
- * Un solo sonido a la vez, como en la biblioteca real.
+ * Vista previa de sonido. Panel real: reproduce el archivo (sonido o audio del video). Borrador: genera un tono corto con
+ * WebAudio (no hay archivos de verdad). Un solo sonido a la vez.
  */
 export function usePreview() {
     const ctxRef = useRef<AudioContext | null>(null);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
     const [playing, setPlaying] = useState<number | null>(null);
     const timer = useRef<number | null>(null);
 
     const stop = useCallback(() => {
         if (timer.current) window.clearTimeout(timer.current);
+        if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
         setPlaying(null);
     }, []);
 
     const play = useCallback((id: number, seconds = 1) => {
         if (playing === id) { stop(); return; }
+        const real = soundById(id);
+        if (real?.fileUrl) {
+            stop();
+            if (real.type !== 'sound' && real.type !== 'video') return; // imágenes y GIF no suenan
+            const audio = new Audio(real.fileUrl);
+            audio.volume = 0.6;
+            audioRef.current = audio;
+            audio.onended = () => { if (audioRef.current === audio) { audioRef.current = null; setPlaying(null); } };
+            audio.play().catch(() => setPlaying(null));
+            setPlaying(id);
+            return;
+        }
         try {
             const ctx = ctxRef.current ?? new AudioContext();
             ctxRef.current = ctx;
@@ -56,7 +77,7 @@ export function usePreview() {
         timer.current = window.setTimeout(() => setPlaying(null), Math.min(seconds, 1.5) * 1000);
     }, [playing, stop]);
 
-    useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+    useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); audioRef.current?.pause(); }, []);
     return { playing, play, stop };
 }
 

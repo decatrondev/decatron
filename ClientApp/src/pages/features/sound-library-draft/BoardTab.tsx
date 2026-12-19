@@ -4,8 +4,8 @@ import { ArrowDown, ArrowUp, Copy, Eye, Pause, Play, Plus, Search, Trash2, Uploa
 import AlertPreview from './AlertPreview';
 import SoundVisual, { type VisualStyle } from './SoundVisual';
 import { Card, Field, NumberInput, Slider, Toggle, inputClass } from '../../../components/overlay-editor/ui';
-import { KICK_REWARDS, TWITCH_REWARDS, fmtDuration, soundById, type BoardButton, type Role } from './data';
-import { DRAFT_PLAN, type Draft } from './store';
+import { fmtDuration, soundById, type BoardButton, type Role } from './data';
+import { fmtMax, type Draft } from './store';
 import { Dialog, Grid2, Notice, Tag, Waveform, usePreview } from './shared';
 
 const ROLES: Role[] = ['everyone', 'followers', 'subs', 'vip', 'mods'];
@@ -64,9 +64,9 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                         <select className={`${inputClass} max-w-xs`} value={profile.id} onChange={e => { d.setActiveProfile(+e.target.value); setSelId(null); }}>
                             {d.profiles.map(p => <option key={p.id} value={p.id}>{p.name} ({p.buttons.length})</option>)}
                         </select>
-                        <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm whitespace-nowrap" disabled={d.profiles.length >= DRAFT_PLAN.profiles} onClick={() => setNewProfile(true)}><Plus className="w-4 h-4" />{t('board.newProfile')}</button>
+                        <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm whitespace-nowrap" disabled={d.profiles.length >= d.plan.profiles} onClick={() => setNewProfile(true)}><Plus className="w-4 h-4" />{t('board.newProfile')}</button>
                     </div>
-                    <p className="text-xs 3xl:text-sm text-ds-soft">{t('board.profilesUsed', { used: d.profiles.length, max: DRAFT_PLAN.profiles })}</p>
+                    <p className="text-xs 3xl:text-sm text-ds-soft">{t('board.profilesUsed', { used: d.profiles.length, max: fmtMax(d.plan.profiles) })}</p>
                 </div>
                 <p className="mt-3 text-xs 3xl:text-sm text-ds-soft">{t('board.profileHint')}</p>
             </Card>
@@ -75,7 +75,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                 <div className="2xl:col-span-2 space-y-3 min-w-0">
                     <div className="rounded-lg border border-ds-border bg-ds-surface p-3 space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                            <span className={`text-sm 3xl:text-base font-bold ${active > DRAFT_PLAN.active ? 'text-ds-danger' : 'text-ds-text'}`}>{t('board.activeCount', { used: active, max: DRAFT_PLAN.active })}</span>
+                            <span className={`text-sm 3xl:text-base font-bold ${active > d.plan.active ? 'text-ds-danger' : 'text-ds-text'}`}>{t('board.activeCount', { used: active, max: fmtMax(d.plan.active) })}</span>
                             <div className="relative w-40 3xl:w-56">
                                 <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-ds-soft" />
                                 <input className={`${inputClass} pl-8 py-1.5`} value={q} onChange={e => setQ(e.target.value)} placeholder={t('board.search')} />
@@ -177,14 +177,14 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                         <Field label={t('board.rewardTwitch')}>
                                             <select className={inputClass} value={sel.rewardTwitch ?? ''} onChange={e => upd({ rewardTwitch: e.target.value || null })}>
                                                 <option value="">{t('board.none')}</option>
-                                                {TWITCH_REWARDS.map(r => <option key={r} value={r}>{r}</option>)}
+                                                {d.twitchRewards.map(r => <option key={r} value={r}>{r}</option>)}
                                                 <option value="__new">{t('board.createReward')}</option>
                                             </select>
                                         </Field>
                                         <Field label={t('board.rewardKick')}>
                                             <select className={inputClass} value={sel.rewardKick ?? ''} onChange={e => upd({ rewardKick: e.target.value || null })}>
                                                 <option value="">{t('board.none')}</option>
-                                                {KICK_REWARDS.map(r => <option key={r} value={r}>{r}</option>)}
+                                                {d.kickRewards.map(r => <option key={r} value={r}>{r}</option>)}
                                                 <option value="__new">{t('board.createReward')}</option>
                                             </select>
                                         </Field>

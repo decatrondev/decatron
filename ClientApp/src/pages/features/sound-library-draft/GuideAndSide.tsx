@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { FastForward, Pause, Play } from 'lucide-react';
 import { Card } from '../../../components/overlay-editor/ui';
-import { ACTIVITY, LIMITS, type TabId } from './data';
-import { DRAFT_PLAN, type Draft } from './store';
-import { Bar, Notice, PlatformTag } from './shared';
+import { LIMITS, type TabId } from './data';
+import { fmtMax, type Draft } from './store';
+import { Bar, Notice, PhaseNotice, PlatformTag } from './shared';
 import AlertPreview from './AlertPreview';
 import { useState } from 'react';
 
@@ -72,10 +72,10 @@ export function GuideTab({ onNavigate }: Props) {
 
 export function SidePanel({ d, onNavigate }: Props) {
     const { t } = useTranslation('soundlibrary');
-    const profile = d.profiles.find(p => p.id === d.activeProfile) ?? d.profiles[0];
+    const profile = d.profiles.find(p => p.id === d.activeProfile) ?? d.profiles[0] ?? { id: 0, name: '', buttons: [] };
     const active = profile.buttons.filter(b => b.enabled).length;
-    const queued = ACTIVITY.filter(a => a.status === 'queued');
-    const playing = ACTIVITY.find(a => a.status === 'playing');
+    const queued = d.activity.filter(a => a.status === 'queued');
+    const playing = d.activity.find(a => a.status === 'playing');
     const [pid, setPid] = useState(profile.buttons[2]?.id ?? profile.buttons[0]?.id);
     const pbtn = profile.buttons.find(b => b.id === pid) ?? profile.buttons[0];
     return (
@@ -88,13 +88,15 @@ export function SidePanel({ d, onNavigate }: Props) {
                     <AlertPreview button={pbtn} compact />
                 </Card>
             )}
-            <Notice tone="warn">
-                <p className="font-bold">{t('side.issueTitle')}</p>
-                <p>{t('side.issueBody')} <button type="button" className="underline font-bold" onClick={() => onNavigate('rewards')}>{t('tabs.rewards')}</button></p>
-            </Notice>
+            {d.live ? <Notice tone="warn">{t('live.notSounding')}</Notice> : (
+                <Notice tone="warn">
+                    <p className="font-bold">{t('side.issueTitle')}</p>
+                    <p>{t('side.issueBody')} <button type="button" className="underline font-bold" onClick={() => onNavigate('rewards')}>{t('tabs.rewards')}</button></p>
+                </Notice>
+            )}
 
             <Card title={t('side.queueTitle')}>
-                <div className="space-y-4">
+                {d.live ? <PhaseNotice phase="4" /> : <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <span className={`text-lg 3xl:text-xl font-black ${d.queuePaused ? 'text-ds-warn' : 'text-ds-ok'}`}>{d.queuePaused ? t('act.paused') : t('act.running')}</span>
                         <span className="text-xs 3xl:text-sm text-ds-soft">{t('side.inQueue', { count: queued.length })}</span>
@@ -106,26 +108,26 @@ export function SidePanel({ d, onNavigate }: Props) {
                             : <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => d.setQueuePaused(true)}><Pause className="w-4 h-4" />{t('act.pause')}</button>}
                         <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => onNavigate('activity')}><FastForward className="w-4 h-4" />{t('act.skip')}</button>
                     </div>
-                </div>
+                </div>}
             </Card>
 
             <Card title={t('side.boardTitle')}>
                 <dl className="grid grid-cols-2 gap-3 text-sm 3xl:text-base">
                     <div><dt className="text-ds-soft">{t('side.profile')}</dt><dd className="font-bold text-ds-text truncate">{profile.name}</dd></div>
-                    <div><dt className="text-ds-soft">{t('side.active')}</dt><dd className="font-bold text-ds-text">{active} / {DRAFT_PLAN.active}</dd></div>
-                    <div><dt className="text-ds-soft">{t('side.profiles')}</dt><dd className="font-bold text-ds-text">{d.profiles.length} / {DRAFT_PLAN.profiles}</dd></div>
+                    <div><dt className="text-ds-soft">{t('side.active')}</dt><dd className="font-bold text-ds-text">{active} / {fmtMax(d.plan.active)}</dd></div>
+                    <div><dt className="text-ds-soft">{t('side.profiles')}</dt><dd className="font-bold text-ds-text">{d.profiles.length} / {fmtMax(d.plan.profiles)}</dd></div>
                     <div><dt className="text-ds-soft">{t('side.favs')}</dt><dd className="font-bold text-ds-text">{d.favs.size}</dd></div>
                 </dl>
                 <div className="mt-4">
-                    <div className="flex justify-between text-xs 3xl:text-sm text-ds-soft mb-1"><span>{t('side.storage')}</span><span>{DRAFT_PLAN.storageUsedMb} / {DRAFT_PLAN.storageMb} MB</span></div>
-                    <Bar value={DRAFT_PLAN.storageUsedMb} max={DRAFT_PLAN.storageMb} />
+                    <div className="flex justify-between text-xs 3xl:text-sm text-ds-soft mb-1"><span>{t('side.storage')}</span><span>{d.plan.storageUsedMb} / {fmtMax(d.plan.storageMb)} MB</span></div>
+                    <Bar value={d.plan.storageUsedMb} max={Number.isFinite(d.plan.storageMb) ? d.plan.storageMb : Math.max(1, d.plan.storageUsedMb * 4)} />
                 </div>
                 <button type="button" className="mt-3 text-sm 3xl:text-base underline font-bold text-ds-accent-text" onClick={() => onNavigate('board')}>{t('side.openBoard')}</button>
             </Card>
 
             <Card title={t('side.recentTitle')}>
                 <ul className="space-y-2 text-sm 3xl:text-base">
-                    {ACTIVITY.filter(a => a.status === 'played').slice(0, 5).map(a => (
+                    {d.activity.filter(a => a.status === 'played').slice(0, 5).map(a => (
                         <li key={a.id} className="flex items-center gap-2 min-w-0">
                             <PlatformTag platform={a.platform} />
                             <span className="truncate text-ds-text">{a.button}</span>

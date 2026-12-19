@@ -1,9 +1,56 @@
 import { useState } from 'react';
-import { PROFILES, SOUNDS, type BoardButton, type LibrarySound, type Profile } from './data';
+import { ACTIVITY, CHANNEL_REWARDS, KICK_REWARDS, PROFILES, SOUNDS, TRENDING_WORDS, TWITCH_REWARDS, type ActivityItem, type BoardButton, type ChannelReward, type LibrarySound, type Profile } from './data';
+
+/** Topes y espacio de la cuenta (Infinity = sin tope). */
+export interface PanelPlan { active: number; profiles: number; storageUsedMb: number; storageMb: number }
+
+/** Lo que leen y cambian las pestañas. Lo cumplen el borrador (useDraft, en memoria) y el panel real (useLiveBoard, live.ts). */
+export interface Draft {
+    /** true = panel real con datos de la API; false = borrador con datos de ejemplo. */
+    live: boolean;
+    sounds: LibrarySound[];
+    profiles: Profile[];
+    activeProfile: number;
+    setActiveProfile: (id: number) => void;
+    favs: Set<number>;
+    toggleFav: (id: number) => void;
+    updateSound: (id: number, patch: Partial<LibrarySound>) => void;
+    addSound: (s: LibrarySound) => void;
+    updateButton: (profileId: number, buttonId: number, patch: Partial<BoardButton>) => void;
+    setButtons: (profileId: number, buttons: BoardButton[]) => void;
+    addToProfiles: (sound: LibrarySound, profileIds: number[]) => void;
+    addProfile: (name: string) => void;
+    queuePaused: boolean;
+    setQueuePaused: (v: boolean) => void;
+    showAdult: boolean;
+    setShowAdult: (v: boolean) => void;
+    termsAccepted: boolean;
+    setTermsAccepted: (v: boolean) => void;
+    plan: PanelPlan;
+    twitchRewards: string[];
+    kickRewards: string[];
+    channelRewards: ChannelReward[];
+    activity: ActivityItem[];
+    trendingWords: string[];
+}
+
+/** Botón nuevo con los valores por defecto (enfriamientos 30 s y 120 s, como en el plan). */
+export const newButton = (id: number, sound: LibrarySound): BoardButton => ({
+    id, name: sound.name, enabled: true, media: [{ soundId: sound.id, volume: 80 }], role: 'everyone',
+    rewardTwitch: null, rewardKick: null, command: sound.name.toLowerCase().split(' ')[0], commandEnabled: true,
+    tipMin: null, cooldown: 30, userCooldown: 120, perStream: null, custom: false,
+    animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '',
+    visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload',
+});
+
+/** Muestra un tope: ∞ si no tiene. */
+export const fmtMax = (n: number) => (Number.isFinite(n) ? String(n) : '∞');
+
+/** Plan de ejemplo del borrador: Gratis (30 sonidos activos, 3 perfiles). */
+export const DRAFT_PLAN: PanelPlan = { active: 30, profiles: 3, storageUsedMb: 184, storageMb: 500 };
 
 // Estado local del borrador: todo vive en memoria y se pierde al recargar (no hay backend).
-
-export function useDraft() {
+export function useDraft(): Draft {
     const [sounds, setSounds] = useState<LibrarySound[]>(SOUNDS);
     const [profiles, setProfiles] = useState<Profile[]>(PROFILES);
     const [activeProfile, setActiveProfile] = useState(1);
@@ -31,18 +78,7 @@ export function useDraft() {
 
     /** Agrega un sonido de la biblioteca como botón nuevo en los perfiles elegidos. */
     const addToProfiles = (sound: LibrarySound, profileIds: number[]) =>
-        setProfiles(prev => prev.map(p => {
-            if (!profileIds.includes(p.id)) return p;
-            const id = Date.now() + p.id;
-            const btn: BoardButton = {
-                id, name: sound.name, enabled: true, media: [{ soundId: sound.id, volume: 80 }], role: 'everyone',
-                rewardTwitch: null, rewardKick: null, command: sound.name.toLowerCase().split(' ')[0], commandEnabled: true,
-                tipMin: null, cooldown: 30, userCooldown: 120, perStream: null, custom: false,
-                animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '',
-                visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload',
-            };
-            return { ...p, buttons: [...p.buttons, btn] };
-        }));
+        setProfiles(prev => prev.map(p => (!profileIds.includes(p.id) ? p : { ...p, buttons: [...p.buttons, newButton(Date.now() + p.id, sound)] })));
 
     const addProfile = (name: string) => {
         const id = Date.now();
@@ -51,12 +87,8 @@ export function useDraft() {
     };
 
     return {
-        sounds, profiles, activeProfile, setActiveProfile, favs, toggleFav, updateSound, addSound,
+        live: false, sounds, profiles, activeProfile, setActiveProfile, favs, toggleFav, updateSound, addSound,
         updateButton, setButtons, addToProfiles, addProfile, queuePaused, setQueuePaused, showAdult, setShowAdult, termsAccepted, setTermsAccepted,
+        plan: DRAFT_PLAN, twitchRewards: TWITCH_REWARDS, kickRewards: KICK_REWARDS, channelRewards: CHANNEL_REWARDS, activity: ACTIVITY, trendingWords: TRENDING_WORDS,
     };
 }
-
-export type Draft = ReturnType<typeof useDraft>;
-
-/** Plan de ejemplo del borrador: Gratis (30 sonidos activos, 3 perfiles). */
-export const DRAFT_PLAN = { name: 'free' as const, active: 30, profiles: 3, storageUsedMb: 184, storageMb: 500 };
