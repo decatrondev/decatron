@@ -8145,7 +8145,8 @@ CREATE TABLE public.sound_board_button_rewards (
     button_id bigint NOT NULL,
     platform character varying(10) NOT NULL,
     reward_id character varying(64) NOT NULL,
-    reward_title character varying(100) NOT NULL
+    reward_title character varying(100) NOT NULL,
+    board_id bigint NOT NULL
 );
 
 
@@ -22240,10 +22241,10 @@ CREATE UNIQUE INDEX ux_song_request_playlists_share_code ON public.song_request_
 
 
 --
--- Name: ux_sound_board_button_rewards; Type: INDEX; Schema: public; Owner: -
+-- Name: ux_sound_board_button_rewards_board; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX ux_sound_board_button_rewards ON public.sound_board_button_rewards USING btree (tenant_id, channel_owner_id, platform, reward_id);
+CREATE UNIQUE INDEX ux_sound_board_button_rewards_board ON public.sound_board_button_rewards USING btree (tenant_id, channel_owner_id, board_id, platform, reward_id);
 
 
 --
@@ -24634,6 +24635,14 @@ ALTER TABLE ONLY public.sound_board_button_media
 
 ALTER TABLE ONLY public.sound_board_button_media
     ADD CONSTRAINT sound_board_button_media_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: sound_board_button_rewards sound_board_button_rewards_board_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_rewards
+    ADD CONSTRAINT sound_board_button_rewards_board_id_fkey FOREIGN KEY (board_id) REFERENCES public.sound_boards(id) ON DELETE CASCADE;
 
 
 --
@@ -29361,6 +29370,8 @@ ALTER TABLE public.xp_transactions ENABLE ROW LEVEL SECURITY;
 --
 -- PostgreSQL database dump complete
 --
+
+
 
 
 

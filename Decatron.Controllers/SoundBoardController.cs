@@ -1,0 +1,411 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Decatron.Attributes;
+using Decatron.Core.Helpers;
+using Decatron.Core.Models;
+using Decatron.Data;
+using Decatron.Services.Accounts;
+using Decatron.Services.SoundLibrary;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace Decatron.Controllers
+{
+    /// <summary>
+    /// Biblioteca de sonidos F3.2 — API del panel: explorar la biblioteca, favoritos, perfiles y botones del tablero, actividad.
+    /// Todo responde not_enabled mientras la cuenta tenga el interruptor apagado. Durante F3 el tablero no suena: los canjes siguen
+    /// saliendo del Sound Alerts de hoy hasta F4. Plan: .dev/plans/biblioteca-sonidos/PLAN.md §«Plan de F3».
+    /// </summary>
+    [ApiController]
+    [Authorize]
+    [Route("api/sound-library")]
+    [Decatron.Core.Interfaces.RequiresModule("module.ov_sound_alerts")]
+    [RequirePermission("moderation")]
+    public class SoundBoardController : ControllerBase
+    {
+        private const int PageSize = 24;
+        private readonly DecatronDbContext _db;
+        private readonly AccountChannelResolver _accounts;
+
+        public SoundBoardController(DecatronDbContext db, AccountChannelResolver accounts)
+        {
+            _db = db; _accounts = accounts;
+        }
+
+        private long SessionChannelId()
+        {
+            var sessionChannelId = HttpContext.Session.GetString("ActiveChannelId");
+            if (!string.IsNullOrEmpty(sessionChannelId) && long.TryParse(sessionChannelId, out var sessionId)) return sessionId;
+            if (long.TryParse(User.FindFirst("ChannelOwnerId")?.Value, out var claimId)) return claimId;
+            return long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var n) ? n : 0;
+        }
+
+        private async Task<(long OwnerId, long[] MemberIds)> OwnerAsync()
+        {
+            var row = SessionChannelId();
+            var account = await _accounts.ResolveByUserIdAsync(row);
+            var owner = account?.Principal.UserId ?? row;
+            var members = account?.Members.Select(m => m.UserId).Distinct().ToArray() ?? new[] { row };
+            return (owner, members);
+        }
+
+        private IActionResult NotEnabled() => NotFound(new { success = false, error = "not_enabled" });
+        private IActionResult Fail(string error) => error == "not_found"
+            ? NotFound(new { success = false, error })
+            : BadRequest(new { success = false, error });
+
+        private async Task<long?> EnabledOwnerAsync()
+        {
+            var (ownerId, _) = await OwnerAsync();
+            return await SoundLibraryStore.IsEnabledAsync(_db, ownerId) ? ownerId : null;
+        }
+
+        private static string[] Json(string raw) => JsonSerializer.Deserialize<string[]>(raw) ?? Array.Empty<string>();
+
+        private static string? FileUrl(SoundLibrarySound s)
+            => s.MediaFile != null ? MediaPathHelpers.ToPublicPath(s.MediaFile.FilePath)
+             : s.FilePath != null ? MediaPathHelpers.ToPublicPath(s.FilePath) : null;
+
+        private static object SoundDto(SoundLibrarySound s, IReadOnlyDictionary<long, string> authors, ISet<long> favorites, long ownerId) => new
+        {
+            id = s.Id,
+            name = s.Name,
+            origin = s.Origin,
+            mine = s.OwnerUserId == ownerId,
+            author = s.Origin == "decatron" ? "Decatron" : s.OwnerUserId is long a && authors.TryGetValue(a, out var n) ? n : null,
+            mediaType = s.MediaType,
+            category = s.Category,
+            moods = Json(s.Moods),
+            tags = Json(s.Tags),
+            adult = s.Adult,
+            visibility = s.Visibility,
+            status = s.Status,
+            durationMs = s.DurationMs,
+            duration = SoundBoardRules.DurationBucket(s.DurationMs),
+            sizeBytes = s.SizeBytes,
+            playsCount = s.PlaysCount,
+            addsCount = s.AddsCount,
+            favoritesCount = s.FavoritesCount,
+            featured = s.Featured,
+            favorite = favorites.Contains(s.Id),
+            fileUrl = FileUrl(s),
+        };
+
+        private async Task<List<object>> SoundsDtoAsync(List<SoundLibrarySound> sounds, long ownerId)
+        {
+            var ownerIds = sounds.Where(s => s.OwnerUserId != null).Select(s => s.OwnerUserId!.Value).Distinct().ToList();
+            var authors = await _db.Users.AsNoTracking().Where(u => ownerIds.Contains(u.Id))
+                .Select(u => new { u.Id, Name = u.DisplayName ?? u.Login }).ToDictionaryAsync(u => u.Id, u => u.Name ?? "");
+            var ids = sounds.Select(s => s.Id).ToList();
+            var favs = (await _db.SoundLibraryFavorites.AsNoTracking().Where(f => f.UserId == ownerId && ids.Contains(f.SoundId))
+                .Select(f => f.SoundId).ToListAsync()).ToHashSet();
+            return sounds.Select(s => SoundDto(s, authors, favs, ownerId)).ToList();
+        }
+
+        private async Task<bool> ShowAdultAsync(long ownerId)
+        {
+            var raw = await _db.SoundBoardChannels.AsNoTracking().Where(c => c.ChannelOwnerId == ownerId).Select(c => c.Settings).FirstOrDefaultAsync();
+            try { return raw != null && JsonDocument.Parse(raw).RootElement.TryGetProperty("showAdult", out var v) && v.ValueKind == JsonValueKind.True; }
+            catch (JsonException) { return false; }
+        }
+
+        // ── Biblioteca ──
+
+        /// <summary>Categorías y ánimos con su nombre en español e inglés.</summary>
+        [HttpGet("catalog")]
+        public async Task<IActionResult> Catalog()
+        {
+            if (await EnabledOwnerAsync() == null) return NotEnabled();
+            var tags = await _db.SoundLibraryTags.AsNoTracking().Where(t => t.Active).OrderBy(t => t.SortOrder).ThenBy(t => t.Slug)
+                .Select(t => new { t.Kind, slug = t.Slug, nameEs = t.NameEs, nameEn = t.NameEn }).ToListAsync();
+            return Ok(new
+            {
+                success = true,
+                categories = tags.Where(t => t.Kind == "category").Select(t => new { t.slug, t.nameEs, t.nameEn }),
+                moods = tags.Where(t => t.Kind == "mood").Select(t => new { t.slug, t.nameEs, t.nameEn }),
+            });
+        }
+
+        /// <summary>
+        /// Explorar: sonidos públicos activos (de Decatron y de streamers). Filtros: texto (nombre o etiqueta), categoría, ánimo, tipo,
+        /// duración (short/medium/long). Orden: trending (usos de los últimos 7 días), popular (usos totales), new. El +18 se oculta
+        /// salvo que la cuenta lo haya activado. Devuelve también destacados y palabras en tendencia (en la primera página).
+        /// </summary>
+        [HttpGet("explore")]
+        public async Task<IActionResult> Explore([FromQuery] string? q, [FromQuery] string? category, [FromQuery] string? mood,
+            [FromQuery] string? type, [FromQuery] string? duration, [FromQuery] string? sort, [FromQuery] int page = 1)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            page = Math.Clamp(page, 1, 500);
+
+            var since = DateTime.UtcNow.AddDays(-7);
+            var recent = _db.SoundBoardPlays.Where(p => p.CreatedAt >= since && p.Status == "played");
+            var (query, ordered) = SoundBoardStore.ExploreQuery(_db, new ExploreFilter(q, category, mood, type, duration, sort),
+                await ShowAdultAsync(ownerId.Value), since);
+            var total = await query.CountAsync();
+            var sounds = await ordered.Skip((page - 1) * PageSize).Take(PageSize).ToListAsync();
+
+            object? featured = null;
+            string[]? trendingWords = null;
+            if (page == 1)
+            {
+                var featuredRows = await _db.SoundLibrarySounds.AsNoTracking().Include(s => s.MediaFile)
+                    .Where(s => s.Featured && s.Visibility == "public" && s.Status == "active" && !s.Adult)
+                    .OrderByDescending(s => s.PlaysCount).Take(12).ToListAsync();
+                featured = await SoundsDtoAsync(featuredRows, ownerId.Value);
+                // Palabras en tendencia: etiquetas de los sonidos públicos más usados en la semana (o en total si todavía no hay usos).
+                var top = await _db.SoundLibrarySounds.AsNoTracking().Where(s => s.Visibility == "public" && s.Status == "active" && !s.Adult)
+                    .OrderByDescending(s => recent.Count(p => p.SoundId == s.Id)).ThenByDescending(s => s.PlaysCount).Take(50)
+                    .Select(s => s.Tags).ToListAsync();
+                trendingWords = top.SelectMany(Json).GroupBy(t => t).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Take(8).Select(g => g.Key).ToArray();
+            }
+
+            return Ok(new { success = true, total, page, pageSize = PageSize, sounds = await SoundsDtoAsync(sounds, ownerId.Value), featured, trendingWords });
+        }
+
+        /// <summary>Favoritos de la cuenta (solo los que todavía se pueden usar).</summary>
+        [HttpGet("favorites")]
+        public async Task<IActionResult> Favorites()
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var ids = await _db.SoundLibraryFavorites.AsNoTracking().Where(f => f.UserId == ownerId).OrderByDescending(f => f.CreatedAt).Select(f => f.SoundId).ToListAsync();
+            var sounds = await _db.SoundLibrarySounds.AsNoTracking().Include(s => s.MediaFile)
+                .Where(s => ids.Contains(s.Id) && s.Status != "removed" && (s.Visibility == "public" || s.OwnerUserId == ownerId || s.Origin == "decatron")).ToListAsync();
+            sounds = sounds.OrderBy(s => ids.IndexOf(s.Id)).ToList();
+            return Ok(new { success = true, sounds = await SoundsDtoAsync(sounds, ownerId.Value) });
+        }
+
+        public record FavoriteRequest(bool Favorite);
+
+        [HttpPost("sounds/{id:long}/favorite")]
+        public async Task<IActionResult> Favorite(long id, [FromBody] FavoriteRequest request)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var error = await SoundBoardStore.SetFavoriteAsync(_db, ownerId.Value, id, request.Favorite, DateTime.UtcNow);
+            return error != null ? Fail(error) : Ok(new { success = true });
+        }
+
+        // ── Tablero ──
+
+        /// <summary>
+        /// Todo el tablero: ajustes de la cuenta, perfiles con sus botones (archivos con su sonido y recompensas), topes por plan,
+        /// avisos («falta configurar algo») y si el tablero ya suena (en F3 siempre false: los canjes salen de lo de hoy).
+        /// </summary>
+        [HttpGet("board")]
+        public async Task<IActionResult> Board()
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var channel = await _db.SoundBoardChannels.AsNoTracking().FirstAsync(c => c.ChannelOwnerId == ownerId);
+            var boards = await _db.SoundBoards.AsNoTracking().Where(b => b.ChannelOwnerId == ownerId).OrderBy(b => b.SortOrder).ThenBy(b => b.Id).ToListAsync();
+            var buttons = await _db.SoundBoardButtons.AsNoTracking().Where(b => b.ChannelOwnerId == ownerId).OrderBy(b => b.SortOrder).ThenBy(b => b.Id).ToListAsync();
+            var buttonIds = buttons.Select(b => b.Id).ToList();
+            var media = await _db.SoundBoardButtonMedia.AsNoTracking().Where(m => buttonIds.Contains(m.ButtonId)).OrderBy(m => m.SortOrder).ToListAsync();
+            var rewards = await _db.SoundBoardButtonRewards.AsNoTracking().Where(r => r.ChannelOwnerId == ownerId).ToListAsync();
+            var soundIds = media.Select(m => m.SoundId).Distinct().ToList();
+            var sounds = await _db.SoundLibrarySounds.AsNoTracking().Include(s => s.MediaFile).Where(s => soundIds.Contains(s.Id)).ToListAsync();
+            var soundDtos = (await SoundsDtoAsync(sounds, ownerId.Value)).Zip(sounds, (dto, s) => (s.Id, dto)).ToDictionary(x => x.Id, x => x.dto);
+            var limits = await SoundBoardStore.LimitsAsync(_db, ownerId.Value);
+
+            object ButtonDto(SoundBoardButton b) => new
+            {
+                id = b.Id,
+                boardId = b.BoardId,
+                name = b.Name,
+                enabled = b.Enabled,
+                sortOrder = b.SortOrder,
+                allowedRole = b.AllowedRole,
+                command = b.Command,
+                commandEnabled = b.CommandEnabled,
+                tipMin = b.TipMin,
+                cooldownS = b.CooldownS,
+                userCooldownS = b.UserCooldownS,
+                perStreamLimit = b.PerStreamLimit,
+                volume = b.Volume,
+                settings = JsonDocument.Parse(string.IsNullOrWhiteSpace(b.Settings) ? "{}" : b.Settings).RootElement,
+                fromRewardFileId = b.LegacyRewardFileId,
+                media = media.Where(m => m.ButtonId == b.Id).Select(m => new { soundId = m.SoundId, volume = m.Volume, sound = soundDtos.GetValueOrDefault(m.SoundId) }),
+                rewards = rewards.Where(r => r.ButtonId == b.Id).Select(r => new { platform = r.Platform, rewardId = r.RewardId, rewardTitle = r.RewardTitle }),
+            };
+
+            var issues = new List<object>();
+            if (!await SoundLibraryStore.TermsAcceptedAsync(_db, ownerId.Value)) issues.Add(new { code = "terms_required" });
+            foreach (var b in buttons.Where(b => b.Enabled && !media.Any(m => m.ButtonId == b.Id)))
+                issues.Add(new { code = "button_without_media", buttonId = b.Id, boardId = b.BoardId });
+            foreach (var m in media.Where(m => sounds.FirstOrDefault(s => s.Id == m.SoundId)?.Status == "removed"))
+                issues.Add(new { code = "sound_removed", buttonId = m.ButtonId, soundId = m.SoundId });
+
+            return Ok(new
+            {
+                success = true,
+                live = false, // F3: el tablero todavía no suena; los canjes salen del Sound Alerts de hoy (F4)
+                activeBoardId = channel.ActiveBoardId,
+                settings = JsonDocument.Parse(string.IsNullOrWhiteSpace(channel.Settings) ? "{}" : channel.Settings).RootElement,
+                limits = new { buttonsPerProfile = limits.ButtonsPerProfile, profiles = limits.Profiles },
+                profiles = boards.Select(b => new
+                {
+                    id = b.Id,
+                    name = b.Name,
+                    active = b.Id == channel.ActiveBoardId,
+                    enabledButtons = buttons.Count(x => x.BoardId == b.Id && x.Enabled),
+                    buttons = buttons.Where(x => x.BoardId == b.Id).Select(ButtonDto),
+                }),
+                issues,
+            });
+        }
+
+        public record BoardSettingsRequest(bool? ShowAdult);
+
+        /// <summary>Ajustes de la cuenta que entran en F3 (ver +18 en Explorar). Conserva el resto de las claves.</summary>
+        [HttpPut("board/settings")]
+        public async Task<IActionResult> BoardSettings([FromBody] BoardSettingsRequest request)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var channel = await _db.SoundBoardChannels.FirstAsync(c => c.ChannelOwnerId == ownerId);
+            var dict = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(string.IsNullOrWhiteSpace(channel.Settings) ? "{}" : channel.Settings) ?? new();
+            if (request.ShowAdult is bool adult) dict["showAdult"] = JsonSerializer.SerializeToElement(adult);
+            channel.Settings = JsonSerializer.Serialize(dict);
+            channel.UpdatedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+            return Ok(new { success = true });
+        }
+
+        public record ProfileRequest(string? Name);
+
+        [HttpPost("board/profiles")]
+        public async Task<IActionResult> CreateProfile([FromBody] ProfileRequest request)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var (board, error) = await SoundBoardStore.CreateProfileAsync(_db, ownerId.Value, request.Name, await SoundBoardStore.LimitsAsync(_db, ownerId.Value), DateTime.UtcNow);
+            return error != null ? Fail(error) : Ok(new { success = true, id = board!.Id, name = board.Name });
+        }
+
+        [HttpPut("board/profiles/{id:long}")]
+        public async Task<IActionResult> RenameProfile(long id, [FromBody] ProfileRequest request)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var error = await SoundBoardStore.RenameProfileAsync(_db, ownerId.Value, id, request.Name, DateTime.UtcNow);
+            return error != null ? Fail(error) : Ok(new { success = true });
+        }
+
+        [HttpDelete("board/profiles/{id:long}")]
+        public async Task<IActionResult> DeleteProfile(long id)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var error = await SoundBoardStore.DeleteProfileAsync(_db, ownerId.Value, id);
+            return error != null ? Fail(error) : Ok(new { success = true });
+        }
+
+        [HttpPost("board/profiles/{id:long}/activate")]
+        public async Task<IActionResult> ActivateProfile(long id)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var error = await SoundBoardStore.ActivateProfileAsync(_db, ownerId.Value, id, DateTime.UtcNow);
+            return error != null ? Fail(error) : Ok(new { success = true });
+        }
+
+        public record ReorderRequest(List<long> Ids);
+
+        [HttpPost("board/profiles/{id:long}/reorder")]
+        public async Task<IActionResult> Reorder(long id, [FromBody] ReorderRequest request)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var error = await SoundBoardStore.ReorderAsync(_db, ownerId.Value, id, request.Ids ?? new(), DateTime.UtcNow);
+            return error != null ? Fail(error) : Ok(new { success = true });
+        }
+
+        [HttpPost("board/profiles/{boardId:long}/buttons")]
+        public async Task<IActionResult> CreateButton(long boardId, [FromBody] ButtonInput input)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var r = await SoundBoardStore.SaveButtonAsync(_db, ownerId.Value, boardId, null, input, await SoundBoardStore.LimitsAsync(_db, ownerId.Value), DateTime.UtcNow);
+            return r.Error != null ? Fail(r.Error) : Ok(new { success = true, id = r.Button!.Id });
+        }
+
+        [HttpPut("board/profiles/{boardId:long}/buttons/{id:long}")]
+        public async Task<IActionResult> UpdateButton(long boardId, long id, [FromBody] ButtonInput input)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var r = await SoundBoardStore.SaveButtonAsync(_db, ownerId.Value, boardId, id, input, await SoundBoardStore.LimitsAsync(_db, ownerId.Value), DateTime.UtcNow);
+            return r.Error != null ? Fail(r.Error) : Ok(new { success = true, id = r.Button!.Id });
+        }
+
+        [HttpDelete("board/buttons/{id:long}")]
+        public async Task<IActionResult> DeleteButton(long id)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var error = await SoundBoardStore.DeleteButtonAsync(_db, ownerId.Value, id);
+            return error != null ? Fail(error) : Ok(new { success = true });
+        }
+
+        public record DuplicateRequest(long TargetBoardId);
+
+        [HttpPost("board/buttons/{id:long}/duplicate")]
+        public async Task<IActionResult> DuplicateButton(long id, [FromBody] DuplicateRequest request)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var r = await SoundBoardStore.DuplicateButtonAsync(_db, ownerId.Value, id, request.TargetBoardId, await SoundBoardStore.LimitsAsync(_db, ownerId.Value), DateTime.UtcNow);
+            return r.Error != null ? Fail(r.Error) : Ok(new { success = true, id = r.Button!.Id, enabled = r.Button.Enabled });
+        }
+
+        public record AddSoundRequest(long SoundId, List<long> BoardIds);
+
+        /// <summary>«Agregar» desde la biblioteca a uno o varios perfiles a la vez (un botón nuevo por perfil).</summary>
+        [HttpPost("board/add-sound")]
+        public async Task<IActionResult> AddSound([FromBody] AddSoundRequest request)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            if (request.BoardIds == null || request.BoardIds.Count == 0) return Fail("no_profiles");
+            var result = await SoundBoardStore.AddSoundToProfilesAsync(_db, ownerId.Value, request.SoundId, request.BoardIds,
+                await SoundBoardStore.LimitsAsync(_db, ownerId.Value), DateTime.UtcNow);
+            return Ok(new { success = result.Values.Any(v => v == "ok"), results = result.Select(kv => new { boardId = kv.Key, result = kv.Value }) });
+        }
+
+        /// <summary>
+        /// Actividad: usos de los botones (sound_board_plays, desde F4) y, mientras tanto, los canjes de hoy de las recompensas que
+        /// están en algún botón (sound_alert_history), con si sonó o el motivo. Nunca los canjes de recompensas sin sonido.
+        /// </summary>
+        [HttpGet("board/activity")]
+        public async Task<IActionResult> Activity([FromQuery] int page = 1)
+        {
+            var (ownerId, members) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            page = Math.Clamp(page, 1, 200);
+            const int size = 50;
+            var rewardIds = await _db.SoundBoardButtonRewards.AsNoTracking().Where(r => r.ChannelOwnerId == ownerId).Select(r => r.RewardId).Distinct().ToListAsync();
+            var plays = await _db.SoundBoardPlays.AsNoTracking().Where(p => p.ChannelOwnerId == ownerId)
+                .OrderByDescending(p => p.CreatedAt).Take(page * size)
+                .Select(p => new ActivityRow(p.CreatedAt, "board", p.ButtonName, p.Platform, p.Via, p.ViewerLogin, p.Status, p.Reason)).ToListAsync();
+            var legacy = await _db.SoundAlertHistories.AsNoTracking().Where(h => members.Contains(h.UserId) && rewardIds.Contains(h.RewardId))
+                .OrderByDescending(h => h.RedeemedAt).Take(page * size)
+                .Select(h => new { h.RedeemedAt, h.RewardTitle, h.RedeemedBy, h.PlayedSuccessfully, h.ErrorMessage, h.UserId }).ToListAsync();
+            var twitchRows = (await _db.Users.AsNoTracking().Where(u => members.Contains(u.Id) && u.TwitchId != null && u.TwitchId != "").Select(u => u.Id).ToListAsync()).ToHashSet();
+            var rows = plays.Concat(legacy.Select(h => new ActivityRow(h.RedeemedAt, "legacy", h.RewardTitle, twitchRows.Contains(h.UserId) ? "twitch" : "kick",
+                    "reward", h.RedeemedBy, h.PlayedSuccessfully ? "played" : "failed", h.PlayedSuccessfully ? null : h.ErrorMessage)))
+                .OrderByDescending(r => r.At).Skip((page - 1) * size).Take(size).ToList();
+            return Ok(new { success = true, page, pageSize = size, items = rows });
+        }
+
+        public record ActivityRow(DateTime At, string Source, string Name, string Platform, string Via, string? Viewer, string Status, string? Reason);
+    }
+}

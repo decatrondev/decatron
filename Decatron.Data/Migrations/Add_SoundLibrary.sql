@@ -139,11 +139,13 @@ CREATE TABLE IF NOT EXISTS sound_board_button_rewards (
     tenant_id         bigint       NOT NULL DEFAULT app_tenant_id() REFERENCES tenants(id),
     channel_owner_id  bigint       NOT NULL,
     button_id         bigint       NOT NULL REFERENCES sound_board_buttons(id) ON DELETE CASCADE,
+    board_id          bigint       NOT NULL REFERENCES sound_boards(id) ON DELETE CASCADE, -- perfil (Add_SoundBoard_RewardPerBoard.sql)
     platform          varchar(10)  NOT NULL,                      -- twitch | kick
     reward_id         varchar(64)  NOT NULL,
     reward_title      varchar(100) NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS ux_sound_board_button_rewards ON sound_board_button_rewards (tenant_id, channel_owner_id, platform, reward_id);
+-- Una recompensa, un botón por perfil (suena el del perfil activo).
+CREATE UNIQUE INDEX IF NOT EXISTS ux_sound_board_button_rewards_board ON sound_board_button_rewards (tenant_id, channel_owner_id, board_id, platform, reward_id);
 
 -- Cada pedido de un botón (para Actividad, ranking y estadísticas). El historial de hoy (sound_alert_history) sigue aparte.
 CREATE TABLE IF NOT EXISTS sound_board_plays (

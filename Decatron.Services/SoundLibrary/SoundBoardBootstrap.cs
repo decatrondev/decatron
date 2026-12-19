@@ -195,7 +195,7 @@ namespace Decatron.Services.SoundLibrary
                     db.SoundBoardButtonMedia.Add(new SoundBoardButtonMedia { ButtonId = button.Id, SoundId = sound.Id, Volume = MigratedMediaVolume, SortOrder = 0 });
                     db.SoundBoardButtonRewards.Add(new SoundBoardButtonReward
                     {
-                        ChannelOwnerId = ownerId, ButtonId = button.Id,
+                        ChannelOwnerId = ownerId, ButtonId = button.Id, BoardId = board.Id,
                         Platform = twitchRows.Contains(r.UserId) ? "twitch" : "kick",
                         RewardId = r.RewardId, RewardTitle = r.RewardTitle.Length > 100 ? r.RewardTitle[..100] : r.RewardTitle,
                     });

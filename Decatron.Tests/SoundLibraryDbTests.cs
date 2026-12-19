@@ -54,7 +54,7 @@ public class SoundLibraryDbTests
         db.SoundBoardButtons.Add(btn);
         await db.SaveChangesAsync();
         db.SoundBoardButtonMedia.Add(new SoundBoardButtonMedia { ButtonId = btn.Id, SoundId = sound.Id, Volume = 70 });
-        db.SoundBoardButtonRewards.Add(new SoundBoardButtonReward { ChannelOwnerId = Owner, ButtonId = btn.Id, Platform = "twitch", RewardId = "r-1", RewardTitle = "Prueba" });
+        db.SoundBoardButtonRewards.Add(new SoundBoardButtonReward { ChannelOwnerId = Owner, ButtonId = btn.Id, BoardId = board.Id, Platform = "twitch", RewardId = "r-1", RewardTitle = "Prueba" });
         db.SoundBoardPlays.Add(new SoundBoardPlay { ChannelOwnerId = Owner, ButtonId = btn.Id, SoundId = sound.Id, ButtonName = "Prueba", Platform = "twitch", Via = "reward", Status = "played" });
         db.SoundLibraryFavorites.Add(new SoundLibraryFavorite { UserId = Owner, SoundId = sound.Id });
         db.SoundLibraryReports.Add(new SoundLibraryReport { SoundId = sound.Id, Kind = "takedown", Reason = "copyright", ClaimantName = "Dueño" });
@@ -66,11 +66,21 @@ public class SoundLibraryDbTests
         Assert.Equal(("active", false, false, 0), (savedSound.Status, savedSound.Adult, savedSound.Processed, savedSound.PlaysCount));
         Assert.Equal("private", new SoundLibrarySound().Visibility); // lo subido nace privado
 
-        // Una recompensa solo puede disparar un botón por canal.
+        // Una recompensa dispara un solo botón POR PERFIL (Add_SoundBoard_RewardPerBoard.sql): repetida en el mismo perfil falla
+        // por unicidad; en otro perfil se permite (suena el del perfil activo).
         await tx.SaveAsync("dup");
-        await Assert.ThrowsAnyAsync<Exception>(() => db.Database.ExecuteSqlAsync(
-            $"insert into sound_board_button_rewards (channel_owner_id, button_id, platform, reward_id, reward_title) values ({Owner}, {btn.Id}, 'twitch', 'r-1', 'Otra')"));
+        var dupEx = await Assert.ThrowsAnyAsync<Npgsql.PostgresException>(() => db.Database.ExecuteSqlAsync(
+            $"insert into sound_board_button_rewards (channel_owner_id, button_id, board_id, platform, reward_id, reward_title) values ({Owner}, {btn.Id}, {board.Id}, 'twitch', 'r-1', 'Otra')"));
+        Assert.Equal("23505", dupEx.SqlState);
         await tx.RollbackAsync("dup");
+        var board2 = new SoundBoard { ChannelOwnerId = Owner, Name = "Charlando" };
+        db.SoundBoards.Add(board2);
+        await db.SaveChangesAsync();
+        var btn2 = new SoundBoardButton { ChannelOwnerId = Owner, BoardId = board2.Id, Name = "Prueba 2" };
+        db.SoundBoardButtons.Add(btn2);
+        await db.SaveChangesAsync();
+        await db.Database.ExecuteSqlAsync(
+            $"insert into sound_board_button_rewards (channel_owner_id, button_id, board_id, platform, reward_id, reward_title) values ({Owner}, {btn2.Id}, {board2.Id}, 'twitch', 'r-1', 'Otra')");
 
         // Un sonido apunta a la galería o a un archivo de disco, nunca a los dos ni a ninguno.
         await tx.SaveAsync("ck");

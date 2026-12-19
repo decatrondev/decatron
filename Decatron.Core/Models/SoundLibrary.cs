@@ -142,6 +142,8 @@ namespace Decatron.Core.Models
         public long Id { get; set; }
         public long ChannelOwnerId { get; set; }
         public long ButtonId { get; set; }
+        /// <summary>Perfil del botón: una recompensa puede disparar un botón distinto en cada perfil (suena el del activo).</summary>
+        public long BoardId { get; set; }
         /// <summary>twitch | kick</summary>
         public string Platform { get; set; } = "twitch";
         public string RewardId { get; set; } = string.Empty;

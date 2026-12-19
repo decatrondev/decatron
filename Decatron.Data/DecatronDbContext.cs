@@ -2002,6 +2002,7 @@ namespace Decatron.Data
                 entity.Property(e => e.Id).HasColumnName("id");
                 entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
                 entity.Property(e => e.ButtonId).HasColumnName("button_id");
+                entity.Property(e => e.BoardId).HasColumnName("board_id");
                 entity.Property(e => e.Platform).HasColumnName("platform");
                 entity.Property(e => e.RewardId).HasColumnName("reward_id");
                 entity.Property(e => e.RewardTitle).HasColumnName("reward_title");

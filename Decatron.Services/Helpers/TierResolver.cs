@@ -60,6 +60,33 @@ namespace Decatron.Core.Helpers
             };
 
         /// <summary>
+        /// Biblioteca de sonidos: botones ENCENDIDOS por perfil de tablero (confirmado por el usuario 2026-12-18; se cuenta por
+        /// perfil). Solo cambia cantidades, nunca bloquea la función. Clave en tier_features: sound_board_buttons.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, long> DefaultSoundBoardButtonLimits =
+            new Dictionary<string, long>
+            {
+                ["free"]      = 30,
+                ["supporter"] = 60,
+                ["premium"]   = 100,
+                ["patrocinador"] = 200,
+                ["fundador"]  = Unlimited,
+                [AdminTier]   = Unlimited
+            };
+
+        /// <summary>Biblioteca de sonidos: perfiles de tablero por cuenta (2026-12-18). Clave en tier_features: sound_board_profiles.</summary>
+        public static readonly IReadOnlyDictionary<string, long> DefaultSoundBoardProfileLimits =
+            new Dictionary<string, long>
+            {
+                ["free"]      = 3,
+                ["supporter"] = 5,
+                ["premium"]   = 15,
+                ["patrocinador"] = 40,
+                ["fundador"]  = Unlimited,
+                [AdminTier]   = Unlimited
+            };
+
+        /// <summary>
         /// Gajos por rueda según el tier. Acá nadie va "ilimitado" ni siquiera admin:
         /// el tope no es de costo sino de legibilidad — una rueda con cien gajos no se
         /// lee en pantalla, y dejar que alguien la arme sería dejarlo romper su overlay.
@@ -288,6 +315,22 @@ namespace Decatron.Core.Helpers
                 return dbLimit;
 
             return DefaultWheelLimits.TryGetValue(tier, out var defaultLimit) ? defaultLimit : DefaultWheelLimits["free"];
+        }
+
+        /// <summary>Botones encendidos por perfil de tablero. <see cref="Unlimited"/> (-1) si no hay tope.</summary>
+        public static async Task<long> GetSoundBoardButtonLimitAsync(DecatronDbContext db, string tier)
+        {
+            var feature = await db.TierFeatures.FirstOrDefaultAsync(f => f.Tier == tier && f.FeatureKey == "sound_board_buttons");
+            if (feature != null && long.TryParse(feature.FeatureValue, out var dbLimit)) return dbLimit;
+            return DefaultSoundBoardButtonLimits.TryGetValue(tier, out var d) ? d : DefaultSoundBoardButtonLimits["free"];
+        }
+
+        /// <summary>Perfiles de tablero por cuenta. <see cref="Unlimited"/> (-1) si no hay tope.</summary>
+        public static async Task<long> GetSoundBoardProfileLimitAsync(DecatronDbContext db, string tier)
+        {
+            var feature = await db.TierFeatures.FirstOrDefaultAsync(f => f.Tier == tier && f.FeatureKey == "sound_board_profiles");
+            if (feature != null && long.TryParse(feature.FeatureValue, out var dbLimit)) return dbLimit;
+            return DefaultSoundBoardProfileLimits.TryGetValue(tier, out var d) ? d : DefaultSoundBoardProfileLimits["free"];
         }
 
         /// <summary>Cuántos gajos admite una rueda de este tier.</summary>
