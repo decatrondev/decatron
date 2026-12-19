@@ -102,6 +102,37 @@ namespace Decatron.Services.SoundLibrary
             return null;
         }
 
+        // ── Importar desde clips del propio canal (decisión 8; confirmado 2026-12-18: solo Twitch, hasta 60 s mientras
+        //    sea privado, sin tope diario: bastan la cuota de espacio, la válvula de disco y una importación a la vez) ──
+
+        /// <summary>Lo más largo que se puede importar de un clip (un clip de Twitch dura hasta 60 s). Para publicar sigue rigiendo PublicMaxSeconds.</summary>
+        public const int ClipImportMaxSeconds = 60;
+        /// <summary>Lo más corto que se puede importar.</summary>
+        public const int ClipImportMinMs = 500;
+        public static readonly string[] ClipImportModes = { "sound", "video" };
+
+        /// <summary>Un id de clip de Twitch válido (letras, números, guion y guion bajo).</summary>
+        public static bool IsValidClipId(string? clipId)
+            => !string.IsNullOrEmpty(clipId) && clipId.Length <= 120 && clipId.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
+        /// <summary>De dónde salió un sonido importado de un clip (se guarda en source_url).</summary>
+        public static string ClipSourceUrl(string clipId) => $"https://clips.twitch.tv/{clipId}";
+
+        /// <summary>
+        /// Motivo por el que NO se puede importar ese tramo del clip, o null si se puede.
+        /// clipMs = duración del clip según Twitch (o lo que mida ffprobe), mode = sound (solo el audio) o video.
+        /// </summary>
+        public static string? ClipTrimBlock(string? mode, int startMs, int endMs, int clipMs)
+        {
+            if (!ClipImportModes.Contains(mode)) return "bad_mode";
+            if (startMs < 0 || endMs <= startMs) return "bad_range";
+            if (clipMs > 0 && endMs > clipMs) return "bad_range";
+            var length = endMs - startMs;
+            if (length < ClipImportMinMs) return "too_short";
+            if (length > ClipImportMaxSeconds * 1000) return "too_long";
+            return null;
+        }
+
         /// <summary>Retiros confirmados que todavía cuentan para la regla de 3.</summary>
         public static int ActiveStrikes(IEnumerable<DateTime?> strikeExpiries, DateTime nowUtc)
             => strikeExpiries.Count(e => e.HasValue && e.Value > nowUtc);

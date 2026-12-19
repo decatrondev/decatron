@@ -509,6 +509,35 @@ namespace Decatron.Services
         }
 
         /// <summary>
+        /// Una página de clips de un canal, de todos los tiempos (Twitch los ordena por vistas), con el cursor de la siguiente.
+        /// Usa App Access Token. Biblioteca de sonidos: importar desde clips del propio canal.
+        /// </summary>
+        public async Task<TwitchClipPage> GetClipsPageAsync(string broadcasterId, int first = 20, string? after = null)
+        {
+            try
+            {
+                first = Math.Clamp(first, 1, 100);
+                var url = $"{TwitchApiBaseUrl}/clips?broadcaster_id={Uri.EscapeDataString(broadcasterId)}&first={first}";
+                if (!string.IsNullOrEmpty(after)) url += $"&after={Uri.EscapeDataString(after)}";
+                var response = await SendWithAppTokenAsync(new HttpRequestMessage(HttpMethod.Get, url));
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Error in GetClipsPageAsync ({StatusCode}) for {BroadcasterId}", response.StatusCode, broadcasterId);
+                    return new TwitchClipPage { Failed = true };
+                }
+
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonSerializer.Deserialize<TwitchPagedResponse<TwitchClipData>>(json);
+                return new TwitchClipPage { Clips = result?.data ?? new List<TwitchClipData>(), Cursor = result?.pagination?.cursor };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetClipsPageAsync: {BroadcasterId}", broadcasterId);
+                return new TwitchClipPage { Failed = true };
+            }
+        }
+
+        /// <summary>
         /// Un clip por su id (usa App Access Token). null si todavía no existe o falla.
         /// </summary>
         public async Task<TwitchClipData?> GetClipByIdAsync(string clipId)
@@ -1818,6 +1847,8 @@ namespace Decatron.Services
     public class TwitchClipData
     {
         public string id { get; set; } = "";
+        /// <summary>Canal al que pertenece el clip (para comprobar que es del propio canal).</summary>
+        public string broadcaster_id { get; set; } = "";
         public string url { get; set; } = "";
         public string title { get; set; } = "";
         public int view_count { get; set; }
@@ -1825,6 +1856,24 @@ namespace Decatron.Services
         public string created_at { get; set; } = "";
         public string thumbnail_url { get; set; } = "";
         public double duration { get; set; }
+    }
+
+    public class TwitchPagedResponse<T>
+    {
+        public List<T>? data { get; set; }
+        public TwitchCursor? pagination { get; set; }
+    }
+
+    public class TwitchCursor
+    {
+        public string? cursor { get; set; }
+    }
+
+    public class TwitchClipPage
+    {
+        public List<TwitchClipData> Clips { get; set; } = new();
+        public string? Cursor { get; set; }
+        public bool Failed { get; set; }
     }
 
     public class TwitchCreatedClip

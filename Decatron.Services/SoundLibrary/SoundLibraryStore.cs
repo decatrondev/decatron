@@ -73,9 +73,10 @@ namespace Decatron.Services.SoundLibrary
         /// <summary>
         /// Registra en la biblioteca (privado) un archivo de la galería de la cuenta. memberIds = filas de la cuenta
         /// (Twitch y Kick): el archivo tiene que ser de una de ellas. Un archivo de la galería se registra una sola vez.
+        /// sourceUrl: de dónde salió (el clip, si se importó de uno).
         /// </summary>
         public static async Task<SoundResult> RegisterAsync(DecatronDbContext db, long ownerId, ICollection<long> memberIds, int mediaFileId,
-            SoundInput input, int? durationMs, bool processed, DateTime nowUtc)
+            SoundInput input, int? durationMs, bool processed, DateTime nowUtc, string? sourceUrl = null)
         {
             if (!await TermsAcceptedAsync(db, ownerId)) return SoundResult.Fail("terms_required");
             var media = await db.TimerMediaFiles.FirstOrDefaultAsync(m => m.Id == mediaFileId);
@@ -107,6 +108,7 @@ namespace Decatron.Services.SoundLibrary
                 DurationMs = durationMs,
                 SizeBytes = media.FileSize,
                 Processed = processed,
+                SourceUrl = sourceUrl,
                 CreatedAt = nowUtc,
                 UpdatedAt = nowUtc,
             };

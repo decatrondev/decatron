@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Security.Claims;
@@ -14,7 +15,10 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Decatron.Services;
 
 namespace Decatron.Controllers
 {
@@ -36,11 +40,23 @@ namespace Decatron.Controllers
         private readonly SoundMediaProcessor _processor;
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<SoundLibraryController> _logger;
+        private readonly TwitchApiService _twitch;
+        private readonly ClipDownloadService _clipDownloads;
+        private readonly IOptionsMonitor<Decatron.Core.Settings.ClipCommandSettings> _clipSettings;
+        private readonly string _clipsPath;
+
+        /// <summary>Una importación de clip a la vez por cuenta, y una a la vez en todo el servidor (recodificar usa CPU del bot).</summary>
+        private static readonly ConcurrentDictionary<long, byte> ImportsInProgress = new();
+        private static readonly System.Threading.SemaphoreSlim ServerCutSlot = new(1, 1);
 
         public SoundLibraryController(DecatronDbContext db, AccountChannelResolver accounts, SoundMediaProcessor processor,
-            IWebHostEnvironment env, ILogger<SoundLibraryController> logger)
+            IWebHostEnvironment env, ILogger<SoundLibraryController> logger, TwitchApiService twitch, ClipDownloadService clipDownloads,
+            IOptionsMonitor<Decatron.Core.Settings.ClipCommandSettings> clipSettings, IConfiguration configuration)
         {
             _db = db; _accounts = accounts; _processor = processor; _env = env; _logger = logger;
+            _twitch = twitch; _clipDownloads = clipDownloads; _clipSettings = clipSettings;
+            // Misma carpeta que usa ClipDownloadService (caché de clips de !clip y !so).
+            _clipsPath = configuration["ClipSettings:DownloadsPath"] ?? "/var/www/html/decatron/clips";
         }
 
         private long SessionChannelId()
@@ -230,6 +246,172 @@ namespace Decatron.Controllers
             if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
             var result = await SoundLibraryStore.UnpublishAsync(_db, ownerId, id, DateTime.UtcNow);
             return result.Error != null ? Fail(result.Error) : Ok(new { success = true, sound = Dto(result.Sound!) });
+        }
+
+        // ── Importar desde clips del propio canal (solo Twitch) ──
+
+        /// <summary>Fila de Twitch de la cuenta (id de Twitch y login), o null si la cuenta no tiene Twitch.</summary>
+        private async Task<(string TwitchId, string Login)?> TwitchOfAccountAsync(long[] members)
+        {
+            var row = await _db.Users.AsNoTracking().Where(u => members.Contains(u.Id) && u.TwitchId != null && u.TwitchId != "")
+                .Select(u => new { u.TwitchId, u.Login }).FirstOrDefaultAsync();
+            return row == null || string.IsNullOrEmpty(row.Login) ? null : (row.TwitchId!, row.Login.ToLowerInvariant());
+        }
+
+        /// <summary>Clips del propio canal de Twitch (de a 20, con cursor), marcando los que ya se importaron.</summary>
+        [HttpGet("clips")]
+        public async Task<IActionResult> Clips([FromQuery] string? after = null)
+        {
+            var (ownerId, members) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            var twitch = await TwitchOfAccountAsync(members);
+            if (twitch == null) return Fail("no_twitch");
+
+            var page = await _twitch.GetClipsPageAsync(twitch.Value.TwitchId, 20, after);
+            if (page.Failed) return StatusCode(502, new { success = false, error = "twitch_unavailable" });
+
+            var urls = page.Clips.Select(c => SoundLibraryRules.ClipSourceUrl(c.id)).ToList();
+            var imported = await _db.SoundLibrarySounds.AsNoTracking()
+                .Where(s => s.OwnerUserId == ownerId && s.SourceUrl != null && urls.Contains(s.SourceUrl))
+                .Select(s => new { s.Id, s.SourceUrl }).ToListAsync();
+
+            return Ok(new
+            {
+                success = true,
+                cursor = page.Cursor,
+                maxSeconds = SoundLibraryRules.ClipImportMaxSeconds,
+                clips = page.Clips.Select(c => new
+                {
+                    id = c.id,
+                    title = c.title,
+                    url = c.url,
+                    thumbnailUrl = c.thumbnail_url,
+                    durationMs = (int)Math.Round(c.duration * 1000),
+                    viewCount = c.view_count,
+                    creatorName = c.creator_name,
+                    createdAt = c.created_at,
+                    importedSoundIds = imported.Where(i => i.SourceUrl == SoundLibraryRules.ClipSourceUrl(c.id)).Select(i => i.Id).ToArray(),
+                }),
+            });
+        }
+
+        public record ClipImportRequest(string ClipId, string Mode, int StartMs, int EndMs, string? Name, string? Category,
+            string[]? Moods, string[]? Tags, bool Adult);
+
+        /// <summary>
+        /// Importa un tramo de un clip del propio canal como un archivo NUEVO de la galería (categoría sound-alerts, gasta espacio
+        /// de la cuota) y lo registra privado en la biblioteca. mode = sound (solo el audio, mp3, silencio inicial recortado y volumen
+        /// igualado) o video (mp4 con el volumen igualado). Hasta 60 s; para publicarlo rige el freno de 30 s. El clip descargado
+        /// queda en la caché de clips de siempre y nunca se modifica.
+        /// </summary>
+        [HttpPost("clips/import")]
+        public async Task<IActionResult> ImportClip([FromBody] ClipImportRequest request)
+        {
+            var (ownerId, members) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            if (!await SoundLibraryStore.TermsAcceptedAsync(_db, ownerId)) return Fail("terms_required");
+            if (!SoundLibraryRules.IsValidClipId(request.ClipId)) return Fail("not_found");
+            var trim = SoundLibraryRules.ClipTrimBlock(request.Mode, request.StartMs, request.EndMs, 0);
+            if (trim != null) return Fail(trim);
+
+            var twitch = await TwitchOfAccountAsync(members);
+            if (twitch == null) return Fail("no_twitch");
+            var clip = await _twitch.GetClipByIdAsync(request.ClipId);
+            if (clip == null) return Fail("not_found");
+            // Solo clips del propio canal (decisión 8): lo comprueba el servidor, no el panel.
+            if (clip.broadcaster_id != twitch.Value.TwitchId) return StatusCode(403, new { success = false, error = "not_own_clip" });
+            // Twitch da la duración con decimales: se le da un poco de margen.
+            trim = SoundLibraryRules.ClipTrimBlock(request.Mode, request.StartMs, request.EndMs, (int)Math.Ceiling(clip.duration * 1000) + 250);
+            if (trim != null) return Fail(trim);
+
+            var channelName = await SoundLibraryGallery.ChannelNameAsync(_db, ownerId);
+            if (string.IsNullOrEmpty(channelName)) return Fail("not_found");
+
+            if (!ImportsInProgress.TryAdd(ownerId, 0)) return Conflict(new { success = false, error = "import_in_progress" });
+            var gotSlot = false;
+            string? dest = null;
+            try
+            {
+                gotSlot = await ServerCutSlot.WaitAsync(0);
+                if (!gotSlot) return StatusCode(503, new { success = false, error = "server_busy" });
+
+                // Misma válvula que !clip: con poco disco libre no se descarga nada.
+                var minFree = _clipSettings.CurrentValue.MinFreeDiskGb;
+                if (minFree > 0 && new DriveInfo(Path.GetFullPath(_clipsPath)).AvailableFreeSpace < (long)minFree * 1024 * 1024 * 1024)
+                    return StatusCode(507, new { success = false, error = "disk_full" });
+
+                var download = await _clipDownloads.DownloadClipAsync(SoundLibraryRules.ClipSourceUrl(clip.id), twitch.Value.Login);
+                if (!download.Success || string.IsNullOrEmpty(download.LocalPath))
+                {
+                    _logger.LogWarning("[SoundLibrary] No se pudo descargar el clip {ClipId} para la cuenta {OwnerId}: {Error}", clip.id, ownerId, download.Error);
+                    return StatusCode(502, new { success = false, error = download.Error == "tenant_no_download" ? "not_available" : "download_failed" });
+                }
+                var source = Path.Combine(_clipsPath, download.LocalPath["/downloads/".Length..]);
+                if (!System.IO.File.Exists(source)) return StatusCode(502, new { success = false, error = "download_failed" });
+
+                // La duración real del archivo manda sobre la de Twitch.
+                var realMs = await _processor.ProbeDurationMsAsync(source);
+                if (realMs != null && SoundLibraryRules.ClipTrimBlock(request.Mode, request.StartMs, request.EndMs, realMs.Value + 250) is string realTrim)
+                    return Fail(realTrim);
+
+                var audioOnly = request.Mode == "sound";
+                var ext = audioOnly ? ".mp3" : ".mp4";
+                var folder = SoundLibraryGallery.FolderPath(_env.ContentRootPath, channelName);
+                Directory.CreateDirectory(folder);
+                var fileName = $"clip_{clip.id}_{Guid.NewGuid().ToString("N")[..8]}{ext}";
+                dest = Path.Combine(folder, fileName);
+                if (!await _processor.CutClipAsync(source, dest, request.StartMs, request.EndMs, audioOnly))
+                {
+                    dest = null;
+                    return StatusCode(500, new { success = false, error = "cut_failed" });
+                }
+
+                var size = new FileInfo(dest).Length;
+                if (!await SoundLibraryGallery.FitsQuotaAsync(_db, ownerId, channelName, size))
+                    return BadRequest(new { success = false, error = "quota_exceeded" });
+
+                var durationMs = await _processor.ProbeDurationMsAsync(dest);
+                var name = SoundLibraryRules.CleanName(string.IsNullOrWhiteSpace(request.Name) ? clip.title : request.Name);
+                var now = DateTime.UtcNow;
+                var media = new TimerMediaFile
+                {
+                    ChannelName = channelName,
+                    UserId = ownerId,
+                    FileType = request.Mode,
+                    FilePath = dest,
+                    OriginalFileName = (name.Length > 0 ? name : $"clip_{clip.id}") + ext,
+                    FileName = fileName,
+                    Category = SoundLibraryGallery.Category,
+                    FileSize = size,
+                    DurationSeconds = durationMs != null ? Math.Round(durationMs.Value / 1000.0, 2) : null,
+                    UsageCount = 0,
+                    UploadedAt = now,
+                    CreatedAt = now,
+                };
+                _db.TimerMediaFiles.Add(media);
+                await _db.SaveChangesAsync();
+
+                var input = new SoundInput(name, request.Category, request.Moods?.ToList(), request.Tags?.ToList(), request.Adult);
+                var result = await SoundLibraryStore.RegisterAsync(_db, ownerId, members, media.Id, input, durationMs,
+                    processed: audioOnly, now, SoundLibraryRules.ClipSourceUrl(clip.id));
+                if (result.Error != null)
+                {
+                    // No queda nada a medias: se quita el archivo nuevo de la galería.
+                    _db.TimerMediaFiles.Remove(media);
+                    await _db.SaveChangesAsync();
+                    return Fail(result.Error);
+                }
+                dest = null; // quedó registrado: no se borra
+                _logger.LogInformation("[SoundLibrary] Clip {ClipId} importado ({Mode}, {StartMs}-{EndMs} ms) como sonido {SoundId} de la cuenta {OwnerId}",
+                    clip.id, request.Mode, request.StartMs, request.EndMs, result.Sound!.Id, ownerId);
+                return Ok(new { success = true, sound = Dto(result.Sound!, SoundLibraryGallery.PublicUrl(channelName, fileName)) });
+            }
+            finally
+            {
+                if (dest != null) { try { System.IO.File.Delete(dest); } catch { /* nada */ } }
+                if (gotSlot) ServerCutSlot.Release();
+                ImportsInProgress.TryRemove(ownerId, out _);
+            }
         }
     }
 }
