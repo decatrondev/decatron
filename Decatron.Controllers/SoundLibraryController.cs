@@ -133,6 +133,7 @@ namespace Decatron.Controllers
                 termsAccepted = enabled && await SoundLibraryStore.TermsAcceptedAsync(_db, ownerId),
                 boardReady = enabled && await _db.SoundBoardChannels.AsNoTracking().AnyAsync(c => c.ChannelOwnerId == ownerId && c.MigratedAt != null),
                 canAcceptTerms = members.Contains(LoggedUserId()),
+                noticesUnseen = enabled ? await SoundNotices.UnseenAsync(_db, ownerId) : 0, // F5.4: aviso arriba del panel
                 limits = new
                 {
                     publicMaxSeconds = SoundLibraryRules.PublicMaxSeconds,
@@ -293,6 +294,37 @@ namespace Decatron.Controllers
                 // F5.3: reportes de contenido ofensivo decididos en contra de la cuenta (quitado o marcado +18)
                 reportDecisions = (await SoundReports.OwnerDecisionsAsync(_db, ownerId)).Select(d => new { soundId = d.SoundId, name = d.SoundName, state = d.State, decidedAt = d.DecidedAt }),
             });
+        }
+
+        // ── Avisos de la biblioteca (F5.4) ──
+
+        /// <summary>Los avisos de la cuenta (lo más nuevo primero, hasta 100) y cuántos sin leer.</summary>
+        [HttpGet("notices")]
+        public async Task<IActionResult> Notices()
+        {
+            var (ownerId, _) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            var (items, unseen) = await SoundNotices.ListAsync(_db, ownerId);
+            return Ok(new
+            {
+                success = true,
+                unseen,
+                notices = items.Select(n => new
+                {
+                    id = n.Id, kind = n.Kind, soundId = n.SoundId, soundName = n.SoundName, detail = JsonDocument.Parse(n.Detail).RootElement,
+                    createdAt = n.CreatedAt, seen = n.SeenAt != null, dm = n.DmStatus,
+                }),
+            });
+        }
+
+        /// <summary>Marca leídos todos los avisos de la cuenta (al abrir la pestaña Retiros).</summary>
+        [HttpPost("notices/seen")]
+        public async Task<IActionResult> NoticesSeen()
+        {
+            var (ownerId, _) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            var changed = await SoundNotices.MarkSeenAsync(_db, ownerId, DateTime.UtcNow);
+            return Ok(new { success = true, changed });
         }
 
         public record AppealRequest(string? Text);

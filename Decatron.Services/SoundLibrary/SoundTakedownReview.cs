@@ -110,6 +110,7 @@ namespace Decatron.Services.SoundLibrary
             report.Status = Rejected; report.DecidedBy = adminId; report.DecidedAt = now; report.UpdatedAt = now;
             await db.SaveChangesAsync();
             var sound = await RestoreIfClearAsync(db, report.SoundId, now);
+            await SoundNotices.AuthorAsync(db, sound, SoundNotices.TakedownRejected, report.Id, now);
             if (tx != null) await tx.CommitAsync();
             return new(null, report.SoundId, sound?.Name, sound?.Status);
         }
@@ -128,11 +129,13 @@ namespace Decatron.Services.SoundLibrary
                 foreach (var r in appealed) { r.Status = AppealAccepted; r.DecidedBy = adminId; r.DecidedAt = now; r.UpdatedAt = now; }
                 await db.SaveChangesAsync();
                 sound = await RestoreIfClearAsync(db, report.SoundId, now);
+                await SoundNotices.AuthorAsync(db, sound, SoundNotices.AppealAccepted, report.Id, now);
             }
             else
             {
                 foreach (var r in appealed) { r.Status = AppealRejected; r.DecidedBy = adminId; }
                 sound = await FirmSoundAsync(db, report.SoundId, appealed, now);
+                await SoundNotices.AuthorAsync(db, sound, SoundNotices.AppealRejected, report.Id, now);
             }
             if (tx != null) await tx.CommitAsync();
             return new(null, report.SoundId, sound?.Name, sound?.Status);
@@ -162,8 +165,11 @@ namespace Decatron.Services.SoundLibrary
                 r.DecidedAt ??= now; r.StrikeExpiresAt = now + SoundLibraryRules.StrikeLifetime; r.UpdatedAt = now;
             }
             var sound = await db.SoundLibrarySounds.FirstOrDefaultAsync(s => s.Id == soundId);
-            if (sound != null && sound.Status != "removed") { sound.Status = "removed"; sound.RemovedAt = now; sound.UpdatedAt = now; }
+            var newlyRemoved = sound != null && sound.Status != "removed";
+            if (newlyRemoved) { sound!.Status = "removed"; sound.RemovedAt = now; sound.UpdatedAt = now; }
             await db.SaveChangesAsync();
+            // F5.4: cada cuenta que lo tenía en un botón se entera de que ya no suena
+            if (newlyRemoved) await SoundNotices.BoardsAsync(db, sound!, closing.FirstOrDefault()?.Id, now);
             return sound;
         }
 
@@ -183,6 +189,7 @@ namespace Decatron.Services.SoundLibrary
             {
                 await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
                 var sound = await FirmSoundAsync(db, group.Key, group.ToList(), now);
+                await SoundNotices.AuthorAsync(db, sound, SoundNotices.TakedownFirm, group.First().Id, now);
                 if (tx != null) await tx.CommitAsync();
                 string? author = sound?.Origin == "decatron" ? "Decatron"
                     : sound?.OwnerUserId is long o ? await db.Users.AsNoTracking().Where(u => u.Id == o).Select(u => u.Login).FirstOrDefaultAsync() : null;

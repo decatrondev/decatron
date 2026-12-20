@@ -1041,5 +1041,27 @@
       "own": "You can't report your own sound.",
       "limit": "You reached today's report limit. Try tomorrow."
     }
+  },
+  "notices": {
+    "banner_one": "You have {{count}} new sound library notice.",
+    "banner_other": "You have {{count}} new sound library notices.",
+    "open": "See notices",
+    "title": "Notices",
+    "desc": "What happened to your sounds and to the sounds on your board.",
+    "new": "New",
+    "more": "See {{count}} more",
+    "less": "See less",
+    "loadFailed": "The notices couldn't be loaded.",
+    "dmNote": "If you connected Discord, they also reach you by direct message (if you share a server with the bot and accept direct messages).",
+    "kind": {
+      "takedown_received": "Someone asked to remove «{{name}}» for copyright. It was hidden from the library and still plays on boards; you can appeal until {{date}}.",
+      "takedown_rejected": "A takedown request for «{{name}}» was rejected: the sound stays.",
+      "takedown_firm": "The takedown of «{{name}}» is final: it is no longer in the library or playing on boards.",
+      "appeal_accepted": "Your appeal for «{{name}}» was accepted: it is back in the library.",
+      "appeal_rejected": "Your appeal for «{{name}}» was rejected: the takedown is final.",
+      "report_removed": "An admin removed «{{name}}» for offensive content: it is no longer in the library or playing on boards.",
+      "report_adult": "An admin marked «{{name}}» as 18+.",
+      "board_sound_removed": "«{{name}}» was removed from the library and no longer plays on your board. Buttons: {{buttons}}."
+    }
   }
 }

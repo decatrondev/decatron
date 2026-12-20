@@ -259,9 +259,9 @@ export function ActivityTab({ d }: { d: Draft }) {
 
 // ─────────────────────────── Retiros y reportes ───────────────────────────
 
-export function TakedownsTab({ live = false }: { live?: boolean }) {
+export function TakedownsTab({ live = false, onSeen }: { live?: boolean; onSeen?: () => void }) {
     // F5.2: en el panel real, los pedidos de verdad y la apelación; el borrador sigue con los datos de ejemplo
-    return live ? <LiveTakedowns /> : <DraftTakedowns />;
+    return live ? <LiveTakedowns onSeen={onSeen} /> : <DraftTakedowns />;
 }
 
 function DraftTakedowns() {

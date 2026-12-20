@@ -99,9 +99,14 @@ namespace Decatron.Services.SoundLibrary
             var status = action == "remove" ? Removed : action == "adult" ? AdultMarked : Dismissed;
             foreach (var r in open) { r.Status = status; r.DecidedBy = adminId; r.DecidedAt = now; r.UpdatedAt = now; }
             var sound = await db.SoundLibrarySounds.FirstOrDefaultAsync(s => s.Id == soundId);
-            if (sound != null && action == "remove" && sound.Status != "removed") { sound.Status = "removed"; sound.RemovedAt = now; sound.UpdatedAt = now; }
+            var newlyRemoved = sound != null && action == "remove" && sound.Status != "removed";
+            if (newlyRemoved) { sound!.Status = "removed"; sound.RemovedAt = now; sound.UpdatedAt = now; }
             if (sound != null && action == "adult" && !sound.Adult) { sound.Adult = true; sound.UpdatedAt = now; }
             await db.SaveChangesAsync();
+            // F5.4: avisos al autor y, si se quitó, a cada cuenta que lo tenía en un botón
+            if (action == "remove") await SoundNotices.AuthorAsync(db, sound, SoundNotices.ReportRemoved, open[0].Id, now);
+            if (action == "adult") await SoundNotices.AuthorAsync(db, sound, SoundNotices.ReportAdult, open[0].Id, now);
+            if (newlyRemoved) await SoundNotices.BoardsAsync(db, sound!, open[0].Id, now);
             return new(null, soundId, sound?.Name, sound?.Status);
         }
 

@@ -598,6 +598,7 @@ try
     builder.Services.AddHostedService<Decatron.Services.ViewerRoles.ViewerRolesBackgroundService>(); // F4.5a: revisión cada hora (canales con la biblioteca prendida)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundTakedownNotifier>(); // F5.2: aviso al Discord de admins (SoundReportsWebhookUrl, si no AlertWebhookUrl)
     builder.Services.AddHostedService<Decatron.Services.SoundLibrary.SoundTakedownBackgroundService>(); // F5.2: retiro firme al vencer los 14 días sin apelación
+    builder.Services.AddHostedService<Decatron.Services.SoundLibrary.SoundNoticeDeliveryService>(); // F5.4: DM de Discord agrupado por cuenta, correo de la decisión a quien reclama, limpieza a 90 días
     builder.Services.AddSingleton<Decatron.Services.Platforms.Kick.KickLiveStatus>(); // en directo o no en Kick (webhook + consulta)
     builder.Services.AddSingleton<Decatron.Services.GiftTree.GiftTreeChatService>(); // Árbol de regalos A7: recordatorios y avisos en el chat (Twitch y Kick)
     builder.Services.AddHostedService(sp => sp.GetRequiredService<Decatron.Services.GiftTree.GiftTreeChatService>());

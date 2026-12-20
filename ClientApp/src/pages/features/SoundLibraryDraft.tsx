@@ -46,8 +46,9 @@ export default function SoundLibraryDraft() {
     const navigate = useNavigate();
     const draft = useDraft();
     const [liveOn, setLiveOn] = useState<boolean | null>(null);
+    const [noticesUnseen, setNoticesUnseen] = useState(0); // F5.4: avisos de la biblioteca sin leer
     useEffect(() => {
-        api.get('/sound-library/status').then(r => setLiveOn(!!r.data?.enabled)).catch(() => setLiveOn(false));
+        api.get('/sound-library/status').then(r => { setLiveOn(!!r.data?.enabled); setNoticesUnseen(r.data?.noticesUnseen ?? 0); }).catch(() => setLiveOn(false));
     }, []);
     const board = useLiveBoard(liveOn === true);
     const isLive = liveOn === true;
@@ -84,6 +85,7 @@ export default function SoundLibraryDraft() {
         <button key={item.id} onClick={() => go(item.id)}
             className={tab === item.id ? 'ds-btn ds-btn--primary ds-btn--sm whitespace-nowrap' : 'ds-btn ds-btn--secondary ds-btn--sm whitespace-nowrap'}>
             <TabIcon emoji={item.icon} />{t(`tabs.${item.id}`)}
+            {isLive && item.id === 'takedowns' && noticesUnseen > 0 && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] 3xl:text-xs font-black bg-ds-warn text-ds-on-accent">{noticesUnseen}</span>}
             {!isLive && item.id === 'takedowns' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] 3xl:text-xs font-black bg-ds-warn text-ds-on-accent">1</span>}
             {!isLive && item.id === 'rewards' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] 3xl:text-xs font-black bg-ds-warn text-ds-on-accent">!</span>}
         </button>
@@ -115,6 +117,14 @@ export default function SoundLibraryDraft() {
                     </div>
                 </div>
 
+                {isLive && noticesUnseen > 0 && tab !== 'takedowns' && (
+                    <div className="mb-6"><Notice tone="warn">
+                        <span className="flex flex-wrap items-center gap-3">
+                            <span>{t('notices.banner', { count: noticesUnseen })}</span>
+                            <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => go('takedowns')}>{t('notices.open')}</button>
+                        </span>
+                    </Notice></div>
+                )}
                 {saved && <div className="mb-6 p-4 rounded-lg border bg-ds-ok/10 border-ds-ok/40 text-ds-ok">{isLive ? t('live.saved') : t('draftSaved')}</div>}
                 {saveError && <div className="mb-6"><Notice tone="warn">{t(`live.err.${saveError}`, { defaultValue: t('live.err.unknown') })}</Notice></div>}
                 {isLive && board.error && !saveError && <div className="mb-6"><Notice tone="warn">{t(`live.err.${board.error}`, { defaultValue: t('live.err.unknown') })}</Notice></div>}
@@ -144,7 +154,7 @@ export default function SoundLibraryDraft() {
                             {tab === 'requests' && <RequestsTab live={isLive} d={isLive ? board.d : undefined} />}
                             {tab === 'activity' && <ActivityTab d={d} />}
                             {tab === 'stats' && <StatsTab d={d} />}
-                            {tab === 'takedowns' && <TakedownsTab live={isLive} />}
+                            {tab === 'takedowns' && <TakedownsTab live={isLive} onSeen={() => setNoticesUnseen(0)} />}
                             {tab === 'obsLink' && <ObsLinkTab live={isLive} />}
                             {(['obsBasic', 'obsTexts', 'obsBackground', 'obsAnimation', 'obsEditor'] as TabId[]).includes(tab) && <ObsSameTab tab={tab} />}
                             {tab === 'obsWidgets' && <ObsWidgetsTab d={d} />}

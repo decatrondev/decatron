@@ -268,6 +268,7 @@ namespace Decatron.Data
         public DbSet<SoundBoardQueueEvent> SoundBoardQueueEvents { get; set; }
         public DbSet<SoundLibraryReport> SoundLibraryReports { get; set; }
         public DbSet<SoundLibrarySettings> SoundLibrarySettings { get; set; }
+        public DbSet<SoundLibraryNotice> SoundLibraryNotices { get; set; }
         public DbSet<SoundLibraryTermsAcceptance> SoundLibraryTermsAcceptances { get; set; }
 
         // Cola de jugadores (Add_PlayerQueue.sql)
@@ -2075,8 +2076,26 @@ namespace Decatron.Data
                 entity.Property(e => e.ConfirmedAt).HasColumnName("confirmed_at");
                 entity.Property(e => e.IpHash).HasMaxLength(64).HasColumnName("ip_hash");
                 entity.Property(e => e.Locale).HasMaxLength(5).HasColumnName("locale");
+                entity.Property(e => e.DecisionEmailAt).HasColumnName("decision_email_at");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<SoundLibraryNotice>(entity =>
+            {
+                entity.ToTable("sound_library_notices");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Kind).HasMaxLength(30).HasColumnName("kind");
+                entity.Property(e => e.SoundId).HasColumnName("sound_id");
+                entity.Property(e => e.ReportId).HasColumnName("report_id");
+                entity.Property(e => e.SoundName).HasMaxLength(100).HasColumnName("sound_name");
+                entity.Property(e => e.Detail).HasColumnType("jsonb").HasColumnName("detail");
+                entity.Property(e => e.SeenAt).HasColumnName("seen_at");
+                entity.Property(e => e.DmStatus).HasMaxLength(10).HasColumnName("dm_status");
+                entity.Property(e => e.DmAt).HasColumnName("dm_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             });
 
             modelBuilder.Entity<SoundLibrarySettings>(entity =>

@@ -227,11 +227,31 @@ namespace Decatron.Core.Models
         public string? IpHash { get; set; }
         /// <summary>Idioma de los correos: es | en.</summary>
         public string? Locale { get; set; }
+        /// <summary>F5.4: cuándo se mandó a quien reclama el correo con la decisión final (null = falta).</summary>
+        public DateTime? DecisionEmailAt { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
 
     /// <summary>F5.1 — Ajustes de la biblioteca que manejan los admins (una fila por tenant; sin fila = valores base).</summary>
+    /// <summary>F5.4 — Aviso de la biblioteca a una cuenta: panel siempre y mensaje directo de Discord (Add_SoundLibrary_Notices.sql).</summary>
+    public class SoundLibraryNotice
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public string Kind { get; set; } = string.Empty;
+        public long? SoundId { get; set; }
+        public long? ReportId { get; set; }
+        public string SoundName { get; set; } = string.Empty;
+        /// <summary>JSON: plazo, botones afectados...</summary>
+        public string Detail { get; set; } = "{}";
+        public DateTime? SeenAt { get; set; }
+        /// <summary>pending | sent | skipped | failed</summary>
+        public string DmStatus { get; set; } = "pending";
+        public DateTime? DmAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
     public class SoundLibrarySettings
     {
         public long Id { get; set; }

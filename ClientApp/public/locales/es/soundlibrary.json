@@ -1041,5 +1041,27 @@
       "own": "No puedes reportar un sonido tuyo.",
       "limit": "Llegaste al tope de reportes de hoy. Prueba mañana."
     }
+  },
+  "notices": {
+    "banner_one": "Tienes {{count}} aviso nuevo de la biblioteca de sonidos.",
+    "banner_other": "Tienes {{count}} avisos nuevos de la biblioteca de sonidos.",
+    "open": "Ver avisos",
+    "title": "Avisos",
+    "desc": "Lo que pasó con tus sonidos y con los sonidos de tu tablero.",
+    "new": "Nuevo",
+    "more": "Ver {{count}} más",
+    "less": "Ver menos",
+    "loadFailed": "No se pudieron cargar los avisos.",
+    "dmNote": "Si conectaste Discord, también te llegan por mensaje directo (si compartes un servidor con el bot y aceptas mensajes directos).",
+    "kind": {
+      "takedown_received": "Pidieron retirar «{{name}}» por derechos de autor. Se ocultó de la biblioteca y sigue sonando en los tableros; puedes apelar hasta el {{date}}.",
+      "takedown_rejected": "Se rechazó un pedido de retiro de «{{name}}»: el sonido se mantiene.",
+      "takedown_firm": "El retiro de «{{name}}» quedó firme: ya no está en la biblioteca ni suena en los tableros.",
+      "appeal_accepted": "Se aceptó tu apelación por «{{name}}»: volvió a la biblioteca.",
+      "appeal_rejected": "Se rechazó tu apelación por «{{name}}»: el retiro quedó firme.",
+      "report_removed": "Un admin quitó «{{name}}» por contenido ofensivo: ya no está en la biblioteca ni suena en los tableros.",
+      "report_adult": "Un admin marcó «{{name}}» como +18.",
+      "board_sound_removed": "«{{name}}» se retiró de la biblioteca y ya no suena en tu tablero. Botones: {{buttons}}."
+    }
   }
 }

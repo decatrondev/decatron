@@ -20,7 +20,49 @@ interface Data { now: string; strikes: number; strikesToBlock: number; canAppeal
 const parseAt = (s: string) => new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : `${s}Z`);
 const TONE: Record<State, 'warn' | 'accent' | 'danger' | 'ok'> = { in_review: 'warn', appealed: 'accent', removed: 'danger', restored: 'ok' };
 
-export function LiveTakedowns() {
+interface NoticeItem { id: number; kind: string; soundId: number | null; soundName: string; detail: { deadline?: string; buttons?: string[] }; createdAt: string; seen: boolean; dm: string }
+
+/** F5.4 — Avisos de la biblioteca: al abrir la pestaña se cargan y se marcan leídos (los nuevos se resaltan esta vez). */
+function NoticesCard({ onSeen }: { onSeen?: () => void }) {
+    const { t, i18n } = useTranslation('soundlibrary');
+    const [items, setItems] = useState<NoticeItem[] | null>(null);
+    const [error, setError] = useState(false);
+    const [showAll, setShowAll] = useState(false);
+    const seenRef = useRef(onSeen);
+    seenRef.current = onSeen;
+    useEffect(() => {
+        api.get('/sound-library/notices').then(r => {
+            setItems(r.data.notices);
+            if (r.data.unseen > 0) api.post('/sound-library/notices/seen').then(() => seenRef.current?.()).catch(() => { /* se reintenta la próxima vez */ });
+        }).catch(() => setError(true));
+    }, []);
+    if (error) return <Notice tone="danger">{t('notices.loadFailed')}</Notice>;
+    if (!items || items.length === 0) return null;
+    const date = (iso: string) => parseAt(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+    const day = (iso?: string) => (iso ? parseAt(iso).toLocaleDateString(i18n.language, { dateStyle: 'long' }) : '');
+    const shown = showAll ? items : items.slice(0, 5);
+    return (
+        <Card title={t('notices.title')} description={t('notices.desc')}>
+            <ul className="space-y-2">
+                {shown.map(n => (
+                    <li key={n.id} className={`p-3 rounded-lg border bg-ds-bg ${n.seen ? 'border-ds-border' : 'border-ds-warn/50'}`}>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {!n.seen && <Tag tone="warn">{t('notices.new')}</Tag>}
+                            <span className="text-xs 3xl:text-sm text-ds-soft">{date(n.createdAt)}</span>
+                        </div>
+                        <p className="mt-1 text-sm 3xl:text-base text-ds-text">
+                            {t(`notices.kind.${n.kind}`, { name: n.soundName, date: day(n.detail?.deadline), buttons: (n.detail?.buttons ?? []).join(', '), defaultValue: n.soundName })}
+                        </p>
+                    </li>
+                ))}
+            </ul>
+            {items.length > 5 && <button type="button" className="mt-3 ds-btn ds-btn--secondary ds-btn--sm" onClick={() => setShowAll(v => !v)}>{showAll ? t('notices.less') : t('notices.more', { count: items.length - 5 })}</button>}
+            <p className="mt-3 text-xs 3xl:text-sm text-ds-soft">{t('notices.dmNote')}</p>
+        </Card>
+    );
+}
+
+export function LiveTakedowns({ onSeen }: { onSeen?: () => void }) {
     const { t, i18n } = useTranslation('soundlibrary');
     const [data, setData] = useState<Data | null>(null);
     const [error, setError] = useState(false);
@@ -71,6 +113,7 @@ export function LiveTakedowns() {
     return (
         <div className="space-y-6">
             {msg && <Notice tone={msg.ok ? 'ok' : 'danger'}>{msg.text}</Notice>}
+            <NoticesCard onSeen={onSeen} />
             <Card title={t('td.countTitle')}>
                 <div className="flex flex-wrap items-center gap-6">
                     <div><p className={`text-3xl font-black ${blocked ? 'text-ds-danger' : 'text-ds-text'}`}>{data.strikes} / {data.strikesToBlock}</p><p className="text-xs 3xl:text-sm text-ds-soft">{t('td.countLabel')}</p></div>

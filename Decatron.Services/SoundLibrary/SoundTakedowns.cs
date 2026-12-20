@@ -175,6 +175,8 @@ namespace Decatron.Services.SoundLibrary
             // Se oculta de la biblioteca; los tableros que ya lo tienen lo siguen usando mientras se resuelve
             if (sound != null && sound.Status == "active") { sound.Status = "hidden"; sound.UpdatedAt = now; }
             await db.SaveChangesAsync();
+            // F5.4: aviso al autor con el plazo para apelar
+            await SoundNotices.AuthorAsync(db, sound, SoundNotices.TakedownReceived, report.Id, now, new { deadline = report.AppealDeadline });
             if (tx != null) await tx.CommitAsync();
             return new(null, report.Id, sound?.Name);
         }
