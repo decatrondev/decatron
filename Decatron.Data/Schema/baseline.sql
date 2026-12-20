@@ -11,7 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
--- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql included).
+-- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql and Add_SoundLibrary_Reports.sql included).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -8435,23 +8435,6 @@ CREATE TABLE public.sound_library_reports (
 
 
 --
--- Name: sound_library_settings; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.sound_library_settings (
-    id bigint NOT NULL,
-    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
-    takedowns_enabled boolean DEFAULT false NOT NULL,
-    takedown_max_per_email_day integer DEFAULT 3 NOT NULL,
-    takedown_max_per_ip_day integer DEFAULT 10 NOT NULL,
-    takedown_max_emails_day integer DEFAULT 40 NOT NULL,
-    updated_by bigint,
-    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
-);
-
-
---
 -- Name: sound_library_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -8464,6 +8447,31 @@ CREATE SEQUENCE public.sound_library_reports_id_seq
 
 
 --
+-- Name: sound_library_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_library_reports_id_seq OWNED BY public.sound_library_reports.id;
+
+
+--
+-- Name: sound_library_settings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_library_settings (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    takedowns_enabled boolean DEFAULT false NOT NULL,
+    takedown_max_per_email_day integer DEFAULT 3 NOT NULL,
+    takedown_max_per_ip_day integer DEFAULT 10 NOT NULL,
+    takedown_max_emails_day integer DEFAULT 40 NOT NULL,
+    updated_by bigint,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    report_max_per_user_day integer DEFAULT 10 NOT NULL
+);
+
+
+--
 -- Name: sound_library_settings_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -8473,13 +8481,6 @@ CREATE SEQUENCE public.sound_library_settings_id_seq
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-
-
---
--- Name: sound_library_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.sound_library_reports_id_seq OWNED BY public.sound_library_reports.id;
 
 
 --
@@ -21505,20 +21506,6 @@ CREATE INDEX ix_sound_boards_owner ON public.sound_boards USING btree (tenant_id
 
 
 --
--- Name: ix_sound_library_reports_sound; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_sound_library_reports_sound ON public.sound_library_reports USING btree (tenant_id, sound_id);
-
-
---
--- Name: ix_sound_library_reports_status; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_sound_library_reports_status ON public.sound_library_reports USING btree (tenant_id, status, created_at);
-
-
---
 -- Name: ix_sound_library_reports_email; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -21533,17 +21520,24 @@ CREATE INDEX ix_sound_library_reports_ip ON public.sound_library_reports USING b
 
 
 --
--- Name: ux_sound_library_reports_token; Type: INDEX; Schema: public; Owner: -
+-- Name: ix_sound_library_reports_reporter; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX ux_sound_library_reports_token ON public.sound_library_reports USING btree (confirm_token_hash) WHERE (confirm_token_hash IS NOT NULL);
+CREATE INDEX ix_sound_library_reports_reporter ON public.sound_library_reports USING btree (tenant_id, reporter_user_id, created_at) WHERE (reporter_user_id IS NOT NULL);
 
 
 --
--- Name: ux_sound_library_settings_tenant; Type: INDEX; Schema: public; Owner: -
+-- Name: ix_sound_library_reports_sound; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX ux_sound_library_settings_tenant ON public.sound_library_settings USING btree (tenant_id);
+CREATE INDEX ix_sound_library_reports_sound ON public.sound_library_reports USING btree (tenant_id, sound_id);
+
+
+--
+-- Name: ix_sound_library_reports_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_library_reports_status ON public.sound_library_reports USING btree (tenant_id, status, created_at);
 
 
 --
@@ -22538,6 +22532,20 @@ CREATE UNIQUE INDEX ux_sound_board_channels_owner ON public.sound_board_channels
 --
 
 CREATE UNIQUE INDEX ux_sound_library_favorites ON public.sound_library_favorites USING btree (tenant_id, user_id, sound_id);
+
+
+--
+-- Name: ux_sound_library_reports_token; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_library_reports_token ON public.sound_library_reports USING btree (confirm_token_hash) WHERE (confirm_token_hash IS NOT NULL);
+
+
+--
+-- Name: ux_sound_library_settings_tenant; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_library_settings_tenant ON public.sound_library_settings USING btree (tenant_id);
 
 
 --
@@ -29746,6 +29754,9 @@ ALTER TABLE public.xp_transactions ENABLE ROW LEVEL SECURITY;
 
 --
 -- PostgreSQL database dump complete
+--
+
+
 --
 
 
