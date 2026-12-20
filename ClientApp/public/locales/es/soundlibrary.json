@@ -92,7 +92,8 @@
     "play": "Escuchar {{name}}",
     "by": "por {{author}}",
     "fav": "Favorito",
-    "add": "Agregar"
+    "add": "Agregar",
+    "takedown": "Pedir retiro por derechos de autor"
   },
   "library": {
     "explore": "Explorar",

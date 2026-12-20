@@ -16,7 +16,7 @@ type Dur = 'short' | 'medium' | 'long';
 const durOf = (d: number): Dur => (d < 2 ? 'short' : d <= 7 ? 'medium' : 'long');
 
 export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNavigateTakedowns: () => void }) {
-    const { t } = useTranslation('soundlibrary');
+    const { t, i18n } = useTranslation('soundlibrary');
     const preview = usePreview();
     const [sub, setSub] = useState<Sub>('explore');
     const [q, setQ] = useState('');
@@ -62,7 +62,8 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
 
     const card = (s: LibrarySound) => (
         <SoundCard key={s.id} sound={s} playing={preview.playing === s.id} onPlay={() => preview.play(s.id, s.duration)}
-            fav={d.favs.has(s.id)} onFav={() => d.toggleFav(s.id)} onAdd={() => setAdding(s)} />
+            fav={d.favs.has(s.id)} onFav={() => d.toggleFav(s.id)} onAdd={() => setAdding(s)}
+            takedownHref={live && s.origin !== 'mine' ? `${i18n.language?.startsWith('en') ? '/sound-takedown' : '/retiro-sonidos'}?sound=${s.id}` : undefined} />
     );
 
     const row = (s: LibrarySound) => (

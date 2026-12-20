@@ -305,6 +305,42 @@ try
                 });
         });
 
+        // Pedido público de retiro de la biblioteca de sonidos (F5.1): anónimo y manda un correo, así que el mismo freno que la
+        // lista de espera. Los topes diarios por correo y por conexión los guarda sound_library_settings.
+        options.AddPolicy("sound-takedown", context =>
+        {
+            var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+            var clientIp = string.IsNullOrWhiteSpace(forwarded)
+                ? context.Connection.RemoteIpAddress?.ToString()
+                : forwarded.Split(',')[0].Trim();
+
+            return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: clientIp ?? "anon",
+                factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                {
+                    Window = TimeSpan.FromMinutes(10),
+                    PermitLimit = 6,
+                    QueueLimit = 0,
+                });
+        });
+        // La búsqueda del mismo formulario se dispara al escribir: freno más holgado, solo contra scripts.
+        options.AddPolicy("sound-takedown-search", context =>
+        {
+            var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+            var clientIp = string.IsNullOrWhiteSpace(forwarded)
+                ? context.Connection.RemoteIpAddress?.ToString()
+                : forwarded.Split(',')[0].Trim();
+
+            return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: clientIp ?? "anon",
+                factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                {
+                    Window = TimeSpan.FromMinutes(1),
+                    PermitLimit = 60,
+                    QueueLimit = 0,
+                });
+        });
+
         // Visitas y clics de la página personal (subfase 5.5): anónimo y sin guardar la IP; esto solo frena scripts.
         options.AddPolicy("personal-page-hit", context =>
         {

@@ -2,7 +2,7 @@
 // Al cambiar el texto: subir TERMS_VERSION aquí y SoundLibraryRules.TermsVersion en el backend (deben coincidir);
 // a todos se les vuelve a pedir que acepten. Plan: .dev/plans/biblioteca-sonidos/PLAN.md.
 
-export const TERMS_VERSION = '2026-12-18';
+export const TERMS_VERSION = '2026-12-19';
 
 export interface TermsSection {
     id: string;
@@ -132,11 +132,11 @@ const es: TermsDoc = {
             id: 'retiros',
             title: '9. Pedidos de retiro por derechos de autor',
             paragraphs: [
-                'Quien crea ser dueño de los derechos de un sonido de la biblioteca puede pedir que se retire con el formulario público de Decatron, sin necesidad de tener cuenta. Debe indicar su nombre, un correo de contacto, un enlace a la obra original y una declaración de que es el dueño o actúa en su nombre. Hay un tope diario de pedidos por correo.',
+                'Quien crea ser dueño de los derechos de un sonido de la biblioteca puede pedir que se retire con el formulario público de Decatron (decatron.net/retiro-sonidos), sin necesidad de tener cuenta. Debe indicar su nombre, un correo de contacto, un enlace a la obra original y una declaración de que es el dueño o actúa en su nombre. Hay un tope diario de pedidos por correo.',
                 'El proceso es así:',
             ],
             items: [
-                'Al recibir el pedido, el sonido se oculta de la biblioteca de inmediato, pero sigue funcionando en los tableros que ya lo tenían mientras se resuelve.',
+                'Le mandamos un correo a quien pide el retiro para que lo confirme. Cuando lo confirma, el sonido se oculta de la biblioteca, pero sigue funcionando en los tableros que ya lo tenían mientras se resuelve.',
                 'Le avisamos al autor en su panel y, si lo tiene conectado, por Discord.',
                 'El autor tiene 14 días para apelar, explicando por qué tiene derecho a usar el sonido.',
                 'Si no apela en ese plazo, el retiro queda firme.',
@@ -320,11 +320,11 @@ const en: TermsDoc = {
             id: 'retiros',
             title: '9. Copyright takedown requests',
             paragraphs: [
-                'Anyone who believes they own the rights to a library sound can ask for it to be taken down using Decatron\'s public form, without needing an account. They must give their name, a contact email, a link to the original work and a statement that they are the owner or act on the owner\'s behalf. There is a daily cap on requests per email.',
+                'Anyone who believes they own the rights to a library sound can ask for it to be taken down using Decatron\'s public form (decatron.net/sound-takedown), without needing an account. They must give their name, a contact email, a link to the original work and a statement that they are the owner or act on the owner\'s behalf. There is a daily cap on requests per email.',
                 'The process is:',
             ],
             items: [
-                'When the request arrives, the sound is hidden from the library right away, but keeps working on the boards that already had it while the case is resolved.',
+                'We email the person who sent the request so they can confirm it. Once confirmed, the sound is hidden from the library, but keeps working on the boards that already had it while the case is resolved.',
                 'We notify the author in their panel and, if connected, on Discord.',
                 'The author has 14 days to appeal, explaining why they have the right to use the sound.',
                 'If there is no appeal within that period, the takedown becomes final.',

@@ -214,6 +214,7 @@ import PrivacidadPage from './pages/legal/PrivacidadPage';
 import DevolucionesPage from './pages/legal/DevolucionesPage';
 import LibroReclamacionesPage from './pages/legal/LibroReclamacionesPage';
 import SoundLibraryTermsPage from './pages/legal/SoundLibraryTermsPage';
+import SoundTakedownPage, { SoundTakedownConfirmPage } from './pages/legal/SoundTakedownPage';
 import MeOverview from './pages/me/MeOverview';
 import MeAccount from './pages/me/MeAccount';
 import MeCoins from './pages/me/MeCoins';
@@ -349,6 +350,11 @@ function App() {
                     {/* Biblioteca de sonidos: se aceptan en el panel de Sound Alerts (manda el español) */}
                     <Route path="/terminos-biblioteca" element={<SoundLibraryTermsPage lang="es" />} />
                     <Route path="/sound-library-terms" element={<SoundLibraryTermsPage lang="en" />} />
+                    {/* Pedido público de retiro por derechos de autor (F5.1), sin cuenta */}
+                    <Route path="/retiro-sonidos" element={<SoundTakedownPage lang="es" />} />
+                    <Route path="/retiro-sonidos/confirmar" element={<SoundTakedownConfirmPage lang="es" />} />
+                    <Route path="/sound-takedown" element={<SoundTakedownPage lang="en" />} />
+                    <Route path="/sound-takedown/confirm" element={<SoundTakedownConfirmPage lang="en" />} />
                 </Route>
 
                 {/* Public Documentation Routes */}

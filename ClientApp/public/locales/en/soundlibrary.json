@@ -92,7 +92,8 @@
     "play": "Play {{name}}",
     "by": "by {{author}}",
     "fav": "Favorite",
-    "add": "Add"
+    "add": "Add",
+    "takedown": "Request a copyright takedown"
   },
   "library": {
     "explore": "Explore",

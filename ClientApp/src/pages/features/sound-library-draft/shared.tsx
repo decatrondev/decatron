@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Heart, Pause, Play, Plus } from 'lucide-react';
+import { Flag, Heart, Pause, Play, Plus } from 'lucide-react';
 import { fmtCount, fmtDuration, soundById, type LibrarySound } from './data';
 
 export { Notice, PlatformTag, Grid2 } from '../player-queue-extension/components/ui';
@@ -127,8 +127,10 @@ export function Tag({ children, tone }: { children: ReactNode; tone?: 'ok' | 'wa
 }
 
 /** Tarjeta de sonido de la biblioteca (cuadrícula). */
-export function SoundCard({ sound, playing, onPlay, fav, onFav, onAdd }: {
+export function SoundCard({ sound, playing, onPlay, fav, onFav, onAdd, takedownHref }: {
     sound: LibrarySound; playing: boolean; onPlay: () => void; fav: boolean; onFav: () => void; onAdd: () => void;
+    /** F5.1 — enlace al formulario público de retiro (solo en el panel real y para sonidos que no son tuyos). */
+    takedownHref?: string;
 }) {
     const { t } = useTranslation('soundlibrary');
     return (
@@ -161,6 +163,12 @@ export function SoundCard({ sound, playing, onPlay, fav, onFav, onAdd }: {
                 <button type="button" onClick={onAdd} aria-label={t('card.add')} className="p-1.5 rounded-md border border-ds-border text-ds-soft hover:text-ds-text hover:border-ds-accent">
                     <Plus className="w-4 h-4" />
                 </button>
+                {takedownHref && (
+                    <a href={takedownHref} target="_blank" rel="noopener" title={t('card.takedown')} aria-label={t('card.takedown')}
+                        className="p-1.5 rounded-md border border-ds-border text-ds-soft hover:text-ds-text hover:border-ds-faint">
+                        <Flag className="w-4 h-4" />
+                    </a>
+                )}
             </div>
         </div>
     );

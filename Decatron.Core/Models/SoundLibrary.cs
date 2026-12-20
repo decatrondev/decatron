@@ -214,6 +214,32 @@ namespace Decatron.Core.Models
         public DateTime? DecidedAt { get; set; }
         /// <summary>Retiro confirmado: cuenta 12 meses para la regla de 3.</summary>
         public DateTime? StrikeExpiresAt { get; set; }
+        // F5.1 — pedido público de retiro (Add_SoundLibrary_Takedowns.sql)
+        /// <summary>Enlace a la obra original.</summary>
+        public string? OriginalUrl { get; set; }
+        /// <summary>Cuándo aceptó la declaración de que es el dueño o actúa en su nombre.</summary>
+        public DateTime? StatementAt { get; set; }
+        /// <summary>sha256 del enlace del correo; se borra al usarlo.</summary>
+        public string? ConfirmTokenHash { get; set; }
+        public DateTime? ConfirmExpiresAt { get; set; }
+        /// <summary>Correo confirmado: desde aquí el sonido queda oculto de la biblioteca.</summary>
+        public DateTime? ConfirmedAt { get; set; }
+        public string? IpHash { get; set; }
+        /// <summary>Idioma de los correos: es | en.</summary>
+        public string? Locale { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>F5.1 — Ajustes de la biblioteca que manejan los admins (una fila por tenant; sin fila = valores base).</summary>
+    public class SoundLibrarySettings
+    {
+        public long Id { get; set; }
+        public bool TakedownsEnabled { get; set; }
+        public int TakedownMaxPerEmailDay { get; set; } = 3;
+        public int TakedownMaxPerIpDay { get; set; } = 10;
+        public int TakedownMaxEmailsDay { get; set; } = 40;
+        public long? UpdatedBy { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }

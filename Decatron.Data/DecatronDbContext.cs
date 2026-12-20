@@ -267,6 +267,7 @@ namespace Decatron.Data
         public DbSet<SoundBoardPlay> SoundBoardPlays { get; set; }
         public DbSet<SoundBoardQueueEvent> SoundBoardQueueEvents { get; set; }
         public DbSet<SoundLibraryReport> SoundLibraryReports { get; set; }
+        public DbSet<SoundLibrarySettings> SoundLibrarySettings { get; set; }
         public DbSet<SoundLibraryTermsAcceptance> SoundLibraryTermsAcceptances { get; set; }
 
         // Cola de jugadores (Add_PlayerQueue.sql)
@@ -2067,6 +2068,27 @@ namespace Decatron.Data
                 entity.Property(e => e.DecidedBy).HasColumnName("decided_by");
                 entity.Property(e => e.DecidedAt).HasColumnName("decided_at");
                 entity.Property(e => e.StrikeExpiresAt).HasColumnName("strike_expires_at");
+                entity.Property(e => e.OriginalUrl).HasMaxLength(500).HasColumnName("original_url");
+                entity.Property(e => e.StatementAt).HasColumnName("statement_at");
+                entity.Property(e => e.ConfirmTokenHash).HasMaxLength(64).HasColumnName("confirm_token_hash");
+                entity.Property(e => e.ConfirmExpiresAt).HasColumnName("confirm_expires_at");
+                entity.Property(e => e.ConfirmedAt).HasColumnName("confirmed_at");
+                entity.Property(e => e.IpHash).HasMaxLength(64).HasColumnName("ip_hash");
+                entity.Property(e => e.Locale).HasMaxLength(5).HasColumnName("locale");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<SoundLibrarySettings>(entity =>
+            {
+                entity.ToTable("sound_library_settings");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.TakedownsEnabled).HasColumnName("takedowns_enabled");
+                entity.Property(e => e.TakedownMaxPerEmailDay).HasColumnName("takedown_max_per_email_day");
+                entity.Property(e => e.TakedownMaxPerIpDay).HasColumnName("takedown_max_per_ip_day");
+                entity.Property(e => e.TakedownMaxEmailsDay).HasColumnName("takedown_max_emails_day");
+                entity.Property(e => e.UpdatedBy).HasColumnName("updated_by");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });

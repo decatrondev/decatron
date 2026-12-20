@@ -13,7 +13,7 @@ namespace Decatron.Services.SoundLibrary
     {
         /// <summary>Versión vigente de los términos. Al cambiar el texto se sube la versión y se pide aceptar de nuevo.
         /// Debe coincidir con TERMS_VERSION de ClientApp/src/pages/legal/soundLibraryTerms.ts.</summary>
-        public const string TermsVersion = "2026-12-18";
+        public const string TermsVersion = "2026-12-19";
 
         public static readonly string[] MediaTypes = { "sound", "video", "image", "gif" };
         public static readonly string[] Visibilities = { "private", "public" };
