@@ -11,7 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
--- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql and Add_SoundLibrary_Reports.sql included).
+-- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql, Add_SoundLibrary_Reports.sql and Add_SoundLibrary_Notices.sql included).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -8403,6 +8403,45 @@ ALTER SEQUENCE public.sound_library_favorites_id_seq OWNED BY public.sound_libra
 
 
 --
+-- Name: sound_library_notices; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_library_notices (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    kind character varying(30) NOT NULL,
+    sound_id bigint,
+    report_id bigint,
+    sound_name character varying(100) DEFAULT ''::character varying NOT NULL,
+    detail jsonb DEFAULT '{}'::jsonb NOT NULL,
+    seen_at timestamp without time zone,
+    dm_status character varying(10) DEFAULT 'pending'::character varying NOT NULL,
+    dm_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_library_notices_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_library_notices_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_library_notices_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_library_notices_id_seq OWNED BY public.sound_library_notices.id;
+
+
+--
 -- Name: sound_library_reports; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -8430,7 +8469,8 @@ CREATE TABLE public.sound_library_reports (
     confirm_expires_at timestamp without time zone,
     confirmed_at timestamp without time zone,
     ip_hash character varying(64),
-    locale character varying(5)
+    locale character varying(5),
+    decision_email_at timestamp without time zone
 );
 
 
@@ -14430,6 +14470,13 @@ ALTER TABLE ONLY public.sound_library_favorites ALTER COLUMN id SET DEFAULT next
 
 
 --
+-- Name: sound_library_notices id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_notices ALTER COLUMN id SET DEFAULT nextval('public.sound_library_notices_id_seq'::regclass);
+
+
+--
 -- Name: sound_library_reports id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -17164,6 +17211,14 @@ ALTER TABLE ONLY public.sound_boards
 
 ALTER TABLE ONLY public.sound_library_favorites
     ADD CONSTRAINT sound_library_favorites_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_library_notices sound_library_notices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_notices
+    ADD CONSTRAINT sound_library_notices_pkey PRIMARY KEY (id);
 
 
 --
@@ -21506,6 +21561,20 @@ CREATE INDEX ix_sound_boards_owner ON public.sound_boards USING btree (tenant_id
 
 
 --
+-- Name: ix_sound_library_notices_dm; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_library_notices_dm ON public.sound_library_notices USING btree (tenant_id, created_at) WHERE ((dm_status)::text = 'pending'::text);
+
+
+--
+-- Name: ix_sound_library_notices_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_library_notices_owner ON public.sound_library_notices USING btree (tenant_id, channel_owner_id, created_at DESC);
+
+
+--
 -- Name: ix_sound_library_reports_email; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -25027,6 +25096,30 @@ ALTER TABLE ONLY public.sound_library_favorites
 
 
 --
+-- Name: sound_library_notices sound_library_notices_report_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_notices
+    ADD CONSTRAINT sound_library_notices_report_id_fkey FOREIGN KEY (report_id) REFERENCES public.sound_library_reports(id);
+
+
+--
+-- Name: sound_library_notices sound_library_notices_sound_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_notices
+    ADD CONSTRAINT sound_library_notices_sound_id_fkey FOREIGN KEY (sound_id) REFERENCES public.sound_library_sounds(id);
+
+
+--
+-- Name: sound_library_notices sound_library_notices_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_library_notices
+    ADD CONSTRAINT sound_library_notices_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: sound_library_reports sound_library_reports_sound_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -27123,6 +27216,12 @@ ALTER TABLE public.sound_boards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sound_library_favorites ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: sound_library_notices; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_library_notices ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: sound_library_reports; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28406,6 +28505,13 @@ CREATE POLICY tenant_isolation ON public.sound_boards USING ((tenant_id = ( SELE
 --
 
 CREATE POLICY tenant_isolation ON public.sound_library_favorites USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_library_notices tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_library_notices USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -29755,6 +29861,7 @@ ALTER TABLE public.xp_transactions ENABLE ROW LEVEL SECURITY;
 --
 -- PostgreSQL database dump complete
 --
+
 
 
 --
