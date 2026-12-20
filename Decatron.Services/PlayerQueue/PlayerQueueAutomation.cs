@@ -70,7 +70,7 @@ namespace Decatron.Services.PlayerQueue
                         await PurgeAsync(tenant);
                     }, stoppingToken, module: "module.player_queue");
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "[PlayerQueue] Error en los automatismos");
                 }
@@ -119,7 +119,7 @@ namespace Decatron.Services.PlayerQueue
             {
                 seen.Add(owner);
                 try { await CheckLolAsync((tenant, owner), counter, modeId, settingsJson, ct); }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     _logger.LogWarning(ex, "[PlayerQueue] Error revisando la partida de LoL de {Owner}", owner);
                 }

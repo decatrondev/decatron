@@ -17,7 +17,7 @@ public sealed class EntitlementsFlusher : BackgroundService
         {
             try { await Task.Delay(TimeSpan.FromSeconds(10), ct); } catch (OperationCanceledException) { break; }
             try { await _ent.FlushAsync(ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning("entitlements.flusher.failed {Type}", ex.GetType().Name); }
+            catch (Exception ex) when (!ct.IsCancellationRequested) { _log.LogWarning("entitlements.flusher.failed {Type}", ex.GetType().Name); }
         }
     }
 

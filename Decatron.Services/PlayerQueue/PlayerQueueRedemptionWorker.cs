@@ -33,7 +33,7 @@ namespace Decatron.Services.PlayerQueue
                         if (n > 0) _logger.LogInformation("[PlayerQueue] Canjes cumplidos o devueltos: {Count}", n);
                     }, stoppingToken, module: "module.player_queue");
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "[PlayerQueue] Error cumpliendo o devolviendo canjes");
                 }

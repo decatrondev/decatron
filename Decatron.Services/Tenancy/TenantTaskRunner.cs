@@ -44,7 +44,7 @@ public sealed class TenantTaskRunner
                     }
                     _tenants = new[] { 1L }.Concat(others).ToArray();
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     _log.LogWarning("tasks.tenants.list.failed {Type}; se conserva la lista anterior", ex.GetType().Name);
                 }

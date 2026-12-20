@@ -38,7 +38,7 @@ namespace Decatron.Services.GiftTree
                     }
                     await SendNoticesAsync(scope.ServiceProvider, db, stoppingToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "[GiftTree] Error en la apertura automática");
                 }

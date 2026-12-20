@@ -104,7 +104,10 @@ namespace Decatron.Services.Multiview
             {
                 while (!cts.IsCancellationRequested)
                 {
-                    var info = await _status.GetKickAsync(slug, cts.Token);
+                    // Un tiempo agotado de Kick no debe terminar el reintento: se trata como «sin respuesta» y se vuelve a probar en 20 s
+                    KickChannelStatus? info;
+                    try { info = await _status.GetKickAsync(slug, cts.Token); }
+                    catch (Exception ex) when (!cts.IsCancellationRequested) { _logger.LogDebug(ex, "Multiview: Kick no respondió para {Slug}", slug); info = null; }
                     if (info is { Exists: true, ChatroomId: { } room })
                     {
                         _kickRooms[key] = room;

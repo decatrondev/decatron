@@ -132,7 +132,7 @@ namespace Decatron.Services.SongRequest
                     }
                 }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 // Una estadística que falla no puede afectar a quien escucha
                 _logger.LogWarning(ex, "[SongRequest] No se pudo registrar un evento de escucha de la playlist {PlaylistId}", playlistId);
@@ -143,7 +143,7 @@ namespace Decatron.Services.SongRequest
         public async Task AddWebRequestAsync(long playlistId, CancellationToken ct = default)
         {
             try { await AddDailyAsync(playlistId, DateOnly.FromDateTime(DateTime.UtcNow), 0, 0, 1, ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 _logger.LogWarning(ex, "[SongRequest] No se pudo contar el pedido desde la web de la playlist {PlaylistId}", playlistId);
             }
@@ -403,7 +403,7 @@ namespace Decatron.Services.SongRequest
                         lastDb = DateTime.UtcNow;
                     }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogWarning(ex, "[SongRequest] No se pudo limpiar las estadísticas de escucha");
                 }

@@ -56,7 +56,7 @@ namespace Decatron.Services
                 {
                     await _tenants.ForEachTenantAsync("followers-autosync", async _ => await SweepTenantAsync(stoppingToken), stoppingToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "Error en FollowersAutoSyncBackgroundService");
                 }
@@ -91,7 +91,7 @@ namespace Decatron.Services
                     if (r.Success) { ok++; changed += r.NewFollowers + r.Returned + r.Unfollowed + r.Renamed; }
                     else failed++;
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     failed++;
                     _logger.LogWarning(ex, "FollowersAutoSync: falló el canal {Broadcaster}", broadcasterId);

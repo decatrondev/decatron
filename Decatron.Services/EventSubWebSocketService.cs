@@ -115,7 +115,7 @@ namespace Decatron.Services
             {
                 await RunWatchdogAsync(stoppingToken);
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 // Apagado normal del host
             }
@@ -347,7 +347,9 @@ namespace Decatron.Services
                 {
                     await CheckAndRecoverAsync(ct);
                 }
-                catch (OperationCanceledException) { throw; }
+                // Solo el apagado real sale del bucle: un tiempo agotado de la API de Twitch también es OperationCanceledException
+                // y antes cerraba todos los shards con el bot andando.
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "[Conduit] Error en el vigilante de shards");

@@ -36,7 +36,7 @@ namespace Decatron.Services.LiveTranslation
                 try { await Task.Delay(Every, stoppingToken); }
                 catch (OperationCanceledException) { return; }
                 try { await RecheckAsync(null); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogWarning(ex, "[LiveTranslation] Falló la revisión periódica del acceso"); }
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested) { _logger.LogWarning(ex, "[LiveTranslation] Falló la revisión periódica del acceso"); }
             }
         }
 

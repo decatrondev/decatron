@@ -46,7 +46,7 @@ namespace Decatron.Services.ViewerRoles
                 {
                     await _tenants.ForEachTenantAsync("viewer-roles", async _ => await SweepTenantAsync(stoppingToken), stoppingToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "[ViewerRoles] Error en la revisión");
                 }
@@ -71,7 +71,7 @@ namespace Decatron.Services.ViewerRoles
                     if (r.Subs == ViewerRoleRules.StatusOk && r.Vips == ViewerRoleRules.StatusOk && r.Mods == ViewerRoleRules.StatusOk && r.Events == ViewerRoleRules.StatusOk) ok++;
                     else partial++;
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     partial++;
                     _logger.LogWarning(ex, "[ViewerRoles] Falló el canal {Broadcaster}", channel.BroadcasterId);

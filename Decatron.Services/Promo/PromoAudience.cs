@@ -143,7 +143,7 @@ namespace Decatron.Services.Promo
                         await SampleAsync(e);
                     }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogWarning(ex, "Muestreo de audiencia de Promociones falló");
                 }
@@ -202,7 +202,7 @@ namespace Decatron.Services.Promo
                 var viewers = data[0].TryGetProperty("viewer_count", out var vc) && vc.TryGetInt32(out var v) ? v : 0;
                 return (true, viewers);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex)
             {
                 _logger.LogWarning(ex, "No se pudo consultar el directo de Kick para Promociones");
                 return null;
@@ -219,7 +219,7 @@ namespace Decatron.Services.Promo
                 _kickTokenUntil = DateTime.UtcNow.AddSeconds(Math.Max(60, t.ExpiresIn - 120));
                 return _kickToken;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex)
             {
                 _logger.LogWarning(ex, "No se pudo obtener el token de aplicación de Kick");
                 return null;

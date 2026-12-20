@@ -45,30 +45,30 @@ public sealed class TenantLifecycle : BackgroundService
         while (!ct.IsCancellationRequested)
         {
             try { await _grace.SweepAsync(ct); } // antes de la pasada: un plan recién vencido entra en gracia y no se pausa
-            catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning("tenant.grace.failed {Type}", ex.GetType().Name); }
+            catch (Exception ex) when (!ct.IsCancellationRequested) { _log.LogWarning("tenant.grace.failed {Type}", ex.GetType().Name); }
             // Recordatorios de vencimiento (Fase 7.4): cada 30 min y solo si están encendidos; un fallo de correo no frena la pasada
             if (DateTime.UtcNow - _lastReminders > TimeSpan.FromMinutes(30))
             {
                 _lastReminders = DateTime.UtcNow;
                 try { await _reminders.SweepAsync(ct); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning("tenant.billing.reminder.failed {Type}", ex.GetType().Name); }
+                catch (Exception ex) when (!ct.IsCancellationRequested) { _log.LogWarning("tenant.billing.reminder.failed {Type}", ex.GetType().Name); }
             }
             // Cobro automático con tarjeta guardada (Fase 7.8): cada 30 min y solo si está encendido; cada intento queda registrado antes de cobrar
             if (DateTime.UtcNow - _lastAuto > TimeSpan.FromMinutes(30))
             {
                 _lastAuto = DateTime.UtcNow;
                 try { await _auto.SweepAsync(ct); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning("tenant.billing.auto.sweep_failed {Type}", ex.GetType().Name); }
+                catch (Exception ex) when (!ct.IsCancellationRequested) { _log.LogWarning("tenant.billing.auto.sweep_failed {Type}", ex.GetType().Name); }
             }
             // Comprobantes de los pagos de plan (Fase 7.6): cada 5 min; solo hay trabajo si algún pago real quedó PENDING
             if (DateTime.UtcNow - _lastInvoices > TimeSpan.FromMinutes(5))
             {
                 _lastInvoices = DateTime.UtcNow;
                 try { await _invoices.ProcessPendingAsync(ct); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning("tenant.billing.invoice.failed {Type}", ex.GetType().Name); }
+                catch (Exception ex) when (!ct.IsCancellationRequested) { _log.LogWarning("tenant.billing.invoice.failed {Type}", ex.GetType().Name); }
             }
             try { await PassAsync(ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning("tenant.lifecycle.failed {Type}", ex.GetType().Name); }
+            catch (Exception ex) when (!ct.IsCancellationRequested) { _log.LogWarning("tenant.lifecycle.failed {Type}", ex.GetType().Name); }
             // Aviso (no borra): tenants cuyo plazo de guarda venció; el dueño decide desde /admin/platform-tenants
             if (DateTime.UtcNow - _lastDueCheck > TimeSpan.FromHours(6))
             {
@@ -78,7 +78,7 @@ public sealed class TenantLifecycle : BackgroundService
                     var due = await _data.DueForPurgeAsync(Math.Max(1, _cfg.GetValue<int?>("Platform:Lifecycle:PurgeAfterDays") ?? 30), ct);
                     if (due.Count > 0) _log.LogWarning("tenant.purge.due tenants={Tenants}", string.Join(",", due));
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning("tenant.purge.due.failed {Type}", ex.GetType().Name); }
+                catch (Exception ex) when (!ct.IsCancellationRequested) { _log.LogWarning("tenant.purge.due.failed {Type}", ex.GetType().Name); }
             }
             try { await Task.Delay(every, ct); } catch (OperationCanceledException) { return; }
         }

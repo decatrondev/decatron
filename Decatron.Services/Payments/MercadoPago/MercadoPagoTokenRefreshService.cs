@@ -33,7 +33,7 @@ namespace Decatron.Services.Payments.MercadoPago
                         if (n > 0) _logger.LogInformation("[MercadoPago] Renovadas {Count} conexión(es)", n);
                     }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "[MercadoPago] Error renovando conexiones");
                 }
