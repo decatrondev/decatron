@@ -266,6 +266,50 @@ namespace Decatron.Controllers
             return result.Error != null ? Fail(result.Error) : Ok(new { success = true, sound = Dto(result.Sound!) });
         }
 
+        // ── Retiros: pedidos sobre mis sonidos y apelación (F5.2) ──
+
+        /// <summary>Mis sonidos con pedidos de retiro confirmados (uno por sonido) y los retiros que cuentan para la regla de 3.</summary>
+        [HttpGet("takedowns")]
+        public async Task<IActionResult> Takedowns()
+        {
+            var (ownerId, members) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            var now = DateTime.UtcNow;
+            var cases = await SoundTakedownReview.OwnerCasesAsync(_db, ownerId);
+            return Ok(new
+            {
+                success = true,
+                now,
+                strikes = await SoundLibraryStore.ActiveStrikesAsync(_db, ownerId, now),
+                strikesToBlock = SoundLibraryRules.StrikesToBlock,
+                canAppeal = members.Contains(LoggedUserId()),
+                appealMin = SoundTakedownReview.AppealMin,
+                appealMax = SoundTakedownReview.AppealMax,
+                cases = cases.Select(c => new
+                {
+                    soundId = c.SoundId, name = c.SoundName, soundStatus = c.SoundStatus, mediaType = c.MediaType, fileUrl = c.FileUrl, state = c.State,
+                    confirmedAt = c.ConfirmedAt, appealDeadline = c.AppealDeadline, appealText = c.AppealText, decidedAt = c.DecidedAt, reports = c.Reports,
+                }),
+            });
+        }
+
+        public record AppealRequest(string? Text);
+
+        /// <summary>Apela los pedidos abiertos de un sonido propio, dentro de los 14 días. Solo el dueño de la cuenta (como los términos).</summary>
+        [HttpPost("sounds/{id:long}/appeal")]
+        public async Task<IActionResult> Appeal(long id, [FromBody] AppealRequest request, [FromServices] SoundTakedownNotifier notifier)
+        {
+            var (ownerId, members) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            if (!members.Contains(LoggedUserId())) return StatusCode(403, new { success = false, error = "owner_only" });
+            var r = await SoundTakedownReview.AppealAsync(_db, ownerId, id, request.Text, DateTime.UtcNow);
+            if (r.Code != null) return Fail(r.Code);
+            _logger.LogInformation("[SoundLibrary] Apelación de la cuenta {OwnerId} por el sonido {Sound}", ownerId, id);
+            var login = await _db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.Login).FirstOrDefaultAsync();
+            await notifier.AppealedAsync(r.SoundName ?? "", login);
+            return Ok(new { success = true });
+        }
+
         // ── Importar desde clips del propio canal (solo Twitch) ──
 
         /// <summary>Fila de Twitch de la cuenta (id de Twitch y login), o null si la cuenta no tiene Twitch.</summary>

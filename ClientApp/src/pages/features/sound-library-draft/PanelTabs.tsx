@@ -5,9 +5,10 @@ import { Card, CopyButton, Field, NumberInput, Toggle, inputClass } from '../../
 import { TAKEDOWNS, soundById, type ActivityItem, type Role } from './data';
 import type { Draft } from './store';
 import type { LiveDraft, QueueModerators } from './live';
-import { Dialog, Grid2, Notice, PhaseNotice, PlatformTag, Tag } from './shared';
+import { Dialog, Grid2, Notice, PlatformTag, Tag } from './shared';
 import { LiveQueueCard } from './LiveQueue';
 import { LiveRolesCard } from './LiveRoles';
+import { LiveTakedowns } from './LiveTakedowns';
 
 // ─────────────────────────── Recompensas (lo de hoy, ahora atado a los botones) ───────────────────────────
 
@@ -259,13 +260,17 @@ export function ActivityTab({ d }: { d: Draft }) {
 // ─────────────────────────── Retiros y reportes ───────────────────────────
 
 export function TakedownsTab({ live = false }: { live?: boolean }) {
+    // F5.2: en el panel real, los pedidos de verdad y la apelación; el borrador sigue con los datos de ejemplo
+    return live ? <LiveTakedowns /> : <DraftTakedowns />;
+}
+
+function DraftTakedowns() {
     const { t } = useTranslation('soundlibrary');
     const [appealing, setAppealing] = useState<number | null>(null);
     const [text, setText] = useState('');
     const [sent, setSent] = useState<Set<number>>(new Set());
     return (
         <div className="space-y-6">
-            {live && <PhaseNotice phase="5" />}
             <Card title={t('td.countTitle')}>
                 <div className="flex flex-wrap items-center gap-6">
                     <div><p className="text-3xl font-black text-ds-text">0 / 3</p><p className="text-xs 3xl:text-sm text-ds-soft">{t('td.countLabel')}</p></div>

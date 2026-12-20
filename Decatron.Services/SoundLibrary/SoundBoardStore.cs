@@ -65,8 +65,9 @@ namespace Decatron.Services.SoundLibrary
         {
             var rows = await db.SoundLibrarySounds.AsNoTracking().Where(s => ids.Contains(s.Id))
                 .Select(s => new { s.Id, s.Status, s.OwnerUserId, s.Visibility, s.Origin }).ToListAsync();
-            return rows.Where(s => s.Status != "removed" && (alreadyInButton.Contains(s.Id)
-                    || (s.Status == "active" && (s.OwnerUserId == ownerId || s.Visibility == "public" || s.Origin == "decatron"))))
+            // Lo que ya estaba en el botón se conserva aunque esté retirado (F5.2: la fila queda y el disparo lo salta); nuevo, solo activo.
+            return rows.Where(s => alreadyInButton.Contains(s.Id)
+                    || (s.Status == "active" && (s.OwnerUserId == ownerId || s.Visibility == "public" || s.Origin == "decatron")))
                 .Select(s => s.Id).ToHashSet();
         }
 

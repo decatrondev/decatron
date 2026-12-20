@@ -102,6 +102,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                         className={`relative text-left rounded-lg border p-2 transition-colors ${dragOver === b.id ? 'border-ds-accent border-dashed bg-ds-accent/10' : isSel ? 'border-ds-accent bg-ds-accent/10' : 'border-ds-border bg-ds-bg hover:border-ds-faint'} ${b.enabled ? '' : 'opacity-50'}`}>
                                         <div className="h-10 mb-2"><Waveform seed={first?.id ?? b.id} bars={16} active={isSel} /></div>
                                         <p className="font-bold text-xs 3xl:text-sm text-ds-text truncate">{b.name}</p>
+                                        {b.media.length > 0 && b.media.every(m => soundById(m.soundId)?.takedown === 'removed') && <Tag tone="danger">{t('tdLive.removedTag')}</Tag>}
                                         <p className="text-[10px] 3xl:text-xs text-ds-soft truncate">{b.media.length > 1 ? t('board.randomOf', { count: b.media.length }) : first ? fmtDuration(first.duration) : '—'}</p>
                                         {b.tipMin !== null && <span className="absolute top-1.5 right-1.5 rounded bg-ds-surface"><Tag>{b.tipMin} {currency}</Tag></span>}
                                     </button>
@@ -168,7 +169,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                                     {preview.playing === m.soundId ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                                                 </button>
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="font-semibold text-sm 3xl:text-base text-ds-text truncate">{s?.name}</p>
+                                                    <p className="font-semibold text-sm 3xl:text-base text-ds-text truncate">{s?.name}{s?.takedown === 'removed' && <> <Tag tone="danger">{t('tdLive.removedTag')}</Tag></>}</p>
                                                     <p className="text-xs text-ds-soft">{s ? `${t(`origin.${s.origin}`)} · ${fmtDuration(s.duration)}` : ''}</p>
                                                 </div>
                                                 <div className="w-40 3xl:w-52"><Slider value={m.volume} min={0} max={100} suffix="%" onChange={v => upd({ media: sel.media.map((x, k) => (k === i ? { ...x, volume: v } : x)) })} /></div>

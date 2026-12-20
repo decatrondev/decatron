@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ListChecks, KeyRound, Cpu, MessageSquare, Heart, Star, TrendingUp, Coins, FileText, Mail, Gamepad2, Mic, Activity, Palette, Sparkles, Users, Languages, CircleDollarSign, Megaphone, Wallet, Image as ImageIcon, ShieldCheck, Clapperboard, FlaskConical, MessagesSquare, Search, ChevronRight, X } from 'lucide-react';
+import { ListChecks, KeyRound, Cpu, MessageSquare, Heart, Star, TrendingUp, Coins, FileText, Mail, Gamepad2, Mic, Activity, Palette, Sparkles, Users, Languages, CircleDollarSign, Megaphone, Wallet, Image as ImageIcon, ShieldCheck, Clapperboard, FlaskConical, MessagesSquare, Music, Search, ChevronRight, X } from 'lucide-react';
 
 interface AdminItem {
     id: string;
@@ -48,6 +48,7 @@ const GROUPS: AdminGroup[] = [
             { id: 'platform-waitlist', name: 'Lista de espera (decatron.top)', description: 'Quién se anotó en la landing de la plataforma: confirmados, pendientes, exportar y borrar', icon: <ListChecks className={ic} />, route: '/admin/platform-waitlist', ready: true },
             { id: 'platform-tenants', name: 'Tenants de la plataforma', description: 'Cargar la app de Twitch de cada comprador (secretos solo de escritura, validados contra Twitch)', icon: <KeyRound className={ic} />, route: '/admin/platform-tenants', ready: true },
             { id: 'personal-pages', name: 'Páginas personales', description: 'decatron.net/@nombre: denuncias, apelaciones, ocultar páginas, dominios y nombres reservados', icon: <Users className={ic} />, route: '/admin/paginas', ready: true },
+            { id: 'sound-library', name: 'Biblioteca de sonidos: retiros', description: 'Pedidos de retiro por derechos de autor, apelaciones de los autores y el formulario público (interruptor y topes)', icon: <Music className={ic} />, route: '/admin/biblioteca-sonidos', ready: true },
             { id: 'mp-test', name: 'Mercado Pago: modo prueba', description: 'Canales que cobran con cuentas de prueba (sin dinero real), para probar tips y el Árbol de regalos', icon: <FlaskConical className={ic} />, route: '/admin/mercadopago-test', ready: true },
             { id: 'clip-command', name: 'Comando !clip', description: 'Disco, uso por canal y tope mensual de descargas', icon: <Clapperboard className={ic} />, route: '/admin/clip-command', ready: true },
             { id: 'ranking', name: 'Ranking global', description: 'Configura el leaderboard global de la plataforma', icon: <TrendingUp className={ic} />, route: '/admin/ranking', ready: false },

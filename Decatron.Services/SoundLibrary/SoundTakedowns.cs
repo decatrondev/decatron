@@ -163,6 +163,8 @@ namespace Decatron.Services.SoundLibrary
             if (report.Status != SoundTakedownRules.StatusPendingEmail || report.ConfirmExpiresAt == null || report.ConfirmExpiresAt <= now)
                 return new("expired", report.Id, sound?.Name);
             if (!(await SoundLibrarySettingsStore.GetAsync(db)).TakedownsEnabled) return new("not_enabled", report.Id, sound?.Name);
+            // Ya retirado por otro pedido mientras este esperaba el correo (F5.2): no se reabre nada
+            if (sound == null || sound.Status == "removed") return new("removed", report.Id, sound?.Name);
 
             await using var tx = db.Database.CurrentTransaction == null ? await db.Database.BeginTransactionAsync() : null;
             report.Status = SoundTakedownRules.StatusOpen;

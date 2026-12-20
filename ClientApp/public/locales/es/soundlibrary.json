@@ -867,5 +867,112 @@
       "channel_moderator_add": "moderador agregado",
       "channel_moderator_remove": "moderador quitado"
     }
+  },
+  "admin": {
+    "title": "Biblioteca de sonidos: retiros",
+    "subtitle": "Pedidos de retiro por derechos de autor, apelaciones de los autores y ajustes del formulario público.",
+    "tabQueue": "Pedidos",
+    "tabSettings": "Formulario",
+    "formOff": "El formulario público está apagado: nadie puede enviar ni confirmar pedidos. Se prende en la pestaña Formulario.",
+    "queueTitle": "Pedidos de retiro",
+    "queueHint": "Antes de que venzan los 14 días solo puedes rechazar un pedido. Sin apelación al vencer, el retiro queda firme solo; con apelación, decides tú.",
+    "group": {
+      "live": "Por resolver",
+      "pending": "Sin confirmar el correo",
+      "closed": "Cerrados",
+      "all": "Todos"
+    },
+    "status": {
+      "pending_email": "Sin confirmar",
+      "open": "Abierto",
+      "appealed": "Apelado",
+      "accepted": "Retiro firme",
+      "rejected": "Rechazado",
+      "appeal_accepted": "Apelación aceptada",
+      "appeal_rejected": "Apelación rechazada"
+    },
+    "soundStatus": {
+      "active": "visible en la biblioteca",
+      "hidden": "oculto de la biblioteca",
+      "removed": "retirado (no suena)"
+    },
+    "noSound": "Sonido sin nombre",
+    "author": "Autor",
+    "strikes": "{{count}} de {{max}} retiros vigentes",
+    "claimant": "Quien reclama",
+    "original": "Obra original",
+    "sent": "Enviado",
+    "confirmed": "Correo confirmado",
+    "deadline": "Plazo para apelar",
+    "daysLeft_one": "queda {{count}} día",
+    "daysLeft_other": "quedan {{count}} días",
+    "dueNow": "vence en la próxima revisión",
+    "decided": "Resuelto",
+    "byDeadline": "por plazo vencido",
+    "strikeUntil": "Cuenta para la regla de 3 hasta",
+    "detail": "Detalle de quien reclama",
+    "appeal": "Apelación del autor",
+    "otherLive_one": "Este sonido tiene {{count}} pedido más por resolver.",
+    "otherLive_other": "Este sonido tiene {{count}} pedidos más por resolver.",
+    "reject": "Rechazar pedido",
+    "acceptAppeal": "Aceptar apelación",
+    "denyAppeal": "Rechazar apelación",
+    "openHint": "El autor todavía puede apelar.",
+    "ask": {
+      "reject": "¿Rechazar el pedido? El sonido vuelve a la biblioteca si no tiene otro pedido.",
+      "accept": "¿Aceptar la apelación? El sonido vuelve a la biblioteca.",
+      "deny": "¿Rechazar la apelación? El retiro queda firme: deja de sonar en todos los tableros y cuenta para la regla de 3."
+    },
+    "yes": "Sí, confirmar",
+    "done": {
+      "reject": "Pedido rechazado: «{{name}}».",
+      "accept": "Apelación aceptada: «{{name}}» vuelve.",
+      "deny": "Retiro firme: «{{name}}»."
+    },
+    "actionFailed": "No se pudo guardar. Recarga la página: puede que otro admin ya lo haya resuelto.",
+    "loadFailed": "No se pudieron cargar los pedidos.",
+    "empty": "No hay pedidos en este grupo.",
+    "settingsTitle": "Formulario público de retiro",
+    "updated": "Último cambio: {{date}}",
+    "defaults": "Con los valores base (nadie lo cambió todavía).",
+    "formOn": "Formulario abierto",
+    "formOnHint": "Apagado, la página pública avisa que no está disponible y tampoco se pueden confirmar los pedidos que esperan el correo.",
+    "maxEmail": "Pedidos al día por correo",
+    "maxIp": "Pedidos al día por conexión",
+    "maxMails": "Correos de confirmación al día",
+    "maxMailsHint": "La cuota de correo es compartida con el resto del bot.",
+    "saveLimits": "Guardar topes",
+    "badLimit": "Cada tope va de 1 a 1000.",
+    "dueHint": "El plazo venció: queda firme en la próxima revisión (cada hora), salvo que lo rechaces antes."
+  },
+  "tdLive": {
+    "loadFailed": "No se pudieron cargar los pedidos de retiro.",
+    "blocked": "Tienes 3 retiros firmes vigentes: no puedes publicar sonidos hasta que venza alguno (cada uno cuenta 12 meses). Lo que ya publicaste sigue igual.",
+    "listDesc": "Cuando alguien pide retirar un sonido tuyo y confirma su correo, aparece aquí.",
+    "empty": "No hay pedidos de retiro sobre tus sonidos.",
+    "state": {
+      "in_review": "Oculto · {{days}} días para apelar",
+      "appealed": "Apelado: lo revisa un admin",
+      "removed": "Retiro firme",
+      "restored": "Resuelto: se mantiene"
+    },
+    "body": {
+      "in_review": "El sonido ya no aparece en la biblioteca, pero sigue sonando en los tableros que lo tienen. Si no apelas en {{days}} días, el retiro queda firme y deja de sonar en todos los tableros.",
+      "appealed": "Un admin de Decatron revisará tu apelación. Mientras tanto, el sonido sigue oculto de la biblioteca y sigue sonando en los tableros.",
+      "removed": "El sonido ya no aparece en la biblioteca y no suena en ningún tablero. Cuenta 12 meses para la regla de 3.",
+      "restored": "El pedido se resolvió a tu favor: el sonido volvió a la biblioteca y no cuenta en tu historial."
+    },
+    "ownerOnly": "Solo el dueño de la cuenta puede apelar.",
+    "appealHint": "Entre {{min}} y {{max}} caracteres. Puedes pegar enlaces.",
+    "appealSent": "Apelación enviada: «{{name}}». Un admin la revisará.",
+    "err": {
+      "invalid_text": "La apelación debe tener entre 20 y 2000 caracteres.",
+      "nothing_to_appeal": "Ese pedido ya no se puede apelar (venció el plazo o ya estaba apelado).",
+      "not_found": "Ese sonido no es tuyo.",
+      "owner_only": "Solo el dueño de la cuenta puede apelar."
+    },
+    "how2": "Al confirmar su correo, el sonido se oculta de la biblioteca, pero sigue sonando en los tableros.",
+    "how5": "Si queda firme, deja de sonar en todos los tableros (el botón se conserva) y cuenta 12 meses.",
+    "removedTag": "Retirado"
   }
 }

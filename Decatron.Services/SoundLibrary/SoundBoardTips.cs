@@ -76,7 +76,7 @@ namespace Decatron.Services.SoundLibrary
                 var ids = buttons.Select(b => b.Id).ToList();
                 var media = await (from bm in _db.SoundBoardButtonMedia
                                    join snd in _db.SoundLibrarySounds.Include(x => x.MediaFile) on bm.SoundId equals snd.Id
-                                   where ids.Contains(bm.ButtonId)
+                                   where ids.Contains(bm.ButtonId) && snd.Status != "removed" // retiro firme: no suena (F5.2)
                                    orderby bm.SortOrder
                                    select new { bm.ButtonId, Sound = snd }).AsNoTracking().ToListAsync();
 

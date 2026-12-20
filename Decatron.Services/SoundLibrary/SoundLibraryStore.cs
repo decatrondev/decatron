@@ -138,13 +138,14 @@ namespace Decatron.Services.SoundLibrary
             return SoundResult.Ok(sound);
         }
 
-        /// <summary>Retiros confirmados de esta cuenta que todavía cuentan (12 meses).</summary>
+        /// <summary>Retiros confirmados de esta cuenta que todavía cuentan (12 meses). Varios del mismo sonido cuentan como uno (F5.2).</summary>
         public static async Task<int> ActiveStrikesAsync(DecatronDbContext db, long ownerId, DateTime nowUtc)
         {
-            var expiries = await db.SoundLibraryReports.AsNoTracking()
+            var rows = await db.SoundLibraryReports.AsNoTracking()
                 .Where(r => r.Kind == "takedown" && r.StrikeExpiresAt != null
                     && db.SoundLibrarySounds.Any(s => s.Id == r.SoundId && s.OwnerUserId == ownerId))
-                .Select(r => r.StrikeExpiresAt).ToListAsync();
+                .Select(r => new { r.SoundId, r.StrikeExpiresAt }).ToListAsync();
+            var expiries = rows.GroupBy(r => r.SoundId).Select(g => g.Max(r => r.StrikeExpiresAt));
             return SoundLibraryRules.ActiveStrikes(expiries, nowUtc);
         }
 

@@ -334,10 +334,11 @@ namespace Decatron.Services
                 if (blocked != null) return await Skip(blocked);
             }
 
-            // Archivos del botón que se pueden reproducir (activos o retirados que siguen en tableros: regla 13 del plan).
+            // Archivos del botón que se pueden reproducir: activos u ocultos por un pedido en revisión (regla 13 del plan).
+            // Un retiro firme (removed) ya no suena en ningún tablero (F5.2); la fila del botón queda.
             var media = await (from bm in _db.SoundBoardButtonMedia
                                join snd in _db.SoundLibrarySounds.Include(x => x.MediaFile) on bm.SoundId equals snd.Id
-                               where bm.ButtonId == button.Id
+                               where bm.ButtonId == button.Id && snd.Status != "removed"
                                orderby bm.SortOrder
                                select new { bm.Volume, Sound = snd }).ToListAsync();
             var playable = media.Where(m => m.Sound.MediaFile != null || !string.IsNullOrEmpty(m.Sound.FilePath)).ToList();

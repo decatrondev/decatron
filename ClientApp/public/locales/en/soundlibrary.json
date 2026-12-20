@@ -867,5 +867,112 @@
       "channel_moderator_add": "moderator added",
       "channel_moderator_remove": "moderator removed"
     }
+  },
+  "admin": {
+    "title": "Sound library: takedowns",
+    "subtitle": "Copyright takedown requests, author appeals and the public form settings.",
+    "tabQueue": "Requests",
+    "tabSettings": "Form",
+    "formOff": "The public form is off: nobody can send or confirm requests. Turn it on in the Form tab.",
+    "queueTitle": "Takedown requests",
+    "queueHint": "Before the 14 days are up you can only reject a request. With no appeal when they run out, the takedown becomes final on its own; with an appeal, you decide.",
+    "group": {
+      "live": "To resolve",
+      "pending": "Email not confirmed",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "status": {
+      "pending_email": "Not confirmed",
+      "open": "Open",
+      "appealed": "Appealed",
+      "accepted": "Final takedown",
+      "rejected": "Rejected",
+      "appeal_accepted": "Appeal accepted",
+      "appeal_rejected": "Appeal rejected"
+    },
+    "soundStatus": {
+      "active": "visible in the library",
+      "hidden": "hidden from the library",
+      "removed": "removed (does not play)"
+    },
+    "noSound": "Unnamed sound",
+    "author": "Author",
+    "strikes": "{{count}} of {{max}} active takedowns",
+    "claimant": "Claimant",
+    "original": "Original work",
+    "sent": "Sent",
+    "confirmed": "Email confirmed",
+    "deadline": "Appeal deadline",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "dueNow": "due at the next check",
+    "decided": "Resolved",
+    "byDeadline": "deadline passed",
+    "strikeUntil": "Counts toward the 3 rule until",
+    "detail": "Claimant's details",
+    "appeal": "Author's appeal",
+    "otherLive_one": "This sound has {{count}} more request to resolve.",
+    "otherLive_other": "This sound has {{count}} more requests to resolve.",
+    "reject": "Reject request",
+    "acceptAppeal": "Accept appeal",
+    "denyAppeal": "Reject appeal",
+    "openHint": "The author can still appeal.",
+    "ask": {
+      "reject": "Reject the request? The sound goes back to the library if it has no other request.",
+      "accept": "Accept the appeal? The sound goes back to the library.",
+      "deny": "Reject the appeal? The takedown becomes final: it stops playing on every board and counts toward the 3 rule."
+    },
+    "yes": "Yes, confirm",
+    "done": {
+      "reject": "Request rejected: «{{name}}».",
+      "accept": "Appeal accepted: «{{name}}» is back.",
+      "deny": "Final takedown: «{{name}}»."
+    },
+    "actionFailed": "It couldn't be saved. Reload the page: another admin may have resolved it already.",
+    "loadFailed": "The requests couldn't be loaded.",
+    "empty": "There are no requests in this group.",
+    "settingsTitle": "Public takedown form",
+    "updated": "Last change: {{date}}",
+    "defaults": "Using the default values (nobody changed them yet).",
+    "formOn": "Form open",
+    "formOnHint": "When it is off, the public page says it isn't available, and requests waiting for the email can't be confirmed either.",
+    "maxEmail": "Requests per day per email",
+    "maxIp": "Requests per day per connection",
+    "maxMails": "Confirmation emails per day",
+    "maxMailsHint": "The email quota is shared with the rest of the bot.",
+    "saveLimits": "Save limits",
+    "badLimit": "Each limit goes from 1 to 1000.",
+    "dueHint": "The deadline passed: it becomes final at the next check (every hour), unless you reject it first."
+  },
+  "tdLive": {
+    "loadFailed": "The takedown requests couldn't be loaded.",
+    "blocked": "You have 3 active final takedowns: you can't publish sounds until one expires (each counts for 12 months). What you already published stays as it is.",
+    "listDesc": "When someone asks to remove one of your sounds and confirms their email, it shows up here.",
+    "empty": "There are no takedown requests on your sounds.",
+    "state": {
+      "in_review": "Hidden · {{days}} days to appeal",
+      "appealed": "Appealed: an admin will review it",
+      "removed": "Final takedown",
+      "restored": "Resolved: it stays"
+    },
+    "body": {
+      "in_review": "The sound no longer appears in the library, but it still plays on the boards that have it. If you don't appeal within {{days}} days, the takedown becomes final and it stops playing on every board.",
+      "appealed": "A Decatron admin will review your appeal. Meanwhile the sound stays hidden from the library and still plays on boards.",
+      "removed": "The sound no longer appears in the library and doesn't play on any board. It counts for 12 months toward the 3 rule.",
+      "restored": "The request was resolved in your favor: the sound is back in the library and doesn't count on your record."
+    },
+    "ownerOnly": "Only the account owner can appeal.",
+    "appealHint": "Between {{min}} and {{max}} characters. You can paste links.",
+    "appealSent": "Appeal sent: «{{name}}». An admin will review it.",
+    "err": {
+      "invalid_text": "The appeal must be between 20 and 2000 characters.",
+      "nothing_to_appeal": "That request can no longer be appealed (the deadline passed or it was already appealed).",
+      "not_found": "That sound isn't yours.",
+      "owner_only": "Only the account owner can appeal."
+    },
+    "how2": "When they confirm their email, the sound is hidden from the library, but it still plays on boards.",
+    "how5": "If it becomes final, it stops playing on every board (the button stays) and counts for 12 months.",
+    "removedTag": "Removed"
   }
 }

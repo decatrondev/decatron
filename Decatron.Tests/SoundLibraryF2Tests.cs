@@ -169,9 +169,18 @@ public class SoundLibraryF2Tests
         Assert.Null((await SoundLibraryStore.PublishAsync(db, Owner, s1.Id, true, T0.AddHours(20))).Error);
         await SoundLibraryStore.UnpublishAsync(db, Owner, s1.Id, T0);
 
-        // Tres retiros confirmados vigentes: pierde el permiso de publicar. Uno vencido no cuenta.
-        foreach (var exp in new[] { T0.AddDays(100), T0.AddDays(200), T0.AddDays(-1), T0.AddDays(300) })
-            db.SoundLibraryReports.Add(new SoundLibraryReport { SoundId = s2.Id, Kind = "takedown", Reason = "copyright", Status = "accepted", StrikeExpiresAt = exp, CreatedAt = T0, UpdatedAt = T0 });
+        // Tres retiros confirmados vigentes: pierde el permiso de publicar. Uno vencido no cuenta, y varios del mismo sonido cuentan como uno (F5.2).
+        var struck = new List<SoundLibrarySound>();
+        for (var i = 0; i < 4; i++)
+        {
+            var x = new SoundLibrarySound { Origin = "user", OwnerUserId = Owner, FilePath = $"/tmp/r{i}", MediaType = "sound", Name = $"r{i}", Status = "removed", CreatedAt = T0, UpdatedAt = T0 };
+            db.SoundLibrarySounds.Add(x); struck.Add(x);
+        }
+        await db.SaveChangesAsync();
+        var expiries = new[] { T0.AddDays(100), T0.AddDays(200), T0.AddDays(-1), T0.AddDays(300) };
+        for (var i = 0; i < 4; i++)
+            db.SoundLibraryReports.Add(new SoundLibraryReport { SoundId = struck[i].Id, Kind = "takedown", Reason = "copyright", Status = "accepted", StrikeExpiresAt = expiries[i], CreatedAt = T0, UpdatedAt = T0 });
+        db.SoundLibraryReports.Add(new SoundLibraryReport { SoundId = struck[0].Id, Kind = "takedown", Reason = "copyright", Status = "accepted", StrikeExpiresAt = T0.AddDays(150), CreatedAt = T0, UpdatedAt = T0 });
         await db.SaveChangesAsync();
         Assert.Equal(3, await SoundLibraryStore.ActiveStrikesAsync(db, Owner, T0.AddDays(2)));
         Assert.Equal("publish_blocked", (await SoundLibraryStore.PublishAsync(db, Owner, s1.Id, true, T0.AddDays(2))).Error);

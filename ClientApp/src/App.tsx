@@ -94,6 +94,7 @@ import TournamentCallPage from './pages/tournament-call/TournamentCallPage';
 import TournamentCallGuide from './pages/tournament-call/TournamentCallGuide';
 import TournamentCallAdmin from './pages/admin/TournamentCallAdmin';
 import PersonalPagesAdmin from './pages/admin/PersonalPagesAdmin';
+import SoundLibraryAdmin from './pages/admin/SoundLibraryAdmin';
 import PersonalPageConfig from './pages/personal-page/PersonalPageConfig';
 import PersonalPagePublic from './pages/personal-page/PersonalPagePublic';
 import MyTournamentPage from './pages/tournament-public/MyTournamentPage';
@@ -454,6 +455,7 @@ function App() {
                     <Route path="admin/tts-lab" element={<SafeRoute name="TTS Lab"><TtsLab /></SafeRoute>} />
                     <Route path="admin/convocatorias" element={<SafeRoute name="Tournament Call Admin"><TournamentCallAdmin /></SafeRoute>} />
                     <Route path="admin/paginas" element={<SafeRoute name="Personal Pages Admin"><PersonalPagesAdmin /></SafeRoute>} />
+                    <Route path="admin/biblioteca-sonidos" element={<SafeRoute name="Sound Library Admin"><SoundLibraryAdmin /></SafeRoute>} />
                     <Route path="admin/estilo" element={<SafeRoute name="Design Guide"><DesignGuide /></SafeRoute>} />
                     <Route path="admin/finance" element={<SafeRoute name="Finanzas"><Finance /></SafeRoute>} />
                     <Route path="admin/clip-command" element={<SafeRoute name="Clip Admin"><ClipCommandAdmin /></SafeRoute>} />

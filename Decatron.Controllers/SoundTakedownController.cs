@@ -10,6 +10,7 @@ using Decatron.Services.SoundLibrary;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -27,10 +28,11 @@ namespace Decatron.Controllers
         private readonly EmailService _email;
         private readonly IConfiguration _config;
         private readonly ILogger<SoundTakedownController> _log;
+        private readonly SoundTakedownNotifier _notify;
 
-        public SoundTakedownController(DecatronDbContext db, EmailService email, IConfiguration config, ILogger<SoundTakedownController> log)
+        public SoundTakedownController(DecatronDbContext db, EmailService email, IConfiguration config, ILogger<SoundTakedownController> log, SoundTakedownNotifier notify)
         {
-            _db = db; _email = email; _config = config; _log = log;
+            _db = db; _email = email; _config = config; _log = log; _notify = notify;
         }
 
         private string BaseUrl => (_config["SoundLibrary:PublicBaseUrl"] ?? "https://decatron.net").TrimEnd('/');
@@ -123,12 +125,71 @@ namespace Decatron.Controllers
         public async Task<IActionResult> Confirm([FromBody] ConfirmRequest req)
         {
             var r = await SoundTakedownStore.ConfirmAsync(_db, (req.Token ?? "").Trim(), DateTime.UtcNow);
-            if (r.Code == null) _log.LogInformation("[SoundTakedown] Pedido {Id} confirmado: sonido oculto de la biblioteca", r.ReportId);
+            if (r.Code == null)
+            {
+                _log.LogInformation("[SoundTakedown] Pedido {Id} confirmado: sonido oculto de la biblioteca", r.ReportId);
+                await _notify.ConfirmedAsync(r.ReportId ?? 0, r.SoundName ?? "");
+            }
             if (r.Code is null or "already") return Ok(new { success = true, already = r.Code == "already", sound = r.SoundName });
             return BadRequest(new { success = false, code = r.Code });
         }
 
-        // ── Admin: interruptor y topes (la pantalla llega con la cola de pedidos, F5.2) ──
+        // ── Admin: cola de pedidos (F5.2) ──
+
+        private long AdminId() => long.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) ? id : 0;
+
+        /// <summary>Pedidos por grupo: live (abiertos y apelados, por defecto), pending (sin confirmar el correo), closed, all.</summary>
+        [HttpGet("api/admin/sound-library/takedowns")]
+        [Authorize, RequireSystemOwner]
+        public async Task<IActionResult> AdminTakedowns([FromQuery] string? group)
+        {
+            var now = DateTime.UtcNow;
+            var rows = await SoundTakedownReview.AdminListAsync(_db, group, now);
+            var counts = await _db.SoundLibraryReports.AsNoTracking().Where(r => r.Kind == SoundTakedownRules.Kind)
+                .GroupBy(r => r.Status).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count);
+            return Ok(new
+            {
+                success = true,
+                now,
+                strikesToBlock = SoundLibraryRules.StrikesToBlock,
+                counts,
+                reports = rows.Select(r => new
+                {
+                    id = r.Id, status = r.Status, createdAt = r.CreatedAt, confirmedAt = r.ConfirmedAt, appealDeadline = r.AppealDeadline,
+                    decidedAt = r.DecidedAt, decidedBy = r.DecidedBy, strikeExpiresAt = r.StrikeExpiresAt,
+                    claimantName = r.ClaimantName, claimantEmail = r.ClaimantEmail, originalUrl = r.OriginalUrl, detail = r.Detail, appealText = r.AppealText,
+                    sound = new { id = r.SoundId, name = r.SoundName, status = r.SoundStatus, origin = r.SoundOrigin, mediaType = r.MediaType, durationMs = r.DurationMs, fileUrl = r.FileUrl, author = r.Author },
+                    otherLive = r.OtherLive, authorStrikes = r.AuthorStrikes,
+                }),
+            });
+        }
+
+        /// <summary>Rechaza un pedido abierto: el sonido vuelve a la biblioteca si no le queda otro pedido vivo.</summary>
+        [HttpPost("api/admin/sound-library/takedowns/{id:long}/reject")]
+        [Authorize, RequireSystemOwner]
+        public async Task<IActionResult> AdminReject(long id)
+        {
+            var r = await SoundTakedownReview.RejectAsync(_db, id, AdminId(), DateTime.UtcNow);
+            if (r.Code != null) return r.Code == "not_found" ? NotFound(new { success = false, code = r.Code }) : BadRequest(new { success = false, code = r.Code });
+            _log.LogInformation("[SoundTakedown] Pedido {Id} rechazado por {Admin}; sonido {Sound} queda {Status}", id, AdminId(), r.SoundId, r.SoundStatus);
+            return Ok(new { success = true, soundStatus = r.SoundStatus });
+        }
+
+        public class AppealDecision { public bool Accept { get; set; } }
+
+        /// <summary>Decide la apelación del sonido de ese pedido: aceptar = vuelve; rechazar = retiro firme.</summary>
+        [HttpPost("api/admin/sound-library/takedowns/{id:long}/appeal-decision")]
+        [Authorize, RequireSystemOwner]
+        public async Task<IActionResult> AdminAppealDecision(long id, [FromBody] AppealDecision body)
+        {
+            var r = await SoundTakedownReview.DecideAppealAsync(_db, id, body.Accept, AdminId(), DateTime.UtcNow);
+            if (r.Code != null) return r.Code == "not_found" ? NotFound(new { success = false, code = r.Code }) : BadRequest(new { success = false, code = r.Code });
+            _log.LogInformation("[SoundTakedown] Apelación del pedido {Id} {Decision} por {Admin}; sonido {Sound} queda {Status}",
+                id, body.Accept ? "aceptada" : "rechazada", AdminId(), r.SoundId, r.SoundStatus);
+            return Ok(new { success = true, soundStatus = r.SoundStatus });
+        }
+
+        // ── Admin: interruptor y topes ──
 
         [HttpGet("api/admin/sound-library/settings")]
         [Authorize, RequireSystemOwner]
