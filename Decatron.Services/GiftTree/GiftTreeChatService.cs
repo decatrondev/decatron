@@ -79,7 +79,8 @@ namespace Decatron.Services.GiftTree
             while (!stoppingToken.IsCancellationRequested)
             {
                 try { await TickAsync(DateTime.UtcNow, stoppingToken); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogError(ex, "[GiftTree] Error en los recordatorios del chat"); }
+                // Un tiempo agotado de HttpClient también es OperationCanceledException: solo se deja pasar el apagado real.
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested) { _logger.LogError(ex, "[GiftTree] Error en los recordatorios del chat"); }
                 try { await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken); } catch (OperationCanceledException) { return; }
             }
         }
@@ -135,7 +136,8 @@ namespace Decatron.Services.GiftTree
                             Enqueue(ev.Id, chat.CooldownSeconds, new[] { (t, text) });
                         }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                // Un tiempo agotado de HttpClient también es OperationCanceledException: solo se deja pasar el apagado real.
+                catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "[GiftTree] Error en los recordatorios del chat del evento {Event}", ev.Id);
                 }

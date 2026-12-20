@@ -74,8 +74,10 @@ namespace Decatron.Services.Platforms.Kick
                         System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var st) ? st : null;
                 return new Info(true, started, now);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex)
             {
+                // Sin token de cancelación: un OperationCanceledException acá es el tiempo agotado del HttpClient (8 s), no un apagado.
+                // Dejarlo escapar tumbó todo el bot el 2026-12-20 00:17 (BackgroundServiceExceptionBehavior = StopHost).
                 _logger.LogWarning(ex, "No se pudo consultar el directo de Kick");
                 return null;
             }

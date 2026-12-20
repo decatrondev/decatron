@@ -59,7 +59,8 @@ namespace Decatron.Services.SoundLibrary
                     await _tenants.ForEachTenantAsync("sound-notices", async tenantId => await SweepAsync(tenantId, cleanup, stoppingToken), stoppingToken);
                     if (cleanup) _lastCleanup = DateTime.UtcNow;
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                // Un tiempo agotado de HttpClient también es OperationCanceledException: solo se deja pasar el apagado real.
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "[SoundNotices] Error en la entrega de avisos");
                 }

@@ -42,7 +42,8 @@ namespace Decatron.Services.SoundLibrary
                 {
                     await _tenants.ForEachTenantAsync("sound-takedowns", async tenantId => await SweepAsync(tenantId), stoppingToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                // Un tiempo agotado de HttpClient también es OperationCanceledException: solo se deja pasar el apagado real.
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "[SoundTakedown] Error en la revisión de plazos");
                 }
