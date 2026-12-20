@@ -189,6 +189,42 @@ namespace Decatron.Controllers
             return Ok(new { success = true, soundStatus = r.SoundStatus });
         }
 
+        // ── Admin: reportes de contenido ofensivo (F5.3) ──
+
+        /// <summary>Reportes agrupados por sonido: live (con reportes abiertos, por defecto) o closed.</summary>
+        [HttpGet("api/admin/sound-library/reports")]
+        [Authorize, RequireSystemOwner]
+        public async Task<IActionResult> AdminReports([FromQuery] string? group)
+        {
+            var rows = await SoundReports.AdminListAsync(_db, group);
+            var openSounds = await _db.SoundLibraryReports.AsNoTracking().Where(r => r.Kind == SoundReports.Kind && r.Status == SoundReports.Open)
+                .Select(r => r.SoundId).Distinct().CountAsync();
+            return Ok(new
+            {
+                success = true,
+                openSounds,
+                sounds = rows.Select(s => new
+                {
+                    soundId = s.SoundId, name = s.Name, status = s.Status, origin = s.Origin, mediaType = s.MediaType, adult = s.Adult, visibility = s.Visibility,
+                    fileUrl = s.FileUrl, author = s.Author, openCount = s.OpenCount, lastAt = s.LastAt,
+                    reports = s.Reports.Select(r => new { id = r.Id, reason = r.Reason, detail = r.Detail, reporter = r.Reporter, status = r.Status, createdAt = r.CreatedAt, decidedAt = r.DecidedAt, decidedBy = r.DecidedBy }),
+                }),
+            });
+        }
+
+        public class ReportDecision { public string? Action { get; set; } }
+
+        /// <summary>Decide todos los reportes abiertos del sonido: dismiss, remove (sale de la biblioteca y de los tableros, sin strike) o adult.</summary>
+        [HttpPost("api/admin/sound-library/reports/{soundId:long}/decide")]
+        [Authorize, RequireSystemOwner]
+        public async Task<IActionResult> AdminReportDecide(long soundId, [FromBody] ReportDecision body)
+        {
+            var r = await SoundReports.DecideAsync(_db, soundId, body.Action, AdminId(), DateTime.UtcNow);
+            if (r.Code != null) return BadRequest(new { success = false, code = r.Code });
+            _log.LogInformation("[SoundReport] Reportes del sonido {Sound} decididos por {Admin}: {Action}", soundId, AdminId(), body.Action);
+            return Ok(new { success = true, soundStatus = r.SoundStatus });
+        }
+
         // ── Admin: interruptor y topes ──
 
         [HttpGet("api/admin/sound-library/settings")]
@@ -200,7 +236,7 @@ namespace Decatron.Controllers
             {
                 success = true,
                 takedownsEnabled = s.TakedownsEnabled, takedownMaxPerEmailDay = s.TakedownMaxPerEmailDay,
-                takedownMaxPerIpDay = s.TakedownMaxPerIpDay, takedownMaxEmailsDay = s.TakedownMaxEmailsDay, updatedAt = s.Id == 0 ? (DateTime?)null : s.UpdatedAt,
+                takedownMaxPerIpDay = s.TakedownMaxPerIpDay, takedownMaxEmailsDay = s.TakedownMaxEmailsDay, reportMaxPerUserDay = s.ReportMaxPerUserDay, updatedAt = s.Id == 0 ? (DateTime?)null : s.UpdatedAt,
             });
         }
 

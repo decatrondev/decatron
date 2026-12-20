@@ -127,10 +127,12 @@ export function Tag({ children, tone }: { children: ReactNode; tone?: 'ok' | 'wa
 }
 
 /** Tarjeta de sonido de la biblioteca (cuadrícula). */
-export function SoundCard({ sound, playing, onPlay, fav, onFav, onAdd, takedownHref }: {
+export function SoundCard({ sound, playing, onPlay, fav, onFav, onAdd, takedownHref, onFlag }: {
     sound: LibrarySound; playing: boolean; onPlay: () => void; fav: boolean; onFav: () => void; onAdd: () => void;
     /** F5.1 — enlace al formulario público de retiro (solo en el panel real y para sonidos que no son tuyos). */
     takedownHref?: string;
+    /** F5.3 — la bandera abre «Reportar o pedir retiro» (reporte de contenido ofensivo + enlace al formulario de retiro). */
+    onFlag?: () => void;
 }) {
     const { t } = useTranslation('soundlibrary');
     return (
@@ -163,7 +165,12 @@ export function SoundCard({ sound, playing, onPlay, fav, onFav, onAdd, takedownH
                 <button type="button" onClick={onAdd} aria-label={t('card.add')} className="p-1.5 rounded-md border border-ds-border text-ds-soft hover:text-ds-text hover:border-ds-accent">
                     <Plus className="w-4 h-4" />
                 </button>
-                {takedownHref && (
+                {onFlag ? (
+                    <button type="button" onClick={onFlag} title={t('report.flag')} aria-label={t('report.flag')}
+                        className="p-1.5 rounded-md border border-ds-border text-ds-soft hover:text-ds-text hover:border-ds-faint">
+                        <Flag className="w-4 h-4" />
+                    </button>
+                ) : takedownHref && (
                     <a href={takedownHref} target="_blank" rel="noopener" title={t('card.takedown')} aria-label={t('card.takedown')}
                         className="p-1.5 rounded-md border border-ds-border text-ds-soft hover:text-ds-text hover:border-ds-faint">
                         <Flag className="w-4 h-4" />

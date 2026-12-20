@@ -52,23 +52,24 @@ namespace Decatron.Services.SoundLibrary
 
     public static class SoundLibrarySettingsStore
     {
-        /// <summary>Los ajustes del tenant; sin fila, los valores base (formulario apagado, 3 por correo, 10 por conexión, 40 correos al día).</summary>
+        /// <summary>Los ajustes del tenant; sin fila, los valores base (formulario apagado, 3 por correo, 10 por conexión, 40 correos al día, 10 reportes por persona).</summary>
         public static async Task<SoundLibrarySettings> GetAsync(DecatronDbContext db)
             => await db.SoundLibrarySettings.AsNoTracking().OrderBy(s => s.Id).FirstOrDefaultAsync() ?? new SoundLibrarySettings();
 
-        public record Update(bool? TakedownsEnabled, int? TakedownMaxPerEmailDay, int? TakedownMaxPerIpDay, int? TakedownMaxEmailsDay);
+        public record Update(bool? TakedownsEnabled, int? TakedownMaxPerEmailDay, int? TakedownMaxPerIpDay, int? TakedownMaxEmailsDay, int? ReportMaxPerUserDay = null);
 
         /// <summary>Guarda lo que llega (lo demás queda igual). Topes entre 1 y 1000; devuelve el código de error o null.</summary>
         public static async Task<string?> SaveAsync(DecatronDbContext db, Update u, long by, DateTime now)
         {
             static bool Bad(int? v) => v is < 1 or > 1000;
-            if (Bad(u.TakedownMaxPerEmailDay) || Bad(u.TakedownMaxPerIpDay) || Bad(u.TakedownMaxEmailsDay)) return "bad_limit";
+            if (Bad(u.TakedownMaxPerEmailDay) || Bad(u.TakedownMaxPerIpDay) || Bad(u.TakedownMaxEmailsDay) || Bad(u.ReportMaxPerUserDay)) return "bad_limit";
             var row = await db.SoundLibrarySettings.OrderBy(s => s.Id).FirstOrDefaultAsync();
             if (row == null) { row = new SoundLibrarySettings { CreatedAt = now }; db.SoundLibrarySettings.Add(row); }
             if (u.TakedownsEnabled is bool e) row.TakedownsEnabled = e;
             if (u.TakedownMaxPerEmailDay is int a) row.TakedownMaxPerEmailDay = a;
             if (u.TakedownMaxPerIpDay is int b) row.TakedownMaxPerIpDay = b;
             if (u.TakedownMaxEmailsDay is int c) row.TakedownMaxEmailsDay = c;
+            if (u.ReportMaxPerUserDay is int d) row.ReportMaxPerUserDay = d;
             row.UpdatedBy = by; row.UpdatedAt = now;
             await db.SaveChangesAsync();
             return null;

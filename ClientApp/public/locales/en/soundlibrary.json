@@ -869,8 +869,8 @@
     }
   },
   "admin": {
-    "title": "Sound library: takedowns",
-    "subtitle": "Copyright takedown requests, author appeals and the public form settings.",
+    "title": "Sound library: takedowns and reports",
+    "subtitle": "Copyright takedown requests, offensive content reports, author appeals and the public form settings.",
     "tabQueue": "Requests",
     "tabSettings": "Form",
     "formOff": "The public form is off: nobody can send or confirm requests. Turn it on in the Form tab.",
@@ -943,7 +943,36 @@
     "maxMailsHint": "The email quota is shared with the rest of the bot.",
     "saveLimits": "Save limits",
     "badLimit": "Each limit goes from 1 to 1000.",
-    "dueHint": "The deadline passed: it becomes final at the next check (every hour), unless you reject it first."
+    "dueHint": "The deadline passed: it becomes final at the next check (every hour), unless you reject it first.",
+    "tabReports": "Reports",
+    "maxReports": "Reports per day per person",
+    "maxReportsHint": "Offensive content reports from the panel.",
+    "rep": {
+      "title": "Offensive content reports",
+      "hint": "The sound stays visible until you decide. The decision applies to every open report of the sound. Removing it doesn't count toward the 3 rule.",
+      "live": "To review",
+      "closed": "Decided",
+      "count_one": "{{count}} report",
+      "count_other": "{{count}} reports",
+      "status": {
+        "rejected": "Dismissed",
+        "accepted": "Removed",
+        "adult_marked": "Marked 18+"
+      },
+      "dismiss": "Dismiss",
+      "adult": "Mark 18+",
+      "remove": "Remove from the library",
+      "ask": {
+        "dismiss": "Dismiss the reports? The sound stays as it is.",
+        "adult": "Mark it 18+? It stays in the library, hidden from those who don't show 18+.",
+        "remove": "Remove it? It leaves the library and stops playing on every board."
+      },
+      "done": {
+        "dismiss": "Reports dismissed: «{{name}}».",
+        "adult": "Marked 18+: «{{name}}».",
+        "remove": "Removed from the library: «{{name}}»."
+      }
+    }
   },
   "tdLive": {
     "loadFailed": "The takedown requests couldn't be loaded.",
@@ -973,6 +1002,44 @@
     },
     "how2": "When they confirm their email, the sound is hidden from the library, but it still plays on boards.",
     "how5": "If it becomes final, it stops playing on every board (the button stays) and counts for 12 months.",
-    "removedTag": "Removed"
+    "removedTag": "Removed",
+    "reportsTitle": "Content reports",
+    "reportsDesc": "Admin decisions on offensive content reports about your sounds. They don't count toward the 3 rule.",
+    "report": {
+      "removed_offensive": "Removed",
+      "marked_adult": "Marked 18+"
+    },
+    "reportBody": {
+      "removed_offensive": "An admin removed it for offensive content: it no longer appears in the library or plays on boards.",
+      "marked_adult": "An admin marked it 18+: it stays in the library, but people who hide that content don't see it."
+    }
+  },
+  "report": {
+    "flag": "Report or request removal",
+    "title": "Report «{{name}}»",
+    "desc": "If this sound has offensive content, tell us why. It stays visible until a Decatron admin reviews it.",
+    "reasonLabel": "Reason",
+    "reason": {
+      "hate": "Hate or discrimination",
+      "sexual": "Sexual or unmarked 18+",
+      "violence": "Violence",
+      "spam": "Spam or scam",
+      "other": "Other"
+    },
+    "detail": "Details (optional)",
+    "detailHint": "Up to {{max}} characters.",
+    "send": "Send report",
+    "close": "Close",
+    "sent": "Thanks. An admin will review the report.",
+    "already": "You had already reported this sound; the report is still under review.",
+    "copyright": "Do you own the rights to this sound?",
+    "copyrightLink": "Request a copyright takedown",
+    "err": {
+      "invalid_reason": "Choose a reason.",
+      "invalid_detail": "The details are too long.",
+      "not_found": "That sound is no longer in the library.",
+      "own": "You can't report your own sound.",
+      "limit": "You reached today's report limit. Try tomorrow."
+    }
   }
 }

@@ -290,6 +290,8 @@ namespace Decatron.Controllers
                     soundId = c.SoundId, name = c.SoundName, soundStatus = c.SoundStatus, mediaType = c.MediaType, fileUrl = c.FileUrl, state = c.State,
                     confirmedAt = c.ConfirmedAt, appealDeadline = c.AppealDeadline, appealText = c.AppealText, decidedAt = c.DecidedAt, reports = c.Reports,
                 }),
+                // F5.3: reportes de contenido ofensivo decididos en contra de la cuenta (quitado o marcado +18)
+                reportDecisions = (await SoundReports.OwnerDecisionsAsync(_db, ownerId)).Select(d => new { soundId = d.SoundId, name = d.SoundName, state = d.State, decidedAt = d.DecidedAt }),
             });
         }
 
@@ -308,6 +310,22 @@ namespace Decatron.Controllers
             var login = await _db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.Login).FirstOrDefaultAsync();
             await notifier.AppealedAsync(r.SoundName ?? "", login);
             return Ok(new { success = true });
+        }
+
+        public record ReportRequest(string? Reason, string? Detail);
+
+        /// <summary>F5.3: reporta un sonido público de otra cuenta por contenido ofensivo. Sigue visible hasta que decide un admin.</summary>
+        [HttpPost("sounds/{id:long}/report")]
+        public async Task<IActionResult> Report(long id, [FromBody] ReportRequest request, [FromServices] SoundTakedownNotifier notifier)
+        {
+            var (ownerId, _) = await OwnerAsync();
+            if (!await SoundLibraryStore.IsEnabledAsync(_db, ownerId)) return NotEnabled();
+            var r = await SoundReports.CreateAsync(_db, LoggedUserId(), ownerId, id, request.Reason, request.Detail, DateTime.UtcNow);
+            if (r.Code == "duplicate") return Ok(new { success = true, already = true });
+            if (r.Code != null) return Fail(r.Code);
+            _logger.LogInformation("[SoundLibrary] Reporte de {UserId} por el sonido {Sound} ({Reason})", LoggedUserId(), id, request.Reason);
+            if (r.FirstForSound) await notifier.ReportedAsync(r.SoundName ?? "", request.Reason!);
+            return Ok(new { success = true, already = false });
         }
 
         // ── Importar desde clips del propio canal (solo Twitch) ──

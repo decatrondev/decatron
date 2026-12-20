@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace Decatron.Services.SoundLibrary
 {
     /// <summary>
-    /// F5.2 — Aviso al Discord de admins de la biblioteca de sonidos: pedido confirmado, apelación nueva y retiro firme por plazo.
+    /// F5.2 — Aviso al Discord de admins de la biblioteca de sonidos: pedido confirmado, apelación nueva, retiro firme por plazo y (F5.3) reporte de contenido ofensivo.
     /// Webhook DiscordSettings:SoundReportsWebhookUrl; vacío = DiscordSettings:AlertWebhookUrl (decisión 2026-12-19). Se lee en cada
     /// envío (recarga en caliente) y nunca lanza: un aviso perdido no frena el pedido.
     /// </summary>
@@ -32,6 +32,15 @@ namespace Decatron.Services.SoundLibrary
 
         public Task AppealedAsync(string soundName, string? author)
             => SendAsync($"📝 Apelación nueva de {Plain(author ?? "un autor")} por el sonido «{Plain(soundName)}». Decide un admin: {AdminUrl}");
+
+        private static readonly Dictionary<string, string> ReasonEs = new()
+        {
+            ["hate"] = "odio o discriminación", ["sexual"] = "sexual o +18 sin marcar", ["violence"] = "violencia", ["spam"] = "spam o engaño", ["other"] = "otro motivo",
+        };
+
+        /// <summary>F5.3: primer reporte abierto de contenido ofensivo de un sonido (los siguientes del mismo sonido no avisan).</summary>
+        public Task ReportedAsync(string soundName, string reason)
+            => SendAsync($"🚩 Reporte de contenido ofensivo del sonido «{Plain(soundName)}» ({ReasonEs.GetValueOrDefault(reason, reason)}). Sigue visible hasta que decida un admin: {AdminUrl}");
 
         public Task FirmedAsync(string soundName, string? author)
             => SendAsync($"⛔ Retiro firme por plazo vencido sin apelación: «{Plain(soundName)}» ({Plain(author ?? "sin autor")}). Ya no suena en ningún tablero. {AdminUrl}");

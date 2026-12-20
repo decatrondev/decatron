@@ -2088,6 +2088,7 @@ namespace Decatron.Data
                 entity.Property(e => e.TakedownMaxPerEmailDay).HasColumnName("takedown_max_per_email_day");
                 entity.Property(e => e.TakedownMaxPerIpDay).HasColumnName("takedown_max_per_ip_day");
                 entity.Property(e => e.TakedownMaxEmailsDay).HasColumnName("takedown_max_emails_day");
+                entity.Property(e => e.ReportMaxPerUserDay).HasColumnName("report_max_per_user_day");
                 entity.Property(e => e.UpdatedBy).HasColumnName("updated_by");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");

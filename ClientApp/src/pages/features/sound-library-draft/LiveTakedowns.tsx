@@ -13,7 +13,8 @@ interface Case {
     soundId: number; name: string; soundStatus: string; mediaType: string; fileUrl: string | null; state: State;
     confirmedAt: string | null; appealDeadline: string | null; appealText: string | null; decidedAt: string | null; reports: number;
 }
-interface Data { now: string; strikes: number; strikesToBlock: number; canAppeal: boolean; appealMin: number; appealMax: number; cases: Case[] }
+interface ReportDecision { soundId: number; name: string; state: 'removed_offensive' | 'marked_adult'; decidedAt: string }
+interface Data { now: string; strikes: number; strikesToBlock: number; canAppeal: boolean; appealMin: number; appealMax: number; cases: Case[]; reportDecisions?: ReportDecision[] }
 
 /** Fechas del servidor: las que vienen sin zona son UTC. */
 const parseAt = (s: string) => new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : `${s}Z`);
@@ -102,6 +103,24 @@ export function LiveTakedowns() {
                     </div>
                 )}
             </Card>
+
+            {(data.reportDecisions?.length ?? 0) > 0 && (
+                <Card title={t('tdLive.reportsTitle')} description={t('tdLive.reportsDesc')}>
+                    <div className="space-y-3">
+                        {data.reportDecisions!.map(r => (
+                            <div key={r.soundId} className="p-4 rounded-lg border border-ds-border bg-ds-bg space-y-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-bold text-ds-text">{r.name}</span>
+                                    <Tag>{t('td.reason.offensive')}</Tag>
+                                    <span className="text-xs 3xl:text-sm text-ds-soft">{fmt(r.decidedAt)}</span>
+                                    <span className="ml-auto"><Tag tone={r.state === 'removed_offensive' ? 'danger' : 'warn'}>{t(`tdLive.report.${r.state}`)}</Tag></span>
+                                </div>
+                                <p className="text-sm 3xl:text-base text-ds-soft">{t(`tdLive.reportBody.${r.state}`)}</p>
+                            </div>
+                        ))}
+                    </div>
+                </Card>
+            )}
 
             <Card title={t('td.howTitle')}>
                 <ol className="list-decimal pl-5 space-y-1.5 text-sm 3xl:text-base text-ds-soft">

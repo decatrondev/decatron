@@ -7,6 +7,7 @@ import { CATEGORIES, MEDIA_TYPES, MOODS, fmtCount, fmtDuration, type Category, t
 import type { Draft } from './store';
 import type { LiveDraft } from './live';
 import { LiveCreateDialog, PublishDialog } from './LiveCreate';
+import { ReportDialog } from './LiveReport';
 import { Chip, Dialog, Notice, SoundCard, SubTabs, Tag, Waveform, usePreview } from './shared';
 
 type Sub = 'explore' | 'mine' | 'favs';
@@ -33,6 +34,7 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
     const [featIdx, setFeatIdx] = useState(0);
     const [publishing, setPublishing] = useState<LibrarySound | null>(null);
     const [mineMsg, setMineMsg] = useState<string | null>(null);
+    const [flagging, setFlagging] = useState<LibrarySound | null>(null);
     const live = d.live ? (d as LiveDraft) : null;
     // Panel real: los órdenes por rol (F4.5b) cuentan los usos de la semana según el rol de quien pidió; además «Nuevos».
     const sorts: Sort[] = live ? ['trend', 'popular', 'subs', 'followers', 'new'] : ['trend', 'popular', 'subs', 'followers'];
@@ -63,7 +65,7 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
     const card = (s: LibrarySound) => (
         <SoundCard key={s.id} sound={s} playing={preview.playing === s.id} onPlay={() => preview.play(s.id, s.duration)}
             fav={d.favs.has(s.id)} onFav={() => d.toggleFav(s.id)} onAdd={() => setAdding(s)}
-            takedownHref={live && s.origin !== 'mine' ? `${i18n.language?.startsWith('en') ? '/sound-takedown' : '/retiro-sonidos'}?sound=${s.id}` : undefined} />
+            onFlag={live && s.origin !== 'mine' ? () => setFlagging(s) : undefined} />
     );
 
     const row = (s: LibrarySound) => (
@@ -231,6 +233,7 @@ export default function LibraryTab({ d, onNavigateTakedowns }: { d: Draft; onNav
             {adding && <AddToProfilesDialog d={d} sound={adding} onClose={() => setAdding(null)} />}
             {creating && <CreateDialog d={d} onClose={() => setCreating(false)} onCreated={() => { setCreating(false); setSub('mine'); }} />}
             {publishing && live && <PublishDialog d={live} sound={publishing} onClose={() => setPublishing(null)} />}
+            {flagging && <ReportDialog sound={flagging} takedownHref={`${i18n.language?.startsWith('en') ? '/sound-takedown' : '/retiro-sonidos'}?sound=${flagging.id}`} onClose={() => setFlagging(null)} />}
         </div>
     );
 }

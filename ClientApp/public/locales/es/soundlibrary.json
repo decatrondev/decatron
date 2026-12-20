@@ -869,8 +869,8 @@
     }
   },
   "admin": {
-    "title": "Biblioteca de sonidos: retiros",
-    "subtitle": "Pedidos de retiro por derechos de autor, apelaciones de los autores y ajustes del formulario público.",
+    "title": "Biblioteca de sonidos: retiros y reportes",
+    "subtitle": "Pedidos de retiro por derechos de autor, reportes de contenido ofensivo, apelaciones de los autores y ajustes del formulario público.",
     "tabQueue": "Pedidos",
     "tabSettings": "Formulario",
     "formOff": "El formulario público está apagado: nadie puede enviar ni confirmar pedidos. Se prende en la pestaña Formulario.",
@@ -943,7 +943,36 @@
     "maxMailsHint": "La cuota de correo es compartida con el resto del bot.",
     "saveLimits": "Guardar topes",
     "badLimit": "Cada tope va de 1 a 1000.",
-    "dueHint": "El plazo venció: queda firme en la próxima revisión (cada hora), salvo que lo rechaces antes."
+    "dueHint": "El plazo venció: queda firme en la próxima revisión (cada hora), salvo que lo rechaces antes.",
+    "tabReports": "Reportes",
+    "maxReports": "Reportes al día por persona",
+    "maxReportsHint": "Reportes de contenido ofensivo desde el panel.",
+    "rep": {
+      "title": "Reportes de contenido ofensivo",
+      "hint": "El sonido sigue visible hasta que decides. La decisión vale para todos los reportes abiertos del sonido. Quitarlo no cuenta para la regla de 3.",
+      "live": "Por revisar",
+      "closed": "Decididos",
+      "count_one": "{{count}} reporte",
+      "count_other": "{{count}} reportes",
+      "status": {
+        "rejected": "Descartado",
+        "accepted": "Quitado",
+        "adult_marked": "Marcado +18"
+      },
+      "dismiss": "Descartar",
+      "adult": "Marcar +18",
+      "remove": "Quitar de la biblioteca",
+      "ask": {
+        "dismiss": "¿Descartar los reportes? El sonido sigue igual.",
+        "adult": "¿Marcarlo +18? Sigue en la biblioteca, oculto para quien no muestra +18.",
+        "remove": "¿Quitarlo? Sale de la biblioteca y deja de sonar en todos los tableros."
+      },
+      "done": {
+        "dismiss": "Reportes descartados: «{{name}}».",
+        "adult": "Marcado +18: «{{name}}».",
+        "remove": "Quitado de la biblioteca: «{{name}}»."
+      }
+    }
   },
   "tdLive": {
     "loadFailed": "No se pudieron cargar los pedidos de retiro.",
@@ -973,6 +1002,44 @@
     },
     "how2": "Al confirmar su correo, el sonido se oculta de la biblioteca, pero sigue sonando en los tableros.",
     "how5": "Si queda firme, deja de sonar en todos los tableros (el botón se conserva) y cuenta 12 meses.",
-    "removedTag": "Retirado"
+    "removedTag": "Retirado",
+    "reportsTitle": "Reportes de contenido",
+    "reportsDesc": "Decisiones de un admin sobre reportes de contenido ofensivo de tus sonidos. No cuentan para la regla de 3.",
+    "report": {
+      "removed_offensive": "Quitado",
+      "marked_adult": "Marcado +18"
+    },
+    "reportBody": {
+      "removed_offensive": "Un admin lo quitó por contenido ofensivo: ya no aparece en la biblioteca ni suena en los tableros.",
+      "marked_adult": "Un admin lo marcó +18: sigue en la biblioteca, pero no lo ven quienes ocultan ese contenido."
+    }
+  },
+  "report": {
+    "flag": "Reportar o pedir retiro",
+    "title": "Reportar «{{name}}»",
+    "desc": "Si este sonido tiene contenido ofensivo, cuéntanos por qué. Sigue visible hasta que un admin de Decatron lo revise.",
+    "reasonLabel": "Motivo",
+    "reason": {
+      "hate": "Odio o discriminación",
+      "sexual": "Sexual o +18 sin marcar",
+      "violence": "Violencia",
+      "spam": "Spam o engaño",
+      "other": "Otro"
+    },
+    "detail": "Detalle (opcional)",
+    "detailHint": "Hasta {{max}} caracteres.",
+    "send": "Enviar reporte",
+    "close": "Cerrar",
+    "sent": "Gracias. Un admin revisará el reporte.",
+    "already": "Ya habías reportado este sonido; el reporte sigue en revisión.",
+    "copyright": "¿Eres dueño de los derechos de este sonido?",
+    "copyrightLink": "Pedir el retiro por derechos de autor",
+    "err": {
+      "invalid_reason": "Elige un motivo.",
+      "invalid_detail": "El detalle es demasiado largo.",
+      "not_found": "Ese sonido ya no está en la biblioteca.",
+      "own": "No puedes reportar un sonido tuyo.",
+      "limit": "Llegaste al tope de reportes de hoy. Prueba mañana."
+    }
   }
 }

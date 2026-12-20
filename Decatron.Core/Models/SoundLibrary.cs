@@ -239,6 +239,8 @@ namespace Decatron.Core.Models
         public int TakedownMaxPerEmailDay { get; set; } = 3;
         public int TakedownMaxPerIpDay { get; set; } = 10;
         public int TakedownMaxEmailsDay { get; set; } = 40;
+        /// <summary>F5.3: reportes de contenido ofensivo al día por persona (Add_SoundLibrary_Reports.sql).</summary>
+        public int ReportMaxPerUserDay { get; set; } = 10;
         public long? UpdatedBy { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
