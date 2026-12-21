@@ -1977,6 +1977,7 @@ namespace Decatron.Data
                 entity.Property(e => e.AllowedRole).HasColumnName("allowed_role");
                 entity.Property(e => e.Command).HasColumnName("command");
                 entity.Property(e => e.CommandEnabled).HasColumnName("command_enabled");
+                entity.Property(e => e.ExtensionFree).HasColumnName("extension_free");
                 entity.Property(e => e.TipMin).HasColumnName("tip_min");
                 entity.Property(e => e.BitsAmount).HasColumnName("bits_amount");
                 entity.Property(e => e.CooldownS).HasColumnName("cooldown_s");

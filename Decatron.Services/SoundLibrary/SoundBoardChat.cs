@@ -148,6 +148,8 @@ namespace Decatron.Services.SoundLibrary
         private readonly AccountChannelResolver _accounts;
         private readonly ILogger<SoundBoardChatHandler> _logger;
         private static readonly ConcurrentDictionary<long, SemaphoreSlim> Locks = new();
+        /// <summary>El turno de la cuenta: un pedido a la vez, venga del chat o de la extensión.</summary>
+        internal static SemaphoreSlim GateOf(long ownerId) => Locks.GetOrAdd(ownerId, _ => new SemaphoreSlim(1, 1));
         private readonly ConcurrentDictionary<long, DateTime> _lastList = new();
         private static readonly TimeSpan ListCooldown = TimeSpan.FromSeconds(30);
 
@@ -274,7 +276,7 @@ namespace Decatron.Services.SoundLibrary
             if (level < need) { await Skip("role"); return; }
 
             // Un pedido a la vez por cuenta: los enfriamientos se leen y se escriben sin que otro se cuele en medio.
-            var gate = Locks.GetOrAdd(ownerId, _ => new SemaphoreSlim(1, 1));
+            var gate = GateOf(ownerId);
             await gate.WaitAsync();
             try
             {

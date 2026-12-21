@@ -19,7 +19,8 @@ namespace Decatron.Services.SoundLibrary
         int? Volume,
         JsonElement? Settings,
         List<ButtonMediaInput>? Media,
-        List<ButtonRewardInput>? Rewards);
+        List<ButtonRewardInput>? Rewards,
+        bool? ExtensionFree = null); // null = no se cambia (un panel viejo abierto no lo apaga)
 
     public record ButtonMediaInput(long SoundId, int Volume);
     public record ButtonRewardInput(string Platform, string RewardId, string? RewardTitle);

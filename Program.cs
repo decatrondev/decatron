@@ -110,6 +110,13 @@ try
         {
             policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
         });
+
+        // Extensión oficial de Twitch: solo desde su dominio ({clientId}.ext-twitch.tv). Sin cookies: la identidad va en el JWT.
+        options.AddPolicy("TwitchExtension", policy =>
+        {
+            policy.SetIsOriginAllowed(origin => Decatron.Controllers.TwitchExtensionAuth.OriginAllowed(builder.Configuration, origin))
+                .WithHeaders("x-extension-jwt", "content-type").WithMethods("GET", "POST");
+        });
     });
 
     // Configuration sections
@@ -373,6 +380,24 @@ try
                 {
                     Window = TimeSpan.FromMinutes(10),
                     PermitLimit = 30,
+                    QueueLimit = 0,
+                });
+        });
+
+        // Extensión de Twitch: abrir el tablero y pedir sonidos; holgado para una persona, freno para un script.
+        options.AddPolicy("twitch-extension", context =>
+        {
+            var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+            var clientIp = string.IsNullOrWhiteSpace(forwarded)
+                ? context.Connection.RemoteIpAddress?.ToString()
+                : forwarded.Split(',')[0].Trim();
+
+            return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: clientIp ?? "anon",
+                factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                {
+                    Window = TimeSpan.FromMinutes(1),
+                    PermitLimit = 60,
                     QueueLimit = 0,
                 });
         });
@@ -772,6 +797,9 @@ try
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundRewardCosts>(); // F6.1: costo de las recompensas en la página pública
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundPublicPageService>(); // F6.1: página pública /sonidos/{canal}
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundRankingService>(); // F6.2: ranking de quienes más piden sonidos
+    builder.Services.AddSingleton<Decatron.Controllers.TwitchExtensionAuth>(); // F7.1: extensión oficial de Twitch
+    builder.Services.AddScoped<Decatron.Services.TwitchExtension.IExtensionViewerLookup, Decatron.Services.TwitchExtension.ExtensionViewerLookup>();
+    builder.Services.AddScoped<Decatron.Services.TwitchExtension.SoundExtensionService>();
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueChatHandler>(); // Comandos de la cola (Twitch y Kick)
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueRewards>(); // Recompensa de puntos de la cola (Twitch y Kick)
     builder.Services.AddHostedService<Decatron.Services.PlayerQueue.PlayerQueueRedemptionWorker>(); // Cumple o devuelve los canjes de la cola

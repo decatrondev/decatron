@@ -366,6 +366,48 @@ namespace Decatron.Services
             }
         }
 
+        /// <summary>Datos de un usuario por su id (usa App Access Token). null si no existe o Twitch no respondió.</summary>
+        public async Task<TwitchUserData?> GetUserByIdAsync(string userId)
+        {
+            try
+            {
+                using var response = await SendWithAppTokenAsync(new HttpRequestMessage(HttpMethod.Get, $"{TwitchApiBaseUrl}/users?id={Uri.EscapeDataString(userId)}"));
+                if (!response.IsSuccessStatusCode) return null;
+                return JsonSerializer.Deserialize<TwitchApiResponse<TwitchUserData>>(await response.Content.ReadAsStringAsync())?.data?.FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetUserByIdAsync: {UserId}", userId);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Si la persona está baneada o con un timeout vigente en el canal. Twitch solo lo contesta con el token del streamer; null si
+        /// falta el permiso o no respondió.
+        /// </summary>
+        public async Task<bool?> IsUserBannedAsync(string broadcasterId, string userId)
+        {
+            try
+            {
+                var token = await GetUserAccessTokenAsync(broadcasterId);
+                if (string.IsNullOrEmpty(token)) return null;
+                using var request = new HttpRequestMessage(HttpMethod.Get,
+                    $"{TwitchApiBaseUrl}/moderation/banned?broadcaster_id={Uri.EscapeDataString(broadcasterId)}&user_id={Uri.EscapeDataString(userId)}");
+                request.Headers.Add("Client-ID", _credentials.GetTwitchApp().ClientId);
+                request.Headers.Add("Authorization", $"Bearer {token}");
+                using var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode) return null;
+                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                return doc.RootElement.TryGetProperty("data", out var data) && data.GetArrayLength() > 0;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "No se pudo saber si {UserId} está baneado en {BroadcasterId}", userId, broadcasterId);
+                return null;
+            }
+        }
+
         /// <summary>
         /// Fecha de creación de una cuenta de Twitch por su id (usa App Access Token)
         /// </summary>

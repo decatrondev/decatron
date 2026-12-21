@@ -199,6 +199,7 @@ namespace Decatron.Services.SoundLibrary
             button.AllowedRole = input.AllowedRole ?? "everyone";
             button.Command = command;
             button.CommandEnabled = input.CommandEnabled;
+            if (input.ExtensionFree is bool free) button.ExtensionFree = free;
             button.TipMin = input.TipMin;
             button.CooldownS = input.CooldownS;
             button.UserCooldownS = input.UserCooldownS;
@@ -262,7 +263,7 @@ namespace Decatron.Services.SoundLibrary
             {
                 ChannelOwnerId = ownerId, BoardId = targetBoardId, Name = src.Name,
                 Enabled = src.Enabled && SoundBoardRules.CanEnableAnother(enabled, limits.ButtonsPerProfile),
-                SortOrder = order + 1, AllowedRole = src.AllowedRole, Command = commandFree ? src.Command : null, CommandEnabled = src.CommandEnabled,
+                SortOrder = order + 1, AllowedRole = src.AllowedRole, Command = commandFree ? src.Command : null, CommandEnabled = src.CommandEnabled, ExtensionFree = src.ExtensionFree,
                 TipMin = src.TipMin, BitsAmount = src.BitsAmount, CooldownS = src.CooldownS, UserCooldownS = src.UserCooldownS,
                 PerStreamLimit = src.PerStreamLimit, Volume = src.Volume, Settings = src.Settings, ThumbnailPath = src.ThumbnailPath,
                 CreatedAt = now, UpdatedAt = now,

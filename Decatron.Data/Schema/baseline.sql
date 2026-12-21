@@ -8195,7 +8195,8 @@ CREATE TABLE public.sound_board_buttons (
     thumbnail_path character varying(500),
     legacy_reward_file_id bigint,
     created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    extension_free boolean DEFAULT false NOT NULL
 );
 
 

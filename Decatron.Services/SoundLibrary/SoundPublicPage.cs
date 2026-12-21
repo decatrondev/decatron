@@ -47,7 +47,7 @@ namespace Decatron.Services.SoundLibrary
     public sealed record LiveReward(string Id, string Title, int Cost, bool Available);
 
     /// <summary>
-    /// Una forma de pedir un sonido. Kind: reward | command | tip. Limited = respeta las esperas y el límite del botón (lo pagado,
+    /// Una forma de pedir un sonido. Kind: reward | command | tip | free (al tocarlo en la extensión de Twitch). Limited = respeta las esperas y el límite del botón (lo pagado,
     /// de base, no). Cost null = no se pudo leer el costo.
     /// </summary>
     public sealed record SoundWay(string Kind, string? Platform, string? Title, int? Cost, string? Command, string? Role, decimal? TipMin, bool Limited);
@@ -224,7 +224,17 @@ namespace Decatron.Services.SoundLibrary
         public async Task<PublicSoundPage?> GetAsync(string? channelName)
         {
             var account = await ResolveAsync(channelName);
-            if (account == null) return null;
+            return account == null ? null : await BuildAsync(account, false);
+        }
+
+        /// <summary>
+        /// F7.1 — El mismo tablero para la extensión de Twitch: su propio interruptor en vez del de la página, sin +18, solo lo de Twitch
+        /// (nada de Kick ni de propinas, por las reglas de Twitch) y con los botones gratis desde la extensión.
+        /// </summary>
+        public Task<PublicSoundPage> GetForExtensionAsync(AccountChannels account) => BuildAsync(account, true);
+
+        private async Task<PublicSoundPage> BuildAsync(AccountChannels account, bool ext)
+        {
             var ownerId = account.Principal.UserId;
             var user = await _db.Users.AsNoTracking().Where(u => u.Id == ownerId)
                 .Select(u => new { u.Login, u.DisplayName, u.ProfileImageUrl, u.KickId, u.TwitchId, u.KickUsername, u.KickProfilePic, u.PreferredLanguage }).FirstAsync();
@@ -238,7 +248,7 @@ namespace Decatron.Services.SoundLibrary
             var channel = await _db.SoundBoardChannels.AsNoTracking()
                 .FirstOrDefaultAsync(c => c.ChannelOwnerId == ownerId && c.Enabled && c.MigratedAt != null && c.ActiveBoardId != null);
             var page = BoardPageSettings.Parse(channel?.Settings);
-            if (channel == null || !page.Enabled) return new PublicSoundPage(false, who, false, false, null, null, new(), english);
+            if (channel == null || !(ext ? Decatron.Services.TwitchExtension.BoardExtensionSettings.Parse(channel.Settings).Enabled : page.Enabled)) return new PublicSoundPage(false, who, false, false, null, null, new(), english);
 
             var buttons = await _db.SoundBoardButtons.AsNoTracking().Where(b => b.ChannelOwnerId == ownerId && b.BoardId == channel.ActiveBoardId)
                 .OrderBy(b => b.SortOrder).ThenBy(b => b.Id).ToListAsync();
@@ -253,7 +263,7 @@ namespace Decatron.Services.SoundLibrary
 
             var members = account.Members.Select(m => m.UserId).ToList();
             var offIds = await _db.SoundAlertConfigs.AsNoTracking().Where(c => members.Contains(c.UserId) && !c.GlobalEnabled).Select(c => c.UserId).ToListAsync();
-            var platforms = account.Members.Where(m => m.Platform is "twitch" or "kick").ToList();
+            var platforms = account.Members.Where(m => m.Platform == "twitch" || (m.Platform == "kick" && !ext)).ToList();
             bool PlatformOn(string p) => platforms.Any(m => m.Platform == p && !offIds.Contains(m.UserId));
 
             var live = new Dictionary<string, IReadOnlyDictionary<string, LiveReward>?>();
@@ -268,7 +278,7 @@ namespace Decatron.Services.SoundLibrary
 
             var tipsRows = await _db.TipsConfigs.AsNoTracking().Where(c => members.Contains(c.UserId)).ToListAsync();
             var tips = tipsRows.FirstOrDefault(c => c.UserId == ownerId) ?? tipsRows.FirstOrDefault();
-            var tipsOn = tips is { IsEnabled: true };
+            var tipsOn = !ext && tips is { IsEnabled: true };
 
             var authorIds = media.Where(m => m.Sound.Origin != "decatron" && m.Sound.OwnerUserId != null && m.Sound.OwnerUserId != ownerId)
                 .Select(m => m.Sound.OwnerUserId!.Value).Distinct().ToList();
@@ -281,9 +291,10 @@ namespace Decatron.Services.SoundLibrary
                 var files = media.Where(m => m.ButtonId == b.Id).Select(m => m.Sound).Where(s => s.MediaFile != null || !string.IsNullOrEmpty(s.FilePath)).ToList();
                 if (files.Count == 0) continue; // sin archivo no suena
                 var adult = files.Any(s => s.Adult);
-                if (adult && !page.ShowAdult) continue;
+                if (adult && (ext || !page.ShowAdult)) continue;
                 var ways = SoundPublicPageRules.Ways(b, rewards.Where(r => r.ButtonId == b.Id), p => live.GetValueOrDefault(p), PlatformOn,
                     platforms.Any(m => PlatformOn(m.Platform)) ? SoundPublicPageRules.ChatCommand(buttons, b, command, Taken) : null, tipsOn, trigger);
+                if (ext && b.ExtensionFree && PlatformOn("twitch")) ways.Insert(0, new("free", "twitch", null, null, null, b.AllowedRole, null, true));
                 if (ways.Count == 0) continue; // no se puede pedir de ninguna forma (decidido 2026-12-21)
                 var list = files.Select(s => new PublicSoundMedia(MediaPathHelpers.ToPublicPath(s.MediaFile?.FilePath ?? s.FilePath!), s.MediaFile?.FileType ?? s.MediaType)).ToList();
                 var image = SoundBoardTrigger.Visual(b.Settings, "sound").ImageUrl ?? list.FirstOrDefault(m => m.Type is "image" or "gif")?.Url;

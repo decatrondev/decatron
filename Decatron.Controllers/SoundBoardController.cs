@@ -288,6 +288,7 @@ namespace Decatron.Controllers
                 allowedRole = b.AllowedRole,
                 command = b.Command,
                 commandEnabled = b.CommandEnabled,
+                extensionFree = b.ExtensionFree,
                 tipMin = b.TipMin,
                 cooldownS = b.CooldownS,
                 userCooldownS = b.UserCooldownS,
@@ -327,6 +328,7 @@ namespace Decatron.Controllers
                 exploreSettings = BoardExploreSettings.Parse(channel.Settings).ToJson(),
                 queuePaused = channel.QueuePaused,
                 pageSettings = BoardPageSettings.Parse(channel.Settings).ToJson(),
+                extensionSettings = Decatron.Services.TwitchExtension.BoardExtensionSettings.Parse(channel.Settings).ToJson(),
                 rankingSettings = BoardRankingSettings.Parse(channel.Settings).ToJson(),
                 pageUrl = await PageUrlAsync(ownerId.Value),
                 // F4.4: el mínimo de propina de cada botón va en la moneda del Tips del canal.
@@ -348,7 +350,7 @@ namespace Decatron.Controllers
 
         public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
         public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
-            string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null, BoardRankingRequest? Ranking = null);
+            string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null, BoardRankingRequest? Ranking = null, bool? ExtensionEnabled = null);
         public record BoardRankingRequest(bool Enabled, List<string>? Periods, string? DefaultPeriod, bool Split, int Size, List<string>? Hidden, bool Tips, bool TipAmounts);
 
         /// <summary>
@@ -370,6 +372,8 @@ namespace Decatron.Controllers
                 var page = BoardPageSettings.Parse(channel.Settings);
                 dict["page"] = JsonSerializer.SerializeToElement(new BoardPageSettings(request.PageEnabled ?? page.Enabled, request.PageShowAdult ?? page.ShowAdult).ToJson());
             }
+            if (request.ExtensionEnabled is bool ext)
+                dict["extension"] = JsonSerializer.SerializeToElement(new Decatron.Services.TwitchExtension.BoardExtensionSettings(ext).ToJson());
             if (request.Ranking is BoardRankingRequest rk)
             {
                 if (rk.Periods is { } ps && !ps.Any(BoardRankingSettings.AllPeriods.Contains)) return Fail("period_required");

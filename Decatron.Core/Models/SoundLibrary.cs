@@ -111,6 +111,8 @@ namespace Decatron.Core.Models
         public string AllowedRole { get; set; } = "everyone";
         public string? Command { get; set; }
         public bool CommandEnabled { get; set; } = true;
+        /// <summary>F7: suena gratis al tocarlo en la extensión de Twitch. Apagado de base; no depende del comando.</summary>
+        public bool ExtensionFree { get; set; }
         public decimal? TipMin { get; set; }
         /// <summary>Bits (segunda revisión de la extensión; nunca en la categoría música).</summary>
         public int? BitsAmount { get; set; }
