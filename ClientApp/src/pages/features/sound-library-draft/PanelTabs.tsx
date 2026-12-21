@@ -172,7 +172,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                 </ul>
             </Card>
 
-            <Card title={t('req.extTitle')} description={t('req.extDesc')}>
+            {d ? <LiveExtensionCard d={d} /> : <Card title={t('req.extTitle')} description={t('req.extDesc')}>
                 <div className="space-y-3">
                     <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-ds-border bg-ds-bg">
                         <div>
@@ -183,7 +183,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                     </div>
                     <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.extBits')}</p>
                 </div>
-            </Card>
+            </Card>}
 
             {!d && <Card title={t('req.pageTitle')} description={t('req.pageDesc')}>
                 <div className="space-y-4">
@@ -393,6 +393,22 @@ function LivePageCard({ d }: { d: LiveDraft }) {
                     </>
                 )}
                 <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.pageNoteLive')}</p>
+            </div>
+        </Card>
+    );
+}
+
+/** F7 — Extensión de Twitch: interruptor general y cuántos botones del perfil activo se pueden pedir gratis en ella. */
+function LiveExtensionCard({ d }: { d: LiveDraft }) {
+    const { t } = useTranslation('soundlibrary');
+    const free = (d.profiles.find(p => p.id === d.activeProfile)?.buttons ?? []).filter(b => b.enabled && b.extensionFree).length;
+    return (
+        <Card title={t('req.extTitle')} description={t('req.extDesc')}>
+            <div className="space-y-4">
+                <Notice tone="info">{t('req.extPreparing')}</Notice>
+                <Toggle checked={d.extensionOn} onChange={d.setExtensionOn} label={t('req.extOn')} hint={t('req.extOnHint')} />
+                {d.extensionOn && <p className="text-sm 3xl:text-base text-ds-text">{free === 0 ? t('req.extNoFree') : t('req.extFree', { count: free })}</p>}
+                <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.extNoteLive')}</p>
             </div>
         </Card>
     );

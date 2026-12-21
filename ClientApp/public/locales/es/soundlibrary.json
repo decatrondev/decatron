@@ -288,7 +288,13 @@
     "dropHint": "También puedes arrastrar un archivo directo sobre un botón para asignarlo.",
     "typesHint": "Sirven sonidos, videos (mp4, webm), imágenes (png, jpg) y GIF, igual que hoy.",
     "commandClash": "!{{word}} ya existe ({{with}}): ese comando gana y este botón no responde con él. Cambia la palabra.",
-    "freeByCommand": "Este botón también se puede pedir gratis con el comando, sin canjear la recompensa ni dar propina. Si no quieres eso, apaga «Comando»."
+    "freeByCommand": "Este botón también se puede pedir gratis con el comando, sin canjear la recompensa ni dar propina. Si no quieres eso, apaga «Comando».",
+    "extensionFree": "Gratis desde la extensión de Twitch",
+    "extensionFreeHint": "Quien puede pedirlo lo hace sonar con un toque, sin puntos ni dinero, con las mismas esperas y límites. Apagado: en la extensión solo se ve cómo pedirlo.",
+    "extensionOff": "La extensión está apagada: enciéndela en «Formas de pedir» para que se vea.",
+    "extensionFreeCost": "Este botón también se puede pedir gratis desde la extensión, sin canjear la recompensa ni dar propina. Si no quieres eso, apaga «Gratis desde la extensión».",
+    "wayExtension": "gratis en la extensión",
+    "noWay": "ninguna forma todavía: elige al menos una"
   },
   "rewards": {
     "intro": "Las recompensas de puntos de Twitch y Kick ahora se eligen en cada botón del Tablero. Aquí ves todas juntas y si siguen existiendo.",
@@ -401,7 +407,14 @@
     "pageOnHint": "!{{name}} responde con el enlace. Si la apagas, responde con la lista de sonidos en el chat.",
     "pageAdult": "Mostrar los sonidos +18",
     "pageAdultHint": "Salen con su etiqueta y se escuchan después de confirmar la edad.",
-    "pageNoteLive": "Muestra los sonidos encendidos del perfil activo que se pueden pedir de alguna forma. Los cambios tardan unos segundos en verse."
+    "pageNoteLive": "Muestra los sonidos encendidos del perfil activo que se pueden pedir de alguna forma. Los cambios tardan unos segundos en verse.",
+    "extPreparing": "En preparación: todavía no se puede instalar desde Twitch. Puedes dejarla configurada.",
+    "extOn": "Mostrar mis sonidos en la extensión",
+    "extOnHint": "Se ven los sonidos encendidos del perfil activo.",
+    "extNoFree": "Ningún botón se puede pedir gratis en la extensión: se ve cómo pedir cada uno. Lo cambias en cada botón del Tablero.",
+    "extFree_one": "{{count}} botón se puede pedir gratis en la extensión.",
+    "extFree_other": "{{count}} botones se pueden pedir gratis en la extensión.",
+    "extNoteLive": "En la extensión no salen los sonidos +18, las propinas ni lo de Kick. Las imágenes de otros sitios no se ven ahí: súbelas a Decatron. Bits: en una versión posterior, para afiliados y partners."
   },
   "act": {
     "queueTitle": "Cola",

@@ -288,7 +288,13 @@
     "dropHint": "You can also drag a file straight onto a button to assign it.",
     "typesHint": "Sounds, videos (mp4, webm), images (png, jpg) and GIFs work, same as today.",
     "commandClash": "!{{word}} already exists ({{with}}): that command wins and this button won't respond to it. Change the word.",
-    "freeByCommand": "This button can also be requested for free with the command, without redeeming the reward or tipping. If you don’t want that, turn off “Command”."
+    "freeByCommand": "This button can also be requested for free with the command, without redeeming the reward or tipping. If you don’t want that, turn off “Command”.",
+    "extensionFree": "Free from the Twitch extension",
+    "extensionFreeHint": "Anyone allowed to request it can play it with one tap, without points or money, with the same waits and limits. Off: the extension only shows how to request it.",
+    "extensionOff": "The extension is off: turn it on in “Ways to request” so it can be seen.",
+    "extensionFreeCost": "This button can also be requested for free from the extension, without redeeming the reward or tipping. If you do not want that, turn off “Free from the Twitch extension”.",
+    "wayExtension": "free in the extension",
+    "noWay": "no way yet: choose at least one"
   },
   "rewards": {
     "intro": "Twitch and Kick channel point rewards are now chosen on each Board button. Here you see them all together and whether they still exist.",
@@ -401,7 +407,14 @@
     "pageOnHint": "!{{name}} replies with the link. If you turn it off, it replies with the list of sounds in chat.",
     "pageAdult": "Show 18+ sounds",
     "pageAdultHint": "They appear with their label and play after confirming age.",
-    "pageNoteLive": "It shows the enabled sounds of the active profile that can be requested in some way. Changes take a few seconds to appear."
+    "pageNoteLive": "It shows the enabled sounds of the active profile that can be requested in some way. Changes take a few seconds to appear.",
+    "extPreparing": "In preparation: it cannot be installed from Twitch yet. You can leave it set up.",
+    "extOn": "Show my sounds in the extension",
+    "extOnHint": "It shows the enabled sounds of the active profile.",
+    "extNoFree": "No button can be requested for free in the extension: it shows how to request each one. You change this in each Board button.",
+    "extFree_one": "{{count}} button can be requested for free in the extension.",
+    "extFree_other": "{{count}} buttons can be requested for free in the extension.",
+    "extNoteLive": "The extension leaves out +18 sounds, tips and anything from Kick. Images hosted on other sites do not show there: upload them to Decatron. Bits: in a later version, for affiliates and partners."
   },
   "act": {
     "queueTitle": "Queue",

@@ -68,6 +68,9 @@ export type LiveDraft = Draft & {
     /** F4.5b — qué cuenta en «Populares entre suscriptores / seguidores»: ese rol y los de arriba (base) o solo ese rol. */
     exploreRoleMode: ExploreRoleMode;
     setExploreRoleMode: (m: ExploreRoleMode) => void;
+    /** F7 — Interruptor general de la extensión de Twitch. */
+    extensionOn: boolean;
+    setExtensionOn: (on: boolean) => void;
     ranking: RankingSettings;
     /** Guarda el ranking; devuelve el código de error o null. */
     saveRanking: (r: RankingSettings) => Promise<string | null>;
@@ -124,7 +127,7 @@ const toButton = (b: any): BoardButton => {
     return {
         id: b.id, name: b.name, enabled: b.enabled, media: (b.media ?? []).map((m: any) => ({ soundId: m.soundId, volume: m.volume })),
         role: b.allowedRole as Role, rewardTwitch: tw?.rewardTitle ?? null, rewardKick: kk?.rewardTitle ?? null,
-        command: b.command ?? '', commandEnabled: b.commandEnabled, tipMin: b.tipMin ?? null, cooldown: b.cooldownS, userCooldown: b.userCooldownS,
+        command: b.command ?? '', commandEnabled: b.commandEnabled, extensionFree: b.extensionFree === true, tipMin: b.tipMin ?? null, cooldown: b.cooldownS, userCooldown: b.userCooldownS,
         perStream: b.perStreamLimit ?? null,
         custom: s.custom ?? DEFAULTS.custom, animation: s.animation ?? DEFAULTS.animation, animationText: s.animationText ?? DEFAULTS.animationText,
         chat: s.chat ?? DEFAULTS.chat, chatText: s.chatText ?? DEFAULTS.chatText, visual: s.visual ?? DEFAULTS.visual,
@@ -145,7 +148,7 @@ const toInput = (b: BoardButton, snap: BoardButton | undefined, rewards: Channel
         return id ? { platform, rewardId: id, rewardTitle: title } : null;
     };
     return {
-        name: b.name, enabled: b.enabled, allowedRole: b.role, command: b.command || null, commandEnabled: b.commandEnabled,
+        name: b.name, enabled: b.enabled, allowedRole: b.role, command: b.command || null, commandEnabled: b.commandEnabled, extensionFree: b.extensionFree,
         tipMin: b.tipMin, cooldownS: b.cooldown, userCooldownS: b.userCooldown, perStreamLimit: b.perStream, volume: b.keep?.volume ?? null,
         settings, media: b.media.map(m => ({ soundId: m.soundId, volume: m.volume })),
         rewards: withRewards ? [reward('twitch', b.rewardTwitch), reward('kick', b.rewardKick)].filter(Boolean) : [],
@@ -186,6 +189,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [commandConflicts, setCommandConflicts] = useState<CommandConflict[]>([]);
     const [tips, setTips] = useState<TipsInfo | null>(null);
     const [page, setPageState] = useState<PageSettings>({ enabled: true, showAdult: true, url: '' });
+    const [extensionOn, setExtensionState] = useState(false);
     const [ranking, setRanking] = useState<RankingSettings>(DEFAULT_RANKING);
     const [plan, setPlan] = useState<PanelPlan>({ active: 30, profiles: 3, storageUsedMb: 0, storageMb: 0 });
     const [channelRewards, setChannelRewards] = useState<ChannelReward[]>([]);
@@ -249,6 +253,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
             setCommandConflicts(board.data.commandConflicts ?? []);
             setTips(board.data.tips ?? null);
+            setExtensionState(board.data.extensionSettings?.enabled === true);
             setRanking({ ...DEFAULT_RANKING, ...(board.data.rankingSettings ?? {}) });
             setPageState({ enabled: board.data.pageSettings?.enabled !== false, showAdult: board.data.pageSettings?.showAdult !== false, url: board.data.pageUrl ?? '' });
             const inf = (n: number) => (n < 0 ? Number.POSITIVE_INFINITY : n);
@@ -441,6 +446,11 @@ export function useLiveBoard(active: boolean): LiveBoard {
                 await loadQueue();
                 return null;
             } catch (e) { await loadQueue(); return errCode(e); }
+        },
+        extensionOn,
+        setExtensionOn: on => {
+            setExtensionState(on);
+            api.put('/sound-library/board/settings', { extensionEnabled: on }).catch(() => reload());
         },
         ranking,
         saveRanking: async r => {

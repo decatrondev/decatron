@@ -35,7 +35,8 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
     const updCost = (patch: Partial<BoardButton>) => {
         if (!sel) return;
         const next = { ...sel, ...patch };
-        upd(!hasCost(sel) && hasCost(next) && sel.commandEnabled ? { ...patch, commandEnabled: false } : patch);
+        // Al ponerle costo se apagan las dos formas gratis: comando y extensión
+        upd(!hasCost(sel) && hasCost(next) ? { ...patch, commandEnabled: false, extensionFree: false } : patch);
     };
     const currency = d.live ? (d as LiveDraft).tips?.currency ?? 'USD' : 'USD';
 
@@ -63,6 +64,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
         b.rewardKick && t('board.wayKick'),
         b.commandEnabled && (b.command ? `!${b.command}` : `!${d.live ? (d as LiveDraft).command.name : 'sonido'} ${b.name}`),
         b.tipMin !== null && t('board.wayTip', { amount: b.tipMin, currency }),
+        b.extensionFree && t('board.wayExtension'),
     ].filter(Boolean) as string[];
 
     return (
@@ -224,7 +226,13 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                         </div>
                                         <Tag>{t('common.soon')}</Tag>
                                     </div>
-                                    <p className="text-xs 3xl:text-sm text-ds-soft">{t('board.extensionAlways')}</p>
+                                    {d.live ? (
+                                        <>
+                                            <Toggle checked={sel.extensionFree} onChange={v => upd({ extensionFree: v })} label={t('board.extensionFree')} hint={t('board.extensionFreeHint')} />
+                                            {sel.extensionFree && !(d as LiveDraft).extensionOn && <Notice tone="warn">{t('board.extensionOff')}</Notice>}
+                                            {sel.extensionFree && hasCost(sel) && <Notice tone="warn">{t('board.extensionFreeCost')}</Notice>}
+                                        </>
+                                    ) : <p className="text-xs 3xl:text-sm text-ds-soft">{t('board.extensionAlways')}</p>}
                                 </div>
                             </Card>
 
@@ -325,7 +333,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                         <p className="text-xs 3xl:text-sm text-ds-soft">{t('board.thumbHint')}</p>
                                     </div>
                                 </div>
-                                <p className="mt-4 text-xs 3xl:text-sm text-ds-soft">{t('board.summary')}: {ways(sel).join(' · ') || t('board.onlyExtension')}</p>
+                                <p className="mt-4 text-xs 3xl:text-sm text-ds-soft">{t('board.summary')}: {ways(sel).join(' · ') || t(d.live ? 'board.noWay' : 'board.onlyExtension')}</p>
                             </Card>
                         </>
                     )}
