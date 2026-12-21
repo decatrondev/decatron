@@ -1,0 +1,65 @@
+:root {
+  --bg: #0b0d12; --surface: #141821; --line: #262c39; --text: #e9ecf2; --soft: #a3abbb; --accent: #3463e0; --accent-text: #ffffff;
+  --good: #4ade80; --bad: #f87171;
+}
+body.light { --bg: #ffffff; --surface: #f3f5f9; --line: #d5dae4; --text: #151922; --soft: #545d6e; --accent: #2a55c9; --good: #15803d; --bad: #b91c1c; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.35 Inter, Roobert, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+body.view-video_component { background: transparent; }
+main { height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--bg); }
+.view-video_component main { border-radius: 8px; border: 1px solid var(--line); }
+h1, p { margin: 0; }
+h1 { font-size: 16px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sound { display: flex; align-items: center; gap: 6px; }
+.volume { width: 84px; accent-color: var(--accent); }
+.icon-button { display: grid; place-items: center; width: 32px; height: 32px; padding: 6px; border: 0; border-radius: 6px; background: var(--surface); }
+svg { width: 100%; height: 100%; fill: currentColor; display: block; }
+
+.search { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.search::placeholder { color: var(--soft); opacity: 1; }
+.banner { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.share, .ask { border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-text); font-weight: 600; padding: 7px 12px; }
+.share { justify-self: start; }
+
+.list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.item { display: flex; align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.item.playing { border-color: var(--accent); }
+.thumb { position: relative; flex: none; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; background: var(--line); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.listen { position: absolute; inset: 0; border: 0; padding: 11px; background: transparent; color: var(--text); }
+.thumb img + .listen { background: rgba(0, 0, 0, .45); color: #fff; }
+.listen:focus-visible { outline-offset: -2px; }
+.info { flex: 1; min-width: 0; display: grid; }
+.info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info small { color: var(--soft); font-size: 12px; overflow-wrap: anywhere; }
+.ask { flex: none; min-width: 72px; font-variant-numeric: tabular-nums; }
+.ask:disabled { background: var(--line); color: var(--soft); }
+.message { margin: auto; display: grid; gap: 10px; justify-items: center; text-align: center; color: var(--soft); padding: 16px; }
+.message .share { justify-self: center; }
+
+.notice { padding: 8px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.notice.good { border-color: var(--good); }
+.notice.bad { border-color: var(--bad); }
+footer { color: var(--soft); font-size: 11px; text-align: center; }
+
+/* Celular: dedos en vez de cursor */
+.view-mobile main { padding: 12px; }
+.view-mobile .icon-button { width: 40px; height: 40px; padding: 9px; }
+.view-mobile .thumb { width: 52px; height: 52px; }
+.view-mobile .listen { padding: 14px; }
+.view-mobile .ask, .view-mobile .share { min-height: 42px; }
+.view-mobile .search { font-size: 16px; padding: 9px 12px; }
+@media (orientation: landscape) and (max-height: 420px) { .view-mobile footer { display: none; } }
+
+.view-config main { justify-content: center; max-width: 640px; margin: auto; gap: 12px; padding: 24px; }
+.view-config h1 { font-size: 20px; }
+.view-config p { color: var(--soft); font-size: 15px; }
