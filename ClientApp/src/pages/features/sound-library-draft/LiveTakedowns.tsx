@@ -11,7 +11,7 @@ import { Dialog, Notice, Tag } from './shared';
 type State = 'in_review' | 'appealed' | 'removed' | 'restored';
 interface Case {
     soundId: number; name: string; soundStatus: string; mediaType: string; fileUrl: string | null; state: State;
-    confirmedAt: string | null; appealDeadline: string | null; appealText: string | null; decidedAt: string | null; reports: number;
+    confirmedAt: string | null; appealDeadline: string | null; appealText: string | null; decidedAt: string | null; reports: number; originalUrls?: string[];
 }
 interface ReportDecision { soundId: number; name: string; state: 'removed_offensive' | 'marked_adult'; decidedAt: string }
 interface Data { now: string; strikes: number; strikesToBlock: number; canAppeal: boolean; appealMin: number; appealMax: number; cases: Case[]; reportDecisions?: ReportDecision[] }
@@ -137,6 +137,10 @@ export function LiveTakedowns({ onSeen }: { onSeen?: () => void }) {
                                     <span className="ml-auto"><Tag tone={TONE[c.state]}>{t(`tdLive.state.${c.state}`, { days: daysLeft(c) })}</Tag></span>
                                 </div>
                                 <p className="text-sm 3xl:text-base text-ds-soft">{t(`tdLive.body.${c.state}`, { days: daysLeft(c) })}</p>
+                                {/* El autor ve la obra que se reclama, nunca quién la reclama. Solo http(s): el enlace lo escribió un tercero. */}
+                                {(c.originalUrls ?? []).filter(u => /^https?:\/\//i.test(u)).map(u => (
+                                    <p key={u} className="text-sm 3xl:text-base text-ds-soft break-all">{t('tdLive.original')} <a href={u} target="_blank" rel="noopener noreferrer nofollow" className="text-ds-text underline">{u}</a></p>
+                                ))}
                                 {c.appealText && <p className="text-sm 3xl:text-base text-ds-text whitespace-pre-line break-words border-l-2 border-ds-border pl-3">{c.appealText}</p>}
                                 {c.state === 'in_review' && (data.canAppeal
                                     ? <button type="button" className="ds-btn ds-btn--primary ds-btn--sm" onClick={() => { setMsg(null); setAppealing(c); }}>{t('td.appeal')}</button>

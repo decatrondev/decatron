@@ -155,6 +155,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                 </div>
             </Card>
             )}
+            {d && <LivePageCard d={d} />}
             {d && <LiveRolesCard />}
             {live && <Notice tone="info">{t('live.exampleBelow')}</Notice>}
 
@@ -182,7 +183,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                 </div>
             </Card>
 
-            <Card title={t('req.pageTitle')} description={t('req.pageDesc')}>
+            {!d && <Card title={t('req.pageTitle')} description={t('req.pageDesc')}>
                 <div className="space-y-4">
                     <Toggle checked={pageOn} onChange={setPageOn} label={t('req.pageOn')} />
                     <div className="flex flex-wrap items-center gap-2">
@@ -192,7 +193,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                     <Toggle checked={pageRank} onChange={setPageRank} label={t('req.pageRank')} hint={t('req.pageRankHint')} />
                     <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.pageNote')}</p>
                 </div>
-            </Card>
+            </Card>}
         </div>
     );
 }
@@ -365,6 +366,31 @@ function LiveCommandCard({ d }: { d: LiveDraft }) {
                 )}
                 {msg && <Notice tone={msg.ok ? 'info' : 'warn'}>{msg.text}</Notice>}
                 <button type="button" className="ds-btn ds-btn--primary ds-btn--sm" disabled={busy} onClick={save}>{busy ? t('live.saving') : t('req.saveCommand')}</button>
+            </div>
+        </Card>
+    );
+}
+
+/** F6.1 — Página pública real: encenderla, mostrar los +18 y su enlace (el mismo que da el comando de la lista). */
+function LivePageCard({ d }: { d: LiveDraft }) {
+    const { t } = useTranslation('soundlibrary');
+    const { page } = d;
+    return (
+        <Card title={t('req.pageTitle')} description={t('req.pageDesc')}>
+            <div className="space-y-4">
+                <Toggle checked={page.enabled} onChange={v => d.setPage({ enabled: v })} label={t('req.pageOn')} hint={t('req.pageOnHint', { name: d.command.listCommand })} />
+                {page.enabled && (
+                    <>
+                        {page.url && (
+                            <div className="flex flex-wrap items-center gap-3">
+                                <a href={page.url} target="_blank" rel="noopener noreferrer" className="text-sm 3xl:text-base font-bold text-ds-text underline break-all">{page.url}</a>
+                                <CopyButton text={page.url} label={t('common.copy')} doneLabel={t('common.copied')} />
+                            </div>
+                        )}
+                        <Toggle checked={page.showAdult} onChange={v => d.setPage({ showAdult: v })} label={t('req.pageAdult')} hint={t('req.pageAdultHint')} />
+                    </>
+                )}
+                <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.pageNoteLive')}</p>
             </div>
         </Card>
     );

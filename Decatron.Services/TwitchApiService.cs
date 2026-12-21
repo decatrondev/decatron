@@ -169,6 +169,35 @@ namespace Decatron.Services
         /// <summary>Resultado de crear o editar una recompensa. Status = código HTTP (0 = sin token o error de red).</summary>
         public sealed record CustomRewardResult(bool Ok, int Status, string? RewardId, string? Error);
 
+        /// <summary>Las recompensas del canal con su costo y si se pueden canjear ahora. Null = sin token o Twitch falló.</summary>
+        public async Task<List<Decatron.Services.SoundLibrary.LiveReward>?> GetCustomRewardsAsync(string broadcasterId)
+        {
+            try
+            {
+                var token = await GetUserAccessTokenAsync(broadcasterId);
+                if (string.IsNullOrEmpty(token)) return null;
+                using var request = new HttpRequestMessage(HttpMethod.Get, $"{TwitchApiBaseUrl}/channel_points/custom_rewards?broadcaster_id={Uri.EscapeDataString(broadcasterId)}");
+                request.Headers.Add("Client-ID", _credentials.GetTwitchApp().ClientId);
+                request.Headers.Add("Authorization", $"Bearer {token}");
+                using var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("[Recompensa] GET custom_rewards -> {Status}", (int)response.StatusCode);
+                    return null;
+                }
+                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                static bool Flag(JsonElement e, string key, bool fallback) => e.TryGetProperty(key, out var v) ? v.ValueKind == JsonValueKind.True : fallback;
+                return doc.RootElement.GetProperty("data").EnumerateArray().Select(r => new Decatron.Services.SoundLibrary.LiveReward(
+                    r.GetProperty("id").GetString() ?? "", r.GetProperty("title").GetString() ?? "", r.GetProperty("cost").GetInt32(),
+                    Flag(r, "is_enabled", true) && !Flag(r, "is_paused", false) && Flag(r, "is_in_stock", true))).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[Recompensa] Error leyendo las recompensas de {BroadcasterId}", broadcasterId);
+                return null;
+            }
+        }
+
         /// <summary>Crea la recompensa (rewardId null) o la edita. body = campos de Helix (title, cost, prompt, is_paused...).</summary>
         public async Task<CustomRewardResult> UpsertCustomRewardAsync(string broadcasterId, string? rewardId, Dictionary<string, object> body)
         {

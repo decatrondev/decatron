@@ -370,7 +370,7 @@
     "wheelBody": "el premio «Sound Alert» dispara un botón; los premios que ya tienes guardados siguen andando.",
     "api": "API pública",
     "apiBody": "lista los botones y dispara uno desde otras herramientas.",
-    "listCmdHintLive": "!{{name}} responde en el chat con la lista de sonidos. Cuando exista tu página pública, responderá con su enlace.",
+    "listCmdHintLive": "!{{name}} responde con el enlace a tu página pública. Si la apagas, responde con la lista de sonidos.",
     "cmdNoteLive": "Quién puede y las esperas son los valores de los botones nuevos; cada botón tiene los suyos y mandan esos. Si nadie tiene permiso o hay espera, el bot no responde en el chat.",
     "conflicts": "Estos nombres ya los usa otro comando y no responden como del tablero: {{list}}.",
     "with": {
@@ -397,7 +397,11 @@
     "tipsList_other": "{{count}} sonidos se pueden elegir con una propina:",
     "tipsRuleMin": "Si la propina no llega al mínimo del sonido elegido, se acepta igual pero sin sonido; la página lo avisa antes de pagar.",
     "tipsRuleAlert": "La alerta de Tips sale como siempre; el sonido va además, en la cola de sonidos.",
-    "tipsRuleRole": "Quién puede pedir el botón no cuenta para las propinas: en la página de Tips no se sabe quién da la propina."
+    "tipsRuleRole": "Quién puede pedir el botón no cuenta para las propinas: en la página de Tips no se sabe quién da la propina.",
+    "pageOnHint": "!{{name}} responde con el enlace. Si la apagas, responde con la lista de sonidos en el chat.",
+    "pageAdult": "Mostrar los sonidos +18",
+    "pageAdultHint": "Salen con su etiqueta y se escuchan después de confirmar la edad.",
+    "pageNoteLive": "Muestra los sonidos encendidos del perfil activo que se pueden pedir de alguna forma. Los cambios tardan unos segundos en verse."
   },
   "act": {
     "queueTitle": "Cola",
@@ -1012,7 +1016,8 @@
     "reportBody": {
       "removed_offensive": "Un admin lo quitó por contenido ofensivo: ya no aparece en la biblioteca ni suena en los tableros.",
       "marked_adult": "Un admin lo marcó +18: sigue en la biblioteca, pero no lo ven quienes ocultan ese contenido."
-    }
+    },
+    "original": "Obra que se reclama:"
   },
   "report": {
     "flag": "Reportar o pedir retiro",
@@ -1063,5 +1068,55 @@
       "report_adult": "Un admin marcó «{{name}}» como +18.",
       "board_sound_removed": "«{{name}}» se retiró de la biblioteca y ya no suena en tu tablero. Botones: {{buttons}}."
     }
+  },
+  "page": {
+    "pageTitle": "Sonidos de {{name}}",
+    "label": "Sonidos del stream",
+    "loading": "Cargando…",
+    "notFound": "No encontramos el canal «{{channel}}».",
+    "error": "No se pudo cargar la página. Inténtalo de nuevo en un momento.",
+    "disabled": "Este canal no tiene su página de sonidos activa.",
+    "empty": "Por ahora no hay sonidos para pedir.",
+    "off": "Sonidos apagados",
+    "offBody": "El canal tiene los sonidos apagados en este momento.",
+    "paused": "Cola en pausa",
+    "intro": "Escucha cada sonido y mira cómo pedirlo para que suene en el stream.",
+    "introPoints": "Los puntos de canal se canjean dentro de Twitch o Kick.",
+    "search": "Buscar un sonido",
+    "volume": "Volumen",
+    "filter": "Forma de pedir",
+    "kind": {
+      "all": "Todos",
+      "reward": "Con puntos",
+      "command": "Con comando",
+      "tip": "Con propina"
+    },
+    "noResults": "Ningún sonido coincide con la búsqueda.",
+    "play": "Escuchar {{name}}",
+    "stop": "Detener {{name}}",
+    "by": "de {{author}}",
+    "random": "suena uno de {{count}} al azar",
+    "points": "{{n}} puntos en {{platform}}",
+    "pointsNoCost": "recompensa de {{platform}}",
+    "tipFrom": "Propina desde {{amount}}",
+    "tipGo": "Ir a Propinas",
+    "copy": "Copiar {{command}}",
+    "role": {
+      "followers": "Seguidores, suscriptores, VIP y moderadores",
+      "subs": "Suscriptores, VIP y moderadores",
+      "vip": "VIP y moderadores",
+      "mods": "Solo moderadores"
+    },
+    "seconds": "{{n}} s",
+    "minutes": "{{n}} min",
+    "hours": "{{n}} h",
+    "cooldown": "espera de {{time}} entre usos",
+    "userCooldown": "{{time}} por persona",
+    "perStream_one": "{{count}} vez por directo",
+    "perStream_other": "{{count}} veces por directo",
+    "adultTitle": "Contenido para mayores de 18",
+    "adultBody": "Este sonido está marcado como no apto para menores. ¿Eres mayor de edad y quieres escucharlo?",
+    "adultOk": "Soy mayor de 18",
+    "footer": "Hecho con Decatron"
   }
 }

@@ -377,6 +377,24 @@ try
                 });
         });
 
+        // Página pública de sonidos: lectura anónima que se actualiza sola cada medio minuto.
+        options.AddPolicy("sounds-public", context =>
+        {
+            var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+            var clientIp = string.IsNullOrWhiteSpace(forwarded)
+                ? context.Connection.RemoteIpAddress?.ToString()
+                : forwarded.Split(',')[0].Trim();
+
+            return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: clientIp ?? "anon",
+                factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                {
+                    Window = TimeSpan.FromMinutes(1),
+                    PermitLimit = 120,
+                    QueueLimit = 0,
+                });
+        });
+
         // Ranking público de watchtime: lectura anónima con buscador; holgado para una persona, freno para un script.
         options.AddPolicy("watchtime-public", context =>
         {
@@ -751,6 +769,8 @@ try
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundBoardChatHandler>(); // Biblioteca de sonidos F4.2: comando del chat (Twitch y Kick)
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundBoardQueueService>(); // Biblioteca de sonidos F4.3: moderación de la cola
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundBoardTipService>(); // Biblioteca de sonidos F4.4: sonidos en Tips
+    builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundRewardCosts>(); // F6.1: costo de las recompensas en la página pública
+    builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundPublicPageService>(); // F6.1: página pública /sonidos/{canal}
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueChatHandler>(); // Comandos de la cola (Twitch y Kick)
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueRewards>(); // Recompensa de puntos de la cola (Twitch y Kick)
     builder.Services.AddHostedService<Decatron.Services.PlayerQueue.PlayerQueueRedemptionWorker>(); // Cumple o devuelve los canjes de la cola

@@ -201,7 +201,7 @@ namespace Decatron.Services.SoundLibrary
         // ── Autor (pestaña Retiros del panel) ──
 
         public record OwnerCase(long SoundId, string SoundName, string SoundStatus, string MediaType, string? FileUrl, string State,
-            DateTime? ConfirmedAt, DateTime? AppealDeadline, string? AppealText, DateTime? DecidedAt, int Reports);
+            DateTime? ConfirmedAt, DateTime? AppealDeadline, string? AppealText, DateTime? DecidedAt, int Reports, List<string> OriginalUrls);
 
         /// <summary>Los sonidos de la cuenta con pedidos confirmados (los que esperan el correo de quien reclama no se muestran), uno por sonido.</summary>
         public static async Task<List<OwnerCase>> OwnerCasesAsync(DecatronDbContext db, long ownerId)
@@ -219,7 +219,9 @@ namespace Decatron.Services.SoundLibrary
                 var appeal = g.Where(r => r.AppealText != null).OrderByDescending(r => r.UpdatedAt).FirstOrDefault();
                 return new OwnerCase(g.Key, s.Name, s.Status, s.MediaType, FileUrl(s), OwnerState(g.Select(r => r.Status)),
                     g.Min(r => r.ConfirmedAt), open.Count > 0 ? open.Min(r => r.AppealDeadline) : null, appeal?.AppealText,
-                    g.Max(r => r.DecidedAt), g.Count());
+                    g.Max(r => r.DecidedAt), g.Count(),
+                    // El autor ve la obra que se reclama (le sirve para apelar), nunca el nombre ni el correo de quien reclama.
+                    g.Select(r => r.OriginalUrl).Where(u => !string.IsNullOrWhiteSpace(u)).Select(u => u!).Distinct().ToList());
             }).OrderBy(c => c.State == "in_review" ? 0 : c.State == "appealed" ? 1 : 2).ThenByDescending(c => c.ConfirmedAt).ToList();
         }
 

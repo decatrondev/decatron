@@ -289,7 +289,7 @@ namespace Decatron.Controllers
                 cases = cases.Select(c => new
                 {
                     soundId = c.SoundId, name = c.SoundName, soundStatus = c.SoundStatus, mediaType = c.MediaType, fileUrl = c.FileUrl, state = c.State,
-                    confirmedAt = c.ConfirmedAt, appealDeadline = c.AppealDeadline, appealText = c.AppealText, decidedAt = c.DecidedAt, reports = c.Reports,
+                    confirmedAt = c.ConfirmedAt, appealDeadline = c.AppealDeadline, appealText = c.AppealText, decidedAt = c.DecidedAt, reports = c.Reports, originalUrls = c.OriginalUrls,
                 }),
                 // F5.3: reportes de contenido ofensivo decididos en contra de la cuenta (quitado o marcado +18)
                 reportDecisions = (await SoundReports.OwnerDecisionsAsync(_db, ownerId)).Select(d => new { soundId = d.SoundId, name = d.SoundName, state = d.State, decidedAt = d.DecidedAt }),

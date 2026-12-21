@@ -370,7 +370,7 @@
     "wheelBody": "the \"Sound Alert\" prize triggers a button; prizes you already saved keep working.",
     "api": "Public API",
     "apiBody": "lists the buttons and triggers one from other tools.",
-    "listCmdHintLive": "!{{name}} replies in chat with the list of sounds. Once your public page exists, it will reply with its link.",
+    "listCmdHintLive": "!{{name}} replies with the link to your public page. If you turn it off, it replies with the list of sounds.",
     "cmdNoteLive": "Who can and the waits are the values for new buttons; each button has its own and those rule. If someone isn't allowed or has to wait, the bot doesn't reply in chat.",
     "conflicts": "These names are already used by another command and don't respond as the board: {{list}}.",
     "with": {
@@ -397,7 +397,11 @@
     "tipsList_other": "{{count}} sounds can be picked with a tip:",
     "tipsRuleMin": "If the tip doesn’t reach the chosen sound’s minimum, it is still accepted but without the sound; the page warns before paying.",
     "tipsRuleAlert": "The Tips alert shows as always; the sound plays as well, in the sound queue.",
-    "tipsRuleRole": "Who can request the button doesn’t apply to tips: the Tips page doesn’t know who is tipping."
+    "tipsRuleRole": "Who can request the button doesn’t apply to tips: the Tips page doesn’t know who is tipping.",
+    "pageOnHint": "!{{name}} replies with the link. If you turn it off, it replies with the list of sounds in chat.",
+    "pageAdult": "Show 18+ sounds",
+    "pageAdultHint": "They appear with their label and play after confirming age.",
+    "pageNoteLive": "It shows the enabled sounds of the active profile that can be requested in some way. Changes take a few seconds to appear."
   },
   "act": {
     "queueTitle": "Queue",
@@ -1012,7 +1016,8 @@
     "reportBody": {
       "removed_offensive": "An admin removed it for offensive content: it no longer appears in the library or plays on boards.",
       "marked_adult": "An admin marked it 18+: it stays in the library, but people who hide that content don't see it."
-    }
+    },
+    "original": "Claimed original work:"
   },
   "report": {
     "flag": "Report or request removal",
@@ -1063,5 +1068,55 @@
       "report_adult": "An admin marked «{{name}}» as 18+.",
       "board_sound_removed": "«{{name}}» was removed from the library and no longer plays on your board. Buttons: {{buttons}}."
     }
+  },
+  "page": {
+    "pageTitle": "{{name}}'s sounds",
+    "label": "Stream sounds",
+    "loading": "Loading…",
+    "notFound": "We could not find the channel “{{channel}}”.",
+    "error": "The page could not be loaded. Try again in a moment.",
+    "disabled": "This channel does not have its sounds page active.",
+    "empty": "There are no sounds to request right now.",
+    "off": "Sounds off",
+    "offBody": "The channel has its sounds turned off right now.",
+    "paused": "Queue paused",
+    "intro": "Listen to each sound and see how to request it so it plays on stream.",
+    "introPoints": "Channel points are redeemed inside Twitch or Kick.",
+    "search": "Search for a sound",
+    "volume": "Volume",
+    "filter": "Way to request",
+    "kind": {
+      "all": "All",
+      "reward": "With points",
+      "command": "With a command",
+      "tip": "With a tip"
+    },
+    "noResults": "No sound matches your search.",
+    "play": "Listen to {{name}}",
+    "stop": "Stop {{name}}",
+    "by": "by {{author}}",
+    "random": "plays one of {{count}} at random",
+    "points": "{{n}} points on {{platform}}",
+    "pointsNoCost": "{{platform}} reward",
+    "tipFrom": "Tip from {{amount}}",
+    "tipGo": "Go to Tips",
+    "copy": "Copy {{command}}",
+    "role": {
+      "followers": "Followers, subscribers, VIPs and moderators",
+      "subs": "Subscribers, VIPs and moderators",
+      "vip": "VIPs and moderators",
+      "mods": "Moderators only"
+    },
+    "seconds": "{{n}} s",
+    "minutes": "{{n}} min",
+    "hours": "{{n}} h",
+    "cooldown": "{{time}} wait between uses",
+    "userCooldown": "{{time}} per person",
+    "perStream_one": "{{count}} time per stream",
+    "perStream_other": "{{count}} times per stream",
+    "adultTitle": "Content for adults (18+)",
+    "adultBody": "This sound is marked as not suitable for minors. Are you of legal age and do you want to listen to it?",
+    "adultOk": "I am over 18",
+    "footer": "Made with Decatron"
   }
 }

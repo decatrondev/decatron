@@ -42,6 +42,7 @@ import ChatOverlay from './pages/ChatOverlay';
 import ChannelEmotes from './pages/features/ChannelEmotes';
 import ChannelEmotesPublic from './pages/ChannelEmotesPublic';
 import WatchtimePublicPage from './pages/WatchtimePublicPage';
+import SoundsPublicPage from './pages/SoundsPublicPage';
 import ChatOverlayConfig from './pages/features/ChatOverlayConfig';
 import SoundAlerts from './pages/features/SoundAlerts';
 import DecatronAIConfig from './pages/features/DecatronAIConfig';
@@ -318,6 +319,8 @@ function App() {
                 <Route path="/emotes/global" element={<SafeRoute name="Global Emotes Public"><GlobalEmotesPublic /></SafeRoute>} />
                 <Route path="/emotes/:channelName" element={<SafeRoute name="Channel Emotes"><ChannelEmotesPublic /></SafeRoute>} />
                 <Route path="/watchtime/:channelName" element={<SafeRoute name="Watchtime Ranking"><WatchtimePublicPage /></SafeRoute>} />
+                <Route path="/sonidos/:channelName" element={<SafeRoute name="Sounds Page"><SoundsPublicPage /></SafeRoute>} />
+                <Route path="/sounds/:channelName" element={<SafeRoute name="Sounds Page"><SoundsPublicPage /></SafeRoute>} />
                 <Route path="/sr/:channelName" element={<SafeRoute name="Song Request Queue"><SongRequestPublicPage /></SafeRoute>} />
                 <Route path="/tree/:channelName" element={<SafeRoute name="Gift Tree"><GiftTreePublicPage /></SafeRoute>} />
                 <Route path="/sr/:channelName/p/:code" element={<SafeRoute name="Song Request Playlist"><SongRequestPlaylistPage /></SafeRoute>} />

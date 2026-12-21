@@ -37,9 +37,11 @@ namespace Decatron.Controllers
         private readonly AccountChannelResolver _accounts;
         private readonly Decatron.Services.CommandService _commands;
 
-        public SoundBoardController(DecatronDbContext db, AccountChannelResolver accounts, Decatron.Services.CommandService commands)
+        private readonly SoundPublicPageService _pages;
+
+        public SoundBoardController(DecatronDbContext db, AccountChannelResolver accounts, Decatron.Services.CommandService commands, SoundPublicPageService pages)
         {
-            _db = db; _accounts = accounts; _commands = commands;
+            _db = db; _accounts = accounts; _commands = commands; _pages = pages;
         }
 
         /// <summary>
@@ -251,6 +253,15 @@ namespace Decatron.Controllers
             return c == null ? null : new { currency = c.Currency, enabled = c.IsEnabled, channel = c.ChannelName };
         }
 
+        /// <summary>F6.1 — Enlace de la página pública, en el idioma del canal (el mismo que da !sonidos).</summary>
+        private async Task<string?> PageUrlAsync(long ownerId)
+        {
+            var account = await _accounts.ResolveByUserIdAsync(ownerId);
+            if (account == null) return null;
+            var lang = await _db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.PreferredLanguage).FirstOrDefaultAsync();
+            return await _pages.UrlAsync(account, SoundPublicPageRules.IsEnglish(lang));
+        }
+
         [HttpGet("board")]
         public async Task<IActionResult> Board()
         {
@@ -315,6 +326,8 @@ namespace Decatron.Controllers
                 queueSettings = BoardQueueSettings.Parse(channel.Settings).ToJson(),
                 exploreSettings = BoardExploreSettings.Parse(channel.Settings).ToJson(),
                 queuePaused = channel.QueuePaused,
+                pageSettings = BoardPageSettings.Parse(channel.Settings).ToJson(),
+                pageUrl = await PageUrlAsync(ownerId.Value),
                 // F4.4: el mínimo de propina de cada botón va en la moneda del Tips del canal.
                 tips = await TipsInfoAsync(ownerId.Value),
                 activeBoardId = channel.ActiveBoardId,
@@ -334,7 +347,7 @@ namespace Decatron.Controllers
 
         public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
         public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
-            string? QueueModerators = null, string? ExploreRoleMode = null);
+            string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null);
 
         /// <summary>
         /// Ajustes de la cuenta: ver +18 en Explorar (F3) y si las recompensas y las propinas respetan los enfriamientos y el
@@ -350,6 +363,11 @@ namespace Decatron.Controllers
             if (request.ShowAdult is bool adult) dict["showAdult"] = JsonSerializer.SerializeToElement(adult);
             if (request.RewardsUseLimits is bool rul) dict["rewardsUseLimits"] = JsonSerializer.SerializeToElement(rul);
             if (request.TipsUseLimits is bool tul) dict["tipsUseLimits"] = JsonSerializer.SerializeToElement(tul);
+            if (request.PageEnabled != null || request.PageShowAdult != null)
+            {
+                var page = BoardPageSettings.Parse(channel.Settings);
+                dict["page"] = JsonSerializer.SerializeToElement(new BoardPageSettings(request.PageEnabled ?? page.Enabled, request.PageShowAdult ?? page.ShowAdult).ToJson());
+            }
             if (request.QueueModerators is string qm)
             {
                 if (!BoardQueueSettings.ModeratorOptions.Contains(qm)) return Fail("bad_moderators");

@@ -68,7 +68,12 @@ export type LiveDraft = Draft & {
     /** F4.5b — qué cuenta en «Populares entre suscriptores / seguidores»: ese rol y los de arriba (base) o solo ese rol. */
     exploreRoleMode: ExploreRoleMode;
     setExploreRoleMode: (m: ExploreRoleMode) => void;
+    page: PageSettings;
+    setPage: (patch: Partial<Pick<PageSettings, 'enabled' | 'showAdult'>>) => void;
 };
+
+/** F6.1 — Página pública /sonidos/{canal}: encendida, con o sin los +18, y su enlace. */
+export interface PageSettings { enabled: boolean; showAdult: boolean; url: string }
 
 export type ExploreRoleMode = 'and_up' | 'only';
 
@@ -172,6 +177,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [command, setCommand] = useState<CommandSettings>(DEFAULT_COMMAND);
     const [commandConflicts, setCommandConflicts] = useState<CommandConflict[]>([]);
     const [tips, setTips] = useState<TipsInfo | null>(null);
+    const [page, setPageState] = useState<PageSettings>({ enabled: true, showAdult: true, url: '' });
     const [plan, setPlan] = useState<PanelPlan>({ active: 30, profiles: 3, storageUsedMb: 0, storageMb: 0 });
     const [channelRewards, setChannelRewards] = useState<ChannelReward[]>([]);
     const [activity, setActivity] = useState<ActivityItem[]>([]);
@@ -234,6 +240,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
             setCommandConflicts(board.data.commandConflicts ?? []);
             setTips(board.data.tips ?? null);
+            setPageState({ enabled: board.data.pageSettings?.enabled !== false, showAdult: board.data.pageSettings?.showAdult !== false, url: board.data.pageUrl ?? '' });
             const inf = (n: number) => (n < 0 ? Number.POSITIVE_INFINITY : n);
             const mb = (b: number) => Math.round(b / 1024 / 1024);
             setPlan({
@@ -424,6 +431,11 @@ export function useLiveBoard(active: boolean): LiveBoard {
                 await loadQueue();
                 return null;
             } catch (e) { await loadQueue(); return errCode(e); }
+        },
+        page,
+        setPage: patch => {
+            setPageState(prev => ({ ...prev, ...patch }));
+            api.put('/sound-library/board/settings', { pageEnabled: patch.enabled, pageShowAdult: patch.showAdult }).catch(() => reload());
         },
         exploreRoleMode,
         // Los conteos por rol los calcula el servidor con el ajuste guardado: se guarda y se vuelve a cargar

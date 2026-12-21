@@ -18,7 +18,7 @@ namespace Decatron.Services.SoundLibrary
 {
     /// <summary>
     /// Ajustes del comando del chat de la cuenta (sound_board_channels.settings → "command"). Base decidida 2026-12-18:
-    /// !sonido con alias !sound y !sonidos para la lista (en el chat hasta que exista la página pública, F6). Rol y esperas son los
+    /// !sonido con alias !sound y !sonidos para ver los sonidos (el enlace de la página pública o, si está apagada, la lista en el chat). Rol y esperas son los
     /// VALORES DE LOS BOTONES NUEVOS (y de los migrados al armar el tablero): suscriptores, VIP, moderadores y Lead Moderators,
     /// 2 min por persona y 30 s por sonido. Manda lo de cada botón. Todo editable en «Formas de pedir».
     /// </summary>
@@ -186,9 +186,16 @@ namespace Decatron.Services.SoundLibrary
                     var now0 = DateTime.UtcNow;
                     if (_lastList.TryGetValue(ownerId, out var last) && now0 - last < ListCooldown) return true;
                     _lastList[ownerId] = now0;
-                    var visible = buttons.Where(b => b.Enabled && b.CommandEnabled).ToList();
                     var lang = await db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.PreferredLanguage).FirstOrDefaultAsync();
                     var en = lang != null && lang.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+                    // F6.1: con la página pública encendida, el enlace; apagada, la lista de comandos como antes (decidido 2026-12-21)
+                    if (account != null && BoardPageSettings.Parse(channel.Settings).Enabled && buttons.Any(b => b.Enabled))
+                    {
+                        var url = await scope.ServiceProvider.GetRequiredService<SoundPublicPageService>().UrlAsync(account, en);
+                        await sender.SendMessageAsync(ctx.Channel, SoundPublicPageRules.ChatLink(url, en));
+                        return true;
+                    }
+                    var visible = buttons.Where(b => b.Enabled && b.CommandEnabled).ToList();
                     var text = visible.Count == 0
                         ? (en ? "🔊 There are no sounds on the board right now." : "🔊 Por ahora no hay sonidos en el tablero.")
                         : SoundBoardChat.ListText(en ? "🔊 Sounds: " : "🔊 Sonidos: ", visible, settings.Name);
