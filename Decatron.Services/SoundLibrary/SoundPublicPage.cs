@@ -60,7 +60,7 @@ namespace Decatron.Services.SoundLibrary
     public sealed record PublicSoundChannel(string Login, string DisplayName, string? AvatarUrl);
 
     /// <summary>Lo que ve el visitante. Enabled = false: sin biblioteca, sin armar o página apagada (no se distingue).</summary>
-    public sealed record PublicSoundPage(bool Enabled, PublicSoundChannel Channel, bool SoundsOff, bool Paused, string? TipUrl, string? TipCurrency, List<PublicSound> Sounds, bool English);
+    public sealed record PublicSoundPage(bool Enabled, PublicSoundChannel Channel, bool SoundsOff, bool Paused, string? TipUrl, string? TipCurrency, List<PublicSound> Sounds, bool English, BoardRankingSettings? Ranking = null);
 
     /// <summary>F6.1 — Reglas puras de la página pública.</summary>
     public static class SoundPublicPageRules
@@ -295,7 +295,30 @@ namespace Decatron.Services.SoundLibrary
             }
             var soundsOff = platforms.Count > 0 && platforms.All(m => offIds.Contains(m.UserId));
             return new PublicSoundPage(true, who, soundsOff, channel.QueuePaused, tipsOn ? $"/tip/{Uri.EscapeDataString(tips!.ChannelName)}" : null,
-                tipsOn ? tips!.Currency : null, sounds, english);
+                tipsOn ? tips!.Currency : null, sounds, english,
+                BoardRankingSettings.Parse(channel.Settings) is { Enabled: true } ranking ? ranking : null);
+        }
+
+        /// <summary>F6.2 — El ranking de la página. Null = canal inexistente, página apagada, ranking apagado o período no permitido.</summary>
+        public async Task<SoundRankingResult?> RankingAsync(string? channelName, string? period, SoundRankingService service, DateTime nowUtc)
+        {
+            var account = await ResolveAsync(channelName);
+            if (account == null) return null;
+            var ownerId = account.Principal.UserId;
+            var settings = await _db.SoundBoardChannels.AsNoTracking()
+                .Where(c => c.ChannelOwnerId == ownerId && c.Enabled && c.MigratedAt != null && c.ActiveBoardId != null).Select(c => c.Settings).FirstOrDefaultAsync();
+            if (settings == null || !BoardPageSettings.Parse(settings).Enabled) return null;
+            var ranking = BoardRankingSettings.Parse(settings);
+            var wanted = string.IsNullOrEmpty(period) ? ranking.DefaultPeriod : period;
+            if (!ranking.Enabled || !ranking.Periods.Contains(wanted)) return null;
+            string? currency = null;
+            if (ranking.Tips)
+            {
+                var members = account.Members.Select(m => m.UserId).ToList();
+                var rows = await _db.TipsConfigs.AsNoTracking().Where(c => members.Contains(c.UserId)).Select(c => new { c.UserId, c.Currency }).ToListAsync();
+                currency = (rows.FirstOrDefault(c => c.UserId == ownerId) ?? rows.FirstOrDefault())?.Currency;
+            }
+            return await service.GetAsync(account, ranking, wanted, currency, nowUtc);
         }
     }
 }

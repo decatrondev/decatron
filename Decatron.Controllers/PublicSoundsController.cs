@@ -55,11 +55,36 @@ namespace Decatron.Controllers
                 {
                     success = true, enabled = true, channel = who,
                     soundsOff = page.SoundsOff, paused = page.Paused, tipUrl = page.TipUrl, tipCurrency = page.TipCurrency, sounds = page.Sounds,
+                    ranking = page.Ranking == null ? null : new { periods = page.Ranking.Periods, defaultPeriod = page.Ranking.DefaultPeriod },
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SoundBoard] Error en la página pública de sonidos");
+                return StatusCode(500, new { success = false });
+            }
+        }
+
+        /// <summary>F6.2 — Ranking: period = stream | week | month | all (solo los que permite el streamer; sin valor, el inicial).</summary>
+        [EnableRateLimiting("sounds-public")]
+        [HttpGet("api/public/sounds/{channel}/ranking")]
+        public async Task<IActionResult> Ranking(string channel, [FromServices] SoundRankingService service, [FromQuery] string? period = null)
+        {
+            try
+            {
+                var login = channel.Trim().TrimStart('@').ToLowerInvariant();
+                if (login.Length is 0 or > 60 || (!string.IsNullOrEmpty(period) && !BoardRankingSettings.AllPeriods.Contains(period))) return NotFound(new { success = false });
+                var result = await _cache.GetOrCreateAsync($"sounds-ranking|{TenantAmbient.Current ?? 1}|{login}|{period}", async entry =>
+                {
+                    entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
+                    return await _pages.RankingAsync(login, period, service, DateTime.UtcNow);
+                });
+                if (result == null) return NotFound(new { success = false });
+                return Ok(new { success = true, period = result.Period, live = result.Live, from = result.From, lists = result.Lists, tips = result.Tips, currency = result.Currency });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[SoundBoard] Error en el ranking público de sonidos");
                 return StatusCode(500, new { success = false });
             }
         }

@@ -1117,6 +1117,56 @@
     "adultTitle": "Content for adults (18+)",
     "adultBody": "This sound is marked as not suitable for minors. Are you of legal age and do you want to listen to it?",
     "adultOk": "I am over 18",
-    "footer": "Made with Decatron"
+    "footer": "Made with Decatron",
+    "tabs": {
+      "sounds": "Sounds",
+      "ranking": "Ranking"
+    },
+    "rank": {
+      "title": "Who requests the most sounds",
+      "period": "Period",
+      "p": {
+        "stream": "Current stream",
+        "week": "This week",
+        "month": "This month",
+        "all": "All time"
+      },
+      "noteAll": "Since the channel started using the sound library.",
+      "noteMonth": "Sounds from {{month}}.",
+      "noteWeek": "Sounds since Monday, {{date}}.",
+      "noteStream": "Stream started on {{date}}.",
+      "offline": "The channel is not live right now.",
+      "empty": "Nobody has requested sounds in this period yet.",
+      "sounds_one": "{{count}} sound",
+      "sounds_other": "{{count}} sounds",
+      "tipsTitle": "Top supporters",
+      "tipsEmpty": "There are no tips with a sound in this period yet.",
+      "tipsNote": "Tips with a sound. Each name is typed by the person who tips."
+    }
+  },
+  "rankLive": {
+    "title": "Ranking",
+    "desc": "Who requests the most sounds, in a tab of your public page.",
+    "pageOff": "Your public page is off: the ranking is not visible until you turn it on.",
+    "on": "Show the ranking",
+    "periods": "Periods people can see",
+    "periodsHint": "Leave at least one.",
+    "first": "Period it opens with",
+    "size": "How many people",
+    "split": "Twitch and Kick separately",
+    "splitHint": "Off: a single list, with the platform of each person.",
+    "hidden": "Hide from the ranking",
+    "hiddenHint": "Names separated by commas. Your channel and bots are already left out.",
+    "hiddenPh": "name1, name2",
+    "hiddenSaved": "List saved.",
+    "tips": "Show “Top supporters”",
+    "tipsHint": "A separate list with the tips that played a sound. The name is typed by whoever pays: anyone can enter another person’s name.",
+    "tipAmounts": "Show the amounts",
+    "tipAmountsHint": "Off: shows the order and how many sounds, without money.",
+    "note": "Only counts what played, by reward or by command. Weeks start on Monday and months on the 1st, in UTC. Changes take a few seconds to appear.",
+    "err": {
+      "period_required": "Leave at least one period.",
+      "too_many_hidden": "You can hide up to 100 people."
+    }
   }
 }

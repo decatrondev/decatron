@@ -327,6 +327,7 @@ namespace Decatron.Controllers
                 exploreSettings = BoardExploreSettings.Parse(channel.Settings).ToJson(),
                 queuePaused = channel.QueuePaused,
                 pageSettings = BoardPageSettings.Parse(channel.Settings).ToJson(),
+                rankingSettings = BoardRankingSettings.Parse(channel.Settings).ToJson(),
                 pageUrl = await PageUrlAsync(ownerId.Value),
                 // F4.4: el mínimo de propina de cada botón va en la moneda del Tips del canal.
                 tips = await TipsInfoAsync(ownerId.Value),
@@ -347,7 +348,8 @@ namespace Decatron.Controllers
 
         public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
         public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
-            string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null);
+            string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null, BoardRankingRequest? Ranking = null);
+        public record BoardRankingRequest(bool Enabled, List<string>? Periods, string? DefaultPeriod, bool Split, int Size, List<string>? Hidden, bool Tips, bool TipAmounts);
 
         /// <summary>
         /// Ajustes de la cuenta: ver +18 en Explorar (F3) y si las recompensas y las propinas respetan los enfriamientos y el
@@ -367,6 +369,13 @@ namespace Decatron.Controllers
             {
                 var page = BoardPageSettings.Parse(channel.Settings);
                 dict["page"] = JsonSerializer.SerializeToElement(new BoardPageSettings(request.PageEnabled ?? page.Enabled, request.PageShowAdult ?? page.ShowAdult).ToJson());
+            }
+            if (request.Ranking is BoardRankingRequest rk)
+            {
+                if (rk.Periods is { } ps && !ps.Any(BoardRankingSettings.AllPeriods.Contains)) return Fail("period_required");
+                if (rk.Hidden?.Count > BoardRankingSettings.HiddenMax) return Fail("too_many_hidden");
+                dict["ranking"] = JsonSerializer.SerializeToElement(BoardRankingSettings
+                    .Clean(rk.Enabled, rk.Periods, rk.DefaultPeriod, rk.Split, rk.Size, rk.Hidden, rk.Tips, rk.TipAmounts).ToJson());
             }
             if (request.QueueModerators is string qm)
             {

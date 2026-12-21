@@ -7,6 +7,7 @@ import type { Draft } from './store';
 import type { LiveDraft, QueueModerators } from './live';
 import { Dialog, Grid2, Notice, PlatformTag, Tag } from './shared';
 import { LiveQueueCard } from './LiveQueue';
+import { LiveRankingCard } from './LiveRanking';
 import { LiveRolesCard } from './LiveRoles';
 import { LiveTakedowns } from './LiveTakedowns';
 
@@ -156,6 +157,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
             </Card>
             )}
             {d && <LivePageCard d={d} />}
+            {d && <LiveRankingCard d={d} />}
             {d && <LiveRolesCard />}
             {live && <Notice tone="info">{t('live.exampleBelow')}</Notice>}
 

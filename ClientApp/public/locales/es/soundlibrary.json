@@ -1117,6 +1117,56 @@
     "adultTitle": "Contenido para mayores de 18",
     "adultBody": "Este sonido está marcado como no apto para menores. ¿Eres mayor de edad y quieres escucharlo?",
     "adultOk": "Soy mayor de 18",
-    "footer": "Hecho con Decatron"
+    "footer": "Hecho con Decatron",
+    "tabs": {
+      "sounds": "Sonidos",
+      "ranking": "Ranking"
+    },
+    "rank": {
+      "title": "Quienes más sonidos piden",
+      "period": "Período",
+      "p": {
+        "stream": "Directo actual",
+        "week": "Esta semana",
+        "month": "Este mes",
+        "all": "Siempre"
+      },
+      "noteAll": "Desde que el canal usa la biblioteca de sonidos.",
+      "noteMonth": "Sonidos de {{month}}.",
+      "noteWeek": "Sonidos desde el lunes {{date}}.",
+      "noteStream": "Directo que empezó el {{date}}.",
+      "offline": "El canal no está en directo ahora.",
+      "empty": "Todavía nadie pidió sonidos en este período.",
+      "sounds_one": "{{count}} sonido",
+      "sounds_other": "{{count}} sonidos",
+      "tipsTitle": "Quienes más apoyaron",
+      "tipsEmpty": "Todavía no hay propinas con sonido en este período.",
+      "tipsNote": "Propinas con sonido. Cada nombre lo escribe quien da la propina."
+    }
+  },
+  "rankLive": {
+    "title": "Ranking",
+    "desc": "Quienes más sonidos piden, en una pestaña de tu página pública.",
+    "pageOff": "Tu página pública está apagada: el ranking no se ve hasta que la enciendas.",
+    "on": "Mostrar el ranking",
+    "periods": "Períodos que se pueden ver",
+    "periodsHint": "Deja al menos uno.",
+    "first": "Período con el que abre",
+    "size": "Cuántas personas",
+    "split": "Twitch y Kick por separado",
+    "splitHint": "Apagado: una sola lista, con la plataforma de cada persona.",
+    "hidden": "Ocultar del ranking",
+    "hiddenHint": "Nombres separados por comas. Tu canal y los bots ya no salen.",
+    "hiddenPh": "nombre1, nombre2",
+    "hiddenSaved": "Lista guardada.",
+    "tips": "Mostrar «Quienes más apoyaron»",
+    "tipsHint": "Lista aparte con las propinas que hicieron sonar algo. El nombre lo escribe quien paga: cualquiera puede poner el de otra persona.",
+    "tipAmounts": "Mostrar los montos",
+    "tipAmountsHint": "Apagado: se ve el orden y cuántos sonidos, sin dinero.",
+    "note": "Cuenta solo lo que sonó, por recompensa o por comando. Las semanas empiezan el lunes y los meses el día 1, en hora UTC. Los cambios tardan unos segundos en verse.",
+    "err": {
+      "period_required": "Deja al menos un período.",
+      "too_many_hidden": "Puedes ocultar hasta 100 personas."
+    }
   }
 }

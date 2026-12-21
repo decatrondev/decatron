@@ -771,6 +771,7 @@ try
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundBoardTipService>(); // Biblioteca de sonidos F4.4: sonidos en Tips
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundRewardCosts>(); // F6.1: costo de las recompensas en la página pública
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundPublicPageService>(); // F6.1: página pública /sonidos/{canal}
+    builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundRankingService>(); // F6.2: ranking de quienes más piden sonidos
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueChatHandler>(); // Comandos de la cola (Twitch y Kick)
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueRewards>(); // Recompensa de puntos de la cola (Twitch y Kick)
     builder.Services.AddHostedService<Decatron.Services.PlayerQueue.PlayerQueueRedemptionWorker>(); // Cumple o devuelve los canjes de la cola

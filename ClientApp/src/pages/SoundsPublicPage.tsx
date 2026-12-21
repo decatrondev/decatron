@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, Coins, Copy, HandCoins, MessageSquare, Pause, Play, Search, Volume2 } from 'lucide-react';
 import api from '../services/api';
 import { Chip, Notice } from './song-request-public/shared';
+import RankingTab, { type RankingPeriod } from './sounds-public/RankingTab';
 
 // Página pública de sonidos: /sonidos/:channelName y /sounds/:channelName (.dev/plans/biblioteca-sonidos/PLAN.md, F6.1).
 // Mismo marco que /sr/:channelName. Se escucha cada sonido del perfil activo y se ve cómo pedirlo; desde aquí no se cobra nada.
@@ -16,6 +17,7 @@ interface PageData {
     enabled: boolean;
     channel: { login: string; displayName: string; avatarUrl?: string | null };
     soundsOff?: boolean; paused?: boolean; tipUrl?: string | null; tipCurrency?: string | null; sounds?: Sound[];
+    ranking?: { periods: RankingPeriod[]; defaultPeriod: RankingPeriod } | null;
 }
 
 const REFRESH_MS = 30_000;
@@ -30,6 +32,16 @@ export default function SoundsPublicPage() {
     const { t, i18n, ready } = useTranslation('soundlibrary');
     const [status, setStatus] = useState<'loading' | 'ok' | 'disabled' | 'notfound' | 'error'>('loading');
     const [data, setData] = useState<PageData | null>(null);
+    const [params, setParams] = useSearchParams();
+    const tab = params.get('tab') === 'ranking' && data?.ranking ? 'ranking' : 'sounds';
+    const setTab = (next: 'sounds' | 'ranking') => {
+        stop();
+        setParams(prev => {
+            const p = new URLSearchParams(prev);
+            if (next === 'sounds') p.delete('tab'); else p.set('tab', next);
+            return p;
+        }, { replace: true });
+    };
     const [search, setSearch] = useState('');
     const [kind, setKind] = useState<Kind | 'all'>('all');
     const [volume, setVolume] = useState(60);
@@ -213,9 +225,21 @@ export default function SoundsPublicPage() {
                 {status === 'notfound' && <Notice text={t('page.notFound', { channel: channelName })} tone="error" />}
                 {status === 'error' && <Notice text={t('page.error')} tone="error" />}
                 {status === 'disabled' && <Notice text={t('page.disabled')} />}
-                {status === 'ok' && sounds.length === 0 && <Notice text={t(data?.soundsOff ? 'page.offBody' : 'page.empty')} />}
+                {status === 'ok' && data?.ranking && (
+                    <nav role="tablist" className="flex mb-8 4xl:mb-12 border-b border-pub-border">
+                        {(['sounds', 'ranking'] as const).map(id => (
+                            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+                                className={`px-4 py-2.5 4xl:px-6 4xl:py-3.5 font-mono ${small} uppercase tracking-widest border-b-2 -mb-px transition-colors ${tab === id
+                                    ? 'border-pub-accent text-pub-accent-hi' : 'border-transparent text-ds-soft hover:text-ds-text'}`}>
+                                {t(`page.tabs.${id}`)}
+                            </button>
+                        ))}
+                    </nav>
+                )}
+                {status === 'ok' && tab === 'ranking' && data?.ranking && <RankingTab channel={channel} periods={data.ranking.periods} defaultPeriod={data.ranking.defaultPeriod} />}
+                {status === 'ok' && tab === 'sounds' && sounds.length === 0 && <Notice text={t(data?.soundsOff ? 'page.offBody' : 'page.empty')} />}
 
-                {status === 'ok' && sounds.length > 0 && (
+                {status === 'ok' && tab === 'sounds' && sounds.length > 0 && (
                     <>
                         <p className={`${body} text-ds-soft mb-5`}>
                             {t('page.intro')}{kinds.includes('reward') && <> {t('page.introPoints')}</>}

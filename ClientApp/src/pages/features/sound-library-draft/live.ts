@@ -68,12 +68,20 @@ export type LiveDraft = Draft & {
     /** F4.5b — qué cuenta en «Populares entre suscriptores / seguidores»: ese rol y los de arriba (base) o solo ese rol. */
     exploreRoleMode: ExploreRoleMode;
     setExploreRoleMode: (m: ExploreRoleMode) => void;
+    ranking: RankingSettings;
+    /** Guarda el ranking; devuelve el código de error o null. */
+    saveRanking: (r: RankingSettings) => Promise<string | null>;
     page: PageSettings;
     setPage: (patch: Partial<Pick<PageSettings, 'enabled' | 'showAdult'>>) => void;
 };
 
 /** F6.1 — Página pública /sonidos/{canal}: encendida, con o sin los +18, y su enlace. */
 export interface PageSettings { enabled: boolean; showAdult: boolean; url: string }
+
+/** F6.2 — Ranking de la página pública. */
+export type RankingPeriod = 'stream' | 'week' | 'month' | 'all';
+export interface RankingSettings { enabled: boolean; periods: RankingPeriod[]; defaultPeriod: RankingPeriod; split: boolean; size: number; hidden: string[]; tips: boolean; tipAmounts: boolean }
+const DEFAULT_RANKING: RankingSettings = { enabled: true, periods: ['stream', 'week', 'month', 'all'], defaultPeriod: 'month', split: false, size: 10, hidden: [], tips: false, tipAmounts: false };
 
 export type ExploreRoleMode = 'and_up' | 'only';
 
@@ -178,6 +186,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [commandConflicts, setCommandConflicts] = useState<CommandConflict[]>([]);
     const [tips, setTips] = useState<TipsInfo | null>(null);
     const [page, setPageState] = useState<PageSettings>({ enabled: true, showAdult: true, url: '' });
+    const [ranking, setRanking] = useState<RankingSettings>(DEFAULT_RANKING);
     const [plan, setPlan] = useState<PanelPlan>({ active: 30, profiles: 3, storageUsedMb: 0, storageMb: 0 });
     const [channelRewards, setChannelRewards] = useState<ChannelReward[]>([]);
     const [activity, setActivity] = useState<ActivityItem[]>([]);
@@ -240,6 +249,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
             setCommandConflicts(board.data.commandConflicts ?? []);
             setTips(board.data.tips ?? null);
+            setRanking({ ...DEFAULT_RANKING, ...(board.data.rankingSettings ?? {}) });
             setPageState({ enabled: board.data.pageSettings?.enabled !== false, showAdult: board.data.pageSettings?.showAdult !== false, url: board.data.pageUrl ?? '' });
             const inf = (n: number) => (n < 0 ? Number.POSITIVE_INFINITY : n);
             const mb = (b: number) => Math.round(b / 1024 / 1024);
@@ -431,6 +441,14 @@ export function useLiveBoard(active: boolean): LiveBoard {
                 await loadQueue();
                 return null;
             } catch (e) { await loadQueue(); return errCode(e); }
+        },
+        ranking,
+        saveRanking: async r => {
+            const before = ranking;
+            // Los nombres se limpian igual que en el servidor (sin @, en minúsculas, sin repetir)
+            const clean = { ...r, hidden: [...new Set(r.hidden.map(n => n.trim().replace(/^@+/, '').toLowerCase()).filter(Boolean))] };
+            setRanking(clean);
+            try { await api.put('/sound-library/board/settings', { ranking: clean }); return null; } catch (e) { setRanking(before); return errCode(e); }
         },
         page,
         setPage: patch => {
