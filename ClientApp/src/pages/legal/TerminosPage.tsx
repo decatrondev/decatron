@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 
 export default function TerminosPage() {
     return (
@@ -8,7 +10,7 @@ export default function TerminosPage() {
                         Términos y Condiciones
                     </h1>
                     <p className="mt-3 text-[#5b6475] dark:text-[#8b93a3]">Decatron — Bot para Twitch y Kick</p>
-                    <p className="mt-3 font-mono text-xs text-[#5b6475] dark:text-[#8b93a3]">Última actualización: Octubre 2026</p>
+                    <p className="mt-3 font-mono text-xs text-[#5b6475] dark:text-[#8b93a3]">Última actualización: Diciembre 2026</p>
                 </header>
 
                 {/* Content */}
@@ -48,6 +50,13 @@ export default function TerminosPage() {
                             traducción en vivo) consumen <strong>créditos</strong>. Cada canal recibe un saldo base y puede
                             adquirir créditos adicionales. Los créditos adquiridos se acreditan de forma automática al
                             confirmarse el pago y no son reembolsables.
+                        </p>
+                        <p className="mt-3">
+                            La <strong>extensión de Twitch (Decatron Hub)</strong> muestra a los espectadores el tablero de sonidos
+                            del canal y les permite pedir los que el streamer eligió. Sus condiciones de uso y los datos que
+                            utiliza están en{' '}
+                            <Link to="/privacidad-extension" className="text-[#2f5fc6] dark:text-pub-accent-hi hover:underline">Privacidad de la extensión de Twitch</Link>
+                            {' '}(<Link to="/extension-privacy" className="text-[#2f5fc6] dark:text-pub-accent-hi hover:underline">in English</Link>).
                         </p>
                     </section>
 

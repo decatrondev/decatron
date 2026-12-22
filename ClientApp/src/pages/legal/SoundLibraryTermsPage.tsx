@@ -1,14 +1,25 @@
 import { Link } from 'react-router-dom';
 import { SOUND_LIBRARY_TERMS } from './soundLibraryTerms';
+import { TWITCH_EXTENSION_PRIVACY } from './twitchExtensionPrivacy';
+import type { TermsDoc } from './soundLibraryTerms';
 
 // Términos de la biblioteca de sonidos: /terminos-biblioteca (español, manda) y /sound-library-terms (inglés).
 // Una ruta por idioma: el índice lateral de LegalLayout se rearma al cambiar de ruta.
 export default function SoundLibraryTermsPage({ lang }: { lang: 'es' | 'en' }) {
-    const doc = SOUND_LIBRARY_TERMS[lang];
-    const h2 = 'text-xl font-bold tracking-tight text-[#12151c] dark:text-white mb-3';
-    const other = lang === 'es'
+    return <LegalDoc lang={lang} doc={SOUND_LIBRARY_TERMS[lang]} other={lang === 'es'
         ? { to: '/sound-library-terms', label: 'Read in English' }
-        : { to: '/terminos-biblioteca', label: 'Leer en español (versión que manda)' };
+        : { to: '/terminos-biblioteca', label: 'Leer en español (versión que manda)' }} />;
+}
+
+// Extensión oficial de Twitch: /privacidad-extension y /extension-privacy (la que se pone en la consola de Twitch)
+export function TwitchExtensionPrivacyPage({ lang }: { lang: 'es' | 'en' }) {
+    return <LegalDoc lang={lang} doc={TWITCH_EXTENSION_PRIVACY[lang]} other={lang === 'es'
+        ? { to: '/extension-privacy', label: 'Read in English' }
+        : { to: '/privacidad-extension', label: 'Leer en español' }} />;
+}
+
+function LegalDoc({ lang, doc, other }: { lang: 'es' | 'en'; doc: TermsDoc; other: { to: string; label: string } }) {
+    const h2 = 'text-xl font-bold tracking-tight text-[#12151c] dark:text-white mb-3';
 
     return (
         <article className="max-w-3xl 3xl:max-w-4xl" lang={lang}>

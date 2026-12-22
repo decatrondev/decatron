@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 
 export default function PrivacidadPage() {
     return (
@@ -8,7 +9,7 @@ export default function PrivacidadPage() {
                         Política de Privacidad
                     </h1>
                     <p className="mt-3 text-[#5b6475] dark:text-[#8b93a3]">Decatron — Bot para Twitch y Kick</p>
-                    <p className="mt-3 font-mono text-xs text-[#5b6475] dark:text-[#8b93a3]">Última actualización: Octubre 2026</p>
+                    <p className="mt-3 font-mono text-xs text-[#5b6475] dark:text-[#8b93a3]">Última actualización: Diciembre 2026</p>
                 </header>
 
                 {/* Content */}
@@ -59,6 +60,14 @@ export default function PrivacidadPage() {
                         <p className="mt-2 text-sm italic">
                             Nota: No almacenamos números de tarjeta de crédito/débito. Los datos de pago
                             son procesados directamente por PayPal y Culqi.
+                        </p>
+
+                        <h3 className="font-semibold text-[#1e293b] dark:text-white mt-4 mb-2">2.4 Extensión de Twitch (Decatron Hub)</h3>
+                        <p>
+                            Ver y escuchar los sonidos de un canal no necesita tu identidad. Si aceptas compartirla para pedir
+                            un sonido, guardamos tu ID y nombre de usuario de Twitch y los datos de ese pedido. El detalle está en{' '}
+                            <Link to="/privacidad-extension" className="text-[#2f5fc6] dark:text-pub-accent-hi hover:underline">Privacidad de la extensión de Twitch</Link>
+                            {' '}(<Link to="/extension-privacy" className="text-[#2f5fc6] dark:text-pub-accent-hi hover:underline">in English</Link>).
                         </p>
                     </section>
 
