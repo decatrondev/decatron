@@ -116,6 +116,17 @@ public class TwitchExtensionTests
         Assert.Null(new TwitchExtensionAuth(Config(("Secret", Convert.ToBase64String(OldKey)))).ReadPass(pass));
     }
 
+    [Fact(DisplayName = "Extensión: lo que solo se pide con puntos de canal no se muestra")]
+    public void OnlyRewards()
+    {
+        static SoundWay W(string kind) => new(kind, "twitch", null, null, null, null, null, true);
+        Assert.True(SoundPublicPageRules.OnlyRewards(new[] { W("reward"), W("reward") }));
+        Assert.False(SoundPublicPageRules.OnlyRewards(new[] { W("bits"), W("reward") }));
+        Assert.False(SoundPublicPageRules.OnlyRewards(new[] { W("free") }));
+        Assert.False(SoundPublicPageRules.OnlyRewards(new[] { W("reward"), W("command") }));
+        Assert.False(SoundPublicPageRules.OnlyRewards(Array.Empty<SoundWay>()));
+    }
+
     [Fact(DisplayName = "Extensión F7.6: qué botones pueden cobrar Bits")]
     public void BitsRules()
     {

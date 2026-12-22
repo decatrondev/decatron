@@ -65,6 +65,9 @@ namespace Decatron.Services.SoundLibrary
     /// <summary>F6.1 — Reglas puras de la página pública.</summary>
     public static class SoundPublicPageRules
     {
+        /// <summary>El botón solo se pide con puntos de canal: en la extensión no se muestra, porque ahí no se puede canjear.</summary>
+        public static bool OnlyRewards(IReadOnlyCollection<SoundWay> ways) => ways.Count > 0 && ways.All(w => w.Kind == "reward");
+
         /// <summary>
         /// Cómo se escribe en el chat para que suene ESTE botón, probado con las mismas reglas que lee el chat: su comando propio si
         /// no choca con uno existente (gana el existente), si no «!sonido …». Null = el chat no lo puede pedir.
@@ -298,6 +301,7 @@ namespace Decatron.Services.SoundLibrary
                 // F7.6 — Con Bits: solo en la extensión, y solo si Twitch permite cobrar por ese sonido
                 else if (ext && b.BitsAmount is int bits && PlatformOn("twitch") && SoundBitsRules.Block(bits, files.Select(s => s.Category).ToList()) == null)
                     ways.Insert(0, new("bits", "twitch", SoundBitsRules.Sku(bits), bits, null, b.AllowedRole, null, true));
+                if (ext && SoundPublicPageRules.OnlyRewards(ways)) continue; // Twitch no deja canjear puntos desde una extensión (decidido 2026-12-22)
                 if (ways.Count == 0) continue; // no se puede pedir de ninguna forma (decidido 2026-12-21)
                 var list = files.Select(s => new PublicSoundMedia(MediaPathHelpers.ToPublicPath(s.MediaFile?.FilePath ?? s.FilePath!), s.MediaFile?.FileType ?? s.MediaType)).ToList();
                 var image = SoundBoardTrigger.Visual(b.Settings, "sound").ImageUrl ?? list.FirstOrDefault(m => m.Type is "image" or "gif")?.Url;
