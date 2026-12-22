@@ -26,16 +26,17 @@ const es: TermsDoc = {
                 'tu rol ahí (espectador, moderador o el propio canal);',
                 'un identificador opaco de Twitch, que no dice quién eres. No lo guardamos.',
             ],
-            after: ['La extensión no usa cookies ni guarda nada en tu navegador, y no lleva publicidad ni herramientas de seguimiento. Como en cualquier sitio web, nuestro servidor anota en sus registros técnicos la dirección IP y el tipo de navegador de cada conexión, para seguridad y para resolver fallos.'],
+            after: ['La extensión no usa cookies. Solo si un pago con Bits no se pudo entregar, guarda su comprobante en tu navegador hasta que suene. No lleva publicidad ni herramientas de seguimiento. Como en cualquier sitio web, nuestro servidor anota en sus registros técnicos la dirección IP y el tipo de navegador de cada conexión, para seguridad y para resolver fallos.'],
         },
         {
             id: 'pedir',
             title: '3. Al pedir un sonido',
-            paragraphs: ['Solo si aceptas compartir tu identidad, Twitch nos da tu ID de usuario. Con él le consultamos a Twitch tu nombre de usuario y si estás baneado o silenciado en ese canal, y revisamos si cumples el rol que pide el streamer (por ejemplo, seguidor o suscriptor).'],
+            paragraphs: ['Solo si aceptas compartir tu identidad o usas Bits, Twitch nos da tu ID de usuario. Con él le consultamos a Twitch tu nombre de usuario y si estás baneado o silenciado en ese canal, y revisamos si cumples el rol que pide el streamer (por ejemplo, seguidor o suscriptor).'],
             items: [
                 'Guardamos de cada pedido: tu ID y nombre de usuario de Twitch, el canal, el sonido, la fecha y la hora, tu rol en el canal y si sonó o por qué no.',
                 'Lo usamos para aplicar las esperas y los límites del streamer, evitar abusos y mostrar la actividad del tablero.',
-                'No recibimos tu correo, tu contraseña ni tus datos de pago, y la extensión no cobra nada.',
+                'Si usas Bits, el cobro lo hace Twitch. Nosotros recibimos su comprobante y guardamos su número, tu ID y nombre de usuario, el canal, el sonido, la cantidad de Bits, la fecha y si sonó, para no hacerlo sonar dos veces y resolver reclamos.',
+                'No recibimos tu correo, tu contraseña ni tus datos de pago.',
             ],
         },
         {
@@ -97,16 +98,17 @@ const en: TermsDoc = {
                 'your role there (viewer, moderator or the channel itself);',
                 'an opaque Twitch identifier that does not say who you are. We do not store it.',
             ],
-            after: ['The extension uses no cookies, stores nothing in your browser, and carries no advertising or tracking tools. Like any website, our server writes the IP address and browser type of each connection to its technical logs, for security and troubleshooting.'],
+            after: ['The extension uses no cookies. Only if a Bits payment could not be delivered, it keeps its receipt in your browser until the sound plays. It carries no advertising or tracking tools. Like any website, our server writes the IP address and browser type of each connection to its technical logs, for security and troubleshooting.'],
         },
         {
             id: 'requesting',
             title: '3. When you request a sound',
-            paragraphs: ['Only if you agree to share your identity, Twitch gives us your user ID. With it we ask Twitch for your username and whether you are banned or timed out on that channel, and we check whether you meet the role the streamer requires (for example, follower or subscriber).'],
+            paragraphs: ['Only if you agree to share your identity or use Bits, Twitch gives us your user ID. With it we ask Twitch for your username and whether you are banned or timed out on that channel, and we check whether you meet the role the streamer requires (for example, follower or subscriber).'],
             items: [
                 'For each request we store: your Twitch user ID and username, the channel, the sound, the date and time, your role on the channel, and whether it played or why it did not.',
                 'We use it to apply the streamer’s cooldowns and limits, prevent abuse and show the activity of the board.',
-                'We do not receive your email, password or payment details, and the extension charges nothing.',
+                'If you use Bits, Twitch handles the charge. We receive its receipt and store its number, your user ID and username, the channel, the sound, the number of Bits, the date and whether it played, so it never plays twice and we can resolve claims.',
+                'We do not receive your email, password or payment details.',
             ],
         },
         {

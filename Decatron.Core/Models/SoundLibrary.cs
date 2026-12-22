@@ -114,7 +114,7 @@ namespace Decatron.Core.Models
         /// <summary>F7: suena gratis al tocarlo en la extensión de Twitch. Apagado de base; no depende del comando.</summary>
         public bool ExtensionFree { get; set; }
         public decimal? TipMin { get; set; }
-        /// <summary>Bits (segunda revisión de la extensión; nunca en la categoría música).</summary>
+        /// <summary>F7.6: Bits que cuesta en la extensión de Twitch (precios de SoundBitsRules). null = no se pide con Bits.</summary>
         public int? BitsAmount { get; set; }
         public int CooldownS { get; set; } = 30;
         public int UserCooldownS { get; set; } = 120;
@@ -177,6 +177,26 @@ namespace Decatron.Core.Models
         /// <summary>true = ningún rol de arriba quedó sin saber; false = es «al menos» ese rol.</summary>
         public bool? ViewerRoleExact { get; set; }
         public DateTime CreatedAt { get; set; }
+    }
+
+    /// <summary>F7.6 — Un pago con Bits en la extensión, según el recibo firmado por Twitch. Una fila por recibo.</summary>
+    public class SoundBoardBitsTransaction
+    {
+        public long Id { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public long ChannelOwnerId { get; set; }
+        public string ChannelTwitchId { get; set; } = string.Empty;
+        public long ButtonId { get; set; }
+        public string ButtonName { get; set; } = string.Empty;
+        public string ViewerId { get; set; } = string.Empty;
+        public string? ViewerLogin { get; set; }
+        public string Sku { get; set; } = string.Empty;
+        public int Bits { get; set; }
+        /// <summary>pending | played | failed</summary>
+        public string Status { get; set; } = "pending";
+        public string? Reason { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
     }
 
     /// <summary>F4.3 — Una orden de moderación de la cola (saltar, pausar, seguir, vaciar) desde el panel o el chat.</summary>

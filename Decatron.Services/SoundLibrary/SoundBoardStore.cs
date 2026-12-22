@@ -188,6 +188,16 @@ namespace Decatron.Services.SoundLibrary
                 }
             }
 
+            // F7.6 — Con Bits no puede ser gratis en la extensión, ni música, ni varios archivos al azar (reglas de Twitch)
+            var bits = input.BitsAmount is int wanted ? (wanted == 0 ? null : wanted) : button?.BitsAmount;
+            if (bits is int price)
+            {
+                if (input.ExtensionFree ?? button?.ExtensionFree ?? false) return ButtonResult.Fail("bits_and_free");
+                var mediaIds = input.Media?.Select(m => m.SoundId).ToList() ?? currentMedia.Select(m => m.SoundId).ToList();
+                var categories = await db.SoundLibrarySounds.Where(s => mediaIds.Contains(s.Id)).Select(s => s.Category).ToListAsync();
+                if (SoundBitsRules.Block(price, categories) is string bitsBlock) return ButtonResult.Fail(bitsBlock);
+            }
+
             if (button == null)
             {
                 var order = await db.SoundBoardButtons.Where(b => b.BoardId == boardId).Select(b => (int?)b.SortOrder).MaxAsync() ?? -1;
@@ -201,6 +211,7 @@ namespace Decatron.Services.SoundLibrary
             button.CommandEnabled = input.CommandEnabled;
             if (input.ExtensionFree is bool free) button.ExtensionFree = free;
             button.TipMin = input.TipMin;
+            button.BitsAmount = bits;
             button.CooldownS = input.CooldownS;
             button.UserCooldownS = input.UserCooldownS;
             button.PerStreamLimit = input.PerStreamLimit;

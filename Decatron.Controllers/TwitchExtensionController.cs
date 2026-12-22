@@ -92,5 +92,50 @@ namespace Decatron.Controllers
                 return StatusCode(500, new { success = false });
             }
         }
+
+        /// <summary>F7.6 — Antes de cobrar Bits. allowed = false trae el motivo y no se cobra nada.</summary>
+        [HttpPost("sounds/{buttonId:long}/bits/check")]
+        public async Task<IActionResult> CheckBits(long buttonId)
+        {
+            if (!_auth.Configured) return NotFound(new { success = false });
+            if (Viewer() is not ExtensionViewer viewer) return Unauthorized(new { success = false, reason = "bad_token" });
+            try
+            {
+                var (reason, sku) = await _sounds.CheckBitsAsync(viewer, buttonId);
+                return Ok(new { success = true, allowed = sku != null, reason, sku, pass = sku == null ? null : _auth.SignPass(new BitsPass(viewer.ChannelId, buttonId, sku)) });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[TwitchExtension] Error revisando el botón {Button} con Bits en {Channel}", buttonId, viewer.ChannelId);
+                return StatusCode(500, new { success = false });
+            }
+        }
+
+        public sealed record PaidRequest(string? Pass, string? Receipt);
+
+        /// <summary>F7.6 — Después de cobrar: comprueba el recibo de Twitch y suena una sola vez. Repetirlo es seguro.</summary>
+        [HttpPost("sounds/bits/play")]
+        public async Task<IActionResult> PlayPaid([FromBody] PaidRequest request)
+        {
+            if (!_auth.Configured) return NotFound(new { success = false });
+            if (Viewer() is not ExtensionViewer viewer) return Unauthorized(new { success = false, reason = "bad_token" });
+            var pass = _auth.ReadPass(request.Pass); var receipt = _auth.ReadReceipt(request.Receipt);
+            if (pass == null || receipt == null)
+            {
+                _logger.LogWarning("[TwitchExtension] Pago con Bits sin comprobar en {Channel}: permiso {Pass}, recibo {Receipt}", viewer.ChannelId, pass != null, receipt != null);
+                return Ok(new { success = true, played = false, reason = "bad_receipt" });
+            }
+            try
+            {
+                var reason = await _sounds.PlayPaidAsync(viewer, pass, receipt);
+                if (reason != null) _logger.LogWarning("[TwitchExtension] Pago {Transaction} de {Bits} Bits en {Channel} no sonó: {Reason}", receipt.TransactionId, receipt.Bits, viewer.ChannelId, reason);
+                return Ok(new { success = true, played = reason == null, reason });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[TwitchExtension] Error con el pago {Transaction} en {Channel}", receipt.TransactionId, viewer.ChannelId);
+                return StatusCode(500, new { success = false });
+            }
+        }
     }
 }

@@ -401,13 +401,16 @@ function LivePageCard({ d }: { d: LiveDraft }) {
 /** F7 — Extensión de Twitch: interruptor general y cuántos botones del perfil activo se pueden pedir gratis en ella. */
 function LiveExtensionCard({ d }: { d: LiveDraft }) {
     const { t } = useTranslation('soundlibrary');
-    const free = (d.profiles.find(p => p.id === d.activeProfile)?.buttons ?? []).filter(b => b.enabled && b.extensionFree).length;
+    const buttons = (d.profiles.find(p => p.id === d.activeProfile)?.buttons ?? []).filter(b => b.enabled);
+    const free = buttons.filter(b => b.extensionFree).length;
+    const bits = buttons.filter(b => b.bits !== null).length;
     return (
         <Card title={t('req.extTitle')} description={t('req.extDesc')}>
             <div className="space-y-4">
                 <Notice tone="info">{t('req.extPreparing')}</Notice>
                 <Toggle checked={d.extensionOn} onChange={d.setExtensionOn} label={t('req.extOn')} hint={t('req.extOnHint')} />
-                {d.extensionOn && <p className="text-sm 3xl:text-base text-ds-text">{free === 0 ? t('req.extNoFree') : t('req.extFree', { count: free })}</p>}
+                {d.extensionOn && <p className="text-sm 3xl:text-base text-ds-text">{free === 0 ? t('req.extNoFree') : t('req.extFree', { count: free })}{bits > 0 && ` ${t('req.extWithBits', { count: bits })}`}</p>}
+                <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.extBitsLive')}</p>
                 <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.extNoteLive')}</p>
             </div>
         </Card>

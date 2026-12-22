@@ -40,7 +40,7 @@ export interface ButtonDefaults { role: Role; cooldown: number; userCooldown: nu
 
 export const newButton = (id: number, sound: LibrarySound, defaults: ButtonDefaults = { role: 'everyone', cooldown: 30, userCooldown: 120 }): BoardButton => ({
     id, name: sound.name, enabled: true, media: [{ soundId: sound.id, volume: 80 }], role: defaults.role,
-    rewardTwitch: null, rewardKick: null, command: sound.name.toLowerCase().split(' ')[0], commandEnabled: true, extensionFree: false,
+    rewardTwitch: null, rewardKick: null, command: sound.name.toLowerCase().split(' ')[0], commandEnabled: true, extensionFree: false, bits: null,
     tipMin: null, cooldown: defaults.cooldown, userCooldown: defaults.userCooldown, perStream: null, custom: false,
     animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '',
     visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload',

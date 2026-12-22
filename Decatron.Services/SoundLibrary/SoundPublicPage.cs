@@ -295,6 +295,9 @@ namespace Decatron.Services.SoundLibrary
                 var ways = SoundPublicPageRules.Ways(b, rewards.Where(r => r.ButtonId == b.Id), p => live.GetValueOrDefault(p), PlatformOn,
                     platforms.Any(m => PlatformOn(m.Platform)) ? SoundPublicPageRules.ChatCommand(buttons, b, command, Taken) : null, tipsOn, trigger);
                 if (ext && b.ExtensionFree && PlatformOn("twitch")) ways.Insert(0, new("free", "twitch", null, null, null, b.AllowedRole, null, true));
+                // F7.6 — Con Bits: solo en la extensión, y solo si Twitch permite cobrar por ese sonido
+                else if (ext && b.BitsAmount is int bits && PlatformOn("twitch") && SoundBitsRules.Block(bits, files.Select(s => s.Category).ToList()) == null)
+                    ways.Insert(0, new("bits", "twitch", SoundBitsRules.Sku(bits), bits, null, b.AllowedRole, null, true));
                 if (ways.Count == 0) continue; // no se puede pedir de ninguna forma (decidido 2026-12-21)
                 var list = files.Select(s => new PublicSoundMedia(MediaPathHelpers.ToPublicPath(s.MediaFile?.FilePath ?? s.FilePath!), s.MediaFile?.FileType ?? s.MediaType)).ToList();
                 var image = SoundBoardTrigger.Visual(b.Settings, "sound").ImageUrl ?? list.FirstOrDefault(m => m.Type is "image" or "gif")?.Url;

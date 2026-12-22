@@ -31,7 +31,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
     const upd = (patch: Partial<BoardButton>) => sel && d.updateButton(profile.id, sel.id, patch);
     // F4.4 — Un botón con costo (recompensa o propina) que también tiene comando se pide gratis por el chat: al ponerle costo el
     // comando se apaga; si el streamer lo vuelve a prender, se avisa (decidido 2026-12-19).
-    const hasCost = (b: Pick<BoardButton, 'rewardTwitch' | 'rewardKick' | 'tipMin'>) => !!b.rewardTwitch || !!b.rewardKick || b.tipMin !== null;
+    const hasCost = (b: Pick<BoardButton, 'rewardTwitch' | 'rewardKick' | 'tipMin' | 'bits'>) => !!b.rewardTwitch || !!b.rewardKick || b.tipMin !== null || b.bits !== null;
     const updCost = (patch: Partial<BoardButton>) => {
         if (!sel) return;
         const next = { ...sel, ...patch };
@@ -39,6 +39,23 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
         upd(!hasCost(sel) && hasCost(next) ? { ...patch, commandEnabled: false, extensionFree: false } : patch);
     };
     const currency = d.live ? (d as LiveDraft).tips?.currency ?? 'USD' : 'USD';
+
+    // F7.6 — Bits: precio de una lista fija. Twitch no deja cobrarlos por música ni por algo al azar, y con precio deja de ser gratis ahí.
+    const bitsField = (b: BoardButton) => {
+        const blocked = b.media.length > 1 ? 'bitsRandom' : b.media.some(m => soundById(m.soundId)?.category === 'music') ? 'bitsMusic' : null;
+        return (
+            <>
+                <Field label={t('board.bits')} hint={t('board.bitsHint')}>
+                    <select className={inputClass} value={b.bits ?? 0} disabled={blocked !== null && b.bits === null}
+                        onChange={e => { const v = Number(e.target.value); updCost(v ? { bits: v, extensionFree: false } : { bits: null }); }}>
+                        <option value={0}>{t('board.bitsNone')}</option>
+                        {(d as LiveDraft).bitsPrices.map(n => <option key={n} value={n}>{n} Bits</option>)}
+                    </select>
+                </Field>
+                {blocked && <Notice tone={b.bits === null ? 'info' : 'warn'}>{t(`board.${blocked}`)}</Notice>}
+            </>
+        );
+    };
 
     const move = (id: number, dir: -1 | 1) => {
         const list = [...profile.buttons];
@@ -65,6 +82,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
         b.commandEnabled && (b.command ? `!${b.command}` : `!${d.live ? (d as LiveDraft).command.name : 'sonido'} ${b.name}`),
         b.tipMin !== null && t('board.wayTip', { amount: b.tipMin, currency }),
         b.extensionFree && t('board.wayExtension'),
+        b.bits !== null && `${b.bits} Bits`,
     ].filter(Boolean) as string[];
 
     return (
@@ -219,17 +237,19 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                             {sel.tipMin !== null ? <NumberInput value={sel.tipMin} min={1} max={1000} onChange={v => upd({ tipMin: v })} /> : <input className={inputClass} disabled value="—" />}
                                         </Field>
                                     </div>
-                                    <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-ds-border bg-ds-bg">
-                                        <div>
-                                            <p className="text-sm 3xl:text-base font-semibold text-ds-text">{t('board.bits')}</p>
-                                            <p className="text-xs 3xl:text-sm text-ds-soft">{t('board.bitsSoon')}</p>
+                                    {d.live ? bitsField(sel) : (
+                                        <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-ds-border bg-ds-bg">
+                                            <div>
+                                                <p className="text-sm 3xl:text-base font-semibold text-ds-text">{t('board.bits')}</p>
+                                                <p className="text-xs 3xl:text-sm text-ds-soft">{t('board.bitsSoon')}</p>
+                                            </div>
+                                            <Tag>{t('common.soon')}</Tag>
                                         </div>
-                                        <Tag>{t('common.soon')}</Tag>
-                                    </div>
+                                    )}
                                     {d.live ? (
                                         <>
-                                            <Toggle checked={sel.extensionFree} onChange={v => upd({ extensionFree: v })} label={t('board.extensionFree')} hint={t('board.extensionFreeHint')} />
-                                            {sel.extensionFree && !(d as LiveDraft).extensionOn && <Notice tone="warn">{t('board.extensionOff')}</Notice>}
+                                            <Toggle checked={sel.extensionFree} onChange={v => upd(v ? { extensionFree: true, bits: null } : { extensionFree: false })} label={t('board.extensionFree')} hint={t('board.extensionFreeHint')} />
+                                            {(sel.extensionFree || sel.bits !== null) && !(d as LiveDraft).extensionOn && <Notice tone="warn">{t('board.extensionOff')}</Notice>}
                                             {sel.extensionFree && hasCost(sel) && <Notice tone="warn">{t('board.extensionFreeCost')}</Notice>}
                                         </>
                                     ) : <p className="text-xs 3xl:text-sm text-ds-soft">{t('board.extensionAlways')}</p>}

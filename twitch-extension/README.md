@@ -12,5 +12,8 @@ Data comes from `https://decatron.net/api/twitch-extension/` using the Twitch to
 | `src/mobile.html` | Mobile |
 | `src/config.html` | Config |
 
+- **Bits:** la consola necesita un producto por precio, con SKU `sound_N` (10, 25, 50, 100, 200, 300, 500, 1000, 2500, 5000; la lista está en `SoundBitsRules`).
+  El servidor comprueba que el sonido puede salir, Twitch cobra y el servidor verifica el recibo antes de hacerlo sonar. /
+  The console needs one product per price, with SKU `sound_N`. The server checks that the sound can play, Twitch charges, and the server verifies the receipt before playing it.
 - `./pack.sh [salida.zip]`: arma el archivo para subir / builds the upload file.
 - Dominios a declarar en la consola / domains to declare in the console: `https://decatron.net` (imágenes, audio y datos / images, media and fetching).

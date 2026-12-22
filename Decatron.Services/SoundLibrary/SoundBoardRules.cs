@@ -20,7 +20,8 @@ namespace Decatron.Services.SoundLibrary
         JsonElement? Settings,
         List<ButtonMediaInput>? Media,
         List<ButtonRewardInput>? Rewards,
-        bool? ExtensionFree = null); // null = no se cambia (un panel viejo abierto no lo apaga)
+        bool? ExtensionFree = null, // null = no se cambia (un panel viejo abierto no lo apaga)
+        int? BitsAmount = null);    // F7.6: null = no se cambia; 0 = sin Bits
 
     public record ButtonMediaInput(long SoundId, int Volume);
     public record ButtonRewardInput(string Platform, string RewardId, string? RewardTitle);
@@ -78,6 +79,7 @@ namespace Decatron.Services.SoundLibrary
             if (b.PerStreamLimit is int l && (l < 1 || l > PerStreamLimitMax)) return "bad_limit";
             if (b.Volume is int v && (v < 0 || v > 100)) return "bad_volume";
             if (b.TipMin is decimal t && (t < 0 || t > TipMinMax)) return "bad_tip";
+            if (b.BitsAmount is int bits && bits != 0 && !SoundBitsRules.Prices.Contains(bits)) return "bad_bits";
             if (b.Media != null)
             {
                 if (b.Media.Count > MediaPerButtonMax) return "too_many_media";

@@ -290,6 +290,7 @@ namespace Decatron.Controllers
                 commandEnabled = b.CommandEnabled,
                 extensionFree = b.ExtensionFree,
                 tipMin = b.TipMin,
+                bitsAmount = b.BitsAmount,
                 cooldownS = b.CooldownS,
                 userCooldownS = b.UserCooldownS,
                 perStreamLimit = b.PerStreamLimit,
@@ -329,6 +330,7 @@ namespace Decatron.Controllers
                 queuePaused = channel.QueuePaused,
                 pageSettings = BoardPageSettings.Parse(channel.Settings).ToJson(),
                 extensionSettings = Decatron.Services.TwitchExtension.BoardExtensionSettings.Parse(channel.Settings).ToJson(),
+                bitsPrices = SoundBitsRules.Prices,
                 rankingSettings = BoardRankingSettings.Parse(channel.Settings).ToJson(),
                 pageUrl = await PageUrlAsync(ownerId.Value),
                 // F4.4: el mínimo de propina de cada botón va en la moneda del Tips del canal.

@@ -103,6 +103,8 @@ export interface BoardButton {
     commandEnabled: boolean;
     /** F7: suena gratis al tocarlo en la extensión de Twitch. Apagado de base. */
     extensionFree: boolean;
+    /** F7.6: Bits que cuesta en la extensión de Twitch. null = no se pide con Bits. */
+    bits: number | null;
     tipMin: number | null;
     cooldown: number;
     userCooldown: number;
@@ -125,7 +127,7 @@ export interface Profile { id: number; name: string; buttons: BoardButton[] }
 
 const b = (id: number, name: string, media: number[], extra: Partial<BoardButton> = {}): BoardButton => ({
     id, name, enabled: true, media: media.map(soundId => ({ soundId, volume: 80 })), role: 'everyone',
-    rewardTwitch: null, rewardKick: null, command: name.toLowerCase().split(' ')[0], commandEnabled: true, extensionFree: false,
+    rewardTwitch: null, rewardKick: null, command: name.toLowerCase().split(' ')[0], commandEnabled: true, extensionFree: false, bits: null,
     tipMin: null, cooldown: 30, userCooldown: 120, perStream: null, custom: false,
     animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '',
     visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload', ...extra,

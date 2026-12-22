@@ -264,6 +264,7 @@ namespace Decatron.Data
         public DbSet<SoundBoardButton> SoundBoardButtons { get; set; }
         public DbSet<SoundBoardButtonMedia> SoundBoardButtonMedia { get; set; }
         public DbSet<SoundBoardButtonReward> SoundBoardButtonRewards { get; set; }
+        public DbSet<SoundBoardBitsTransaction> SoundBoardBitsTransactions { get; set; }
         public DbSet<SoundBoardPlay> SoundBoardPlays { get; set; }
         public DbSet<SoundBoardQueueEvent> SoundBoardQueueEvents { get; set; }
         public DbSet<SoundLibraryReport> SoundLibraryReports { get; set; }
@@ -2013,6 +2014,26 @@ namespace Decatron.Data
                 entity.Property(e => e.Platform).HasColumnName("platform");
                 entity.Property(e => e.RewardId).HasColumnName("reward_id");
                 entity.Property(e => e.RewardTitle).HasColumnName("reward_title");
+            });
+
+            modelBuilder.Entity<SoundBoardBitsTransaction>(entity =>
+            {
+                entity.ToTable("sound_board_bits_transactions");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.TransactionId).HasColumnName("transaction_id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.ChannelTwitchId).HasColumnName("channel_twitch_id");
+                entity.Property(e => e.ButtonId).HasColumnName("button_id");
+                entity.Property(e => e.ButtonName).HasColumnName("button_name");
+                entity.Property(e => e.ViewerId).HasColumnName("viewer_id");
+                entity.Property(e => e.ViewerLogin).HasColumnName("viewer_login");
+                entity.Property(e => e.Sku).HasColumnName("sku");
+                entity.Property(e => e.Bits).HasColumnName("bits");
+                entity.Property(e => e.Status).HasColumnName("status");
+                entity.Property(e => e.Reason).HasColumnName("reason");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
 
             modelBuilder.Entity<SoundBoardPlay>(entity =>

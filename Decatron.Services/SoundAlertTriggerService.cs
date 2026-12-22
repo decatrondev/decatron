@@ -312,6 +312,12 @@ namespace Decatron.Services
             }
         }
 
+        public async Task<string?> CheckButtonLimitsAsync(long channelUserId, SoundBoardButton button, string? viewerId)
+        {
+            var start = button.PerStreamLimit != null ? await StreamStartAsync(await _accounts.ResolveByUserIdAsync(channelUserId), "twitch") : null;
+            return await SoundBoardTrigger.CheckLimitsAsync(_db, button, viewerId, start, DateTime.UtcNow);
+        }
+
         private sealed record PlayResult(string? Reason, string? FilePath);
 
         private async Task<PlayResult> PlayCoreAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels? account, DateTime now)

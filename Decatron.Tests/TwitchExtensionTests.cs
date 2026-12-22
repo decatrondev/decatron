@@ -88,6 +88,133 @@ public class TwitchExtensionTests
         }
     }
 
+    private static string Receipt(byte[] key, string tx, string user, string sku, object amount, string topic = "bits_transaction_receipt", int minutes = 60)
+    {
+        var data = new Dictionary<string, object> { ["transactionId"] = tx, ["time"] = "2026-12-21T00:00:00Z", ["userId"] = user,
+            ["product"] = new Dictionary<string, object> { ["sku"] = sku, ["displayName"] = "x", ["cost"] = new Dictionary<string, object> { ["amount"] = amount, ["type"] = "bits" } } };
+        var payload = new JwtPayload { ["topic"] = topic, ["exp"] = DateTimeOffset.UtcNow.AddMinutes(minutes).ToUnixTimeSeconds(), ["data"] = data };
+        return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(new JwtHeader(new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256)), payload));
+    }
+
+    [Fact(DisplayName = "Extensión F7.6: recibos de Bits y permisos; ninguno sirve como otra cosa")]
+    public void BitsTokens()
+    {
+        var auth = new TwitchExtensionAuth(Config(("Secret", Convert.ToBase64String(Key))));
+        Assert.Equal(new BitsReceipt("t1", "456", "sound_100", 100), auth.ReadReceipt(Receipt(Key, "t1", "456", "sound_100", 100)));
+        Assert.Equal(100, auth.ReadReceipt(Receipt(Key, "t1", "456", "sound_100", "100"))!.Bits); // como lo muestra la documentación
+        Assert.Null(auth.ReadReceipt(Receipt(OldKey, "t1", "456", "sound_100", 100)));
+        Assert.Null(auth.ReadReceipt(Receipt(Key, "t1", "456", "sound_100", 100, topic: "otro")));
+        Assert.Null(auth.ReadReceipt(Receipt(Key, "t1", "456", "sound_100", 100, minutes: -5)));
+        foreach (var amount in new object[] { 0, -5, "mil" }) Assert.Null(auth.ReadReceipt(Receipt(Key, "t1", "456", "sound_100", amount)));
+        Assert.Null(auth.ReadReceipt(Receipt(Key, "", "456", "sound_100", 100))); Assert.Null(auth.ReadReceipt(Receipt(Key, "t1", "ana", "sound_100", 100)));
+
+        var pass = auth.SignPass(new BitsPass("123", 7, "sound_100"));
+        Assert.Equal(new BitsPass("123", 7, "sound_100"), auth.ReadPass(pass));
+        var viewer = Token(Key, claims: new[] { ("channel_id", "123"), ("opaque_user_id", "U1"), ("role", "viewer") });
+        Assert.Null(auth.Validate(pass)); Assert.Null(auth.Validate(Receipt(Key, "t1", "456", "sound_100", 100)));
+        Assert.Null(auth.ReadReceipt(pass)); Assert.Null(auth.ReadPass(viewer)); Assert.Null(auth.ReadReceipt(viewer)); Assert.Null(auth.ReadPass(Receipt(Key, "t1", "456", "sound_100", 100)));
+        Assert.Null(new TwitchExtensionAuth(Config(("Secret", Convert.ToBase64String(OldKey)))).ReadPass(pass));
+    }
+
+    [Fact(DisplayName = "Extensión F7.6: qué botones pueden cobrar Bits")]
+    public void BitsRules()
+    {
+        Assert.Null(SoundBitsRules.Block(100, new string?[] { "memes" })); Assert.Null(SoundBitsRules.Block(100, new string?[] { null }));
+        Assert.Equal("bad_bits", SoundBitsRules.Block(101, new string?[] { "memes" }));
+        Assert.Equal("bits_music", SoundBitsRules.Block(100, new string?[] { "music" }));
+        Assert.Equal("bits_random", SoundBitsRules.Block(100, new string?[] { "memes", "memes" }));
+        Assert.Contains("music", SoundLibraryStore.DefaultCategories);
+    }
+
+    [Fact(DisplayName = "Extensión F7.6: no se cobra si no va a sonar; lo pagado suena una sola vez")]
+    public async Task BitsFlow()
+    {
+        if (string.IsNullOrWhiteSpace(Conn)) return;
+        await using var c = TenantNpgsql.Create(Conn!, 1);
+        await c.OpenAsync();
+        if (c.Database != "decatron_schema") throw new InvalidOperationException("Base inesperada: solo decatron_schema");
+        await using var tx = await c.BeginTransactionAsync();
+        await using var db = new DecatronDbContext(new DbContextOptionsBuilder<DecatronDbContext>().UseNpgsql(c).Options);
+        await db.Database.UseTransactionAsync(tx);
+
+        var now = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+        var tid = Random.Shared.NextInt64(9_000_000_000, 9_999_999_999).ToString();
+        var name = "bit" + Guid.NewGuid().ToString("N")[..10];
+        var me = new User
+        {
+            Login = name, DisplayName = name, TwitchId = tid, Email = "private@example.org", ProfileImageUrl = "", OfflineImageUrl = "", BroadcasterType = "", ViewCount = 0,
+            Description = "", AccessToken = "", RefreshToken = "", TokenExpiration = DateTime.UtcNow, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow,
+            UniqueId = Guid.NewGuid().ToString("N"), IsActive = true,
+        };
+        db.Users.Add(me); await db.SaveChangesAsync();
+        SoundLibrarySound S(string? category, bool adult = false) => new() { Origin = "user", OwnerUserId = me.Id, FilePath = "/system-files/sounds/x.mp3", MediaType = "sound", Name = "x", Adult = adult, Category = category, Visibility = "private", Status = "active", CreatedAt = now, UpdatedAt = now };
+        var meme = S("memes"); var meme2 = S("memes"); var music = S("music"); var adult = S("memes", true);
+        var board = new SoundBoard { ChannelOwnerId = me.Id, Name = "A", CreatedAt = now, UpdatedAt = now };
+        db.SoundLibrarySounds.AddRange(meme, meme2, music, adult); db.SoundBoards.Add(board); await db.SaveChangesAsync();
+        var channel = new SoundBoardChannel { ChannelOwnerId = me.Id, Enabled = true, MigratedAt = now, ActiveBoardId = board.Id, Settings = "{\"extension\":{\"enabled\":true}}", CreatedAt = now, UpdatedAt = now };
+        db.SoundBoardChannels.Add(channel); await db.SaveChangesAsync();
+
+        // Guardar desde el panel: precio de la lista, un solo archivo, sin música y nunca gratis a la vez
+        ButtonInput In(string n, int? bits, bool? free = false, string role = "everyone", params SoundLibrarySound[] media) =>
+            new(n, true, role, null, false, null, 30, 120, null, null, null, media.Select(m => new ButtonMediaInput(m.Id, 100)).ToList(), null, free, bits);
+        async Task<ButtonResult> Save(ButtonInput i, long? id = null) => await SoundBoardStore.SaveButtonAsync(db, me.Id, board.Id, id, i, new BoardLimits(-1, -1), now);
+        Assert.Equal("bad_bits", (await Save(In("A", 77, media: meme))).Error);
+        Assert.Equal("bits_music", (await Save(In("A", 100, media: music))).Error);
+        Assert.Equal("bits_random", (await Save(In("A", 100, media: new[] { meme, meme2 }))).Error);
+        Assert.Equal("bits_and_free", (await Save(In("A", 100, true, media: meme))).Error);
+        var paid = (await Save(In("Pagado", 100, media: meme))).Button!; var subs = (await Save(In("Subs", 500, role: "subs", media: meme))).Button!;
+        var free = (await Save(In("Gratis", null, true, media: meme))).Button!; var plain = (await Save(In("Nada", null, media: meme))).Button!; var plus18 = (await Save(In("Adulto", 100, media: adult))).Button!;
+        Assert.Equal(100, (await Save(In("Pagado", null, null, media: meme), paid.Id)).Button!.BitsAmount); // un panel viejo no lo borra
+        Assert.Equal("bits_and_free", (await Save(In("Pagado", null, true, media: meme), paid.Id)).Error);
+        Assert.Null((await Save(In("Nada", 0, media: meme), plain.Id)).Button!.BitsAmount);
+
+        await using var provider = new ServiceCollection().AddSingleton(db).BuildServiceProvider();
+        var scopes = provider.GetRequiredService<IServiceScopeFactory>();
+        var accounts = new AccountChannelResolver(scopes, NullLogger<AccountChannelResolver>.Instance);
+        var pages = new SoundPublicPageService(db, accounts, new SoundRewardCosts(scopes, new MemoryCache(new MemoryCacheOptions()), NullLogger<SoundRewardCosts>.Instance),
+            DispatchProxy.Create<ITenantResolver, SoundPublicPageTests.NoTenants>(), new ConfigurationBuilder().Build());
+        var trigger = DispatchProxy.Create<ISoundAlertTriggerService, FakeTrigger>(); var fake = (FakeTrigger)(object)trigger;
+        var lookup = new FakeLookup(); var overlay = true;
+        var svc = new SoundExtensionService(db, accounts, pages, trigger, lookup, _ => overlay);
+        var viewer = new ExtensionViewer(tid, "U1", "456", "viewer"); var anon = viewer with { UserId = null };
+
+        var sounds = (await svc.BoardAsync(tid))!.Sounds; // lo que no se puede pedir de ninguna forma no sale
+        Assert.Equal(new[] { "Pagado", "Subs", "Gratis" }, sounds.Select(s => s.Name));
+        var way = Assert.Single(sounds[0].Ways); Assert.Equal(("bits", "sound_100", 100), (way.Kind, way.Title, way.Cost));
+        Assert.DoesNotContain((await pages.GetAsync(name))!.Sounds.SelectMany(s => s.Ways), w => w.Kind == "bits"); // la página no puede cobrar Bits
+
+        // Lo que cuesta no sale gratis, y lo gratis no se cobra
+        Assert.Equal("not_available", await svc.PlayAsync(viewer, paid.Id));
+        foreach (var b in new[] { free, plain, plus18 }) Assert.Equal("not_available", (await svc.CheckBitsAsync(viewer, b.Id)).Reason);
+
+        Assert.Equal((null, "sound_100"), await svc.CheckBitsAsync(viewer, paid.Id)); Assert.Equal((null, "sound_100"), await svc.CheckBitsAsync(anon, paid.Id));
+        Assert.Equal("identity_required", (await svc.CheckBitsAsync(anon, subs.Id)).Reason); Assert.Equal("role_unknown", (await svc.CheckBitsAsync(viewer, subs.Id)).Reason);
+        lookup.Banned = true; Assert.Equal("banned", (await svc.CheckBitsAsync(viewer, paid.Id)).Reason); lookup.Banned = null;
+        fake.Limit = "cooldown"; Assert.Equal("cooldown", (await svc.CheckBitsAsync(viewer, paid.Id)).Reason); fake.Limit = null;
+        overlay = false; Assert.Equal("no_overlay", (await svc.CheckBitsAsync(viewer, paid.Id)).Reason); overlay = true;
+        channel.QueuePaused = true; await db.SaveChangesAsync(); Assert.Equal("paused", (await svc.CheckBitsAsync(viewer, paid.Id)).Reason); channel.QueuePaused = false; await db.SaveChangesAsync();
+        Assert.Empty(fake.Plays); Assert.False(await db.SoundBoardPlays.AnyAsync(p => p.ChannelOwnerId == me.Id));
+
+        // Recibos que no corresponden a lo que se ofreció
+        var pass = new BitsPass(tid, paid.Id, "sound_100"); var ok = new BitsReceipt("tx-" + name, "456", "sound_100", 100);
+        Assert.Equal("bad_receipt", await svc.PlayPaidAsync(viewer, pass, ok with { Sku = "sound_10", Bits = 10 }));
+        Assert.Equal("bad_receipt", await svc.PlayPaidAsync(viewer, pass, ok with { Bits = 10 }));
+        Assert.Equal("bad_receipt", await svc.PlayPaidAsync(viewer, pass, ok with { UserId = "999" }));
+        Assert.Equal("bad_receipt", await svc.PlayPaidAsync(viewer, pass with { ChannelId = "1" }, ok));
+        Assert.Empty(fake.Plays);
+
+        // Pagado: aunque ahora haya espera, pausa o cambie el precio, suena; si falla queda anotado y se puede repetir; suena una sola vez
+        fake.Limit = "cooldown"; channel.QueuePaused = true; (await db.SoundBoardButtons.FirstAsync(b => b.Id == paid.Id)).BitsAmount = 5000; await db.SaveChangesAsync();
+        fake.Reason = "failed"; Assert.Equal("failed", await svc.PlayPaidAsync(anon, pass, ok));
+        Assert.Equal(("failed", "failed", 100), await db.SoundBoardBitsTransactions.Where(t => t.TransactionId == ok.TransactionId).Select(t => new ValueTuple<string, string?, int>(t.Status, t.Reason, t.Bits)).SingleAsync());
+        fake.Reason = null; Assert.Null(await svc.PlayPaidAsync(anon, pass, ok)); Assert.Null(await svc.PlayPaidAsync(viewer, pass, ok));
+        Assert.Equal(2, fake.Plays.Count);
+        var play = fake.Plays[1];
+        Assert.Equal((paid.Id, "bits", "456", "ana", false, 100m, "BITS"), (play.ButtonId, play.Via, play.ViewerId, play.ViewerLogin, play.ApplyButtonLimits, play.Amount!.Value, play.Currency));
+        Assert.Equal("bad_receipt", await svc.PlayPaidAsync(viewer, pass with { ButtonId = free.Id }, ok with { TransactionId = ok.TransactionId, UserId = "999" }));
+        Assert.Equal("played", (await db.SoundBoardBitsTransactions.SingleAsync(t => t.TransactionId == ok.TransactionId)).Status);
+    }
+
     private sealed class FakeLookup : IExtensionViewerLookup
     {
         public bool? Banned; public string? Login = "ana";
@@ -97,10 +224,11 @@ public class TwitchExtensionTests
 
     public class FakeTrigger : DispatchProxy
     {
-        public List<BoardButtonPlay> Plays = new(); public string? Reason;
+        public List<BoardButtonPlay> Plays = new(); public string? Reason, Limit;
         protected override object? Invoke(MethodInfo? m, object?[]? args)
         {
-            Assert.Equal("PlayBoardButtonAsync", m!.Name);
+            if (m!.Name == "CheckButtonLimitsAsync") return Task.FromResult(Limit);
+            Assert.Equal("PlayBoardButtonAsync", m.Name);
             Plays.Add((BoardButtonPlay)args![0]!);
             return Task.FromResult(Reason);
         }

@@ -58,6 +58,12 @@ namespace Decatron.Core.Interfaces
         Task<string?> PlayBoardButtonAsync(BoardButtonPlay play);
 
         /// <summary>
+        /// F7.6 — Si las esperas o el límite por directo frenarían este botón de Twitch ahora, sin hacerlo sonar ni registrar nada (se
+        /// mira antes de cobrar Bits). null = puede sonar.
+        /// </summary>
+        Task<string?> CheckButtonLimitsAsync(long channelUserId, Decatron.Core.Models.SoundBoardButton button, string? viewerId);
+
+        /// <summary>
         /// Manda una alerta ya armada (la de prueba del panel, la de la API pública) a los overlays de la cuenta: al grupo
         /// de siempre y al grupo v2. Le agrega el id único y la plataforma de origen si no los trae.
         /// </summary>

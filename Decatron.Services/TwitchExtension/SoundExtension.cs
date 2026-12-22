@@ -20,6 +20,12 @@ namespace Decatron.Services.TwitchExtension
     /// </summary>
     public sealed record ExtensionViewer(string ChannelId, string OpaqueUserId, string? UserId, string Role);
 
+    /// <summary>F7.6 — Recibo de Bits firmado por Twitch (transactionReceipt), ya comprobado.</summary>
+    public sealed record BitsReceipt(string TransactionId, string UserId, string Sku, int Bits);
+
+    /// <summary>F7.6 — Permiso para cobrar: qué botón, en qué canal y a qué precio se le ofreció al espectador antes de pagar.</summary>
+    public sealed record BitsPass(string ChannelId, long ButtonId, string Sku);
+
     /// <summary>Ajustes de la extensión (sound_board_channels.settings → "extension"). Apagada de base.</summary>
     public sealed record BoardExtensionSettings(bool Enabled)
     {
@@ -107,10 +113,13 @@ namespace Decatron.Services.TwitchExtension
         private readonly SoundPublicPageService _pages;
         private readonly ISoundAlertTriggerService _trigger;
         private readonly IExtensionViewerLookup _viewers;
+        private readonly Func<AccountChannels, bool> _overlayOpen;
 
-        public SoundExtensionService(DecatronDbContext db, AccountChannelResolver accounts, SoundPublicPageService pages, ISoundAlertTriggerService trigger, IExtensionViewerLookup viewers)
+        public SoundExtensionService(DecatronDbContext db, AccountChannelResolver accounts, SoundPublicPageService pages, ISoundAlertTriggerService trigger, IExtensionViewerLookup viewers,
+            Func<AccountChannels, bool>? overlayOpen = null)
         {
             _db = db; _accounts = accounts; _pages = pages; _trigger = trigger; _viewers = viewers;
+            _overlayOpen = overlayOpen ?? (a => Decatron.Hubs.OverlayHub.GetSoundQueues(SoundBoardQueueRules.OverlayChannels(a)).Any(q => q.Variant != "kick")); // el overlay solo de Kick no saca lo de Twitch
         }
 
         private async Task<AccountChannels?> AccountAsync(string twitchId)
@@ -175,6 +184,89 @@ namespace Decatron.Services.TwitchExtension
             {
                 return await _trigger.PlayBoardButtonAsync(new BoardButtonPlay(row.UserId, row.Login.ToLowerInvariant(), ownerId, button.Id, "twitch", "extension",
                     userId, login, button.Name, ApplyButtonLimits: true, ViewerRole: role, ViewerRoleExact: exact));
+            }
+            finally { gate.Release(); }
+        }
+
+        /// <summary>
+        /// F7.6 — Antes de cobrar: ¿sonaría ahora? Nadie paga por algo que no va a salir. Devuelve el SKU, o el motivo: off | not_available |
+        /// paused | no_overlay | identity_required | banned | role | role_unknown | system_off | cooldown | user_cooldown | limit.
+        /// La identidad solo hace falta si el botón pide un rol: Twitch la comparte al confirmar el pago.
+        /// </summary>
+        public async Task<(string? Reason, string? Sku)> CheckBitsAsync(ExtensionViewer viewer, long buttonId)
+        {
+            var account = await AccountAsync(viewer.ChannelId);
+            if (account == null) return ("off", null);
+            var ownerId = account.Principal.UserId;
+            var channel = await _db.SoundBoardChannels.AsNoTracking()
+                .Where(c => c.ChannelOwnerId == ownerId && c.Enabled && c.MigratedAt != null && c.ActiveBoardId != null)
+                .Select(c => new { c.ActiveBoardId, c.Settings, c.QueuePaused }).FirstOrDefaultAsync();
+            if (channel == null || !BoardExtensionSettings.Parse(channel.Settings).Enabled) return ("off", null);
+
+            var button = await _db.SoundBoardButtons.AsNoTracking()
+                .FirstOrDefaultAsync(b => b.Id == buttonId && b.ChannelOwnerId == ownerId && b.BoardId == channel.ActiveBoardId);
+            if (button is not { Enabled: true, ExtensionFree: false, BitsAmount: int bits }) return ("not_available", null);
+            var sounds = await (from bm in _db.SoundBoardButtonMedia join s in _db.SoundLibrarySounds on bm.SoundId equals s.Id
+                                where bm.ButtonId == button.Id && s.Status != "removed" && (s.MediaFileId != null || s.FilePath != null)
+                                select new { s.Adult, s.Category }).ToListAsync();
+            if (sounds.Count == 0 || sounds.Any(s => s.Adult) || SoundBitsRules.Block(bits, sounds.Select(s => s.Category).ToList()) != null) return ("not_available", null);
+
+            var row = account.Members.First(m => m.TwitchId == viewer.ChannelId);
+            if (await _db.SoundAlertConfigs.AsNoTracking().AnyAsync(c => c.UserId == row.UserId && !c.GlobalEnabled)) return ("system_off", null);
+            if (channel.QueuePaused) return ("paused", null);
+            if (!_overlayOpen(account)) return ("no_overlay", null);
+
+            if (viewer.UserId is string userId)
+            {
+                if (viewer.Role == "viewer" && await _viewers.IsBannedAsync(viewer.ChannelId, userId) == true) return ("banned", null);
+                var facts = SoundExtensionRules.WithTokenRole(await new ViewerRoleService(_db).GetAsync(ViewerRoleRules.Twitch, viewer.ChannelId, userId), viewer.Role);
+                if (SoundExtensionRules.RoleBlock(button.AllowedRole, facts) is string blocked) return (blocked, null);
+            }
+            else if (button.AllowedRole != "everyone") return ("identity_required", null);
+
+            if (await _trigger.CheckButtonLimitsAsync(row.UserId, button, viewer.UserId) is string limit) return (limit, null);
+            return (null, SoundBitsRules.Sku(bits));
+        }
+
+        /// <summary>
+        /// F7.6 — Ya pagado y comprobado: suena, sin volver a mirar esperas, rol ni límites. El mismo recibo suena una sola vez; si falló,
+        /// repetirlo lo intenta de nuevo. null = sonó. bad_receipt = el recibo no es de ese permiso.
+        /// </summary>
+        public async Task<string?> PlayPaidAsync(ExtensionViewer viewer, BitsPass pass, BitsReceipt receipt)
+        {
+            if (pass.ChannelId != viewer.ChannelId || pass.Sku != receipt.Sku || receipt.Sku != SoundBitsRules.Sku(receipt.Bits)
+                || (viewer.UserId != null && viewer.UserId != receipt.UserId)) return "bad_receipt";
+            var account = await AccountAsync(viewer.ChannelId);
+            if (account == null) return "off";
+            var ownerId = account.Principal.UserId;
+            var row = account.Members.First(m => m.TwitchId == viewer.ChannelId);
+            var button = await _db.SoundBoardButtons.AsNoTracking().FirstOrDefaultAsync(b => b.Id == pass.ButtonId && b.ChannelOwnerId == ownerId);
+            var login = await _viewers.LoginAsync(receipt.UserId);
+
+            var gate = SoundBoardChatHandler.GateOf(ownerId);
+            await gate.WaitAsync();
+            try
+            {
+                var tx = await _db.SoundBoardBitsTransactions.FirstOrDefaultAsync(t => t.TransactionId == receipt.TransactionId);
+                if (tx?.Status == "played") return null;
+                if (tx != null && (tx.ChannelTwitchId != viewer.ChannelId || tx.ButtonId != pass.ButtonId)) return "bad_receipt";
+                if (tx == null)
+                {
+                    tx = new SoundBoardBitsTransaction
+                    {
+                        TransactionId = receipt.TransactionId, ChannelOwnerId = ownerId, ChannelTwitchId = viewer.ChannelId, ButtonId = pass.ButtonId, ButtonName = button?.Name ?? "",
+                        ViewerId = receipt.UserId, ViewerLogin = login, Sku = receipt.Sku, Bits = receipt.Bits, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow,
+                    };
+                    _db.SoundBoardBitsTransactions.Add(tx);
+                    await _db.SaveChangesAsync(); // antes de sonar: si el proceso se corta, queda constancia del pago
+                }
+                var facts = SoundExtensionRules.WithTokenRole(await new ViewerRoleService(_db).GetAsync(ViewerRoleRules.Twitch, viewer.ChannelId, receipt.UserId), viewer.Role);
+                var (role, exact) = ViewerRoleRules.ForPlay(facts);
+                var reason = await _trigger.PlayBoardButtonAsync(new BoardButtonPlay(row.UserId, row.Login.ToLowerInvariant(), ownerId, pass.ButtonId, "twitch", "bits",
+                    receipt.UserId, login ?? receipt.UserId, button?.Name ?? "", ApplyButtonLimits: false, Amount: receipt.Bits, Currency: "BITS", ViewerRole: role, ViewerRoleExact: exact));
+                tx.Status = reason == null ? "played" : "failed"; tx.Reason = reason; tx.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync();
+                return reason;
             }
             finally { gate.Release(); }
         }
