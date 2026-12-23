@@ -48,6 +48,7 @@ namespace Decatron.Services
 
             // Disparador de Promociones «al empezar el directo»: solo en un inicio real (no al rehidratar tras reiniciar ni si ya estaba en vivo).
             if (!fromBoot && !wasLive) _serviceProvider.GetService<Decatron.Services.Promo.PromoTriggerService>()?.Fire(channelName, Decatron.Services.Promo.PromoTriggers.Start);
+            if (!fromBoot && !wasLive) _serviceProvider.GetService<Decatron.Services.SoundLibrary.SoundOverlayNotifier>()?.StreamChanged("twitch", channelName);
 
             var config = await GetStreamTimerConfigAsync(channelName);
             if (config?.AutoPlayOnStreamOnline != true) return;
@@ -94,6 +95,7 @@ namespace Decatron.Services
         {
             _liveStatus[broadcasterUserId] = false;
             _logger.LogInformation("🔴 [StreamStatus] {Channel} está OFFLINE", channelName);
+            _serviceProvider.GetService<Decatron.Services.SoundLibrary.SoundOverlayNotifier>()?.StreamChanged("twitch", channelName);
 
             var config = await GetStreamTimerConfigAsync(channelName);
             if (config?.AutoStopOnStreamOffline != true) return;

@@ -142,6 +142,7 @@ namespace Decatron.Controllers
                         if (evt.Type == PlatformEventType.StreamStatus && evt.IsLive is bool live)
                         {
                             HttpContext.RequestServices.GetService<Services.Platforms.Kick.KickLiveStatus>()?.Set(evt.BroadcasterId, live, evt.OccurredAtUtc);
+                            HttpContext.RequestServices.GetService<Services.SoundLibrary.SoundOverlayNotifier>()?.StreamChanged("kick", evt.BroadcasterId);
                             // Cola de jugadores: vaciar y/o cerrar al terminar el directo (si no sigue en vivo en Twitch). Sin esperar.
                             if (!live)
                                 _ = HttpContext.RequestServices.GetRequiredService<Decatron.Services.PlayerQueue.PlayerQueueAutomation>().OnStreamEndedAsync("kick", evt.BroadcasterId);

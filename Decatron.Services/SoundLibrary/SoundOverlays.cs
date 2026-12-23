@@ -5,7 +5,9 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Decatron.Data;
 using Decatron.Services.Accounts;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Decatron.Services.SoundLibrary
 {
@@ -89,5 +91,42 @@ namespace Decatron.Services.SoundLibrary
             var lang = await _db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.PreferredLanguage).FirstOrDefaultAsync();
             return new(SoundPublicPageRules.IsEnglish(lang) ? "en" : "es", s, ranking);
         }
+    }
+
+    /// <summary>
+    /// Avisa a los overlays de la biblioteca que empezó o terminó el directo, para que nadie tenga que refrescar la fuente en OBS.
+    /// Repite el aviso porque la API de Twitch puede tardar en reflejar el cambio después de mandar el evento.
+    /// </summary>
+    public sealed class SoundOverlayNotifier
+    {
+        private static readonly int[] DelaysS = { 1, 14, 30 };
+        private readonly AccountChannelResolver _accounts;
+        private readonly IHubContext<Decatron.Hubs.OverlayHub> _hub;
+        private readonly ILogger<SoundOverlayNotifier> _logger;
+
+        public SoundOverlayNotifier(AccountChannelResolver accounts, IHubContext<Decatron.Hubs.OverlayHub> hub,
+            ILogger<SoundOverlayNotifier> logger)
+        {
+            _accounts = accounts; _hub = hub; _logger = logger;
+        }
+
+        /// <summary>channel = login de Twitch o id de Kick. No espera ni lanza.</summary>
+        public void StreamChanged(string platform, string channel) => _ = Task.Run(async () =>
+        {
+            try
+            {
+                var resolved = platform == "kick" ? await _accounts.ResolveKickIdAsync(channel) : await _accounts.ResolveLoginAsync(channel);
+                if (resolved == null) return;
+                foreach (var s in DelaysS)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(s));
+                    await _hub.Clients.Group($"overlay_{resolved.Account.OverlayKey}").SendCoreAsync(SoundOverlayService.ChangedEvent, Array.Empty<object>());
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[SoundBoard] No se pudo avisar a los overlays del cambio de directo en {Channel}", channel);
+            }
+        });
     }
 }
