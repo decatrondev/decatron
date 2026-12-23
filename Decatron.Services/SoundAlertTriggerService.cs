@@ -450,6 +450,17 @@ namespace Decatron.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SoundBoard] Error registrando el uso del botón {ButtonId}", button.Id);
+                return;
+            }
+            if (status != "played" || account == null) return;
+            try
+            {
+                // F8: el overlay de ranking vuelve a pedir su lista (sin datos en el aviso)
+                await _hubContext.Clients.Group($"overlay_{account.OverlayKey}").SendCoreAsync(SoundLibrary.SoundOverlayService.ChangedEvent, Array.Empty<object>());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[SoundBoard] No se pudo avisar a los overlays del canal {OwnerId}", play.OwnerId);
             }
         }
 

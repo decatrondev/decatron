@@ -31,7 +31,7 @@
     "obsBackground": "Background",
     "obsAnimation": "Animation",
     "obsEditor": "Editor",
-    "obsWidgets": "Widgets"
+    "obsWidgets": "OBS overlays"
   },
   "tier": {
     "free": "Free",
@@ -506,7 +506,7 @@
     "nSounds_one": "{{count}} sound",
     "nSounds_other": "{{count}} sounds",
     "rankCfg": "Leaderboard settings",
-    "rankCfgDesc": "Used on the public page and in the OBS widget.",
+    "rankCfgDesc": "Used on the public page and in the OBS overlay.",
     "rankCounts": "What counts",
     "rankByCount": "Number of sounds",
     "rankByTips": "Tip amount",
@@ -609,7 +609,7 @@
     "byReward": "with points",
     "rotate": "Rotate",
     "rotateHint": "Shows the buttons in groups if they don't all fit.",
-    "wEditor": "Each widget is designed with the usual editor (colors, font, size, animation).",
+    "wEditor": "Each overlay is designed with the usual editor (colors, font, size, animation).",
     "connected": "Connected in OBS ({{count}})",
     "notConnected": "Not connected",
     "overlapHint": "If you add \"All\" and also \"Twitch only\" in the same scene, Twitch sounds would play twice: the panel warns you.",
@@ -1191,6 +1191,70 @@
     "err": {
       "period_required": "Leave at least one period.",
       "too_many_hidden": "You can hide up to 100 people."
+    }
+  },
+  "overlays": {
+    "sections": {
+      "link": "Link",
+      "content": "What it shows",
+      "editor": "Editor",
+      "style": "Style"
+    },
+    "save": "Save overlay",
+    "saved": "Overlay saved. OBS updates on its own in a few seconds.",
+    "saveFailed": "The overlay could not be saved. Try again.",
+    "loadFailed": "The overlay could not be loaded.",
+    "linkTitle": "Link for OBS",
+    "linkDesc": "This is a separate source: it does not replace the sound alerts link.",
+    "step1": "In OBS, add a Browser source.",
+    "step2": "Paste the link and set the width to {{width}} and the height to {{height}}.",
+    "step3": "Place it wherever you like. Changes you save here show up without touching OBS.",
+    "preview": "Preview",
+    "previewDesc": "With sample data. Drag each part to move it and use the corners to resize it.",
+    "resetPositions": "Reset positions",
+    "style": {
+      "typo": "Text",
+      "fontSize": "Size",
+      "textColor": "Text color",
+      "text2Color": "Secondary color",
+      "enterHint": "When the overlay appears.",
+      "exitHint": "When the overlay hides."
+    },
+    "rank": {
+      "title": "What the ranking shows",
+      "desc": "Who requested the most sounds. These settings only affect the overlay: they do not change the ranking on your public page.",
+      "period": "Period",
+      "streamHint": "The overlay hides when you are not live.",
+      "size": "Number of people",
+      "sizeHint": "Only those that fit in the list height are shown.",
+      "titleText": "Title",
+      "emptyText": "Text when nobody is listed yet",
+      "split": "Twitch and Kick separately",
+      "splitHint": "Two lists, side by side. Only on the “All” link.",
+      "hideEmpty": "Hide the overlay while nobody is listed",
+      "show": {
+        "period": "Show the period",
+        "platform": "Show the Twitch or Kick icon",
+        "count": "Show how many sounds each person requested"
+      },
+      "animate": "Highlight whoever enters or moves up",
+      "animateHint": "Lasts a moment, in the accent color.",
+      "note": "Your channel, bots and the people you hid from your page's ranking are not listed. Tips do not count.",
+      "blocks": {
+        "title": "Title",
+        "list": "List"
+      },
+      "demoEmpty": "See how it looks with nobody"
+    },
+    "stage": {
+      "rankTitle": "Top sound requesters",
+      "rankEmpty": "Nobody has requested a sound yet",
+      "period": {
+        "stream": "Current stream",
+        "week": "This week",
+        "month": "This month",
+        "all": "All time"
+      }
     }
   }
 }

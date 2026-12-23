@@ -142,12 +142,12 @@ namespace Decatron.Services.SoundLibrary
             }
         }
 
-        public async Task<SoundRankingResult> GetAsync(AccountChannels account, BoardRankingSettings s, string period, string? tipCurrency, DateTime nowUtc)
+        public async Task<SoundRankingResult> GetAsync(AccountChannels account, BoardRankingSettings s, string period, string? tipCurrency, DateTime nowUtc, string? onlyPlatform = null)
         {
             var ownerId = account.Principal.UserId;
             var platforms = new List<string>();
-            if (account.HasTwitch) platforms.Add("twitch");
-            if (account.HasKick) platforms.Add("kick");
+            if (account.HasTwitch && onlyPlatform != "kick") platforms.Add("twitch");
+            if (account.HasKick && onlyPlatform != "twitch") platforms.Add("kick");
 
             // created_at es "timestamp without time zone" en UTC: se compara sin zona
             var since = new Dictionary<string, DateTime?>();

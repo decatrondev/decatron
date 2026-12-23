@@ -88,6 +88,40 @@ namespace Decatron.Controllers
                 return StatusCode(500, new { success = false });
             }
         }
+
+        /// <summary>
+        /// F8.1 — Overlay de OBS «Ranking»: la clave del grupo, los ajustes y la lista. source = twitch | kick muestra solo esa plataforma.
+        /// No depende de la página pública. Caché de 1 s: el overlay espera más que eso después de cada aviso.
+        /// </summary>
+        [EnableRateLimiting("sounds-public")]
+        [HttpGet("api/public/sound-overlays/{alias}/rank")]
+        public async Task<IActionResult> RankOverlay(string alias, [FromServices] SoundOverlayService overlays, [FromQuery] string? source = null)
+        {
+            try
+            {
+                var login = alias.Trim().TrimStart('@').ToLowerInvariant();
+                if (login.Length is 0 or > 60) return Ok(new { success = true, found = false });
+                var only = source is "twitch" or "kick" ? source : null;
+                var account = await _pages.ResolveAsync(login);
+                if (account == null) return Ok(new { success = true, found = false });
+                var state = await _cache.GetOrCreateAsync($"sound-overlay-rank|{TenantAmbient.Current ?? 1}|{account.Principal.UserId}|{only}", async entry =>
+                {
+                    entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(1);
+                    return await overlays.RankAsync(account, only, DateTime.UtcNow);
+                });
+                if (state == null) return Ok(new { success = true, found = false, overlayKey = account.OverlayKey });
+                return Ok(new
+                {
+                    success = true, found = true, overlayKey = account.OverlayKey, lang = state.Lang, design = state.Settings.Design,
+                    period = state.Ranking.Period, live = state.Ranking.Live, lists = state.Ranking.Lists,
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[SoundBoard] Error en el overlay de ranking");
+                return StatusCode(500, new { success = false });
+            }
+        }
     }
 
     /// <summary>

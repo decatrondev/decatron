@@ -31,7 +31,7 @@
     "obsBackground": "Fondo",
     "obsAnimation": "Animación",
     "obsEditor": "Editor",
-    "obsWidgets": "Widgets"
+    "obsWidgets": "Overlays de OBS"
   },
   "tier": {
     "free": "Gratis",
@@ -506,7 +506,7 @@
     "nSounds_one": "{{count}} sonido",
     "nSounds_other": "{{count}} sonidos",
     "rankCfg": "Ajustes del ranking",
-    "rankCfgDesc": "Se usa en la página pública y en el widget de OBS.",
+    "rankCfgDesc": "Se usa en la página pública y en el overlay de OBS.",
     "rankCounts": "Qué cuenta",
     "rankByCount": "Cantidad de sonidos",
     "rankByTips": "Monto en propinas",
@@ -609,7 +609,7 @@
     "byReward": "con puntos",
     "rotate": "Ir rotando",
     "rotateHint": "Muestra los botones de a grupos si no entran todos.",
-    "wEditor": "Cada widget se diseña con el mismo editor de siempre (colores, letra, tamaño, animación).",
+    "wEditor": "Cada overlay se diseña con el mismo editor de siempre (colores, letra, tamaño, animación).",
     "connected": "Conectado en OBS ({{count}})",
     "notConnected": "Sin conectar",
     "overlapHint": "Si pones «Todo» y también «Solo Twitch» en la misma escena, los sonidos de Twitch saldrían dos veces: el panel te avisa.",
@@ -1191,6 +1191,70 @@
     "err": {
       "period_required": "Deja al menos un período.",
       "too_many_hidden": "Puedes ocultar hasta 100 personas."
+    }
+  },
+  "overlays": {
+    "sections": {
+      "link": "Enlace",
+      "content": "Qué muestra",
+      "editor": "Editor",
+      "style": "Estilo"
+    },
+    "save": "Guardar overlay",
+    "saved": "Overlay guardado. En OBS cambia solo en unos segundos.",
+    "saveFailed": "No se pudo guardar el overlay. Intenta de nuevo.",
+    "loadFailed": "No se pudo cargar el overlay.",
+    "linkTitle": "Enlace para OBS",
+    "linkDesc": "Es una fuente aparte: no reemplaza el enlace de las alertas de sonido.",
+    "step1": "En OBS agrega una fuente de tipo Navegador.",
+    "step2": "Pega el enlace y pon {{width}} de ancho y {{height}} de alto.",
+    "step3": "Colócala donde quieras. Los cambios que guardes aquí se ven sin tocar OBS.",
+    "preview": "Vista previa",
+    "previewDesc": "Con datos de ejemplo. Arrastra cada parte para moverla y usa las esquinas para cambiar su tamaño.",
+    "resetPositions": "Volver a las posiciones de base",
+    "style": {
+      "typo": "Letra",
+      "fontSize": "Tamaño",
+      "textColor": "Color del texto",
+      "text2Color": "Color secundario",
+      "enterHint": "Cuando el overlay aparece.",
+      "exitHint": "Cuando el overlay se esconde."
+    },
+    "rank": {
+      "title": "Qué muestra el ranking",
+      "desc": "Quienes más sonidos pidieron. Estos ajustes son solo del overlay: no cambian el ranking de tu página pública.",
+      "period": "Período",
+      "streamHint": "Fuera de directo el overlay se esconde.",
+      "size": "Cantidad de personas",
+      "sizeHint": "Se ven las que entren en el alto de la lista.",
+      "titleText": "Título",
+      "emptyText": "Texto sin nadie todavía",
+      "split": "Twitch y Kick por separado",
+      "splitHint": "Dos listas, una al lado de la otra. Solo en el enlace «Todo».",
+      "hideEmpty": "Esconder el overlay mientras no haya nadie",
+      "show": {
+        "period": "Mostrar el período",
+        "platform": "Mostrar el ícono de Twitch o Kick",
+        "count": "Mostrar cuántos sonidos pidió cada persona"
+      },
+      "animate": "Resaltar a quien entra o sube de puesto",
+      "animateHint": "Dura un momento, con el color de acento.",
+      "note": "No aparecen tu canal, los bots ni las personas que ocultaste en el ranking de tu página. Las propinas no cuentan.",
+      "blocks": {
+        "title": "Título",
+        "list": "Lista"
+      },
+      "demoEmpty": "Ver cómo queda sin nadie"
+    },
+    "stage": {
+      "rankTitle": "Quienes más sonidos piden",
+      "rankEmpty": "Todavía nadie pidió un sonido",
+      "period": {
+        "stream": "Directo actual",
+        "week": "Esta semana",
+        "month": "Este mes",
+        "all": "Desde siempre"
+      }
     }
   }
 }

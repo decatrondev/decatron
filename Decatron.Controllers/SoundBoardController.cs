@@ -412,6 +412,56 @@ namespace Decatron.Controllers
             return Ok(new { success = true });
         }
 
+        // ── F8: overlays de OBS de la biblioteca ──
+
+        public record RankOverlayRequest(string? Period, int Size, bool Split, JsonElement? Design);
+
+        /// <summary>Ajustes guardados del overlay de ranking y qué canales tiene la cuenta (para los enlaces).</summary>
+        [HttpGet("overlays/rank")]
+        public async Task<IActionResult> RankOverlay()
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var raw = await _db.SoundBoardChannels.AsNoTracking().Where(c => c.ChannelOwnerId == ownerId).Select(c => c.Settings).FirstAsync();
+            var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
+            var lang = await _db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.PreferredLanguage).FirstOrDefaultAsync();
+            return Ok(new { success = true, settings = RankOverlaySettings.Parse(raw).ToJson(), channel = account?.OverlayKey, lang = SoundPublicPageRules.IsEnglish(lang) ? "en" : "es" });
+        }
+
+        [HttpPut("overlays/rank")]
+        public async Task<IActionResult> SaveRankOverlay([FromBody] RankOverlayRequest request, [FromServices] Microsoft.AspNetCore.SignalR.IHubContext<Decatron.Hubs.OverlayHub> hub)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            if (RankOverlaySettings.Validate(request.Period, request.Size, request.Design) is string error) return Fail(error);
+            var channel = await _db.SoundBoardChannels.FirstAsync(c => c.ChannelOwnerId == ownerId);
+            channel.Settings = new RankOverlaySettings(request.Period!, request.Size, request.Split,
+                request.Design is JsonElement { ValueKind: JsonValueKind.Object } d ? d : null).SaveInto(channel.Settings);
+            channel.UpdatedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+            if (await _accounts.ResolveByUserIdAsync(ownerId.Value) is { } account)
+                await hub.Clients.Group($"overlay_{account.OverlayKey}").SendCoreAsync(SoundOverlayService.ChangedEvent, Array.Empty<object>());
+            return Ok(new { success = true });
+        }
+
+        /// <summary>Overlays de ranking conectados en OBS ahora, por enlace, y avisos de fuentes que se pisan.</summary>
+        [HttpGet("overlays/rank/status")]
+        public async Task<IActionResult> RankOverlayStatus()
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
+            if (account == null) return Fail("not_found");
+            var counts = Decatron.Hubs.OverlayHub.CountOverlayVariants(account.OverlayKey, SoundOverlayService.RankType);
+            return Ok(new
+            {
+                success = true, overlayKey = account.OverlayKey, hasTwitch = account.HasTwitch, hasKick = account.HasKick,
+                total = counts.Values.Sum(), all = counts["all"], twitch = counts["twitch"], kick = counts["kick"],
+                // Un ranking repetido en otra escena no molesta (no suena): no se avisa.
+                warnings = Array.Empty<string>(),
+            });
+        }
+
         public record ProfileRequest(string? Name);
 
         [HttpPost("board/profiles")]

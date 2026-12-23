@@ -797,6 +797,7 @@ try
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundRewardCosts>(); // F6.1: costo de las recompensas en la página pública
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundPublicPageService>(); // F6.1: página pública /sonidos/{canal}
     builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundRankingService>(); // F6.2: ranking de quienes más piden sonidos
+    builder.Services.AddScoped<Decatron.Services.SoundLibrary.SoundOverlayService>(); // F8: overlays de OBS de la biblioteca
     builder.Services.AddSingleton<Decatron.Controllers.TwitchExtensionAuth>(); // F7.1: extensión oficial de Twitch
     builder.Services.AddScoped<Decatron.Services.TwitchExtension.IExtensionViewerLookup, Decatron.Services.TwitchExtension.ExtensionViewerLookup>();
     builder.Services.AddScoped<Decatron.Services.TwitchExtension.SoundExtensionService>();

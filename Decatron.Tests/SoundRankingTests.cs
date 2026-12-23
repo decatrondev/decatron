@@ -53,6 +53,28 @@ public class SoundRankingTests
         Assert.True(SoundRankingRules.IsAnonymous("Anonymous") && SoundRankingRules.IsAnonymous(" Anónimo ") && !SoundRankingRules.IsAnonymous("Ana"));
     }
 
+    [Fact(DisplayName = "Biblioteca F8.1: ajustes del overlay de ranking, sin pisar las demás claves")]
+    public void OverlaySettings()
+    {
+        var d = RankOverlaySettings.Parse(null);
+        Assert.Equal(("stream", 5, false, true), (d.Period, d.Size, d.Split, d.Design == null));
+        Assert.Same(RankOverlaySettings.Default, RankOverlaySettings.Parse("no es json"));
+        var design = System.Text.Json.JsonDocument.Parse("{\"fontSize\":30}").RootElement;
+        var saved = new RankOverlaySettings("week", 8, true, design).SaveInto("{\"ranking\":{\"size\":25},\"overlays\":{\"last\":{\"a\":1}}}");
+        var again = RankOverlaySettings.Parse(saved);
+        Assert.Equal(("week", 8, true, 30), (again.Period, again.Size, again.Split, again.Design!.Value.GetProperty("fontSize").GetInt32()));
+        Assert.Equal(25, BoardRankingSettings.Parse(saved).Size);
+        Assert.Contains("\"last\":{\"a\":1}", saved);
+        var odd = RankOverlaySettings.Parse("{\"overlays\":{\"rank\":{\"period\":\"x\",\"size\":900,\"design\":[1]}}}");
+        Assert.Equal(("stream", 25, true), (odd.Period, odd.Size, odd.Design == null));
+        Assert.Null(RankOverlaySettings.Validate("all", 25, design));
+        Assert.Equal("bad_period", RankOverlaySettings.Validate("year", 5, null));
+        Assert.Equal("bad_size", RankOverlaySettings.Validate("all", 0, null));
+        var big = System.Text.Json.JsonSerializer.SerializeToElement(new { x = new string('a', RankOverlaySettings.DesignMaxChars) });
+        Assert.Equal("bad_design", RankOverlaySettings.Validate("all", 5, big));
+        Assert.Equal("bad_design", RankOverlaySettings.Validate("all", 5, System.Text.Json.JsonSerializer.SerializeToElement(3)));
+    }
+
     [Fact(DisplayName = "Biblioteca F6.2: cuenta solo lo que sonó, sin el canal, los bots ni las personas ocultas; propinas aparte")]
     public async Task Ranking()
     {
@@ -101,6 +123,10 @@ public class SoundRankingTests
         var split = await svc.GetAsync(account, s with { Split = true, Size = 1 }, "month", null, now);
         Assert.Equal(new[] { "twitch", "kick" }, split.Lists.Select(l => l.Platform));
         Assert.Equal(new[] { "1Carla:4", "1Beto:3" }, split.Lists.Select(l => Show(l.Rows)));
+
+        // F8.1: enlace de una sola plataforma
+        Assert.Equal("1Beto:3", Show(Assert.Single((await svc.GetAsync(account, s, "month", null, now, "kick")).Lists).Rows));
+        Assert.Equal("1Carla:4 2Ana:2 3Cuenta:1", Show((await svc.GetAsync(account, s, "month", null, now, "twitch")).Lists[0].Rows));
 
         var stream = await svc.GetAsync(account, s with { Tips = true }, "stream", "PEN", now); // sin directo en curso
         Assert.False(stream.Live); Assert.Empty(stream.Lists[0].Rows); Assert.Empty(stream.Tips!);
