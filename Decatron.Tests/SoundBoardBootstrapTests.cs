@@ -23,7 +23,8 @@ public class SoundBoardBootstrapTests
         Assert.Equal("own", V("sound", true, "/uploads/x.png", null, "upload"));
         Assert.Equal("own", V("sound", true, null, "https://x/y.gif", "url"));
         Assert.Equal("decatron", V("sound", true, "/uploads/x.png", null, "url")); // fuente url sin url
-        Assert.Equal("none", V("sound", false, "/uploads/x.png", null, "upload")); // solo sonido: sigue sin mostrar nada
+        Assert.Equal("none", V("sound", false, "/uploads/x.png", null, "upload")); // imagen oculta a propósito: sigue oculta
+        Assert.Equal("decatron", V("sound", false, null, null, "upload"));         // solo sonido, sin imagen: animación de Decatron
         Assert.Equal("none", V("video", true, null, null, "upload"));     // video, imagen y GIF se ven tal cual
         var keep = SoundBoardBootstrap.LegacyButtonSettings("video", true, "/uploads/x.png", "x.png", null, "upload");
         Assert.Equal(("/uploads/x.png", "x.png"), ((string?)keep["imagePath"], (string?)keep["imageName"])); // se conserva
@@ -131,7 +132,7 @@ public class SoundBoardBootstrapTests
         Assert.Equal("Recompensa r1", buttons[0].Name);
         Assert.Equal(((short?)40, false), (buttons[1].Volume, buttons[3].Enabled));
         string Visual(SoundBoardButton b) => JsonDocument.Parse(b.Settings).RootElement.GetProperty("visual").GetString()!;
-        Assert.Equal(new[] { "decatron", "none", "own", "none", "own" }, buttons.Select(Visual).ToArray());
+        Assert.Equal(new[] { "decatron", "none", "own", "decatron", "own" }, buttons.Select(Visual).ToArray());
 
         var ids = buttons.Select(b => b.Id).ToList();
         var rewards = await db.SoundBoardButtonRewards.Where(r => ids.Contains(r.ButtonId)).OrderBy(r => r.ButtonId).ToListAsync();

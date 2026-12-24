@@ -222,7 +222,7 @@
     "editorDesc": "Everything on this button can be changed.",
     "name": "Button name",
     "who": "Who can request it",
-    "whoHint": "Lead Moderators and the streamer always can.",
+    "whoHint": "Applies to the command, the extension and Bits. Anyone can redeem the rewards. Lead Moderators and the streamer always can.",
     "enabled": "Active",
     "enabledHint": "Off: it does not show on the board and cannot be requested, but it is not deleted.",
     "testObs": "Test in OBS",
@@ -1466,7 +1466,8 @@
     "on": "The !sonidos command and your public page were left on. On that page anyone can listen to the sounds turned on in your board. You can turn them off in Ways to request.",
     "goBoard": "See my board",
     "goRequests": "Go to Ways to request",
-    "close": "Got it"
+    "close": "Got it",
+    "visual": "Sounds without their own image now show the Decatron animation. You can change it or remove it on each button of the Board."
   },
   "opening": {
     "title": "Open the library",
@@ -1480,9 +1481,10 @@
     "old": "Previous panel",
     "counts": "{{buttons}} on the board · {{assigned}} in the previous one",
     "access": "Access of",
-    "auto": "Automatic",
     "on": "Always the new one",
     "off": "Always the previous one",
-    "tab": "Opening"
+    "tab": "Opening",
+    "autoNew": "Automatic (now the new one)",
+    "autoOld": "Automatic (now the previous one)"
   }
 }

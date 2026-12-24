@@ -124,7 +124,7 @@
           {
             "t": "ul",
             "items": [
-              "Who can request it: everyone, followers, subscribers, VIPs or moderators. The streamer and Lead Moderators always can.",
+              "Who can request it: everyone, followers, subscribers, VIPs or moderators. It applies to the command, the extension and Bits; anyone can redeem the rewards. The streamer and Lead Moderators always can.",
               "Button wait, wait per person and maximum per stream (0 = no limit).",
               "Its own text, animation and image. The variables are `{usuario}`, `{sonido}`, `{monto}` and `{plataforma}`. If you leave them empty, the general settings are used.",
               "Chat message when it starts playing: the general one, its own or none.",

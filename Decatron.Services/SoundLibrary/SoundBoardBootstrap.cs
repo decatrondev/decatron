@@ -31,7 +31,7 @@ namespace Decatron.Services.SoundLibrary
 
         /// <summary>
         /// Personalización del botón que nace de una asignación de hoy («qué se ve»). Solo los sonidos eligen visual: con imagen →
-        /// la propia; mostrar imagen sin imagen (hoy sale el 🎵 genérico) → animación de Decatron; sin mostrar imagen → nada.
+        /// la propia; sin imagen → animación de Decatron (decisión del 2026-12-24, aunque antes no mostrara nada); imagen oculta a propósito → nada.
         /// Videos, imágenes y GIF se ven tal cual (visual none). Los datos de la imagen se conservan siempre.
         /// </summary>
         public static Dictionary<string, object?> LegacyButtonSettings(string mediaType, bool showImage, string? imagePath, string? imageName,
@@ -39,7 +39,7 @@ namespace Decatron.Services.SoundLibrary
         {
             var source = imageSource == "url" ? "url" : "upload";
             var hasImage = source == "url" ? !string.IsNullOrWhiteSpace(imageUrl) : !string.IsNullOrWhiteSpace(imagePath);
-            var visual = mediaType != "sound" ? "none" : !showImage ? "none" : hasImage ? "own" : "decatron";
+            var visual = mediaType != "sound" ? "none" : !hasImage ? "decatron" : showImage ? "own" : "none";
             return new Dictionary<string, object?>
             {
                 ["visual"] = visual,

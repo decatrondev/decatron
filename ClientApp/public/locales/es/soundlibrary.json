@@ -222,7 +222,7 @@
     "editorDesc": "Todo lo de este botón se puede cambiar.",
     "name": "Nombre del botón",
     "who": "Quién puede pedirlo",
-    "whoHint": "Lead Moderators y el streamer siempre pueden.",
+    "whoHint": "Vale para el comando, la extensión y los Bits. Las recompensas las puede canjear cualquiera. Lead Moderators y el streamer siempre pueden.",
     "enabled": "Activo",
     "enabledHint": "Apagado: no aparece en el tablero ni se puede pedir, pero no se borra.",
     "testObs": "Probar en OBS",
@@ -1466,7 +1466,8 @@
     "on": "Quedaron encendidos el comando !sonidos y tu página pública, donde cualquiera puede escuchar los sonidos encendidos de tu tablero. Los puedes apagar en Formas de pedir.",
     "goBoard": "Ver mi tablero",
     "goRequests": "Ir a Formas de pedir",
-    "close": "Entendido"
+    "close": "Entendido",
+    "visual": "Los sonidos sin imagen propia ahora salen con la animación de Decatron. La puedes cambiar o quitar en cada botón del Tablero."
   },
   "opening": {
     "title": "Abrir la biblioteca",
@@ -1480,9 +1481,10 @@
     "old": "Panel de siempre",
     "counts": "{{buttons}} en el tablero · {{assigned}} en el de siempre",
     "access": "Acceso de",
-    "auto": "Automático",
     "on": "Siempre el nuevo",
     "off": "Siempre el de antes",
-    "tab": "Apertura"
+    "tab": "Apertura",
+    "autoNew": "Automático (ahora el nuevo)",
+    "autoOld": "Automático (ahora el de antes)"
   }
 }

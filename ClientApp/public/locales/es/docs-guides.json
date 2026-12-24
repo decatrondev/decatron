@@ -124,7 +124,7 @@
           {
             "t": "ul",
             "items": [
-              "Quién puede pedirlo: todos, seguidores, suscriptores, VIP o moderadores. El streamer y los Lead Moderators siempre pueden.",
+              "Quién puede pedirlo: todos, seguidores, suscriptores, VIP o moderadores. Vale para el comando, la extensión y los Bits; las recompensas las puede canjear cualquiera. El streamer y los Lead Moderators siempre pueden.",
               "Espera del botón, espera por persona y máximo por directo (0 = sin límite).",
               "Texto, animación e imagen propios. Las variables son `{usuario}`, `{sonido}`, `{monto}` y `{plataforma}`. Si los dejas vacíos, se usan los ajustes generales.",
               "Mensaje en el chat cuando empieza a sonar: el general, uno propio o ninguno.",

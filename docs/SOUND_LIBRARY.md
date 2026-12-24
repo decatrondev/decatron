@@ -24,7 +24,7 @@ Module behind **Sound Alerts** (`/overlays/sound-alerts`): a shared library of s
 
 `SoundOpening.cs`, `SoundOpeningController` (system owner only), tab "Opening" in `/admin/biblioteca-sonidos`.
 
-- `sound_library_settings.open_to_all` (off by default). When it is on, an account moves the first time someone from the channel opens Sound Alerts (`POST /api/sound-library/open`): the board is built from its current rewards in one transaction. If it fails, the previous panel stays.
+- `sound_library_settings.open_to_all` (off by default). When it is on, an account moves the first time someone from the channel opens Sound Alerts (`POST /api/sound-library/open`): the board is built from its current rewards in one transaction. If it fails, the previous panel stays. Files, images and volumes do not change; a sound without its own image starts with the Decatron animation.
 - `sound_board_channels.access`: empty follows the general switch; `on` / `off` is set by hand for that account.
 - Turning the switch off sends every automatic account back to the previous Sound Alerts at once. Its rows are never changed and the board is kept, so turning it on again brings it back. Rewards assigned in the previous panel in between are not added to the board.
 

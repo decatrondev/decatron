@@ -46,7 +46,7 @@ export function SoundOpeningCard() {
                                 <Badge tone={a.enabled ? 'ok' : undefined}>{t(a.enabled ? 'opening.new' : 'opening.old')}</Badge>
                                 <span className="text-ds-soft">{t('opening.counts', { buttons: a.buttons, assigned: a.assigned })}</span>
                                 <select className="ds-input !w-auto" disabled={busy} aria-label={`${t('opening.access')} ${a.login}`} value={a.access ?? ''} onChange={e => put(`/accounts/${a.ownerId}`, { access: e.target.value || null })}>
-                                    <option value="">{t('opening.auto')}</option><option value="on">{t('opening.on')}</option><option value="off">{t('opening.off')}</option>
+                                    <option value="">{t(o.open ? 'opening.autoNew' : 'opening.autoOld')}</option><option value="on">{t('opening.on')}</option><option value="off">{t('opening.off')}</option>
                                 </select>
                             </li>
                         ))}

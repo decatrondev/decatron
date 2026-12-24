@@ -16,6 +16,7 @@ export function Welcome({ go }: { go: (tab: TabId) => void }) {
             <p className="font-black text-ds-text">{t('welcome.title')}</p>
             <ul className="mt-2 list-disc pl-5 space-y-1">
                 <li>{buttons > 0 ? t('welcome.moved', { count: buttons }) : t('welcome.empty')}</li>
+                {buttons > 0 && <li>{t('welcome.visual')}</li>}
                 <li>{t('welcome.obs')}</li>
                 <li>{t('welcome.on')}</li>
             </ul>

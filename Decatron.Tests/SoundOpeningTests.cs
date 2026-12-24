@@ -105,7 +105,10 @@ public class SoundOpeningTests
         Assert.Equal(new SoundOpening.OpenResult(true, false, 0), await SoundOpening.OpenAsync(db, me.Id, members, name, T0));
         Assert.False(await SoundOpening.CanOpenAsync(db, me.Id));
         var after = await Fire();
-        Assert.Equal("", string.Join("\n", rewards.Where(r => before[r.RewardId] != after[r.RewardId]).Select(r => $"{r.RewardId}\n  {before[r.RewardId]}\n  {after[r.RewardId]}")));
+        // Lo único que cambia: el sonido sin imagen propia ahora sale con la animación de Decatron
+        var expected = before.ToDictionary(x => x.Key, x => x.Key is "sonidoSolo" or "sonidoSoloVol" or "sysSonido" ? x.Value.Replace("\"showImage\":false", "\"showImage\":true") : x.Value);
+        Assert.NotEqual(before["sonidoSolo"], expected["sonidoSolo"]);
+        Assert.Equal("", string.Join("\n", rewards.Where(r => expected[r.RewardId] != after[r.RewardId]).Select(r => $"{r.RewardId}\n  {expected[r.RewardId]}\n  {after[r.RewardId]}")));
         Assert.Equal(rewards.Count - 1, await db.SoundBoardPlays.CountAsync(p => p.ChannelOwnerId == me.Id && p.Status == "played")); // sonaron desde el tablero
         Assert.Equal(rows, Rows()); // lo de siempre no se tocó
 

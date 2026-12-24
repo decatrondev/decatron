@@ -24,7 +24,7 @@ Módulo detrás de **Sound Alerts** (`/overlays/sound-alerts`): una biblioteca c
 
 `SoundOpening.cs`, `SoundOpeningController` (solo el dueño del sistema), pestaña «Apertura» en `/admin/biblioteca-sonidos`.
 
-- `sound_library_settings.open_to_all` (apagado de base). Encendido, una cuenta pasa la primera vez que alguien del canal abre Sound Alerts (`POST /api/sound-library/open`): el tablero se arma con sus recompensas actuales en una sola transacción. Si falla, sigue el panel anterior.
+- `sound_library_settings.open_to_all` (apagado de base). Encendido, una cuenta pasa la primera vez que alguien del canal abre Sound Alerts (`POST /api/sound-library/open`): el tablero se arma con sus recompensas actuales en una sola transacción. Si falla, sigue el panel anterior. Archivos, imágenes y volúmenes no cambian; un sonido sin imagen propia empieza con la animación de Decatron.
 - `sound_board_channels.access`: vacío sigue al interruptor general; `on` / `off` se decide a mano para esa cuenta.
 - Apagar el interruptor devuelve al instante todas las cuentas automáticas al Sound Alerts anterior. Sus filas nunca se modifican y el tablero se guarda, así que al encenderlo vuelve. Las recompensas asignadas en el panel anterior mientras tanto no se agregan al tablero.
 
