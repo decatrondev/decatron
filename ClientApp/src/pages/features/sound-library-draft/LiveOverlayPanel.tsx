@@ -23,7 +23,7 @@ export interface OverlayCtx<F> {
 }
 
 interface Props<D extends OverlaySkin, F extends { design: D }> {
-    kind: 'rank' | 'last';
+    kind: 'rank' | 'last' | 'board';
     /** Ruta de OBS, por ejemplo /overlay/sounds-ranking */
     path: string;
     blocks: string[];
@@ -52,7 +52,7 @@ export function LiveOverlayPanel<D extends OverlaySkin, F extends { design: D }>
     const [failed, setFailed] = useState(false);
     const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
     const { t: tl } = useTranslation('soundlibrary', { lng: lang });
-    const stageT = useCallback((k: string) => tl(`overlays.stage.${k}`), [tl]);
+    const stageT: StageT = useCallback((k, vars) => tl(`overlays.stage.${k}`, vars as Record<string, unknown>) as string, [tl]);
 
     const load = async () => {
         setFailed(false);

@@ -141,6 +141,26 @@ namespace Decatron.Controllers
                     hideAfterS = st.Settings.HideAfterS, sound = st.Sound,
                 };
             });
+
+        /// <summary>F8.3 — Tablero en pantalla: lo del perfil activo que se puede pedir y cómo. Con los sonidos apagados sale vacío (el overlay se esconde).</summary>
+        [EnableRateLimiting("sounds-public")]
+        [HttpGet("api/public/sound-overlays/{alias}/board")]
+        public Task<IActionResult> BoardOverlay(string alias, [FromServices] SoundOverlayService overlays, [FromQuery] string? source = null) =>
+            OverlayAsync(alias, source, (account, only) => _cache.GetOrCreateAsync($"sound-overlay-board|{TenantAmbient.Current ?? 1}|{account.Principal.UserId}|{only}", async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(1);
+                if (await overlays.BoardAsync(account) is not var (lang, s)) return null;
+                var page = await _pages.GetForOverlayAsync(account, s.ShowAdult, only);
+                return (object?)new
+                {
+                    success = true, found = true, overlayKey = account.OverlayKey, lang, design = s.Design, perPage = s.PerPage, rotateS = s.RotateS, currency = page.TipCurrency,
+                    sounds = page.SoundsOff ? new() : page.Sounds.Select(x => new
+                    {
+                        id = x.Id, name = x.Name, imageUrl = x.ImageUrl,
+                        ways = x.Ways.Select(w => new { kind = w.Kind, platform = w.Platform, title = w.Title, cost = w.Cost, command = w.Command, role = w.Role, tipMin = w.TipMin }),
+                    }).Cast<object>().ToList(),
+                };
+            }));
     }
 
     /// <summary>

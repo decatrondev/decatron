@@ -6,7 +6,7 @@ import { text } from '../music-overlay/defaults';
 import type { OverlayBlock, OverlaySkin, ShowHideAnimation } from './model';
 
 /** Textos del overlay (namespace soundlibrary, overlays.stage.*), en el idioma del canal. */
-export type StageT = (key: string) => string;
+export type StageT = (key: string, vars?: Record<string, unknown>) => string;
 
 export function showHideCss(a: ShowHideAnimation, entering: boolean): string | undefined {
     if (a.type === 'none') return undefined;

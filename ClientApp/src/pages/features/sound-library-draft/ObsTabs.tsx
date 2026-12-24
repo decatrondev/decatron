@@ -4,10 +4,11 @@ import { Link } from 'react-router-dom';
 import { Card, CopyButton, Toggle } from '../../../components/overlay-editor/ui';
 import { ACTIVITY, TOP_USERS, soundById } from './data';
 import type { Draft } from './store';
-import { Notice, PhaseNotice, PlatformTag, Tag, Waveform } from './shared';
+import { Notice, PlatformTag, Tag, Waveform } from './shared';
 import type { TabId } from './data';
 import { LiveRankOverlay } from './LiveRankOverlay';
 import { LiveLastOverlay } from './LiveLastOverlay';
+import { LiveBoardOverlay } from './LiveBoardOverlay';
 
 const BASE = `${window.location.origin}/overlay/soundalerts`;
 
@@ -59,7 +60,7 @@ export function ObsSameTab({ tab }: { tab: TabId }) {
     );
 }
 
-/** F8 — Los tres overlays de OBS de la biblioteca. Ranking y último sonido ya son reales; el tablero sigue de muestra. */
+/** F8 — Los tres overlays de OBS de la biblioteca. Los reales son los Live*Overlay; lo de abajo, la muestra del borrador. */
 export function ObsWidgetsTab({ d }: { d: Draft }) {
     const { t } = useTranslation('soundlibrary');
     const [sel, setSel] = useState<'last' | 'rank' | 'board'>(d.live ? 'rank' : 'last');
@@ -76,8 +77,8 @@ export function ObsWidgetsTab({ d }: { d: Draft }) {
             </div>
             {d.live && sel === 'rank' && <LiveRankOverlay />}
             {d.live && sel === 'last' && <LiveLastOverlay />}
-            {d.live && sel === 'board' && <PhaseNotice phase="8" />}
-            {(!d.live || sel === 'board') && <Card title={t(`obs.w.${sel}`)} description={t(`obs.wDesc.${sel}`)}>
+            {d.live && sel === 'board' && <LiveBoardOverlay />}
+            {!d.live && <Card title={t(`obs.w.${sel}`)} description={t(`obs.wDesc.${sel}`)}>
                 <div className="rounded-lg border border-ds-border p-6 flex items-center justify-center min-h-[220px]" style={{ background: 'repeating-conic-gradient(rgb(var(--dc-border)) 0% 25%, transparent 0% 50%) 50% / 20px 20px' }}>
                     {sel === 'last' && (
                         <div className="rounded-xl bg-ds-surface/95 border border-ds-border px-5 py-3 shadow-xl min-w-[260px]">
@@ -113,10 +114,10 @@ export function ObsWidgetsTab({ d }: { d: Draft }) {
                 </div>
                 <div className="mt-4 space-y-3">
                     {sel === 'board' && <Toggle checked={rotate} onChange={setRotate} label={t('obs.rotate')} hint={t('obs.rotateHint')} />}
-                    {!d.live && <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <code className="flex-1 min-w-0 truncate px-3 py-2 rounded-lg bg-ds-bg border border-ds-border text-xs 3xl:text-sm text-ds-text">{url}</code>
                         <CopyButton text={url} label={t('common.copy')} doneLabel={t('common.copied')} />
-                    </div>}
+                    </div>
                     <p className="text-xs 3xl:text-sm text-ds-soft">{t('obs.wEditor')}</p>
                 </div>
             </Card>}

@@ -1289,7 +1289,16 @@
         "month": "This month",
         "all": "All time"
       },
-      "lastTitle": "Last sound"
+      "lastTitle": "Last sound",
+      "boardTitle": "Request a sound",
+      "points": "{{n}} points",
+      "tipFrom": "Tip from {{amount}}",
+      "role": {
+        "followers": "followers",
+        "subs": "subs",
+        "vip": "VIP",
+        "mods": "mods"
+      }
     },
     "last": {
       "title": "What the last sound shows",
@@ -1304,6 +1313,27 @@
         "title": "Title",
         "sound": "Sound name",
         "viewer": "Who requested it"
+      }
+    },
+    "board": {
+      "title": "What the board shows",
+      "desc": "The sounds in your active profile that can be requested and how to request them. It updates by itself when you change the board.",
+      "perPage": "Sounds per page",
+      "perPageHint": "If there are more, they rotate through pages.",
+      "rotateS": "Seconds per page",
+      "rotateHint": "How often it moves to the next page.",
+      "columns": "Columns",
+      "adult": "Show 18+ sounds",
+      "adultHint": "Off: they do not appear in the overlay, even if they are on your page.",
+      "show": {
+        "image": "Show the button's thumbnail or image",
+        "role": "Show who can use the command",
+        "page": "Show the page number"
+      },
+      "note": "It works even if your public page is off. Buttons that are off or cannot be requested are not shown; if there are none, the overlay hides. Anything used from the Twitch extension is not shown.",
+      "blocks": {
+        "title": "Title",
+        "grid": "Sounds"
       }
     }
   },

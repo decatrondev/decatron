@@ -97,6 +97,24 @@ namespace Decatron.Services.SoundLibrary
         public string SaveInto(string? settingsJson) => SoundOverlayJson.Save(settingsJson, Key, ToJson());
     }
 
+    /// <summary>F8.3 — Overlay «Tablero en pantalla»: de a cuántos botones, cada cuántos segundos cambia y si salen los +18 (de base no).</summary>
+    public sealed record BoardOverlaySettings(int PerPage, int RotateS, bool ShowAdult, JsonElement? Design)
+    {
+        public const string Key = "board";
+        public const int PerPageMin = 1, PerPageMax = 24, RotateMinS = 3, RotateMaxS = 300;
+        public static readonly BoardOverlaySettings Default = new(6, 10, false, null);
+
+        public static BoardOverlaySettings Parse(string? settingsJson) => SoundOverlayJson.Read(settingsJson, Key) is not JsonElement r ? Default
+            : new(Math.Clamp(SoundOverlayJson.Int(r, "perPage", Default.PerPage), PerPageMin, PerPageMax), Math.Clamp(SoundOverlayJson.Int(r, "rotateS", Default.RotateS), RotateMinS, RotateMaxS),
+                SoundOverlayJson.Bool(r, "showAdult"), SoundOverlayJson.DesignOf(r));
+
+        public static string? Validate(int perPage, int rotateS, JsonElement? design) =>
+            perPage is < PerPageMin or > PerPageMax ? "bad_size" : rotateS is < RotateMinS or > RotateMaxS ? "bad_seconds" : SoundOverlayJson.BadDesign(design) ? "bad_design" : null;
+
+        public Dictionary<string, object?> ToJson() => new() { ["perPage"] = PerPage, ["rotateS"] = RotateS, ["showAdult"] = ShowAdult, ["design"] = Design };
+        public string SaveInto(string? settingsJson) => SoundOverlayJson.Save(settingsJson, Key, ToJson());
+    }
+
     /// <summary>Lo que recibe OBS. Ranking.Live = false: período «directo actual» sin directo en curso (el overlay se oculta).</summary>
     public sealed record RankOverlayState(string Lang, RankOverlaySettings Settings, SoundRankingResult Ranking);
 
@@ -107,9 +125,17 @@ namespace Decatron.Services.SoundLibrary
     public class SoundOverlayService
     {
         /// <summary>Tipo con el que se registra en OverlayHub.</summary>
-        public const string RankType = "sounds_rank", LastType = "sounds_last";
+        public const string RankType = "sounds_rank", LastType = "sounds_last", BoardType = "sounds_board";
         /// <summary>Aviso sin datos al grupo overlay_{clave}: los overlays de la biblioteca vuelven a pedir su estado.</summary>
         public const string ChangedEvent = "SoundOverlaysChanged";
+
+        /// <summary>Pedidos del panel que cambian lo que muestra el tablero en pantalla (no probar un botón, subir una imagen ni mover la cola).</summary>
+        public static bool ChangesBoard(string method, string? path)
+        {
+            const string root = "/api/sound-library/board/";
+            if (method == "GET" || path == null || !path.StartsWith(root, StringComparison.OrdinalIgnoreCase) || path.EndsWith("/test", StringComparison.OrdinalIgnoreCase)) return false;
+            return path[root.Length..].Split('/')[0].ToLowerInvariant() is "settings" or "profiles" or "buttons" or "add-sound" or "rewards";
+        }
 
         private readonly DecatronDbContext _db;
         private readonly SoundRankingService _ranking;
@@ -126,6 +152,10 @@ namespace Decatron.Services.SoundLibrary
             var ranking = await _ranking.GetAsync(account, rules, s.Period, null, nowUtc, source);
             return new(await LangAsync(ownerId), s, ranking);
         }
+
+        /// <summary>F8.3 — Ajustes del tablero en pantalla; los botones los da SoundPublicPageService.GetForOverlayAsync.</summary>
+        public async Task<(string Lang, BoardOverlaySettings Settings)?> BoardAsync(AccountChannels account) =>
+            await SettingsAsync(account.Principal.UserId) is string raw ? (await LangAsync(account.Principal.UserId), BoardOverlaySettings.Parse(raw)) : null;
 
         private Task<string?> SettingsAsync(long ownerId) => _db.SoundBoardChannels.AsNoTracking()
             .Where(c => c.ChannelOwnerId == ownerId && c.Enabled && c.MigratedAt != null).Select(c => (string?)c.Settings).FirstOrDefaultAsync();

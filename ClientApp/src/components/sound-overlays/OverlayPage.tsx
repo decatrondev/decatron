@@ -10,7 +10,7 @@ const POLL_MS = 60_000;
 interface BaseState { found: boolean; overlayKey?: string; lang: 'es' | 'en' }
 
 interface Props<S extends BaseState> {
-    kind: 'rank' | 'last';
+    kind: 'rank' | 'last' | 'board';
     /** Espera tras cada aviso, para juntar varios seguidos. */
     waitMs: number;
     canvas: (s: S) => { width: number; height: number };
@@ -31,7 +31,7 @@ export function SoundOverlayPage<S extends BaseState>({ kind, waitMs, canvas, ch
     const [viewport, setViewport] = useState({ w: window.innerWidth, h: window.innerHeight });
     const keyRef = useRef(channel);
     const { t: tr, ready } = useTranslation('soundlibrary', { lng: got?.state.lang ?? 'es' });
-    const t: StageT = useCallback(key => tr(`overlays.stage.${key}`), [tr]);
+    const t: StageT = useCallback((key, vars) => tr(`overlays.stage.${key}`, vars as Record<string, unknown>) as string, [tr]);
 
     useEffect(() => {
         document.body.style.background = 'transparent';

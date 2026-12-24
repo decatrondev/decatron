@@ -1289,7 +1289,16 @@
         "month": "Este mes",
         "all": "Desde siempre"
       },
-      "lastTitle": "Último sonido"
+      "lastTitle": "Último sonido",
+      "boardTitle": "Pide un sonido",
+      "points": "{{n}} puntos",
+      "tipFrom": "Propina desde {{amount}}",
+      "role": {
+        "followers": "seguidores",
+        "subs": "subs",
+        "vip": "VIP",
+        "mods": "mods"
+      }
     },
     "last": {
       "title": "Qué muestra el último sonido",
@@ -1304,6 +1313,27 @@
         "title": "Título",
         "sound": "Nombre del sonido",
         "viewer": "Quién lo pidió"
+      }
+    },
+    "board": {
+      "title": "Qué muestra el tablero",
+      "desc": "Los sonidos de tu perfil activo que se pueden pedir y cómo pedirlos. Se actualiza solo cuando cambias el tablero.",
+      "perPage": "Sonidos por página",
+      "perPageHint": "Si hay más, van pasando por páginas.",
+      "rotateS": "Segundos por página",
+      "rotateHint": "Cada cuánto pasa a la página siguiente.",
+      "columns": "Columnas",
+      "adult": "Mostrar los sonidos +18",
+      "adultHint": "Apagado: no salen en el overlay, aunque estén en tu página.",
+      "show": {
+        "image": "Mostrar la miniatura o imagen del botón",
+        "role": "Mostrar quién puede usar el comando",
+        "page": "Mostrar el número de página"
+      },
+      "note": "Funciona aunque tu página pública esté apagada. Los botones apagados o que no se pueden pedir no salen; si no hay ninguno, el overlay se esconde. Lo que se usa desde la extensión de Twitch no se muestra.",
+      "blocks": {
+        "title": "Título",
+        "grid": "Sonidos"
       }
     }
   },

@@ -231,12 +231,18 @@ namespace Decatron.Services.SoundLibrary
         }
 
         /// <summary>
+        /// F8.3 — El mismo tablero para el overlay de OBS: no depende de que la página esté encendida, tiene su propio +18 y con
+        /// source = twitch | kick solo muestra lo que se puede pedir en esa plataforma.
+        /// </summary>
+        public Task<PublicSoundPage> GetForOverlayAsync(AccountChannels account, bool showAdult, string? source) => BuildAsync(account, false, new(true, showAdult), source);
+
+        /// <summary>
         /// F7.1 — El mismo tablero para la extensión de Twitch: su propio interruptor en vez del de la página, sin +18, solo lo de Twitch
         /// (nada de Kick ni de propinas, por las reglas de Twitch) y con los botones gratis desde la extensión.
         /// </summary>
         public Task<PublicSoundPage> GetForExtensionAsync(AccountChannels account) => BuildAsync(account, true);
 
-        private async Task<PublicSoundPage> BuildAsync(AccountChannels account, bool ext)
+        private async Task<PublicSoundPage> BuildAsync(AccountChannels account, bool ext, BoardPageSettings? overlay = null, string? source = null)
         {
             var ownerId = account.Principal.UserId;
             var user = await _db.Users.AsNoTracking().Where(u => u.Id == ownerId)
@@ -250,7 +256,7 @@ namespace Decatron.Services.SoundLibrary
 
             var channel = await _db.SoundBoardChannels.AsNoTracking()
                 .FirstOrDefaultAsync(c => c.ChannelOwnerId == ownerId && c.Enabled && c.MigratedAt != null && c.ActiveBoardId != null);
-            var page = BoardPageSettings.Parse(channel?.Settings);
+            var page = overlay ?? BoardPageSettings.Parse(channel?.Settings);
             if (channel == null || !(ext ? Decatron.Services.TwitchExtension.BoardExtensionSettings.Parse(channel.Settings).Enabled : page.Enabled)) return new PublicSoundPage(false, who, false, false, null, null, new(), english);
 
             var buttons = await _db.SoundBoardButtons.AsNoTracking().Where(b => b.ChannelOwnerId == ownerId && b.BoardId == channel.ActiveBoardId)
@@ -266,7 +272,7 @@ namespace Decatron.Services.SoundLibrary
 
             var members = account.Members.Select(m => m.UserId).ToList();
             var offIds = await _db.SoundAlertConfigs.AsNoTracking().Where(c => members.Contains(c.UserId) && !c.GlobalEnabled).Select(c => c.UserId).ToListAsync();
-            var platforms = account.Members.Where(m => m.Platform == "twitch" || (m.Platform == "kick" && !ext)).ToList();
+            var platforms = account.Members.Where(m => (m.Platform == "twitch" || (m.Platform == "kick" && !ext)) && (source == null || m.Platform == source)).ToList();
             bool PlatformOn(string p) => platforms.Any(m => m.Platform == p && !offIds.Contains(m.UserId));
 
             var live = new Dictionary<string, IReadOnlyDictionary<string, LiveReward>?>();

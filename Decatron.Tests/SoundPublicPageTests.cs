@@ -86,6 +86,22 @@ public class SoundPublicPageTests
         Assert.DoesNotContain(W(Live(true)), w => w.Kind == "tip");
     }
 
+    [Fact(DisplayName = "Biblioteca F8.3: ajustes del tablero en pantalla y qué cambios del panel lo actualizan")]
+    public void BoardOverlay()
+    {
+        Assert.Equal((6, 10, false), (BoardOverlaySettings.Parse(null).PerPage, BoardOverlaySettings.Parse("{}").RotateS, BoardOverlaySettings.Parse("roto").ShowAdult));
+        var saved = new BoardOverlaySettings(8, 20, true, null).SaveInto(new LastOverlaySettings(20, null).SaveInto("{\"chat\":{\"enabled\":true}}"));
+        Assert.Equal(new BoardOverlaySettings(8, 20, true, null), BoardOverlaySettings.Parse(saved));
+        Assert.Equal(20, LastOverlaySettings.Parse(saved).HideAfterS); Assert.True(BoardChatMessage.Parse(saved).Enabled);
+        Assert.Equal((24, 3), (BoardOverlaySettings.Parse("{\"overlays\":{\"board\":{\"perPage\":900,\"rotateS\":0}}}").PerPage, BoardOverlaySettings.Parse("{\"overlays\":{\"board\":{\"rotateS\":0}}}").RotateS));
+        Assert.Equal(("bad_size", "bad_seconds", null), (BoardOverlaySettings.Validate(0, 10, null), BoardOverlaySettings.Validate(6, 1, null), BoardOverlaySettings.Validate(24, 300, null)));
+
+        const string p = "/api/sound-library/board/";
+        foreach (var yes in new[] { "settings", "profiles/1/buttons/2", "profiles/1/activate", "buttons/3", "add-sound", "rewards" }) Assert.True(SoundOverlayService.ChangesBoard("POST", p + yes), yes);
+        foreach (var no in new[] { "buttons/3/test", "queue/skip", "images", "roles/sync" }) Assert.False(SoundOverlayService.ChangesBoard("POST", p + no), no);
+        Assert.False(SoundOverlayService.ChangesBoard("GET", p + "settings")); Assert.False(SoundOverlayService.ChangesBoard("PUT", "/api/sound-library/overlays/board"));
+    }
+
     [Fact(DisplayName = "Biblioteca F6.1: la página muestra solo lo del perfil activo que se puede pedir y no revela nada si está apagada")]
     public async Task Page()
     {
@@ -175,10 +191,21 @@ public class SoundPublicPageTests
         Assert.Equal(new[] { "Uno", "Dos", "Sin forma" }, page.Sounds.Select(s => s.Name));
         Assert.Equal(("tip", 3m, "PEN", "/tip/" + name), (page.Sounds[2].Ways[0].Kind, page.Sounds[2].Ways[0].TipMin!.Value, page.TipCurrency, page.TipUrl));
 
+        // F8.3 — Tablero en pantalla: con la página apagada también sale, con su propio +18 y filtrado por plataforma
+        channel.Settings = "{\"page\":{\"enabled\":false}}"; await db.SaveChangesAsync();
+        var acc = (await svc.ResolveAsync(name))!;
+        Assert.Equal(new[] { "Uno", "Dos", "Sin forma" }, (await svc.GetForOverlayAsync(acc, false, null)).Sounds.Select(s => s.Name));
+        Assert.Contains("Tres", (await svc.GetForOverlayAsync(acc, true, "twitch")).Sounds.Select(s => s.Name));
+        Assert.Equal(new[] { "Sin forma" }, (await svc.GetForOverlayAsync(acc, true, "kick")).Sounds.Select(s => s.Name)); // sin Kick no hay comando: queda la propina
+        channel.Enabled = false; await db.SaveChangesAsync();
+        Assert.False((await svc.GetForOverlayAsync(acc, true, null)).Enabled);
+        channel.Enabled = true; channel.Settings = "{}"; await db.SaveChangesAsync();
+
         // Sound Alerts apagado en el canal: lo dice y no ofrece comandos
         db.SoundAlertConfigs.Add(new SoundAlertConfig { UserId = me.Id, Username = name, GlobalEnabled = false });
         await db.SaveChangesAsync();
         Assert.True((await svc.GetAsync(name))!.SoundsOff);
+        Assert.True((await svc.GetForOverlayAsync(acc, false, null)).SoundsOff);
 
         // Canal solo de Kick: se encuentra por su nombre y ese nombre va en el enlace
         var kick = await svc.ResolveAsync(kicker.KickUsername);

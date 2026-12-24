@@ -31,8 +31,24 @@ namespace Decatron.Controllers
     [Route("api/sound-library")]
     [Decatron.Core.Interfaces.RequiresModule("module.ov_sound_alerts")]
     [RequirePermission("moderation")]
-    public class SoundBoardController : ControllerBase
+    public class SoundBoardController : ControllerBase, Microsoft.AspNetCore.Mvc.Filters.IAsyncActionFilter
     {
+        /// <summary>F8.3 — Todo cambio del tablero avisa a los overlays de OBS: el tablero en pantalla se actualiza solo.</summary>
+        async Task Microsoft.AspNetCore.Mvc.Filters.IAsyncActionFilter.OnActionExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context, Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate next)
+        {
+            var done = await next();
+            if (done.Exception != null || done.Result is not OkObjectResult || !SoundOverlayService.ChangesBoard(Request.Method, Request.Path.Value)) return;
+            try { if (await EnabledOwnerAsync() is long ownerId) await NotifyOverlaysAsync(ownerId); }
+            catch (Exception ex) { HttpContext.RequestServices.GetRequiredService<ILogger<SoundBoardController>>().LogWarning(ex, "[SoundBoard] No se pudo avisar a los overlays del cambio del tablero"); }
+        }
+
+        private async Task NotifyOverlaysAsync(long ownerId)
+        {
+            var hub = HttpContext.RequestServices.GetRequiredService<Microsoft.AspNetCore.SignalR.IHubContext<Decatron.Hubs.OverlayHub>>();
+            if (await _accounts.ResolveByUserIdAsync(ownerId) is { } account)
+                await hub.Clients.Group($"overlay_{account.OverlayKey}").SendCoreAsync(SoundOverlayService.ChangedEvent, Array.Empty<object>());
+        }
+
         private const int PageSize = 24;
         private readonly DecatronDbContext _db;
         private readonly AccountChannelResolver _accounts;
@@ -460,9 +476,7 @@ namespace Decatron.Controllers
             channel.Settings = save(channel.Settings);
             channel.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
-            var hub = HttpContext.RequestServices.GetRequiredService<Microsoft.AspNetCore.SignalR.IHubContext<Decatron.Hubs.OverlayHub>>();
-            if (await _accounts.ResolveByUserIdAsync(ownerId.Value) is { } account)
-                await hub.Clients.Group($"overlay_{account.OverlayKey}").SendCoreAsync(SoundOverlayService.ChangedEvent, Array.Empty<object>());
+            await NotifyOverlaysAsync(ownerId.Value);
             return Ok(new { success = true });
         }
 
@@ -518,6 +532,18 @@ namespace Decatron.Controllers
 
         [HttpGet("overlays/last/status")]
         public Task<IActionResult> LastOverlayStatus() => OverlayStatusAsync(SoundOverlayService.LastType);
+
+        public record BoardOverlayRequest(int PerPage, int RotateS, bool ShowAdult, JsonElement? Design);
+
+        [HttpGet("overlays/board")]
+        public Task<IActionResult> BoardOverlay() => OverlayGetAsync(raw => BoardOverlaySettings.Parse(raw).ToJson());
+
+        [HttpPut("overlays/board")]
+        public Task<IActionResult> SaveBoardOverlay([FromBody] BoardOverlayRequest r) => OverlaySaveAsync(BoardOverlaySettings.Validate(r.PerPage, r.RotateS, r.Design),
+            raw => new BoardOverlaySettings(r.PerPage, r.RotateS, r.ShowAdult, SoundOverlayJson.Design(r.Design)).SaveInto(raw));
+
+        [HttpGet("overlays/board/status")]
+        public Task<IActionResult> BoardOverlayStatus() => OverlayStatusAsync(SoundOverlayService.BoardType);
 
         public record ProfileRequest(string? Name);
 
