@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Decatron.Attributes;
 using Decatron.Core.Helpers;
+using Decatron.Core.Interfaces;
 using Decatron.Core.Models;
 using Decatron.Data;
 using Decatron.Services.Accounts;
@@ -357,7 +358,7 @@ namespace Decatron.Controllers
         public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
             string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null, BoardRankingRequest? Ranking = null, bool? ExtensionEnabled = null,
             bool? RewardsWait = null, int? RewardsWaitMaxMin = null, string? RewardsPoints = null);
-        public record BoardRankingRequest(bool Enabled, List<string>? Periods, string? DefaultPeriod, bool Split, int Size, List<string>? Hidden, bool Tips, bool TipAmounts, bool CountOwn = false);
+        public record BoardRankingRequest(bool Enabled, List<string>? Periods, string? DefaultPeriod, bool Split, int Size, List<string>? Hidden, bool Tips, bool TipAmounts, bool CountOwn = false, bool CountBots = false);
 
         /// <summary>
         /// Ajustes de la cuenta: ver +18 en Explorar (F3) y si las recompensas y las propinas respetan los enfriamientos y el
@@ -396,7 +397,7 @@ namespace Decatron.Controllers
                 if (rk.Periods is { } ps && !ps.Any(BoardRankingSettings.AllPeriods.Contains)) return Fail("period_required");
                 if (rk.Hidden?.Count > BoardRankingSettings.HiddenMax) return Fail("too_many_hidden");
                 dict["ranking"] = JsonSerializer.SerializeToElement(BoardRankingSettings
-                    .Clean(rk.Enabled, rk.Periods, rk.DefaultPeriod, rk.Split, rk.Size, rk.Hidden, rk.Tips, rk.TipAmounts, rk.CountOwn).ToJson());
+                    .Clean(rk.Enabled, rk.Periods, rk.DefaultPeriod, rk.Split, rk.Size, rk.Hidden, rk.Tips, rk.TipAmounts, rk.CountOwn, rk.CountBots).ToJson());
             }
             if (request.QueueModerators is string qm)
             {
@@ -429,7 +430,7 @@ namespace Decatron.Controllers
 
         // ── F8: overlays de OBS de la biblioteca ──
 
-        public record RankOverlayRequest(string? Period, int Size, bool Split, JsonElement? Design, bool CountOwn = false);
+        public record RankOverlayRequest(string? Period, int Size, bool Split, JsonElement? Design, bool CountOwn = false, bool CountBots = false);
         public record LastOverlayRequest(int HideAfterS, JsonElement? Design);
 
         private async Task<IActionResult> OverlayGetAsync(Func<string, object> settings)
@@ -484,7 +485,18 @@ namespace Decatron.Controllers
 
         [HttpPut("overlays/rank")]
         public Task<IActionResult> SaveRankOverlay([FromBody] RankOverlayRequest r) => OverlaySaveAsync(RankOverlaySettings.Validate(r.Period, r.Size, r.Design),
-            raw => new RankOverlaySettings(r.Period!, r.Size, r.Split, SoundOverlayJson.Design(r.Design), r.CountOwn).SaveInto(raw));
+            raw => new RankOverlaySettings(r.Period!, r.Size, r.Split, SoundOverlayJson.Design(r.Design), r.CountOwn, r.CountBots).SaveInto(raw));
+
+        /// <summary>Cuántos sonidos del período guardado no cuentan por ser del propio canal o de un bot (el panel lo avisa).</summary>
+        [HttpGet("overlays/rank/skipped")]
+        public async Task<IActionResult> RankOverlaySkipped([FromServices] SoundOverlayService overlays)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
+            var state = account == null ? null : await overlays.RankAsync(account, null, DateTime.UtcNow);
+            return Ok(new { success = true, own = state?.Ranking.SkippedOwn ?? 0, bots = state?.Ranking.SkippedBots ?? 0 });
+        }
 
         [HttpGet("overlays/rank/status")]
         public Task<IActionResult> RankOverlayStatus() => OverlayStatusAsync(SoundOverlayService.RankType);
@@ -589,6 +601,29 @@ namespace Decatron.Controllers
         public record AddSoundRequest(long SoundId, List<long> BoardIds);
 
         /// <summary>«Agregar» desde la biblioteca a uno o varios perfiles a la vez (un botón nuevo por perfil).</summary>
+        /// <summary>
+        /// «Probar en OBS»: manda el botón guardado al overlay de Sound Alerts con el diseño de esa plataforma. No revisa esperas ni si el
+        /// botón está apagado, y no cuenta en ningún lado. connected = false: no hay un overlay abierto que lo muestre.
+        /// </summary>
+        [HttpPost("board/buttons/{id:long}/test")]
+        public async Task<IActionResult> TestButton(long id, [FromQuery] string? platform, [FromServices] ISoundAlertTriggerService trigger)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
+            if (account == null) return Fail("not_found");
+            var p = platform == "kick" && account.HasKick || !account.HasTwitch ? "kick" : "twitch";
+            var row = account.ForPlatform(p) ?? account.Principal;
+            var login = User.FindFirst("login")?.Value ?? User.FindFirst(ClaimTypes.Name)?.Value ?? row.Login;
+            var name = await _db.SoundBoardButtons.AsNoTracking().Where(b => b.Id == id && b.ChannelOwnerId == ownerId).Select(b => b.Name).FirstOrDefaultAsync();
+            if (name == null) return Fail("no_button");
+            var reason = await trigger.PlayBoardButtonAsync(new BoardButtonPlay(row.UserId, row.Login.ToLowerInvariant(), ownerId.Value, id, p, BoardButtonPlay.Test,
+                null, login, name, ApplyButtonLimits: false));
+            if (reason != null) return Fail(reason);
+            var connected = Decatron.Hubs.OverlayHub.CountOverlayVariants(Decatron.Services.SoundAlertTriggerService.V2Key(account.OverlayKey), "soundalerts");
+            return Ok(new { success = true, connected = connected["all"] + connected[p] > 0 });
+        }
+
         [HttpPost("board/add-sound")]
         public async Task<IActionResult> AddSound([FromBody] AddSoundRequest request)
         {

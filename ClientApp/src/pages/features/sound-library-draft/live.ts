@@ -58,6 +58,8 @@ export interface TipsInfo { currency: string; enabled: boolean; channel: string 
 
 export type LiveDraft = Draft & {
     actions: LiveActions;
+    /** Plataforma con la que se entró al panel. */
+    sessionPlatform: 'twitch' | 'kick';
     /** El tablero ya suena (está armado): los canjes salen del botón del perfil activo. */
     sounding: boolean;
     trigger: TriggerSettings;
@@ -94,8 +96,8 @@ export interface PageSettings { enabled: boolean; showAdult: boolean; url: strin
 
 /** F6.2 — Ranking de la página pública. */
 export type RankingPeriod = 'stream' | 'week' | 'month' | 'all';
-export interface RankingSettings { enabled: boolean; periods: RankingPeriod[]; defaultPeriod: RankingPeriod; split: boolean; size: number; hidden: string[]; tips: boolean; tipAmounts: boolean; countOwn: boolean }
-const DEFAULT_RANKING: RankingSettings = { enabled: true, periods: ['stream', 'week', 'month', 'all'], defaultPeriod: 'month', split: false, size: 10, hidden: [], tips: false, tipAmounts: false, countOwn: false };
+export interface RankingSettings { enabled: boolean; periods: RankingPeriod[]; defaultPeriod: RankingPeriod; split: boolean; size: number; hidden: string[]; tips: boolean; tipAmounts: boolean; countOwn: boolean; countBots: boolean }
+const DEFAULT_RANKING: RankingSettings = { enabled: true, periods: ['stream', 'week', 'month', 'all'], defaultPeriod: 'month', split: false, size: 10, hidden: [], tips: false, tipAmounts: false, countOwn: false, countBots: false };
 
 export type ExploreRoleMode = 'and_up' | 'only';
 
@@ -196,6 +198,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [showAdult, setShowAdultState] = useState(false);
     const [exploreRoleMode, setExploreRoleModeState] = useState<ExploreRoleMode>('and_up');
     const [sounding, setSounding] = useState(false);
+    const [sessionPlatform, setSessionPlatform] = useState<'twitch' | 'kick'>('twitch');
     const [trigger, setTriggerState] = useState<TriggerSettings>(DEFAULT_TRIGGER);
     const [command, setCommand] = useState<CommandSettings>(DEFAULT_COMMAND);
     const [commandConflicts, setCommandConflicts] = useState<CommandConflict[]>([]);
@@ -262,6 +265,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setShowAdultState(!!board.data.settings?.showAdult);
             setExploreRoleModeState(board.data.exploreSettings?.roleMode === 'only' ? 'only' : 'and_up');
             setSounding(!!board.data.live);
+            setSessionPlatform(board.data.sessionPlatform === 'kick' ? 'kick' : 'twitch');
             setTriggerState({ ...DEFAULT_TRIGGER, ...(board.data.triggerSettings ?? {}) });
             setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
             setCommandConflicts(board.data.commandConflicts ?? []);
@@ -437,6 +441,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
         showAdult,
         setShowAdult: v => { setShowAdultState(v); api.put('/sound-library/board/settings', { showAdult: v }).catch(() => reload()); },
         sounding,
+        sessionPlatform,
         trigger,
         setTrigger: patch => {
             setTriggerState(prev => ({ ...prev, ...patch }));

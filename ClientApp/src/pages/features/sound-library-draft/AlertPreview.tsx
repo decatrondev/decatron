@@ -1,14 +1,20 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MonitorPlay, Pause, Play } from 'lucide-react';
 import { soundById, type BoardButton } from './data';
 import SoundVisual from './SoundVisual';
+import { LiveAlertPreview, LiveDesignContext } from './LiveDesign';
 
 /**
  * Vista previa en vivo de la alerta, como el panel derecho del Sound Alerts de hoy: muestra cómo se verá en OBS
  * (visual + texto) y tiene «Probar». En el borrador el texto y el fondo son los de los ajustes generales de ejemplo.
  */
-export default function AlertPreview({ button, compact }: { button: BoardButton; compact?: boolean }) {
+export default function AlertPreview(props: { button: BoardButton; compact?: boolean }) {
+    const design = useContext(LiveDesignContext);
+    return design ? <LiveAlertPreview design={design} button={props.button} /> : <DraftAlertPreview {...props} />;
+}
+
+function DraftAlertPreview({ button, compact }: { button: BoardButton; compact?: boolean }) {
     const { t } = useTranslation('soundlibrary');
     const [playing, setPlaying] = useState(true);
     const [sent, setSent] = useState(false);

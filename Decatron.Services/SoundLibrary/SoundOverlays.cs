@@ -53,10 +53,10 @@ namespace Decatron.Services.SoundLibrary
 
     /// <summary>
     /// F8.1 — Overlay «Ranking». Sus ajustes no dependen de la página pública. Base: directo actual, 5 personas, Twitch y Kick juntos, sin
-    /// el propio canal (CountOwn). La apariencia (Design) se guarda tal cual: sus valores por defecto viven en
+    /// el propio canal (CountOwn) ni los bots (CountBots). La apariencia (Design) se guarda tal cual: sus valores por defecto viven en
     /// components/sound-overlays/model.ts. Las personas ocultas son las del ranking.
     /// </summary>
-    public sealed record RankOverlaySettings(string Period, int Size, bool Split, JsonElement? Design, bool CountOwn = false)
+    public sealed record RankOverlaySettings(string Period, int Size, bool Split, JsonElement? Design, bool CountOwn = false, bool CountBots = false)
     {
         public const string Key = "rank";
         public const int SizeMin = 1, SizeMax = 25;
@@ -68,7 +68,7 @@ namespace Decatron.Services.SoundLibrary
             var period = r.TryGetProperty("period", out var p) && p.ValueKind == JsonValueKind.String ? p.GetString()! : Default.Period;
             return new(BoardRankingSettings.AllPeriods.Contains(period) ? period : Default.Period,
                 Math.Clamp(SoundOverlayJson.Int(r, "size", Default.Size), SizeMin, SizeMax), SoundOverlayJson.Bool(r, "split"),
-                SoundOverlayJson.DesignOf(r), SoundOverlayJson.Bool(r, "countOwn"));
+                SoundOverlayJson.DesignOf(r), SoundOverlayJson.Bool(r, "countOwn"), SoundOverlayJson.Bool(r, "countBots"));
         }
 
         /// <summary>Código de error o null.</summary>
@@ -76,7 +76,7 @@ namespace Decatron.Services.SoundLibrary
             period == null || !BoardRankingSettings.AllPeriods.Contains(period) ? "bad_period"
             : size is < SizeMin or > SizeMax ? "bad_size" : SoundOverlayJson.BadDesign(design) ? "bad_design" : null;
 
-        public Dictionary<string, object?> ToJson() => new() { ["period"] = Period, ["size"] = Size, ["split"] = Split, ["countOwn"] = CountOwn, ["design"] = Design };
+        public Dictionary<string, object?> ToJson() => new() { ["period"] = Period, ["size"] = Size, ["split"] = Split, ["countOwn"] = CountOwn, ["countBots"] = CountBots, ["design"] = Design };
         public string SaveInto(string? settingsJson) => SoundOverlayJson.Save(settingsJson, Key, ToJson());
     }
 
@@ -122,7 +122,7 @@ namespace Decatron.Services.SoundLibrary
             var raw = await SettingsAsync(ownerId);
             if (raw == null) return null;
             var s = RankOverlaySettings.Parse(raw);
-            var rules = BoardRankingSettings.Parse(raw) with { Split = s.Split && source == null, Size = s.Size, Tips = false, TipAmounts = false, CountOwn = s.CountOwn };
+            var rules = BoardRankingSettings.Parse(raw) with { Split = s.Split && source == null, Size = s.Size, Tips = false, TipAmounts = false, CountOwn = s.CountOwn, CountBots = s.CountBots };
             var ranking = await _ranking.GetAsync(account, rules, s.Period, null, nowUtc, source);
             return new(await LangAsync(ownerId), s, ranking);
         }

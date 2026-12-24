@@ -11,19 +11,9 @@ import { LiveLastOverlay } from './LiveLastOverlay';
 
 const BASE = `${window.location.origin}/overlay/soundalerts`;
 
-/** Enlace del overlay de siempre (Todo / Solo Twitch / Solo Kick): sin cambios. */
-export function ObsLinkTab({ live = false }: { live?: boolean }) {
+/** Borrador: enlaces de ejemplo. El panel real usa LiveDesignTab. */
+export function ObsLinkTab() {
     const { t } = useTranslation('soundlibrary');
-    // Panel real: los enlaces y el estado «Conectado en OBS» de verdad están en la pestaña Enlace del Sound Alerts de siempre.
-    if (live) return (
-        <div className="space-y-6">
-            <Notice tone="ok">{t('obs.linkSame')}</Notice>
-            <Card title={t('obs.linkTitle')} description={t('obs.linkDesc')}>
-                <p className="text-sm 3xl:text-base text-ds-soft">{t('live.linkInCurrent')}</p>
-                <Link to="/overlays/sound-alerts" className="mt-4 inline-flex ds-btn ds-btn--secondary ds-btn--sm">{t('obs.openCurrent')}</Link>
-            </Card>
-        </div>
-    );
     const links = [
         { k: 'all', url: `${BASE}?channel=tu_canal&source=all` },
         { k: 'twitch', url: `${BASE}?channel=tu_canal&source=twitch` },

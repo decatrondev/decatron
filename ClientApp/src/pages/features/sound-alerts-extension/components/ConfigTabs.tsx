@@ -16,15 +16,65 @@ export function overlayUrl(channel: string, source?: 'all' | 'twitch' | 'kick') 
     return `${window.location.origin}/overlay/soundalerts?channel=${channel || 'tu_canal'}${source ? `&source=${source}` : ''}`;
 }
 
-// ── Guía ───────────────────────────────────────────────────────────────────────
-
-export function GuideTab({ cfg, onNavigate }: TabProps & { onNavigate: (tab: TabId) => void }) {
+/** Los enlaces del overlay, si están conectados en OBS y cómo ponerlos. Lo comparten Sound Alerts y la biblioteca de sonidos. */
+export function ObsLinks({ channel }: { channel?: string }) {
     const { t } = useTranslation('overlays');
     const { status, loaded } = useOverlayStatus('/soundalerts/status');
     const bothLinked = !!status.hasTwitch && !!status.hasKick;
     // Con los dos canales vinculados, los enlaces salen de la clave de la cuenta; con uno solo se mantiene el de siempre
-    const url = bothLinked && status.overlayKey ? overlayUrl(status.overlayKey, 'all') : overlayUrl(cfg.channelName);
+    const url = bothLinked && status.overlayKey ? overlayUrl(status.overlayKey, 'all') : overlayUrl(channel || status.overlayKey || '');
     const connected = (n: number) => n > 0;
+
+    return (
+        <div className="space-y-2 text-sm 3xl:text-base text-ds-soft">
+            <LinkRow
+                url={url}
+                copyLabel={t('soundAlerts.guide.copy')}
+                copiedLabel={t('soundAlerts.guide.copied')}
+                name={bothLinked ? t('soundAlerts.guide.linkAll') : undefined}
+                hint={bothLinked ? t('soundAlerts.guide.linkAllHint') : undefined}
+                recommended={bothLinked}
+                connected={bothLinked ? connected(status.all) : connected(status.total)}
+                loaded={loaded}
+                extra={bothLinked ? undefined : (
+                    <a href={url} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg text-sm 3xl:text-base font-bold bg-ds-raised text-ds-soft hover:bg-ds-raised flex items-center gap-1.5 shrink-0">
+                        <ExternalLink className="w-4 h-4" /> {t('soundAlerts.guide.open')}
+                    </a>
+                )}
+            />
+            {bothLinked && status.overlayKey && (
+                <div className="pt-3 mt-1 border-t border-ds-border">
+                    <p className="text-xs 3xl:text-sm font-bold uppercase tracking-wide text-ds-soft">{t('soundAlerts.guide.advancedTitle')}</p>
+                    <p className="text-xs 3xl:text-sm text-ds-soft mt-1 mb-3">{t('soundAlerts.guide.perPlatform')}</p>
+                    <div className="space-y-3">
+                        <LinkRow url={overlayUrl(status.overlayKey, 'twitch')} name={t('soundAlerts.guide.linkTwitch')} connected={connected(status.twitch)} loaded={loaded} copyLabel={t('soundAlerts.guide.copy')} copiedLabel={t('soundAlerts.guide.copied')} />
+                        <LinkRow url={overlayUrl(status.overlayKey, 'kick')} name={t('soundAlerts.guide.linkKick')} connected={connected(status.kick)} loaded={loaded} copyLabel={t('soundAlerts.guide.copy')} copiedLabel={t('soundAlerts.guide.copied')} />
+                    </div>
+                </div>
+            )}
+            {status.warnings.includes('mixed') && (
+                <Warning title={t('soundAlerts.guide.warnMixedTitle')} text={t('soundAlerts.guide.warnMixed')} />
+            )}
+            {status.warnings.includes('repeated') && !status.warnings.includes('mixed') && (
+                <Warning title={t('soundAlerts.guide.warnRepeatedTitle')} text={t('soundAlerts.guide.warnRepeated')} />
+            )}
+            {loaded && !bothLinked && (status.hasTwitch || status.hasKick) && (
+                <p className="text-xs 3xl:text-sm text-ds-soft">{t('soundAlerts.guide.linkOtherHint')}</p>
+            )}
+            <ol className="list-decimal pl-5 space-y-1">
+                <li>{t('soundAlerts.guide.obs1')}</li>
+                <li>{t('soundAlerts.guide.obs2')}</li>
+                <li>{t('soundAlerts.guide.obs3')}</li>
+                <li>{t('soundAlerts.guide.obs4')}</li>
+            </ol>
+        </div>
+    );
+}
+
+// ── Guía ───────────────────────────────────────────────────────────────────────
+
+export function GuideTab({ cfg, onNavigate }: TabProps & { onNavigate: (tab: TabId) => void }) {
+    const { t } = useTranslation('overlays');
     const assigned = cfg.files.length;
     const step = (n: number, title: string, body: React.ReactNode) => (
         <div className="flex gap-4">
@@ -61,46 +111,7 @@ export function GuideTab({ cfg, onNavigate }: TabProps & { onNavigate: (tab: Tab
                     {step(2, t('soundAlerts.guide.step2Title'), (
                         <>
                             <p>{t('soundAlerts.guide.step2Body')}</p>
-                            <LinkRow
-                                url={url}
-                                copyLabel={t('soundAlerts.guide.copy')}
-                                copiedLabel={t('soundAlerts.guide.copied')}
-                                name={bothLinked ? t('soundAlerts.guide.linkAll') : undefined}
-                                hint={bothLinked ? t('soundAlerts.guide.linkAllHint') : undefined}
-                                recommended={bothLinked}
-                                connected={bothLinked ? connected(status.all) : connected(status.total)}
-                                loaded={loaded}
-                                extra={bothLinked ? undefined : (
-                                    <a href={url} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg text-sm 3xl:text-base font-bold bg-ds-raised text-ds-soft hover:bg-ds-raised flex items-center gap-1.5 shrink-0">
-                                        <ExternalLink className="w-4 h-4" /> {t('soundAlerts.guide.open')}
-                                    </a>
-                                )}
-                            />
-                            {bothLinked && status.overlayKey && (
-                                <div className="pt-3 mt-1 border-t border-ds-border">
-                                    <p className="text-xs 3xl:text-sm font-bold uppercase tracking-wide text-ds-soft">{t('soundAlerts.guide.advancedTitle')}</p>
-                                    <p className="text-xs 3xl:text-sm text-ds-soft mt-1 mb-3">{t('soundAlerts.guide.perPlatform')}</p>
-                                    <div className="space-y-3">
-                                        <LinkRow url={overlayUrl(status.overlayKey, 'twitch')} name={t('soundAlerts.guide.linkTwitch')} connected={connected(status.twitch)} loaded={loaded} copyLabel={t('soundAlerts.guide.copy')} copiedLabel={t('soundAlerts.guide.copied')} />
-                                        <LinkRow url={overlayUrl(status.overlayKey, 'kick')} name={t('soundAlerts.guide.linkKick')} connected={connected(status.kick)} loaded={loaded} copyLabel={t('soundAlerts.guide.copy')} copiedLabel={t('soundAlerts.guide.copied')} />
-                                    </div>
-                                </div>
-                            )}
-                            {status.warnings.includes('mixed') && (
-                                <Warning title={t('soundAlerts.guide.warnMixedTitle')} text={t('soundAlerts.guide.warnMixed')} />
-                            )}
-                            {status.warnings.includes('repeated') && !status.warnings.includes('mixed') && (
-                                <Warning title={t('soundAlerts.guide.warnRepeatedTitle')} text={t('soundAlerts.guide.warnRepeated')} />
-                            )}
-                            {loaded && !bothLinked && (status.hasTwitch || status.hasKick) && (
-                                <p className="text-xs 3xl:text-sm text-ds-soft">{t('soundAlerts.guide.linkOtherHint')}</p>
-                            )}
-                            <ol className="list-decimal pl-5 space-y-1">
-                                <li>{t('soundAlerts.guide.obs1')}</li>
-                                <li>{t('soundAlerts.guide.obs2')}</li>
-                                <li>{t('soundAlerts.guide.obs3')}</li>
-                                <li>{t('soundAlerts.guide.obs4')}</li>
-                            </ol>
+                            <ObsLinks channel={cfg.channelName} />
                         </>
                     ))}
                     {step(3, t('soundAlerts.guide.step3Title'), <p>{t('soundAlerts.guide.step3Body')}</p>)}

@@ -7,7 +7,8 @@ import type { LiveDraft } from './live';
 import { LiveQueueCard } from './LiveQueue';
 import { Bar, Notice, PhaseNotice, PlatformTag } from './shared';
 import AlertPreview from './AlertPreview';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { LiveAlertPreview, LiveDesignContext } from './LiveDesign';
 
 interface Props { d: Draft; onNavigate: (t: TabId) => void }
 
@@ -78,7 +79,10 @@ export function SidePanel({ d, onNavigate }: Props) {
     const active = profile.buttons.filter(b => b.enabled).length;
     const queued = d.activity.filter(a => a.status === 'queued');
     const playing = d.activity.find(a => a.status === 'playing');
-    const [pid, setPid] = useState(profile.buttons[2]?.id ?? profile.buttons[0]?.id);
+    const design = useContext(LiveDesignContext);
+    const [draftPid, setDraftPid] = useState(profile.buttons[2]?.id ?? profile.buttons[0]?.id);
+    const pid = design ? design.previewId : draftPid;
+    const setPid = design ? design.setPreviewId : setDraftPid;
     const pbtn = profile.buttons.find(b => b.id === pid) ?? profile.buttons[0];
     return (
         <div className="space-y-6 xl:sticky xl:top-6">
@@ -90,6 +94,7 @@ export function SidePanel({ d, onNavigate }: Props) {
                     <AlertPreview button={pbtn} compact />
                 </Card>
             )}
+            {!pbtn && design && <Card title={t('preview.title')}><LiveAlertPreview design={design} /></Card>}
             {d.live ? (!(d as LiveDraft).sounding && <Notice tone="warn">{t('live.notSounding')}</Notice>) : (
                 <Notice tone="warn">
                     <p className="font-bold">{t('side.issueTitle')}</p>

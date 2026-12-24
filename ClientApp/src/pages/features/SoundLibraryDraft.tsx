@@ -14,6 +14,7 @@ import BoardTab from './sound-library-draft/BoardTab';
 import StatsTab from './sound-library-draft/StatsTab';
 import { ActivityTab, RequestsTab, RewardsTab, TakedownsTab } from './sound-library-draft/PanelTabs';
 import { GuideTab, SidePanel } from './sound-library-draft/GuideAndSide';
+import { LiveDesignContext, LiveDesignTab, isDesignTab, useLiveDesign } from './sound-library-draft/LiveDesign';
 import { ObsLinkTab, ObsSameTab, ObsWidgetsTab } from './sound-library-draft/ObsTabs';
 
 // Biblioteca de sonidos (.dev/plans/biblioteca-sonidos/PLAN.md). Ruta oculta. Si la cuenta tiene la biblioteca prendida
@@ -53,21 +54,26 @@ export default function SoundLibraryDraft() {
     const board = useLiveBoard(liveOn === true);
     const isLive = liveOn === true;
     const d: Draft = isLive ? board.d : draft;
+    const design = useLiveDesign(isLive && board.ready, board.d.sessionPlatform, board.dirty);
+    const designDirty = isLive && design.cfg.dirty;
+    const dirty = board.dirty || designDirty; // el tablero y el diseño se guardan con el mismo botón
+    const saving = board.saving || design.cfg.saving;
     const [enabled, setEnabled] = useState(true);
     const [saved, setSaved] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
     const onSave = async () => {
         if (!isLive) { setSaved(true); return; }
         setSaveError(null);
-        const err = await board.save();
+        setSaved(false);
+        const err = (board.dirty ? await board.save() : null) ?? (designDirty && (await design.cfg.save()) ? 'design_failed' : null);
         if (err) setSaveError(err); else setSaved(true);
     };
     useEffect(() => {
-        if (!isLive || !board.dirty) return;
+        if (!isLive || !dirty) return;
         const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
         window.addEventListener('beforeunload', warn);
         return () => window.removeEventListener('beforeunload', warn);
-    }, [isLive, board.dirty]);
+    }, [isLive, dirty]);
     const [tab, setTab] = useState<TabId>(() => {
         const fromUrl = new URLSearchParams(window.location.search).get('tab') as TabId | null;
         if (fromUrl && ALL.some(x => x.id === fromUrl)) return fromUrl;
@@ -110,9 +116,9 @@ export default function SoundLibraryDraft() {
                     </div>
                     <div className="flex flex-wrap items-center gap-4">
                         {!isLive && <Toggle checked={enabled} onChange={setEnabled} label={enabled ? t('enabledOn') : t('enabledOff')} />}
-                        {isLive && board.dirty && <span className="text-sm 3xl:text-base font-semibold text-ds-warn">{t('live.unsaved')}</span>}
-                        <button onClick={onSave} disabled={isLive && (!board.dirty || board.saving)} className="px-6 py-3 rounded-lg transition-all flex items-center gap-2 font-bold bg-ds-accent hover:bg-ds-accent-hover text-ds-on-accent disabled:opacity-50">
-                            <Save className="w-5 h-5" />{board.saving ? t('live.saving') : t('common.save')}
+                        {isLive && dirty && <span className="text-sm 3xl:text-base font-semibold text-ds-warn">{t('live.unsaved')}</span>}
+                        <button onClick={onSave} disabled={isLive && (!dirty || saving)} className="px-6 py-3 rounded-lg transition-all flex items-center gap-2 font-bold bg-ds-accent hover:bg-ds-accent-hover text-ds-on-accent disabled:opacity-50">
+                            <Save className="w-5 h-5" />{saving ? t('live.saving') : t('common.save')}
                         </button>
                     </div>
                 </div>
@@ -125,6 +131,9 @@ export default function SoundLibraryDraft() {
                         </span>
                     </Notice></div>
                 )}
+                {isLive && !design.cfg.loading && !design.cfg.error && !design.cfg.settings.globalEnabled && (
+                    <div className="mb-6"><Notice tone="warn">{t('design.off')} <button type="button" className="underline font-bold" onClick={() => go('obsBasic')}>{t('design.goBasic')}</button></Notice></div>
+                )}
                 {saved && <div className="mb-6 p-4 rounded-lg border bg-ds-ok/10 border-ds-ok/40 text-ds-ok">{isLive ? t('live.saved') : t('draftSaved')}</div>}
                 {saveError && <div className="mb-6"><Notice tone="warn">{t(`live.err.${saveError}`, { defaultValue: t('live.err.unknown') })}</Notice></div>}
                 {isLive && board.error && !saveError && <div className="mb-6"><Notice tone="warn">{t(`live.err.${board.error}`, { defaultValue: t('live.err.unknown') })}</Notice></div>}
@@ -136,6 +145,7 @@ export default function SoundLibraryDraft() {
                     </div>
                 ) : (
 
+                <LiveDesignContext.Provider value={isLive ? design : null}>
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                     <div className={`${wide ? 'xl:col-span-3' : 'xl:col-span-2'} space-y-6 min-w-0`}>
                         <div className="bg-ds-surface rounded-lg border border-ds-border p-4">
@@ -155,8 +165,9 @@ export default function SoundLibraryDraft() {
                             {tab === 'activity' && <ActivityTab d={d} />}
                             {tab === 'stats' && <StatsTab d={d} />}
                             {tab === 'takedowns' && <TakedownsTab live={isLive} onSeen={() => setNoticesUnseen(0)} />}
-                            {tab === 'obsLink' && <ObsLinkTab live={isLive} />}
-                            {(['obsBasic', 'obsTexts', 'obsBackground', 'obsAnimation', 'obsEditor'] as TabId[]).includes(tab) && <ObsSameTab tab={tab} />}
+                            {isLive && isDesignTab(tab) && <LiveDesignTab tab={tab} onNavigate={go} buttons={(d.profiles.find(p => p.id === d.activeProfile) ?? d.profiles[0])?.buttons ?? []} />}
+                            {!isLive && tab === 'obsLink' && <ObsLinkTab />}
+                            {!isLive && (['obsBasic', 'obsTexts', 'obsBackground', 'obsAnimation', 'obsEditor'] as TabId[]).includes(tab) && <ObsSameTab tab={tab} />}
                             {tab === 'obsWidgets' && <ObsWidgetsTab d={d} />}
                         </div>
                     </div>
@@ -166,6 +177,7 @@ export default function SoundLibraryDraft() {
                         </div>
                     )}
                 </div>
+                </LiveDesignContext.Provider>
                 )}
             </div>
         </div>

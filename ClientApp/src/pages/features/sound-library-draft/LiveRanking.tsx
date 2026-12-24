@@ -52,6 +52,7 @@ export function LiveRankingCard({ d }: { d: LiveDraft }) {
                         </Grid2>
                         <Toggle checked={r.split} onChange={v => save({ split: v })} label={t('rankLive.split')} hint={t('rankLive.splitHint')} />
                         <Toggle checked={r.countOwn} onChange={v => save({ countOwn: v })} label={t('rankLive.countOwn')} hint={t('rankLive.countOwnHint')} />
+                        <Toggle checked={r.countBots} onChange={v => save({ countBots: v })} label={t('rankLive.countBots')} hint={t('rankLive.countBotsHint')} />
                         <Field label={t('rankLive.hidden')} hint={t('rankLive.hiddenHint')}>
                             <div className="flex flex-wrap gap-2">
                                 <input className={`${inputClass} flex-1 min-w-[180px]`} value={hidden} onChange={e => setHidden(e.target.value)} placeholder={t('rankLive.hiddenPh')} />

@@ -774,7 +774,6 @@
     "noMine": "You don't have your own sounds yet. Use “Create” to upload one or import it from a clip.",
     "noActivity": "No activity yet.",
     "dropSoon": "Replacing the file by dragging comes in a later phase. For now, edit the button on the Board.",
-    "linkInCurrent": "The links and the OBS connection status are in the Link tab of the usual Sound Alerts.",
     "err": {
       "unknown": "It couldn't be completed. Try again.",
       "not_enabled": "The library isn't on for this account.",
@@ -829,7 +828,8 @@
       "not_active": "That sound isn't active.",
       "too_big": "The file is larger than allowed for publishing.",
       "too_many_media": "The button has too many files.",
-      "too_many_rewards": "The button has too many rewards."
+      "too_many_rewards": "The button has too many rewards.",
+      "design_failed": "The alert design could not be saved. Everything else was saved."
     },
     "retry": "Retry",
     "exampleBelow": "What follows is still an example and isn’t saved."
@@ -1215,7 +1215,9 @@
       "too_many_hidden": "You can hide up to 100 people."
     },
     "countOwn": "Count my own requests too",
-    "countOwnHint": "Your channel can appear in the page ranking. The overlay has its own switch."
+    "countOwnHint": "Your channel can appear in the page ranking. The overlay has its own switch.",
+    "countBots": "Count bots too",
+    "countBotsHint": "Bots from your bot list can appear in the page ranking. The overlay has its own switch."
   },
   "overlays": {
     "sections": {
@@ -1263,14 +1265,19 @@
       },
       "animate": "Highlight whoever enters or moves up",
       "animateHint": "Lasts a moment, in the accent color.",
-      "note": "Bots and the people you hid from your page's ranking are not listed. Tips do not count.",
+      "note": "People you hid from your page's ranking are not listed. Tips do not count.",
       "blocks": {
         "title": "Title",
         "list": "List"
       },
       "demoEmpty": "See how it looks with nobody",
       "countOwnHint": "Your channel can appear in this ranking, for example to test it. Your page has its own switch.",
-      "notLive": "You are not live right now: with “Current stream” this overlay is hidden. To see it now, choose another period in “What it shows” and save."
+      "notLive": "You are not live right now: with “Current stream” this overlay is hidden. To see it now, choose another period in “What it shows” and save.",
+      "countBotsHint": "Bots from your bot list, such as DecatronStreamBot, can appear in this ranking. Your page has its own switch.",
+      "skippedOwn_one": "{{count}} sound in this period does not count because your own channel requested it.",
+      "skippedOwn_other": "{{count}} sounds in this period do not count because your own channel requested them.",
+      "skippedBots_one": "{{count}} sound in this period does not count because a bot requested it.",
+      "skippedBots_other": "{{count}} sounds in this period do not count because a bot requested them."
     },
     "stage": {
       "rankTitle": "Top sound requesters",
@@ -1349,5 +1356,28 @@
         "bad_cost": "Enter a cost between 1 and 1,000,000."
       }
     }
+  },
+  "design": {
+    "switchConfirm": "You have unsaved design changes. Switch platform and lose them?",
+    "testSent": "“{{name}}” was sent to your OBS.",
+    "testNoObs": "It was sent, but we do not see the Sound Alerts overlay open in OBS. Check the Link tab.",
+    "testErr": {
+      "system_off": "Sound alerts are turned off in General.",
+      "no_file": "This button has no file that can be played.",
+      "no_button": "Save the button before testing it.",
+      "unknown": "The test could not be sent. Try again."
+    },
+    "loadFailed": "The alert design could not be loaded.",
+    "replay": "Replay animation",
+    "saveFirst": "Save the button to test it in OBS.",
+    "testUnsaved": "You have unsaved changes: OBS will test the last version you saved.",
+    "testHint": "The test plays in your OBS and does not count towards the ranking or the cooldowns.",
+    "sampleUser": "mateo_plays",
+    "sampleSound": "Bell",
+    "sameLinks": "These are the same links as always: if you already have them in OBS, change nothing.",
+    "platformDesc": "Twitch and Kick each have their own design. Choose which one to edit.",
+    "shared": "These are the same settings as in Sound Alerts: they apply to every button and are saved with “Save”.",
+    "off": "Sound alerts are turned off: nothing plays in OBS.",
+    "goBasic": "Go to General"
   }
 }

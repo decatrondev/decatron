@@ -30,6 +30,8 @@ namespace Decatron.Services.Accounts
     public sealed record AccountChannels(AccountChannel Principal, IReadOnlyList<AccountChannel> Members)
     {
         public string OverlayKey => Principal.Login;
+        /// <summary>El canal de la cuenta en esa plataforma (twitch | kick), o null si no está vinculada.</summary>
+        public AccountChannel? ForPlatform(string platform) => Members.FirstOrDefault(m => !string.IsNullOrEmpty(platform == "kick" ? m.KickId : m.TwitchId));
         public bool HasTwitch => Members.Any(m => !string.IsNullOrEmpty(m.TwitchId));
         public bool HasKick => Members.Any(m => !string.IsNullOrEmpty(m.KickId));
         public string? TwitchId => Members.FirstOrDefault(m => !string.IsNullOrEmpty(m.TwitchId))?.TwitchId;

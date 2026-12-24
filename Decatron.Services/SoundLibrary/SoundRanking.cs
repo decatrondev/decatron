@@ -16,7 +16,7 @@ namespace Decatron.Services.SoundLibrary
     /// juntos, 10 personas; la lista de propinas y sus montos, apagados.
     /// </summary>
     public sealed record BoardRankingSettings(bool Enabled, IReadOnlyList<string> Periods, string DefaultPeriod, bool Split, int Size,
-        IReadOnlyList<string> Hidden, bool Tips, bool TipAmounts, bool CountOwn = false)
+        IReadOnlyList<string> Hidden, bool Tips, bool TipAmounts, bool CountOwn = false, bool CountBots = false)
     {
         public static readonly string[] AllPeriods = { "stream", "week", "month", "all" };
         public static readonly int[] Sizes = { 5, 10, 25, 50 };
@@ -25,13 +25,13 @@ namespace Decatron.Services.SoundLibrary
 
         /// <summary>Deja los ajustes válidos: períodos conocidos en su orden, el inicial entre ellos y nombres limpios.</summary>
         public static BoardRankingSettings Clean(bool enabled, IEnumerable<string>? periods, string? defaultPeriod, bool split, int size,
-            IEnumerable<string>? hidden, bool tips, bool tipAmounts, bool countOwn = false)
+            IEnumerable<string>? hidden, bool tips, bool tipAmounts, bool countOwn = false, bool countBots = false)
         {
             var chosen = AllPeriods.Where(p => periods?.Contains(p) ?? true).ToArray();
             if (chosen.Length == 0) chosen = AllPeriods;
             var first = defaultPeriod != null && chosen.Contains(defaultPeriod) ? defaultPeriod : chosen.Contains(Default.DefaultPeriod) ? Default.DefaultPeriod : chosen[0];
             var names = (hidden ?? Array.Empty<string>()).Select(Name).Where(n => n.Length is > 0 and <= NameMax).Distinct().Take(HiddenMax).ToArray();
-            return new(enabled, chosen, first, split, Sizes.Contains(size) ? size : Default.Size, names, tips, tipAmounts, countOwn);
+            return new(enabled, chosen, first, split, Sizes.Contains(size) ? size : Default.Size, names, tips, tipAmounts, countOwn, countBots);
         }
 
         /// <summary>Nombre comparable: sin @, sin espacios alrededor y en minúsculas.</summary>
@@ -52,7 +52,7 @@ namespace Decatron.Services.SoundLibrary
                 return Clean(Flag("enabled", true), List("periods"),
                     r.TryGetProperty("defaultPeriod", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null,
                     Flag("split", false), r.TryGetProperty("size", out var s) && s.ValueKind == JsonValueKind.Number && s.TryGetInt32(out var n) ? n : Default.Size,
-                    List("hidden"), Flag("tips", false), Flag("tipAmounts", false), Flag("countOwn", false));
+                    List("hidden"), Flag("tips", false), Flag("tipAmounts", false), Flag("countOwn", false), Flag("countBots", false));
             }
             catch (JsonException) { return Default; }
         }
@@ -60,7 +60,7 @@ namespace Decatron.Services.SoundLibrary
         public Dictionary<string, object> ToJson() => new()
         {
             ["enabled"] = Enabled, ["periods"] = Periods, ["defaultPeriod"] = DefaultPeriod, ["split"] = Split, ["size"] = Size,
-            ["hidden"] = Hidden, ["tips"] = Tips, ["tipAmounts"] = TipAmounts, ["countOwn"] = CountOwn,
+            ["hidden"] = Hidden, ["tips"] = Tips, ["tipAmounts"] = TipAmounts, ["countOwn"] = CountOwn, ["countBots"] = CountBots,
         };
     }
 
@@ -71,7 +71,12 @@ namespace Decatron.Services.SoundLibrary
     public sealed record RankingList(string? Platform, List<RankingEntry> Rows);
 
     /// <summary>Un ranking completo. Live = false en «directo» sin directo en curso. Tips null = lista apagada.</summary>
-    public sealed record SoundRankingResult(string Period, bool Live, DateTime? From, List<RankingList> Lists, List<RankingEntry>? Tips, string? Currency);
+    public sealed record SoundRankingResult(string Period, bool Live, DateTime? From, List<RankingList> Lists, List<RankingEntry>? Tips, string? Currency)
+    {
+        /// <summary>Sonidos del período que quedaron fuera por ser del propio canal o de un bot. Solo para el panel del streamer: no se publica.</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public int SkippedOwn { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore] public int SkippedBots { get; init; }
+    }
 
     /// <summary>F6.2 — Reglas puras del ranking.</summary>
     public static class SoundRankingRules
@@ -170,6 +175,7 @@ namespace Decatron.Services.SoundLibrary
                     foreach (var kv in await _bots.GetChannelBotsAsync(m.UserId))
                         if (kv.Value.SkipCounting) bots.Add(kv.Key.ToLowerInvariant());
 
+            int skippedOwn = 0, skippedBots = 0;
             var people = new List<(string Name, string? Platform, int Count, decimal? Amount)>();
             foreach (var p in active)
             {
@@ -185,7 +191,10 @@ namespace Decatron.Services.SoundLibrary
                 {
                     var name = names[x.Last];
                     var key = BoardRankingSettings.Name(name);
-                    if ((!s.CountOwn && ownIds.Contains(x.Key)) || out_.Contains(key) || bots.Contains($"{p}:{key}")) continue;
+                    if (!s.CountOwn && ownIds.Contains(x.Key)) { skippedOwn += x.N; continue; }
+                    if (out_.Contains(key)) continue;
+                    // CountBots: el streamer eligió que sus bots también salgan (los que ocultó a mano siguen ocultos)
+                    if (!s.CountBots && bots.Contains($"{p}:{key}")) { skippedBots += x.N; continue; }
                     people.Add((name, p, x.N, null));
                 }
             }
@@ -209,7 +218,7 @@ namespace Decatron.Services.SoundLibrary
                         .Select(r => (r.Name.Trim(), (string?)null, r.N, (decimal?)r.Sum)), true, s.TipAmounts, s.Size);
                 }
             }
-            return new SoundRankingResult(period, live, from is DateTime f ? DateTime.SpecifyKind(f, DateTimeKind.Utc) : null, lists, tips, tips != null && s.TipAmounts ? tipCurrency : null);
+            return new SoundRankingResult(period, live, from is DateTime f ? DateTime.SpecifyKind(f, DateTimeKind.Utc) : null, lists, tips, tips != null && s.TipAmounts ? tipCurrency : null) { SkippedOwn = skippedOwn, SkippedBots = skippedBots };
         }
     }
 }

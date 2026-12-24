@@ -429,11 +429,11 @@ namespace Decatron.Default.Controllers
         /// Obtiene la configuración global de Sound Alerts
         /// </summary>
         [HttpGet("config")]
-        public async Task<IActionResult> GetConfiguration()
+        public async Task<IActionResult> GetConfiguration([FromQuery] string? platform = null)
         {
             try
             {
-                var channelOwnerId = GetChannelOwnerId();
+                var channelOwnerId = await DesignChannelAsync(platform);
                 var username = await GetPlatformUsernameAsync(channelOwnerId);
 
                 if (string.IsNullOrEmpty(username))
@@ -522,11 +522,11 @@ namespace Decatron.Default.Controllers
         /// Guarda la configuración global de Sound Alerts
         /// </summary>
         [HttpPost("config")]
-        public async Task<IActionResult> SaveConfiguration([FromBody] SaveConfigRequest request)
+        public async Task<IActionResult> SaveConfiguration([FromBody] SaveConfigRequest request, [FromQuery] string? platform = null)
         {
             try
             {
-                var channelOwnerId = GetChannelOwnerId();
+                var channelOwnerId = await DesignChannelAsync(platform);
                 var username = await GetPlatformUsernameAsync(channelOwnerId);
 
                 if (string.IsNullOrEmpty(username))
@@ -1527,6 +1527,18 @@ namespace Decatron.Default.Controllers
                 return kickRow.KickUsername?.ToLower();
 
             return user.Login?.ToLower();
+        }
+
+        /// <summary>
+        /// De qué canal son los ajustes de la alerta. Sin «platform», el de la sesión (lo de siempre). Con twitch | kick, el canal de esa
+        /// plataforma de la misma cuenta: cada una tiene su propio diseño.
+        /// </summary>
+        private async Task<long> DesignChannelAsync(string? platform)
+        {
+            var channelOwnerId = GetChannelOwnerId();
+            if (platform is not ("twitch" or "kick")) return channelOwnerId;
+            var account = await HttpContext.RequestServices.GetRequiredService<Decatron.Services.Accounts.AccountChannelResolver>().ResolveByUserIdAsync(channelOwnerId);
+            return account?.ForPlatform(platform)?.UserId ?? channelOwnerId;
         }
 
         /// <summary>

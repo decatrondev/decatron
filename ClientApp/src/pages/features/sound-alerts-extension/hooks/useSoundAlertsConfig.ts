@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../../../../services/api';
 import type { AlertDesign, ChannelPointsReward, SoundAlertSettings, SoundFile } from '../types';
 import { normalizeSettings, toSaveRequest } from '../model';
 
+/** Solo el diseño (la biblioteca de sonidos): sin recompensas ni archivos, y con la plataforma que se está editando. */
+export interface DesignOnly { enabled: boolean; platform: 'twitch' | 'kick' | null }
+
 /** Carga y guarda la config de Sound Alerts, con las recompensas y los archivos asignados. */
-export function useSoundAlertsConfig() {
+export function useSoundAlertsConfig(designOnly?: DesignOnly) {
+    const enabled = designOnly?.enabled ?? true;
+    const light = !!designOnly;
+    const platform = designOnly?.platform ?? null;
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -14,6 +20,7 @@ export function useSoundAlertsConfig() {
     const [files, setFiles] = useState<SoundFile[]>([]);
     const [systemFiles, setSystemFiles] = useState<any[]>([]);
     const [channelName, setChannelName] = useState('');
+    const turn = useRef(0);
 
     const loadFiles = useCallback(async () => {
         try {
@@ -23,8 +30,18 @@ export function useSoundAlertsConfig() {
     }, []);
 
     const load = useCallback(async () => {
+        if (!enabled) return;
         setLoading(true);
+        const mine = ++turn.current;
         try {
+            if (light) {
+                const { data } = await api.get('/soundalerts/config', { params: platform ? { platform } : undefined });
+                if (mine !== turn.current) return; // ya se pidió la otra plataforma
+                setSettings(normalizeSettings(data?.config));
+                setDirty(false);
+                setError(null);
+                return;
+            }
             const [cfg, rw, sys] = await Promise.all([
                 api.get('/soundalerts/config'),
                 api.get('/soundalerts/channel-points-rewards').catch(() => null),
@@ -42,9 +59,9 @@ export function useSoundAlertsConfig() {
         } catch (e: any) {
             setError(e?.response?.status === 403 ? 'forbidden' : 'load_failed');
         } finally {
-            setLoading(false);
+            if (mine === turn.current) setLoading(false);
         }
-    }, [loadFiles]);
+    }, [loadFiles, enabled, light, platform]);
 
     useEffect(() => { load(); }, [load]);
 
@@ -61,7 +78,7 @@ export function useSoundAlertsConfig() {
     const save = useCallback(async (): Promise<string | null> => {
         setSaving(true);
         try {
-            await api.post('/soundalerts/config', toSaveRequest(settings));
+            await api.post('/soundalerts/config', toSaveRequest(settings), platform ? { params: { platform } } : undefined);
             setDirty(false);
             return null;
         } catch (e: any) {
@@ -69,7 +86,7 @@ export function useSoundAlertsConfig() {
         } finally {
             setSaving(false);
         }
-    }, [settings]);
+    }, [settings, platform]);
 
     return {
         loading, saving, error, dirty, settings, rewards, files, systemFiles, channelName,

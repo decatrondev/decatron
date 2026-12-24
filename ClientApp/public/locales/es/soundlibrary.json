@@ -774,7 +774,6 @@
     "noMine": "Todavía no tienes sonidos propios. Usa «Crear» para subir uno o importarlo de un clip.",
     "noActivity": "Todavía no hay actividad.",
     "dropSoon": "Cambiar el archivo arrastrándolo llega en una fase posterior. Por ahora, edita el botón en el Tablero.",
-    "linkInCurrent": "Los enlaces y el estado de conexión con OBS están en la pestaña Enlace del Sound Alerts de siempre.",
     "err": {
       "unknown": "No se pudo completar. Intenta de nuevo.",
       "not_enabled": "La biblioteca no está prendida en esta cuenta.",
@@ -829,7 +828,8 @@
       "not_active": "Ese sonido no está activo.",
       "too_big": "El archivo pesa más de lo permitido para publicarlo.",
       "too_many_media": "El botón tiene demasiados archivos.",
-      "too_many_rewards": "El botón tiene demasiadas recompensas."
+      "too_many_rewards": "El botón tiene demasiadas recompensas.",
+      "design_failed": "No se pudo guardar el diseño de la alerta. Lo demás quedó guardado."
     },
     "retry": "Reintentar",
     "exampleBelow": "Lo de abajo todavía es de ejemplo y no se guarda."
@@ -1215,7 +1215,9 @@
       "too_many_hidden": "Puedes ocultar hasta 100 personas."
     },
     "countOwn": "Contar también mis propios pedidos",
-    "countOwnHint": "Tu canal puede salir en el ranking de la página. El del overlay tiene su propio interruptor."
+    "countOwnHint": "Tu canal puede salir en el ranking de la página. El del overlay tiene su propio interruptor.",
+    "countBots": "Contar también a los bots",
+    "countBotsHint": "Los bots de tu lista de bots pueden salir en el ranking de la página. El del overlay tiene su propio interruptor."
   },
   "overlays": {
     "sections": {
@@ -1263,14 +1265,19 @@
       },
       "animate": "Resaltar a quien entra o sube de puesto",
       "animateHint": "Dura un momento, con el color de acento.",
-      "note": "No aparecen los bots ni las personas que ocultaste en el ranking de tu página. Las propinas no cuentan.",
+      "note": "No aparecen las personas que ocultaste en el ranking de tu página. Las propinas no cuentan.",
       "blocks": {
         "title": "Título",
         "list": "Lista"
       },
       "demoEmpty": "Ver cómo queda sin nadie",
       "countOwnHint": "Tu canal puede salir en este ranking, por ejemplo para probarlo. El de tu página tiene su propio interruptor.",
-      "notLive": "Ahora no estás en directo: con «Directo actual» este overlay está escondido. Para verlo ya, elige otro período en «Qué muestra» y guarda."
+      "notLive": "Ahora no estás en directo: con «Directo actual» este overlay está escondido. Para verlo ya, elige otro período en «Qué muestra» y guarda.",
+      "countBotsHint": "Los bots de tu lista de bots, como DecatronStreamBot, pueden salir en este ranking. El de tu página tiene su propio interruptor.",
+      "skippedOwn_one": "{{count}} sonido de este período no cuenta porque lo pidió tu propio canal.",
+      "skippedOwn_other": "{{count}} sonidos de este período no cuentan porque los pidió tu propio canal.",
+      "skippedBots_one": "{{count}} sonido de este período no cuenta porque lo pidió un bot.",
+      "skippedBots_other": "{{count}} sonidos de este período no cuentan porque los pidió un bot."
     },
     "stage": {
       "rankTitle": "Quienes más sonidos piden",
@@ -1349,5 +1356,28 @@
         "bad_cost": "Pon un costo entre 1 y 1.000.000."
       }
     }
+  },
+  "design": {
+    "switchConfirm": "Tienes cambios del diseño sin guardar. ¿Cambiar de plataforma y perderlos?",
+    "testSent": "Se envió «{{name}}» a tu OBS.",
+    "testNoObs": "Se envió, pero no vemos el overlay de Sound Alerts abierto en OBS. Revisa la pestaña Enlace.",
+    "testErr": {
+      "system_off": "Las alertas de sonido están apagadas en General.",
+      "no_file": "Este botón no tiene un archivo que se pueda reproducir.",
+      "no_button": "Guarda el botón antes de probarlo.",
+      "unknown": "No se pudo enviar la prueba. Inténtalo de nuevo."
+    },
+    "loadFailed": "No se pudo cargar el diseño de la alerta.",
+    "replay": "Repetir animación",
+    "saveFirst": "Guarda el botón para poder probarlo en OBS.",
+    "testUnsaved": "Tienes cambios sin guardar: en OBS se prueba lo último que guardaste.",
+    "testHint": "La prueba suena en tu OBS y no cuenta en el ranking ni en las esperas.",
+    "sampleUser": "mateo_juega",
+    "sampleSound": "Campana",
+    "sameLinks": "Son los mismos enlaces de siempre: si ya los tienes en OBS, no cambies nada.",
+    "platformDesc": "Twitch y Kick tienen cada uno su diseño. Elige cuál quieres editar.",
+    "shared": "Estos ajustes son los mismos de Sound Alerts: valen para todos los botones y se guardan con «Guardar».",
+    "off": "Las alertas de sonido están apagadas: nada suena en OBS.",
+    "goBasic": "Ir a General"
   }
 }

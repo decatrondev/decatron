@@ -190,6 +190,11 @@ public class SoundRankingTests
         Assert.Equal("1canal:9", Show((await svc.GetAsync(account, s with { CountOwn = true, Size = 1 }, "month", null, now)).Lists[0].Rows));
         Assert.Equal("1Carla:4", Show((await svc.GetAsync(account, s with { CountOwn = true, Size = 1, Hidden = new[] { "oculta", "canal" } }, "month", null, now)).Lists[0].Rows));
 
+        // Los bots cuentan solo si el streamer lo elige, y el panel sabe cuántos sonidos quedaron fuera
+        Assert.Equal("1Robot:9 2Carla:4", Show((await svc.GetAsync(account, s with { CountBots = true, Size = 2 }, "month", null, now)).Lists[0].Rows));
+        Assert.Equal((9, 9), (month.SkippedOwn, month.SkippedBots));
+        Assert.DoesNotContain("kipped", System.Text.Json.JsonSerializer.Serialize(month));
+
         // F8.1: enlace de una sola plataforma
         Assert.Equal("1Beto:3", Show(Assert.Single((await svc.GetAsync(account, s, "month", null, now, "kick")).Lists).Rows));
         Assert.Equal("1Carla:4 2Ana:2 3Cuenta:1", Show((await svc.GetAsync(account, s, "month", null, now, "twitch")).Lists[0].Rows));

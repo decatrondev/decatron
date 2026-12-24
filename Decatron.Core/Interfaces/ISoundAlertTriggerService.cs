@@ -44,7 +44,11 @@ namespace Decatron.Core.Interfaces
         // F4.5b — rol ya calculado por quien dispara (el comando del chat lo sabe por las insignias). null = se busca en la tabla de roles.
         string? ViewerRole = null,
         bool? ViewerRoleExact = null
-    );
+    )
+    {
+        /// <summary>Via de «Probar en OBS»: suena aunque el botón esté apagado, sin registro, contadores ni «último sonido».</summary>
+        public const string Test = "test";
+    }
 
     /// <summary>
     /// Busca el archivo configurado para una recompensa, arma la alerta y la manda al overlay por SignalR: la

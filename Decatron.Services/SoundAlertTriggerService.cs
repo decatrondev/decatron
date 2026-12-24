@@ -412,9 +412,10 @@ namespace Decatron.Services
 
         private async Task<PlayResult> PlayCoreAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels? account, DateTime now)
         {
-            Task<PlayResult> Skip(string reason) => SkipAsync(play, button, account, reason, now);
+            var test = play.Via == BoardButtonPlay.Test;
+            Task<PlayResult> Skip(string reason) => test ? Task.FromResult(new PlayResult(reason, null)) : SkipAsync(play, button, account, reason, now);
 
-            if (!button.Enabled) return await Skip("disabled");
+            if (!button.Enabled && !test) return await Skip("disabled");
 
             var config = await _db.SoundAlertConfigs.FirstOrDefaultAsync(c => c.UserId == play.ChannelUserId);
             if (config != null && !config.GlobalEnabled) return await Skip("system_off");
@@ -474,9 +475,10 @@ namespace Decatron.Services
             };
 
             // F8.2: se anota antes de emitir, para que el overlay pueda avisar cuándo empieza a sonar
-            if (account != null)
+            if (account != null && !test)
                 SoundStarts.Sent(alertData.id, new SoundStart(account.OverlayKey, play.OverlayGroupKey, button.Name, play.ViewerLogin, play.Platform, now));
             await EmitAsync(play.ChannelUserId, play.OverlayGroupKey, "ShowSoundAlert", alertData);
+            if (test) return new PlayResult(null, rawPath);
             _logger.LogInformation("✅ [SoundBoard] Botón {ButtonId} sonó en canal {ChannelUserId} ({Via})", button.Id, play.ChannelUserId, play.Via);
 
             // Después de emitir: si algo de aquí falla, ya sonó (nadie lo repite).

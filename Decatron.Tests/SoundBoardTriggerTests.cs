@@ -278,9 +278,16 @@ public class SoundBoardTriggerTests
         var histBefore = (await History()).Count;
         Assert.Equal(histBefore, (await History()).Count); // el chat no escribe en el historial de canjes
 
+        // 6c) «Probar en OBS»: llega al overlay aunque el botón esté apagado, y no deja registro ni cuenta como uso
+        button.Enabled = false; await db.SaveChangesAsync();
+        var plays = await db.SoundBoardPlays.CountAsync(p => p.ChannelOwnerId == me.Id);
+        Assert.Null(await svc.PlayBoardButtonAsync(cmd with { Via = BoardButtonPlay.Test, ViewerId = null, ApplyButtonLimits = false }));
+        Assert.Equal((7, plays), (calls.Count, await db.SoundBoardPlays.CountAsync(p => p.ChannelOwnerId == me.Id)));
+        button.Enabled = true; await db.SaveChangesAsync();
+
         // 7) Apagar el interruptor vuelve a lo de hoy al instante.
         channel.Enabled = false; await db.SaveChangesAsync();
         await svc.TriggerAsync(R("rw-hoy"));
-        Assert.Equal(7, calls.Count);
+        Assert.Equal(8, calls.Count);
     }
 }
