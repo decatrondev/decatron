@@ -19,6 +19,8 @@ export interface OverlayStatus {
     overlayKey?: string;
     hasTwitch?: boolean;
     hasKick?: boolean;
+    /** Solo los overlays de la biblioteca de sonidos: si el canal está en directo ahora */
+    live?: boolean;
     /** Solo Event Alerts: si Kick ya tiene su configuración guardada */
     hasKickConfig?: boolean;
 }
@@ -37,7 +39,7 @@ export function useOverlayStatus(endpoint: string, intervalMs = 5000) {
                 setStatus({
                     total: res.data.total ?? 0, all: res.data.all ?? 0, twitch: res.data.twitch ?? 0, kick: res.data.kick ?? 0,
                     warnings: res.data.warnings ?? [],
-                    overlayKey: res.data.overlayKey, hasTwitch: res.data.hasTwitch, hasKick: res.data.hasKick,
+                    overlayKey: res.data.overlayKey, hasTwitch: res.data.hasTwitch, hasKick: res.data.hasKick, live: res.data.live,
                     hasKickConfig: res.data.hasKickConfig,
                 });
                 setLoaded(true);

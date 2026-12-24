@@ -1,22 +1,13 @@
 // Dibuja el overlay «Ranking» al tamaño de su lienzo. Es el mismo componente en OBS y en la vista previa del panel.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { OVERLAY_KEYFRAMES, textCss } from '../music-overlay/MusicOverlayRenderer';
-import { text } from '../music-overlay/defaults';
+import { OVERLAY_KEYFRAMES } from '../music-overlay/MusicOverlayRenderer';
 import { useGoogleFonts } from '../music-overlay/utils';
 import { PlatformIcon } from '../../pages/features/song-request-extension/components/PlatformIcon';
-import type { OverlayBlock, RankDesign, RankList, RankRow, RankState, ShowHideAnimation } from './model';
-
-/** Textos del overlay (namespace soundlibrary, overlays.stage.*), en el idioma del canal. */
-export type StageT = (key: string) => string;
+import type { OverlayBlock, RankDesign, RankList, RankRow, RankState } from './model';
+import { canvasCss, panelCss, rectCss, showHideCss, typeCss, useGone, type StageT } from './stage';
 
 const KEYFRAMES = '@keyframes soRow { 0% { background: var(--so-accent); } 100% { background: transparent; } }';
-
-function showHideCss(a: ShowHideAnimation, entering: boolean): string | undefined {
-    if (a.type === 'none') return undefined;
-    const dir = a.type === 'slide' || a.type === 'bounce' ? `-${a.direction}` : '';
-    return `mo-${entering ? 'in' : 'out'}-${a.type}${dir} ${a.durationMs}ms ${a.easing} both`;
-}
 
 const idOf = (r: RankRow) => `${r.platform}:${r.name}`;
 
@@ -68,27 +59,15 @@ export default function RankStage({ state, design: d, t, forceVisible }: Props) 
     const hide = !forceVisible && (!state.live || (isEmpty && d.empty === 'hide'));
 
     // Al esconderse se anima la salida con lo último que se veía; después no se dibuja nada
-    const [gone, setGone] = useState(hide);
+    const gone = useGone(hide, d.exit);
     const shown = useRef(state);
     if (!hide) shown.current = state;
-    useEffect(() => {
-        if (!hide) { setGone(false); return; }
-        const id = window.setTimeout(() => setGone(true), d.exit.type === 'none' ? 0 : d.exit.durationMs);
-        return () => window.clearTimeout(id);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [hide]);
-    const box: CSSProperties = { position: 'relative', width: d.canvas.width, height: d.canvas.height, ['--mo-w' as string]: `${d.canvas.width}px`, ['--mo-h' as string]: `${d.canvas.height}px` };
-    if (hide && gone) return <div style={box} />;
+    const box = canvasCss(d);
+    if (gone) return <div style={box} />;
     const s = shown.current;
 
     const panel = (key: string, b: OverlayBlock, extra: CSSProperties, children: ReactNode) => (
-        <div key={key} style={{
-            position: 'absolute', left: b.x, top: b.y, width: b.width, height: b.height, boxSizing: 'border-box', overflow: 'hidden',
-            background: th.panelBackground, border: `${th.panelBorderWidth}px solid ${th.panelBorderColor}`, borderRadius: th.panelRadius,
-            backdropFilter: th.panelBlur ? `blur(${th.panelBlur}px)` : undefined, boxShadow: th.panelShadow ? '0 10px 30px rgba(0,0,0,0.35)' : undefined,
-            padding: '12px 18px', display: 'flex',
-            ...textCss(text({ fontFamily: d.font, color: d.textColor, shadow: d.textShadow, fontSize: fs, fontWeight: '600' })), ...extra,
-        }}>{children}</div>
+        <div key={key} style={{ ...rectCss(b), ...panelCss(d), padding: '12px 18px', display: 'flex', ...typeCss(d), ...extra }}>{children}</div>
     );
     const row = (r: RankRow, icon: boolean) => (
         <div key={idOf(r)} style={{

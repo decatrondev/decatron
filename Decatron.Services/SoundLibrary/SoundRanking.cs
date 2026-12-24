@@ -16,7 +16,7 @@ namespace Decatron.Services.SoundLibrary
     /// juntos, 10 personas; la lista de propinas y sus montos, apagados.
     /// </summary>
     public sealed record BoardRankingSettings(bool Enabled, IReadOnlyList<string> Periods, string DefaultPeriod, bool Split, int Size,
-        IReadOnlyList<string> Hidden, bool Tips, bool TipAmounts)
+        IReadOnlyList<string> Hidden, bool Tips, bool TipAmounts, bool CountOwn = false)
     {
         public static readonly string[] AllPeriods = { "stream", "week", "month", "all" };
         public static readonly int[] Sizes = { 5, 10, 25, 50 };
@@ -25,13 +25,13 @@ namespace Decatron.Services.SoundLibrary
 
         /// <summary>Deja los ajustes válidos: períodos conocidos en su orden, el inicial entre ellos y nombres limpios.</summary>
         public static BoardRankingSettings Clean(bool enabled, IEnumerable<string>? periods, string? defaultPeriod, bool split, int size,
-            IEnumerable<string>? hidden, bool tips, bool tipAmounts)
+            IEnumerable<string>? hidden, bool tips, bool tipAmounts, bool countOwn = false)
         {
             var chosen = AllPeriods.Where(p => periods?.Contains(p) ?? true).ToArray();
             if (chosen.Length == 0) chosen = AllPeriods;
             var first = defaultPeriod != null && chosen.Contains(defaultPeriod) ? defaultPeriod : chosen.Contains(Default.DefaultPeriod) ? Default.DefaultPeriod : chosen[0];
             var names = (hidden ?? Array.Empty<string>()).Select(Name).Where(n => n.Length is > 0 and <= NameMax).Distinct().Take(HiddenMax).ToArray();
-            return new(enabled, chosen, first, split, Sizes.Contains(size) ? size : Default.Size, names, tips, tipAmounts);
+            return new(enabled, chosen, first, split, Sizes.Contains(size) ? size : Default.Size, names, tips, tipAmounts, countOwn);
         }
 
         /// <summary>Nombre comparable: sin @, sin espacios alrededor y en minúsculas.</summary>
@@ -52,7 +52,7 @@ namespace Decatron.Services.SoundLibrary
                 return Clean(Flag("enabled", true), List("periods"),
                     r.TryGetProperty("defaultPeriod", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null,
                     Flag("split", false), r.TryGetProperty("size", out var s) && s.ValueKind == JsonValueKind.Number && s.TryGetInt32(out var n) ? n : Default.Size,
-                    List("hidden"), Flag("tips", false), Flag("tipAmounts", false));
+                    List("hidden"), Flag("tips", false), Flag("tipAmounts", false), Flag("countOwn", false));
             }
             catch (JsonException) { return Default; }
         }
@@ -60,7 +60,7 @@ namespace Decatron.Services.SoundLibrary
         public Dictionary<string, object> ToJson() => new()
         {
             ["enabled"] = Enabled, ["periods"] = Periods, ["defaultPeriod"] = DefaultPeriod, ["split"] = Split, ["size"] = Size,
-            ["hidden"] = Hidden, ["tips"] = Tips, ["tipAmounts"] = TipAmounts,
+            ["hidden"] = Hidden, ["tips"] = Tips, ["tipAmounts"] = TipAmounts, ["countOwn"] = CountOwn,
         };
     }
 
@@ -157,7 +157,8 @@ namespace Decatron.Services.SoundLibrary
             var live = period != "stream" || active.Count > 0;
 
             var out_ = new HashSet<string>(s.Hidden);
-            foreach (var m in account.Members)
+            // CountOwn: el streamer eligió salir en su propio ranking (si se ocultó a mano, sigue oculto)
+            foreach (var m in account.Members.Where(_ => !s.CountOwn))
             {
                 out_.Add(BoardRankingSettings.Name(m.Login));
                 if (m.KickUsername != null) out_.Add(BoardRankingSettings.Name(m.KickUsername));
@@ -184,7 +185,7 @@ namespace Decatron.Services.SoundLibrary
                 {
                     var name = names[x.Last];
                     var key = BoardRankingSettings.Name(name);
-                    if (ownIds.Contains(x.Key) || out_.Contains(key) || bots.Contains($"{p}:{key}")) continue;
+                    if ((!s.CountOwn && ownIds.Contains(x.Key)) || out_.Contains(key) || bots.Contains($"{p}:{key}")) continue;
                     people.Add((name, p, x.N, null));
                 }
             }

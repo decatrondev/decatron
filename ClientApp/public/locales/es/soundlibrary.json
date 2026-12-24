@@ -1180,7 +1180,7 @@
     "split": "Twitch y Kick por separado",
     "splitHint": "Apagado: una sola lista, con la plataforma de cada persona.",
     "hidden": "Ocultar del ranking",
-    "hiddenHint": "Nombres separados por comas. Tu canal y los bots ya no salen.",
+    "hiddenHint": "Nombres separados por comas. Los bots ya no salen.",
     "hiddenPh": "nombre1, nombre2",
     "hiddenSaved": "Lista guardada.",
     "tips": "Mostrar «Quienes más apoyaron»",
@@ -1191,7 +1191,9 @@
     "err": {
       "period_required": "Deja al menos un período.",
       "too_many_hidden": "Puedes ocultar hasta 100 personas."
-    }
+    },
+    "countOwn": "Contar también mis propios pedidos",
+    "countOwnHint": "Tu canal puede salir en el ranking de la página. El del overlay tiene su propio interruptor."
   },
   "overlays": {
     "sections": {
@@ -1239,12 +1241,14 @@
       },
       "animate": "Resaltar a quien entra o sube de puesto",
       "animateHint": "Dura un momento, con el color de acento.",
-      "note": "No aparecen tu canal, los bots ni las personas que ocultaste en el ranking de tu página. Las propinas no cuentan.",
+      "note": "No aparecen los bots ni las personas que ocultaste en el ranking de tu página. Las propinas no cuentan.",
       "blocks": {
         "title": "Título",
         "list": "Lista"
       },
-      "demoEmpty": "Ver cómo queda sin nadie"
+      "demoEmpty": "Ver cómo queda sin nadie",
+      "countOwnHint": "Tu canal puede salir en este ranking, por ejemplo para probarlo. El de tu página tiene su propio interruptor.",
+      "notLive": "Ahora no estás en directo: con «Directo actual» este overlay está escondido. Para verlo ya, elige otro período en «Qué muestra» y guarda."
     },
     "stage": {
       "rankTitle": "Quienes más sonidos piden",
@@ -1254,6 +1258,22 @@
         "week": "Esta semana",
         "month": "Este mes",
         "all": "Desde siempre"
+      },
+      "lastTitle": "Último sonido"
+    },
+    "last": {
+      "title": "Qué muestra el último sonido",
+      "desc": "El nombre del sonido y quién lo pidió. Cambia cuando empieza a sonar, no cuando se pide.",
+      "hide": "Esconder después de un rato",
+      "hideHint": "Apagado: queda a la vista hasta el siguiente sonido.",
+      "seconds": "Segundos a la vista",
+      "demoNext": "Probar con otro sonido",
+      "note": "Cuentan recompensas, comandos, propinas y la extensión. No cuentan las pruebas, la Rueda ni la API. Las personas que ocultaste en el ranking y las propinas anónimas salen sin nombre.",
+      "blocks": {
+        "card": "Fondo",
+        "title": "Título",
+        "sound": "Nombre del sonido",
+        "viewer": "Quién lo pidió"
       }
     }
   }

@@ -387,6 +387,9 @@ namespace Decatron.Services
                 }
             };
 
+            // F8.2: se anota antes de emitir, para que el overlay pueda avisar cuándo empieza a sonar
+            if (account != null)
+                SoundStarts.Sent(alertData.id, new SoundStart(account.OverlayKey, play.OverlayGroupKey, button.Name, play.ViewerLogin, play.Platform, now));
             await EmitAsync(play.ChannelUserId, play.OverlayGroupKey, "ShowSoundAlert", alertData);
             _logger.LogInformation("✅ [SoundBoard] Botón {ButtonId} sonó en canal {ChannelUserId} ({Via})", button.Id, play.ChannelUserId, play.Via);
 

@@ -85,8 +85,8 @@ export interface PageSettings { enabled: boolean; showAdult: boolean; url: strin
 
 /** F6.2 — Ranking de la página pública. */
 export type RankingPeriod = 'stream' | 'week' | 'month' | 'all';
-export interface RankingSettings { enabled: boolean; periods: RankingPeriod[]; defaultPeriod: RankingPeriod; split: boolean; size: number; hidden: string[]; tips: boolean; tipAmounts: boolean }
-const DEFAULT_RANKING: RankingSettings = { enabled: true, periods: ['stream', 'week', 'month', 'all'], defaultPeriod: 'month', split: false, size: 10, hidden: [], tips: false, tipAmounts: false };
+export interface RankingSettings { enabled: boolean; periods: RankingPeriod[]; defaultPeriod: RankingPeriod; split: boolean; size: number; hidden: string[]; tips: boolean; tipAmounts: boolean; countOwn: boolean }
+const DEFAULT_RANKING: RankingSettings = { enabled: true, periods: ['stream', 'week', 'month', 'all'], defaultPeriod: 'month', split: false, size: 10, hidden: [], tips: false, tipAmounts: false, countOwn: false };
 
 export type ExploreRoleMode = 'and_up' | 'only';
 

@@ -76,6 +76,8 @@ export default function SoundAlertsOverlay() {
     const pausedRef = useRef(false);
     const droppedRef = useRef(0);
     const currentRef = useRef<string | null>(null);
+    /** Id del aviso que está por sonar: al empezar se le avisa una vez al servidor (overlay «Último sonido») */
+    const startIdRef = useRef<string | null>(null);
 
     // Desbloquear autoplay con el primer clic
     useEffect(() => {
@@ -279,6 +281,14 @@ export default function SoundAlertsOverlay() {
             .catch(() => { /* un servidor viejo sin el método: la cola sigue igual */ });
     };
 
+    const reportStarted = () => {
+        const id = startIdRef.current;
+        const c = connectionRef.current;
+        startIdRef.current = null;
+        if (!id || !c || c.state !== signalR.HubConnectionState.Connected) return;
+        c.invoke('SoundStarted', id).catch(() => { /* un servidor viejo sin el método: el sonido sigue igual */ });
+    };
+
     /** Órdenes de moderación del panel o del chat: saltar corta lo que suena; vaciar descarta lo que espera. */
     const queueControl = (action?: string) => {
         if (action === 'skip') {
@@ -318,6 +328,7 @@ export default function SoundAlertsOverlay() {
             const data = queueRef.current.shift();
             if (!data) return;
             playingRef.current = true;
+            startIdRef.current = data.id ?? null;
             currentRef.current = data.reward ? `${data.reward} · ${data.redeemer ?? ""}` : null;
             reportQueue();
 
@@ -447,6 +458,8 @@ export default function SoundAlertsOverlay() {
         }
 
         timerStartedRef.current = true;
+        // 0 = el archivo no cargó: no llegó a sonar
+        if (durationInSeconds > 0) reportStarted();
 
         // Ya se sabe cuánto dura: el timeout de seguridad pasa a esa duración (antes cortaba los videos de más de 30 s)
         if (safetyTimeoutRef.current) clearTimeout(safetyTimeoutRef.current);

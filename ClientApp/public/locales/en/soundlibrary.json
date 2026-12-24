@@ -1180,7 +1180,7 @@
     "split": "Twitch and Kick separately",
     "splitHint": "Off: a single list, with the platform of each person.",
     "hidden": "Hide from the ranking",
-    "hiddenHint": "Names separated by commas. Your channel and bots are already left out.",
+    "hiddenHint": "Names separated by commas. Bots are already left out.",
     "hiddenPh": "name1, name2",
     "hiddenSaved": "List saved.",
     "tips": "Show “Top supporters”",
@@ -1191,7 +1191,9 @@
     "err": {
       "period_required": "Leave at least one period.",
       "too_many_hidden": "You can hide up to 100 people."
-    }
+    },
+    "countOwn": "Count my own requests too",
+    "countOwnHint": "Your channel can appear in the page ranking. The overlay has its own switch."
   },
   "overlays": {
     "sections": {
@@ -1239,12 +1241,14 @@
       },
       "animate": "Highlight whoever enters or moves up",
       "animateHint": "Lasts a moment, in the accent color.",
-      "note": "Your channel, bots and the people you hid from your page's ranking are not listed. Tips do not count.",
+      "note": "Bots and the people you hid from your page's ranking are not listed. Tips do not count.",
       "blocks": {
         "title": "Title",
         "list": "List"
       },
-      "demoEmpty": "See how it looks with nobody"
+      "demoEmpty": "See how it looks with nobody",
+      "countOwnHint": "Your channel can appear in this ranking, for example to test it. Your page has its own switch.",
+      "notLive": "You are not live right now: with “Current stream” this overlay is hidden. To see it now, choose another period in “What it shows” and save."
     },
     "stage": {
       "rankTitle": "Top sound requesters",
@@ -1254,6 +1258,22 @@
         "week": "This week",
         "month": "This month",
         "all": "All time"
+      },
+      "lastTitle": "Last sound"
+    },
+    "last": {
+      "title": "What the last sound shows",
+      "desc": "The name of the sound and who requested it. It changes when the sound starts playing, not when it is requested.",
+      "hide": "Hide after a while",
+      "hideHint": "Off: it stays visible until the next sound.",
+      "seconds": "Seconds visible",
+      "demoNext": "Try another sound",
+      "note": "Rewards, commands, tips and the extension count. Tests, the Wheel and the API do not. People you hid from the ranking and anonymous tips appear without a name.",
+      "blocks": {
+        "card": "Background",
+        "title": "Title",
+        "sound": "Sound name",
+        "viewer": "Who requested it"
       }
     }
   }

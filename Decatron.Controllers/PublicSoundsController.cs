@@ -90,38 +90,57 @@ namespace Decatron.Controllers
         }
 
         /// <summary>
-        /// F8.1 — Overlay de OBS «Ranking»: la clave del grupo, los ajustes y la lista. source = twitch | kick muestra solo esa plataforma.
-        /// No depende de la página pública. Caché de 1 s: el overlay espera más que eso después de cada aviso.
+        /// F8 — Overlays de OBS de la biblioteca: la clave del grupo, la apariencia y lo que se muestra. source = twitch | kick muestra solo
+        /// esa plataforma. No dependen de la página pública.
         /// </summary>
-        [EnableRateLimiting("sounds-public")]
-        [HttpGet("api/public/sound-overlays/{alias}/rank")]
-        public async Task<IActionResult> RankOverlay(string alias, [FromServices] SoundOverlayService overlays, [FromQuery] string? source = null)
+        private async Task<IActionResult> OverlayAsync(string alias, string? source, Func<Decatron.Services.Accounts.AccountChannels, string?, Task<object?>> state)
         {
             try
             {
                 var login = alias.Trim().TrimStart('@').ToLowerInvariant();
-                if (login.Length is 0 or > 60) return Ok(new { success = true, found = false });
-                var only = source is "twitch" or "kick" ? source : null;
-                var account = await _pages.ResolveAsync(login);
+                var account = login.Length is 0 or > 60 ? null : await _pages.ResolveAsync(login);
                 if (account == null) return Ok(new { success = true, found = false });
-                var state = await _cache.GetOrCreateAsync($"sound-overlay-rank|{TenantAmbient.Current ?? 1}|{account.Principal.UserId}|{only}", async entry =>
+                var body = await state(account, source is "twitch" or "kick" ? source : null);
+                return Ok(body ?? new { success = true, found = false, overlayKey = account.OverlayKey });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[SoundBoard] Error en un overlay de la biblioteca");
+                return StatusCode(500, new { success = false });
+            }
+        }
+
+        /// <summary>F8.1 — Ranking. Caché de 1 s: el overlay espera más que eso después de cada aviso.</summary>
+        [EnableRateLimiting("sounds-public")]
+        [HttpGet("api/public/sound-overlays/{alias}/rank")]
+        public Task<IActionResult> RankOverlay(string alias, [FromServices] SoundOverlayService overlays, [FromQuery] string? source = null) =>
+            OverlayAsync(alias, source, async (account, only) =>
+            {
+                var st = await _cache.GetOrCreateAsync($"sound-overlay-rank|{TenantAmbient.Current ?? 1}|{account.Principal.UserId}|{only}", async entry =>
                 {
                     entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(1);
                     return await overlays.RankAsync(account, only, DateTime.UtcNow);
                 });
-                if (state == null) return Ok(new { success = true, found = false, overlayKey = account.OverlayKey });
-                return Ok(new
+                return st == null ? null : new
                 {
-                    success = true, found = true, overlayKey = account.OverlayKey, lang = state.Lang, design = state.Settings.Design,
-                    period = state.Ranking.Period, live = state.Ranking.Live, lists = state.Ranking.Lists,
-                });
-            }
-            catch (Exception ex)
+                    success = true, found = true, overlayKey = account.OverlayKey, lang = st.Lang, design = st.Settings.Design,
+                    period = st.Ranking.Period, live = st.Ranking.Live, lists = st.Ranking.Lists,
+                };
+            });
+
+        /// <summary>F8.2 — Último sonido. Sin caché: se pide justo cuando empieza a sonar.</summary>
+        [EnableRateLimiting("sounds-public")]
+        [HttpGet("api/public/sound-overlays/{alias}/last")]
+        public Task<IActionResult> LastOverlay(string alias, [FromServices] SoundOverlayService overlays, [FromQuery] string? source = null) =>
+            OverlayAsync(alias, source, async (account, only) =>
             {
-                _logger.LogError(ex, "[SoundBoard] Error en el overlay de ranking");
-                return StatusCode(500, new { success = false });
-            }
-        }
+                var st = await overlays.LastAsync(account, only, DateTime.UtcNow);
+                return st == null ? null : new
+                {
+                    success = true, found = true, overlayKey = account.OverlayKey, lang = st.Lang, design = st.Settings.Design,
+                    hideAfterS = st.Settings.HideAfterS, sound = st.Sound,
+                };
+            });
     }
 
     /// <summary>

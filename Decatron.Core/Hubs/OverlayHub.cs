@@ -181,6 +181,18 @@ namespace Decatron.Hubs
             return Task.CompletedTask;
         }
 
+        /// <summary>
+        /// F8.2 — El overlay de Sound Alerts avisa que ese sonido empezó a sonar: los overlays de la biblioteca vuelven a pedir su estado.
+        /// Solo vale desde una conexión registrada como "soundalerts" y para un id que el servidor mandó a ese canal.
+        /// </summary>
+        public async Task SoundStarted(string id)
+        {
+            if (!_connections.TryGetValue(Context.ConnectionId, out var info) ||
+                !string.Equals(info.Type, "soundalerts", StringComparison.OrdinalIgnoreCase)) return;
+            if (SoundStarts.Started(id, info.Channel, DateTime.UtcNow) is string key)
+                await Clients.Group($"overlay_{key}").SendAsync("SoundOverlaysChanged");
+        }
+
         /// <summary>Qué variante muestra esta conexión ("all", "twitch" o "kick"). Se llama después de RegisterOverlay</summary>
         public Task SetOverlayVariant(string variant)
         {

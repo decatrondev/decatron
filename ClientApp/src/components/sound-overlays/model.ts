@@ -107,3 +107,55 @@ export function demoRank(s: Pick<RankSettings, 'period' | 'size' | 'split'>, lan
         lists: s.split ? ['twitch', 'kick'].map(p => ({ platform: p, rows: rows.map(r => ({ ...r, platform: p })) })) : [{ platform: null, rows }],
     };
 }
+
+// ── F8.2: último sonido ──
+
+export type LastBlockId = 'card' | 'title' | 'sound' | 'viewer';
+export const LAST_BLOCKS: LastBlockId[] = ['card', 'title', 'sound', 'viewer'];
+/** 0 = queda fijo hasta el siguiente. */
+export const LAST_HIDE = { min: 0, max: 3600 };
+
+export interface LastDesign extends OverlaySkin {
+    /** Fondo. */
+    card: OverlayBlock;
+    title: OverlayBlock;
+    sound: OverlayBlock;
+    viewer: OverlayBlock;
+    /** Vacío = el texto de siempre en el idioma del canal. */
+    titleText: string;
+    showPlatform: boolean;
+}
+
+export function defaultLastDesign(): LastDesign {
+    return {
+        ...structuredClone(SKIN),
+        canvas: { width: 480, height: 150 },
+        card: { enabled: true, x: 0, y: 0, width: 480, height: 150 },
+        title: { enabled: true, x: 24, y: 14, width: 432, height: 28 },
+        sound: { enabled: true, x: 24, y: 46, width: 432, height: 46 },
+        viewer: { enabled: true, x: 24, y: 98, width: 432, height: 34 },
+        titleText: '',
+        showPlatform: true,
+    };
+}
+
+export function mergeLastDesign(loaded?: Partial<LastDesign> | null): LastDesign {
+    const d = defaultLastDesign();
+    const l = loaded ?? {};
+    return {
+        ...d, ...l,
+        canvas: { ...d.canvas, ...l.canvas }, card: { ...d.card, ...l.card }, title: { ...d.title, ...l.title }, sound: { ...d.sound, ...l.sound }, viewer: { ...d.viewer, ...l.viewer },
+        theme: { ...d.theme, ...l.theme }, enter: { ...d.enter, ...l.enter }, exit: { ...d.exit, ...l.exit },
+    };
+}
+
+/** GET /api/public/sound-overlays/{canal}/last */
+export interface LastState {
+    found: boolean;
+    overlayKey?: string;
+    lang: 'es' | 'en';
+    design?: Partial<LastDesign> | null;
+    hideAfterS: number;
+    /** Sin viewer: persona oculta o anónima. Sin platform: propina. */
+    sound?: { name: string; viewer?: string | null; platform?: string | null; startedAt: number; ageMs: number } | null;
+}

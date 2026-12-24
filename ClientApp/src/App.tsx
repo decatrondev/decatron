@@ -130,6 +130,7 @@ import GiveawayOverlay from './pages/GiveawayOverlay';
 import GiftTreeOverlay from './pages/GiftTreeOverlay';
 import PlayerQueueOverlay from './pages/PlayerQueueOverlay';
 import SoundRankOverlay from './pages/SoundRankOverlay';
+import SoundLastOverlay from './pages/SoundLastOverlay';
 import PromoOverlay from './pages/PromoOverlay';
 import PromoConfig from './pages/features/PromoConfig';
 import GoalsOverlay from './pages/GoalsOverlay';
@@ -286,6 +287,7 @@ function App() {
                 <Route path="/overlay/gift-tree" element={<SafeRoute name="Gift Tree Overlay"><GiftTreeOverlay /></SafeRoute>} />
                 <Route path="/overlay/player-queue" element={<SafeRoute name="Player Queue Overlay"><PlayerQueueOverlay /></SafeRoute>} />
                 <Route path="/overlay/sounds-ranking" element={<SafeRoute name="Sound Ranking Overlay"><SoundRankOverlay /></SafeRoute>} />
+                <Route path="/overlay/sounds-last" element={<SafeRoute name="Last Sound Overlay"><SoundLastOverlay /></SafeRoute>} />
                 <Route path="/overlay/goals" element={<SafeRoute name="Goals Overlay"><GoalsOverlay /></SafeRoute>} />
                 <Route path="/overlay/event-alerts" element={<SafeRoute name="Event Alerts Overlay"><EventAlertsOverlay /></SafeRoute>} />
                 <Route path="/overlay/pets" element={<SafeRoute name="Pets Overlay"><Suspense fallback={null}><PetsOverlay /></Suspense></SafeRoute>} />

@@ -353,7 +353,7 @@ namespace Decatron.Controllers
         public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
         public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
             string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null, BoardRankingRequest? Ranking = null, bool? ExtensionEnabled = null);
-        public record BoardRankingRequest(bool Enabled, List<string>? Periods, string? DefaultPeriod, bool Split, int Size, List<string>? Hidden, bool Tips, bool TipAmounts);
+        public record BoardRankingRequest(bool Enabled, List<string>? Periods, string? DefaultPeriod, bool Split, int Size, List<string>? Hidden, bool Tips, bool TipAmounts, bool CountOwn = false);
 
         /// <summary>
         /// Ajustes de la cuenta: ver +18 en Explorar (F3) y si las recompensas y las propinas respetan los enfriamientos y el
@@ -381,7 +381,7 @@ namespace Decatron.Controllers
                 if (rk.Periods is { } ps && !ps.Any(BoardRankingSettings.AllPeriods.Contains)) return Fail("period_required");
                 if (rk.Hidden?.Count > BoardRankingSettings.HiddenMax) return Fail("too_many_hidden");
                 dict["ranking"] = JsonSerializer.SerializeToElement(BoardRankingSettings
-                    .Clean(rk.Enabled, rk.Periods, rk.DefaultPeriod, rk.Split, rk.Size, rk.Hidden, rk.Tips, rk.TipAmounts).ToJson());
+                    .Clean(rk.Enabled, rk.Periods, rk.DefaultPeriod, rk.Split, rk.Size, rk.Hidden, rk.Tips, rk.TipAmounts, rk.CountOwn).ToJson());
             }
             if (request.QueueModerators is string qm)
             {
@@ -414,53 +414,75 @@ namespace Decatron.Controllers
 
         // ── F8: overlays de OBS de la biblioteca ──
 
-        public record RankOverlayRequest(string? Period, int Size, bool Split, JsonElement? Design);
+        public record RankOverlayRequest(string? Period, int Size, bool Split, JsonElement? Design, bool CountOwn = false);
+        public record LastOverlayRequest(int HideAfterS, JsonElement? Design);
 
-        /// <summary>Ajustes guardados del overlay de ranking y qué canales tiene la cuenta (para los enlaces).</summary>
-        [HttpGet("overlays/rank")]
-        public async Task<IActionResult> RankOverlay()
+        private async Task<IActionResult> OverlayGetAsync(Func<string, object> settings)
         {
             var ownerId = await EnabledOwnerAsync();
             if (ownerId == null) return NotEnabled();
             var raw = await _db.SoundBoardChannels.AsNoTracking().Where(c => c.ChannelOwnerId == ownerId).Select(c => c.Settings).FirstAsync();
             var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
             var lang = await _db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.PreferredLanguage).FirstOrDefaultAsync();
-            return Ok(new { success = true, settings = RankOverlaySettings.Parse(raw).ToJson(), channel = account?.OverlayKey, lang = SoundPublicPageRules.IsEnglish(lang) ? "en" : "es" });
+            return Ok(new { success = true, settings = settings(raw), channel = account?.OverlayKey, lang = SoundPublicPageRules.IsEnglish(lang) ? "en" : "es" });
         }
 
-        [HttpPut("overlays/rank")]
-        public async Task<IActionResult> SaveRankOverlay([FromBody] RankOverlayRequest request, [FromServices] Microsoft.AspNetCore.SignalR.IHubContext<Decatron.Hubs.OverlayHub> hub)
+        private async Task<IActionResult> OverlaySaveAsync(string? error, Func<string, string> save)
         {
             var ownerId = await EnabledOwnerAsync();
             if (ownerId == null) return NotEnabled();
-            if (RankOverlaySettings.Validate(request.Period, request.Size, request.Design) is string error) return Fail(error);
+            if (error != null) return Fail(error);
             var channel = await _db.SoundBoardChannels.FirstAsync(c => c.ChannelOwnerId == ownerId);
-            channel.Settings = new RankOverlaySettings(request.Period!, request.Size, request.Split,
-                request.Design is JsonElement { ValueKind: JsonValueKind.Object } d ? d : null).SaveInto(channel.Settings);
+            channel.Settings = save(channel.Settings);
             channel.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
+            var hub = HttpContext.RequestServices.GetRequiredService<Microsoft.AspNetCore.SignalR.IHubContext<Decatron.Hubs.OverlayHub>>();
             if (await _accounts.ResolveByUserIdAsync(ownerId.Value) is { } account)
                 await hub.Clients.Group($"overlay_{account.OverlayKey}").SendCoreAsync(SoundOverlayService.ChangedEvent, Array.Empty<object>());
             return Ok(new { success = true });
         }
 
-        /// <summary>Overlays de ranking conectados en OBS ahora, por enlace, y avisos de fuentes que se pisan.</summary>
-        [HttpGet("overlays/rank/status")]
-        public async Task<IActionResult> RankOverlayStatus()
+        /// <summary>
+        /// Overlays de ese tipo conectados en OBS ahora, por enlace, y si el canal está en directo (el ranking del directo se esconde si no).
+        /// Uno repetido en otra escena no molesta (no suena): no se avisa.
+        /// </summary>
+        private async Task<IActionResult> OverlayStatusAsync(string type)
         {
             var ownerId = await EnabledOwnerAsync();
             if (ownerId == null) return NotEnabled();
             var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
             if (account == null) return Fail("not_found");
-            var counts = Decatron.Hubs.OverlayHub.CountOverlayVariants(account.OverlayKey, SoundOverlayService.RankType);
+            var counts = Decatron.Hubs.OverlayHub.CountOverlayVariants(account.OverlayKey, type);
+            var sp = HttpContext.RequestServices;
+            var live = account.TwitchId != null && sp.GetRequiredService<Decatron.Services.IStreamStatusService>().IsLive(account.TwitchId);
+            if (!live && account.KickId != null)
+                live = (await sp.GetRequiredService<Decatron.Services.Platforms.Kick.KickLiveStatus>().GetAsync(account.KickId))?.Live == true;
             return Ok(new
             {
-                success = true, overlayKey = account.OverlayKey, hasTwitch = account.HasTwitch, hasKick = account.HasKick,
-                total = counts.Values.Sum(), all = counts["all"], twitch = counts["twitch"], kick = counts["kick"],
-                // Un ranking repetido en otra escena no molesta (no suena): no se avisa.
-                warnings = Array.Empty<string>(),
+                success = true, overlayKey = account.OverlayKey, hasTwitch = account.HasTwitch, hasKick = account.HasKick, live,
+                total = counts.Values.Sum(), all = counts["all"], twitch = counts["twitch"], kick = counts["kick"], warnings = Array.Empty<string>(),
             });
         }
+
+        [HttpGet("overlays/rank")]
+        public Task<IActionResult> RankOverlay() => OverlayGetAsync(raw => RankOverlaySettings.Parse(raw).ToJson());
+
+        [HttpPut("overlays/rank")]
+        public Task<IActionResult> SaveRankOverlay([FromBody] RankOverlayRequest r) => OverlaySaveAsync(RankOverlaySettings.Validate(r.Period, r.Size, r.Design),
+            raw => new RankOverlaySettings(r.Period!, r.Size, r.Split, SoundOverlayJson.Design(r.Design), r.CountOwn).SaveInto(raw));
+
+        [HttpGet("overlays/rank/status")]
+        public Task<IActionResult> RankOverlayStatus() => OverlayStatusAsync(SoundOverlayService.RankType);
+
+        [HttpGet("overlays/last")]
+        public Task<IActionResult> LastOverlay() => OverlayGetAsync(raw => LastOverlaySettings.Parse(raw).ToJson());
+
+        [HttpPut("overlays/last")]
+        public Task<IActionResult> SaveLastOverlay([FromBody] LastOverlayRequest r) => OverlaySaveAsync(LastOverlaySettings.Validate(r.HideAfterS, r.Design),
+            raw => new LastOverlaySettings(r.HideAfterS, SoundOverlayJson.Design(r.Design)).SaveInto(raw));
+
+        [HttpGet("overlays/last/status")]
+        public Task<IActionResult> LastOverlayStatus() => OverlayStatusAsync(SoundOverlayService.LastType);
 
         public record ProfileRequest(string? Name);
 

@@ -7,6 +7,7 @@ import type { Draft } from './store';
 import { Notice, PhaseNotice, PlatformTag, Tag, Waveform } from './shared';
 import type { TabId } from './data';
 import { LiveRankOverlay } from './LiveRankOverlay';
+import { LiveLastOverlay } from './LiveLastOverlay';
 
 const BASE = `${window.location.origin}/overlay/soundalerts`;
 
@@ -68,7 +69,7 @@ export function ObsSameTab({ tab }: { tab: TabId }) {
     );
 }
 
-/** F8 — Los tres overlays de OBS de la biblioteca. El de ranking ya es real; los otros dos siguen de muestra. */
+/** F8 — Los tres overlays de OBS de la biblioteca. Ranking y último sonido ya son reales; el tablero sigue de muestra. */
 export function ObsWidgetsTab({ d }: { d: Draft }) {
     const { t } = useTranslation('soundlibrary');
     const [sel, setSel] = useState<'last' | 'rank' | 'board'>(d.live ? 'rank' : 'last');
@@ -84,8 +85,9 @@ export function ObsWidgetsTab({ d }: { d: Draft }) {
                 ))}
             </div>
             {d.live && sel === 'rank' && <LiveRankOverlay />}
-            {d.live && sel !== 'rank' && <PhaseNotice phase="8" />}
-            {!(d.live && sel === 'rank') && <Card title={t(`obs.w.${sel}`)} description={t(`obs.wDesc.${sel}`)}>
+            {d.live && sel === 'last' && <LiveLastOverlay />}
+            {d.live && sel === 'board' && <PhaseNotice phase="8" />}
+            {(!d.live || sel === 'board') && <Card title={t(`obs.w.${sel}`)} description={t(`obs.wDesc.${sel}`)}>
                 <div className="rounded-lg border border-ds-border p-6 flex items-center justify-center min-h-[220px]" style={{ background: 'repeating-conic-gradient(rgb(var(--dc-border)) 0% 25%, transparent 0% 50%) 50% / 20px 20px' }}>
                     {sel === 'last' && (
                         <div className="rounded-xl bg-ds-surface/95 border border-ds-border px-5 py-3 shadow-xl min-w-[260px]">
