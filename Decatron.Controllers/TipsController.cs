@@ -699,7 +699,7 @@ namespace Decatron.Controllers
                     // Biblioteca de sonidos F4.4: el sonido elegido, después de registrar la propina (nunca lanza).
                     var refId = firstUnit.TryGetProperty("reference_id", out var rid) ? rid.GetString() : null;
                     if (refId != null && refId.StartsWith("sb") && long.TryParse(refId[2..], out var soundButtonId))
-                        await tipSounds.PlayForTipAsync(tipConfig, soundButtonId, amountValue, currency, donorName);
+                        await tipSounds.PlayForTipAsync(tipConfig, soundButtonId, amountValue, currency, donorName, "paypal");
 
                     return Ok(new
                     {

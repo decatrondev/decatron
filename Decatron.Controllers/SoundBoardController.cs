@@ -718,6 +718,46 @@ namespace Decatron.Controllers
             return Ok(new { success = true, page, pageSize = size, items = rows });
         }
 
+        // ── F9: estadísticas. tz = zona horaria del navegador; los montos, solo con control total ──
+
+        private Task<bool> SeesMoneyAsync()
+        {
+            if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Task.FromResult(false);
+            var channelId = long.TryParse(User.FindFirst("ChannelOwnerId")?.Value, out var c) ? c : userId;
+            return HttpContext.RequestServices.GetRequiredService<Decatron.Services.IPermissionService>().HasPermissionLevelAsync(userId, channelId, "control_total");
+        }
+
+        private async Task<IActionResult> StatsAsync(string? period, Func<AccountChannels, Task<object>> data)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            if (period != null && !BoardRankingSettings.AllPeriods.Contains(period)) return Fail("bad_period");
+            var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
+            return account == null ? Fail("not_found") : Ok(await data(account));
+        }
+
+        [HttpGet("stats")]
+        public Task<IActionResult> Stats([FromServices] SoundStatsService stats, [FromQuery] string period = "month", [FromQuery] string? tz = null) => StatsAsync(period, async account =>
+        {
+            var money = await SeesMoneyAsync();
+            return new { success = true, money, stats = await stats.SummaryAsync(account, period, SoundStatsRules.Zone(tz), DateTime.UtcNow, money) };
+        });
+
+        [HttpGet("stats/people")]
+        public Task<IActionResult> StatsPeople([FromServices] SoundStatsService stats, [FromQuery] string period = "month", [FromQuery] string? tz = null) => StatsAsync(period, async account =>
+        {
+            var r = await stats.PeopleAsync(account, period, SoundStatsRules.Zone(tz), DateTime.UtcNow, await SeesMoneyAsync());
+            return new { success = true, live = r.Live, lists = r.Lists, tips = r.Tips, currency = r.Currency, skippedOwn = r.SkippedOwn, skippedBots = r.SkippedBots };
+        });
+
+        [HttpGet("stats/income")]
+        [RequirePermission("moderation", "control_total")]
+        public Task<IActionResult> StatsIncome([FromServices] SoundStatsService stats, [FromQuery] int? year = null, [FromQuery] string? tz = null) => StatsAsync(null, async account =>
+            new { success = true, income = await stats.IncomeAsync(account.Principal.UserId, year, SoundStatsRules.Zone(tz), DateTime.UtcNow) });
+
+        [HttpGet("stats/authored")]
+        public Task<IActionResult> StatsAuthored([FromServices] SoundStatsService stats) => StatsAsync(null, async account => new { success = true, sounds = await stats.AuthoredAsync(account) });
+
         // ── Recompensas de puntos: solo las creadas por Decatron dejan cobrar o devolver ──
 
         /// <summary>

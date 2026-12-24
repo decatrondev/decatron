@@ -445,7 +445,9 @@
       "command": "comando",
       "tip": "propina",
       "extension": "extensión",
-      "wheel": "Rueda de la suerte"
+      "wheel": "Rueda de la suerte",
+      "bits": "Bits",
+      "page": "página pública"
     },
     "status": {
       "played": "Sonó",
@@ -544,7 +546,9 @@
     "src": {
       "paypal": "PayPal",
       "mp": "Mercado Pago",
-      "bits": "Bits"
+      "bits": "Bits",
+      "mercadopago": "Mercado Pago",
+      "other": "Otro medio"
     },
     "last30": "Últimos 30 días",
     "yearTable": "Resumen del año",
@@ -562,7 +566,19 @@
     "authoredChannels_other": "en {{count}} canales",
     "authoredFavs_one": "{{count}} favorito",
     "authoredFavs_other": "{{count}} favoritos",
-    "authoredNote": "Publicar es gratis y no se paga por uso. Tu nombre aparece como autor en cada sonido."
+    "authoredNote": "Publicar es gratis y no se paga por uso. Tu nombre aparece como autor en cada sonido.",
+    "failed": "No se pudieron cargar las estadísticas.",
+    "none": "Todavía no hay datos en este período.",
+    "notLive": "Ahora no estás en directo: «Este directo» no tiene datos. Elige otro período.",
+    "peopleHint": "Sin contar propinas",
+    "byMonthDesc": "Los últimos 12 meses, en tu hora local.",
+    "web": "Página de propinas",
+    "summaryNote": "Cuentan los sonidos que se mandaron a tu OBS. No cuentan las pruebas, la Rueda ni la API.",
+    "supporters": "Quienes más apoyaron",
+    "supportersDesc": "Suma de propinas con sonido en la moneda actual de tu Tips.",
+    "year": "Año",
+    "csvName": "sonidos",
+    "incomeNoteLive": "Cuenta aunque el sonido no haya sonado. Los pagos de prueba no cuentan, y cada moneda va por separado."
   },
   "td": {
     "countTitle": "Tu historial",

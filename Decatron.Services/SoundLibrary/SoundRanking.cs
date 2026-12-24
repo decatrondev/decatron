@@ -127,7 +127,8 @@ namespace Decatron.Services.SoundLibrary
             _db = db; _logger = logger; _bots = bots; _twitch = twitch; _kick = kick;
         }
 
-        private async Task<DateTime?> LiveSinceAsync(AccountChannels account, string platform)
+        /// <summary>Desde cuándo está en directo en esa plataforma (UTC), o null.</summary>
+        public async Task<DateTime?> LiveSinceAsync(AccountChannels account, string platform)
         {
             try
             {
@@ -147,7 +148,7 @@ namespace Decatron.Services.SoundLibrary
             }
         }
 
-        public async Task<SoundRankingResult> GetAsync(AccountChannels account, BoardRankingSettings s, string period, string? tipCurrency, DateTime nowUtc, string? onlyPlatform = null)
+        public async Task<SoundRankingResult> GetAsync(AccountChannels account, BoardRankingSettings s, string period, string? tipCurrency, DateTime nowUtc, string? onlyPlatform = null, DateTime? fromUtc = null)
         {
             var ownerId = account.Principal.UserId;
             var platforms = new List<string>();
@@ -156,9 +157,9 @@ namespace Decatron.Services.SoundLibrary
 
             // created_at es "timestamp without time zone" en UTC: se compara sin zona
             var since = new Dictionary<string, DateTime?>();
-            foreach (var p in platforms) since[p] = period == "stream" ? await LiveSinceAsync(account, p) : SoundRankingRules.From(period, nowUtc);
+            foreach (var p in platforms) since[p] = period == "stream" ? await LiveSinceAsync(account, p) : fromUtc ?? SoundRankingRules.From(period, nowUtc);
             var active = period == "stream" ? platforms.Where(p => since[p] != null).ToList() : platforms;
-            DateTime? from = period == "stream" ? active.Select(p => since[p]).Min() : SoundRankingRules.From(period, nowUtc);
+            DateTime? from = period == "stream" ? active.Select(p => since[p]).Min() : fromUtc ?? SoundRankingRules.From(period, nowUtc);
             var live = period != "stream" || active.Count > 0;
 
             var out_ = new HashSet<string>(s.Hidden);
@@ -209,7 +210,7 @@ namespace Decatron.Services.SoundLibrary
                 if (live)
                 {
                     // Solo la moneda actual del Tips: montos de monedas distintas no se pueden sumar
-                    var q = _db.SoundBoardPlays.AsNoTracking().Where(x => x.ChannelOwnerId == ownerId && x.Via == "tip" && x.Status == "played"
+                    var q = _db.SoundBoardPlays.AsNoTracking().Where(x => x.ChannelOwnerId == ownerId && x.Via == "tip" && x.Status == "played" && (x.Provider == null || x.Provider != "test")
                         && x.Amount != null && x.Currency == tipCurrency && x.ViewerLogin != null);
                     if (from is DateTime start) { var t = DateTime.SpecifyKind(start, DateTimeKind.Unspecified); q = q.Where(x => x.CreatedAt >= t); }
                     var rows = await q.GroupBy(x => x.ViewerLogin!.Trim().ToLower()).Select(g => new { g.Key, N = g.Count(), Sum = g.Sum(x => x.Amount!.Value), Name = g.Max(x => x.ViewerLogin!) })

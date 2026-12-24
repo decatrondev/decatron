@@ -560,7 +560,7 @@ namespace Decatron.Services
                 {
                     ChannelOwnerId = play.OwnerId, ButtonId = button.Id, SoundId = soundId, ButtonName = button.Name,
                     Platform = play.Platform, Via = play.Via, ViewerId = Cut(play.ViewerId, 64), ViewerLogin = Cut(play.ViewerLogin, 100),
-                    Amount = play.Amount, Currency = Cut(play.Currency, 10),
+                    Amount = play.Amount, Currency = Cut(play.Currency, 10), Provider = play.Provider,
                     Status = status, Reason = reason, ViewerRole = role, ViewerRoleExact = exact, WaitLeftS = waitLeftS, CreatedAt = now,
                 });
                 await _db.SaveChangesAsync();

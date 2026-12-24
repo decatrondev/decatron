@@ -252,7 +252,7 @@ namespace Decatron.Services.Payments.MercadoPago
                 _logger.LogInformation("[MercadoPago] Tip registrado: {Amount} {Cur} ({Local} {LocalCur}) de {Donor} a {Channel}", row.Amount, row.Currency, row.LocalAmount, row.LocalCurrency, row.DonorName, row.ChannelName);
                 // Biblioteca de sonidos F4.4: el sonido elegido, después de registrar la propina (nunca lanza).
                 if (row.SoundButtonId != null)
-                    await _tipSounds.PlayForTipAsync(await _tips.GetConfigByChannel(row.ChannelName), row.SoundButtonId, row.Amount, row.Currency, row.DonorName);
+                    await _tipSounds.PlayForTipAsync(await _tips.GetConfigByChannel(row.ChannelName), row.SoundButtonId, row.Amount, row.Currency, row.DonorName, row.TestMode ? "test" : "mercadopago");
                 return;
             }
 

@@ -445,7 +445,9 @@
       "command": "command",
       "tip": "tip",
       "extension": "extension",
-      "wheel": "Wheel of luck"
+      "wheel": "Wheel of luck",
+      "bits": "Bits",
+      "page": "public page"
     },
     "status": {
       "played": "Played",
@@ -544,7 +546,9 @@
     "src": {
       "paypal": "PayPal",
       "mp": "Mercado Pago",
-      "bits": "Bits"
+      "bits": "Bits",
+      "mercadopago": "Mercado Pago",
+      "other": "Other method"
     },
     "last30": "Last 30 days",
     "yearTable": "Year summary",
@@ -562,7 +566,19 @@
     "authoredChannels_other": "on {{count}} channels",
     "authoredFavs_one": "{{count}} favorite",
     "authoredFavs_other": "{{count}} favorites",
-    "authoredNote": "Publishing is free and there is no pay per use. Your name shows as the author on each sound."
+    "authoredNote": "Publishing is free and there is no pay per use. Your name shows as the author on each sound.",
+    "failed": "The statistics could not be loaded.",
+    "none": "No data in this period yet.",
+    "notLive": "You are not live now: “This stream” has no data. Choose another period.",
+    "peopleHint": "Not counting tips",
+    "byMonthDesc": "The last 12 months, in your local time.",
+    "web": "Tips page",
+    "summaryNote": "Sounds sent to your OBS are counted. Tests, the Wheel and the API are not.",
+    "supporters": "Top supporters",
+    "supportersDesc": "Total of tips with a sound in the current currency of your Tips.",
+    "year": "Year",
+    "csvName": "sounds",
+    "incomeNoteLive": "It counts even if the sound did not play. Test payments do not count, and each currency is separate."
   },
   "td": {
     "countTitle": "Your record",

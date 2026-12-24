@@ -2083,6 +2083,7 @@ namespace Decatron.Data
                 entity.Property(e => e.ViewerLogin).HasColumnName("viewer_login");
                 entity.Property(e => e.Amount).HasColumnName("amount");
                 entity.Property(e => e.Currency).HasColumnName("currency");
+                entity.Property(e => e.Provider).HasMaxLength(20).HasColumnName("provider");
                 entity.Property(e => e.Status).HasColumnName("status");
                 entity.Property(e => e.Reason).HasColumnName("reason");
                 entity.Property(e => e.ViewerRole).HasMaxLength(10).HasColumnName("viewer_role");

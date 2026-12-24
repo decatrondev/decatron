@@ -107,7 +107,7 @@ namespace Decatron.Services.SoundLibrary
         /// Hace sonar el botón elegido en una propina ya registrada. Nunca lanza: el pago ya está hecho y la propina registrada; si no
         /// suena (debajo del mínimo, botón borrado, en espera), queda en el log y, si llegó al botón, en sound_board_plays.
         /// </summary>
-        public async Task PlayForTipAsync(TipsConfig? config, long? buttonId, decimal amount, string currency, string donorName)
+        public async Task PlayForTipAsync(TipsConfig? config, long? buttonId, decimal amount, string currency, string donorName, string? provider = null)
         {
             if (config == null || buttonId is not long id) return;
             try
@@ -126,7 +126,7 @@ namespace Decatron.Services.SoundLibrary
                 var reason = await _trigger.PlayBoardButtonAsync(new BoardButtonPlay(
                     ChannelUserId: config.UserId, OverlayGroupKey: config.ChannelName.ToLowerInvariant(), OwnerId: ownerId, ButtonId: id,
                     Platform: "web", Via: "tip", ViewerId: null, ViewerLogin: donorName, Label: button.Name,
-                    ApplyButtonLimits: BoardTriggerSettings.Parse(channel.Settings).TipsUseLimits, Amount: amount, Currency: currency));
+                    ApplyButtonLimits: BoardTriggerSettings.Parse(channel.Settings).TipsUseLimits, Amount: amount, Currency: currency, Provider: provider));
                 if (reason != null)
                     _logger.LogInformation("[SoundBoard] Propina de {Donor} en {Channel} registrada sin sonido ({Reason})", donorName, config.ChannelName, reason);
             }

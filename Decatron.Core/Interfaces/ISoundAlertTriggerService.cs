@@ -43,7 +43,9 @@ namespace Decatron.Core.Interfaces
         string? Currency = null,
         // F4.5b — rol ya calculado por quien dispara (el comando del chat lo sabe por las insignias). null = se busca en la tabla de roles.
         string? ViewerRole = null,
-        bool? ViewerRoleExact = null
+        bool? ViewerRoleExact = null,
+        // F9 — medio de pago de una propina: paypal | mercadopago | test
+        string? Provider = null
     )
     {
         /// <summary>Via de «Probar en OBS»: suena aunque el botón esté apagado, sin registro, contadores ni «último sonido».</summary>

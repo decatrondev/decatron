@@ -168,6 +168,8 @@ namespace Decatron.Core.Models
         public string? ViewerLogin { get; set; }
         public decimal? Amount { get; set; }
         public string? Currency { get; set; }
+        /// <summary>F9 — Medio de pago de una propina: paypal | mercadopago | test (pago de prueba: no cuenta en las estadísticas).</summary>
+        public string? Provider { get; set; }
         /// <summary>played | queued | skipped | failed</summary>
         public string Status { get; set; } = "played";
         /// <summary>disabled | system_off | cooldown | role | limit | no_file</summary>

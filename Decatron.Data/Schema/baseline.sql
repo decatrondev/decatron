@@ -11,7 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
--- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql, Add_SoundLibrary_Reports.sql and Add_SoundLibrary_Notices.sql included; Add_SoundBoard_Bits.sql and Add_SoundBoard_Redemptions.sql too).
+-- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql, Add_SoundLibrary_Reports.sql and Add_SoundLibrary_Notices.sql included; Add_SoundBoard_Bits.sql, Add_SoundBoard_Redemptions.sql and Add_SoundBoard_PlayProvider.sql too).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -8320,7 +8320,8 @@ CREATE TABLE public.sound_board_plays (
     created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
     viewer_role character varying(10),
     viewer_role_exact boolean,
-    wait_left_s integer
+    wait_left_s integer,
+    provider character varying(20)
 );
 
 

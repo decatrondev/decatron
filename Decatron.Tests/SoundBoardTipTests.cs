@@ -122,7 +122,8 @@ public class SoundBoardTipTests
 
         // 1) Biblioteca apagada: la página no muestra nada y la propina no suena.
         Assert.Null(await svc.PageSoundsAsync(tips));
-        await svc.PlayForTipAsync(tips, tipBtn.Id, 10m, "USD", "Ana");
+        await svc.PlayForTipAsync(tips, tipBtn.Id, 10m, "USD", "Ana", "paypal");
+        Assert.False(await db.SoundBoardPlays.AnyAsync(p => p.ChannelOwnerId == me.Id && p.Via == "tip" && p.Provider != "paypal"));
         Assert.Empty(calls);
 
         // 2) Prendida y armada: solo el botón prendido, con mínimo y archivo, del perfil activo.
