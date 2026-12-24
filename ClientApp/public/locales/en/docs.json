@@ -198,7 +198,7 @@
     },
     "sound-alerts": {
       "title": "Sound Alerts",
-      "description": "Sound alerts for your stream"
+      "description": "Sound library, board, ways to request and overlays"
     },
     "tips": {
       "title": "Donations",
@@ -779,6 +779,8 @@
       "promoVariables": "My variables (Promotions)",
       "promoOwnTemplates": "My templates (Promotions)",
       "queueSize": "People waiting in the queue",
+      "soundButtons": "Sounds turned on per board profile",
+      "soundProfiles": "Board profiles",
       "queueModes": "Custom queue modes",
       "queueDesigns": "Saved queue overlay designs",
       "queueHistoryDays": "Days of queue history",

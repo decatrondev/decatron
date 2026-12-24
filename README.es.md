@@ -72,7 +72,7 @@ Los overlays se agregan a OBS como fuentes de navegador y se actualizan en tiemp
 |---------|-------------|
 | Timer extensible | Timer estilo subathon con tiempo agregado por bits, subs, raids y propinas, además de happy hours, horarios y alertas con TTS |
 | Alertas de eventos | Alertas visuales y de audio para follows, bits, subs, subs regaladas, raids, resubs y hype trains, con un editor de arrastrar y soltar |
-| Alertas de sonido | Alertas de recompensas de puntos del canal con carga de medios y configuración por recompensa |
+| Alertas de sonido | Biblioteca de sonidos y tablero: puntos de canal, comando del chat y propinas en Twitch y Kick, con cola, página pública, ranking y overlays de OBS |
 | Now playing | Canción actual desde Spotify o Last.fm |
 | Propinas | Alertas de donación con TTS e integración con el timer |
 | Shoutout | Shoutout con un clip de Twitch (descargado con yt-dlp) y un diseño personalizable |
@@ -210,6 +210,9 @@ Cada overlay es una página del frontend que se carga como fuente de navegador d
 | Timer | `/overlay/timer?channel={nombre}` |
 | Alertas de eventos | `/overlay/event-alerts?channel={nombre}` |
 | Alertas de sonido | `/overlay/soundalerts?channel={nombre}` |
+| Ranking de sonidos | `/overlay/sounds-ranking?channel={nombre}` |
+| Último sonido | `/overlay/sounds-last?channel={nombre}` |
+| Tablero de sonidos | `/overlay/sounds-board?channel={nombre}` |
 | Now playing | `/overlay/now-playing?channel={nombre}` |
 | Shoutout | `/overlay/shoutout?channel={nombre}` |
 | Propinas | `/overlay/tips?channel={nombre}` |
@@ -240,6 +243,7 @@ Consulta [docs/es/OVERLAYS.md](docs/es/OVERLAYS.md) para tamaños, opciones y el
 | [INTEGRATIONS.md](docs/es/INTEGRATIONS.md) | Integraciones decatron.net/integraciones: catálogo público de las APIs de Twitch y Kick con estado leído del código, vigía semanal de dev.twitch.tv, tablero de pedidos y apoyos (modelo de datos, API, antispam) y admin |
 | [GIFT_TREE.md](docs/es/GIFT_TREE.md) | Árbol de regalos decatron.net/tree/{canal}: reglas, modelo de datos, pagos, moderación, chat, overlay de OBS, API y configuración |
 | [PLAYER_QUEUE.md](docs/es/PLAYER_QUEUE.md) | Cola de jugadores: reglas, modelo de datos, chat, puntos de canal, avance automático en LoL, overlay de OBS, API y límites por plan |
+| [SOUND_LIBRARY.md](docs/es/SOUND_LIBRARY.md) | Biblioteca de sonidos: piezas, modelo de datos, reglas, overlays de OBS y límites por plan |
 | [TROUBLESHOOTING.md](docs/es/TROUBLESHOOTING.md) | Problemas comunes y soluciones |
 
 Las versiones en inglés están en [docs/](docs/). La documentación de usuario vive en la propia aplicación, en `/docs` (pública) y `/dashboard/docs` (con sesión iniciada).

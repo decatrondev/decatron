@@ -101,7 +101,7 @@
       },
       "sound": {
         "t": "Sound Alerts",
-        "d": "Assign a sound, video or image to each channel points reward (Twitch and Kick)."
+        "d": "A board of sounds, videos and images requested with channel points, commands or tips (Twitch and Kick)."
       },
       "tips": {
         "t": "Donations / Tips",

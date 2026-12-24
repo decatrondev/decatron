@@ -16,6 +16,7 @@ Reference for the Decatron bot commands: the built-in commands, custom commands,
 - [Song Request Commands](#song-request-commands)
 - [Wheel and Raffle Commands](#wheel-and-raffle-commands)
 - [Player Queue Commands](#player-queue-commands)
+- [Sound Commands](#sound-commands)
 - [Roulette Command](#roulette-command)
 - [Clip Command](#clip-command)
 - [Moderation Commands and System](#moderation-commands-and-system)
@@ -402,6 +403,22 @@ These are the default names. The spin, balance, buy and sign-up commands can be 
 | `!drueda reset` | Mods, Lead Moderators, streamer | Empties the pool of entrants without announcing it |
 
 Credits come from bits, gifted subs, donations, channel point rewards or deca coins, with a configurable price per spin, anti-farming caps (wait between spins, spins per viewer per stream) and spin rules (no repeat, pity, multi-spin). Prize types: no prize, manual message, free spins, gacha pulls, timer time, timeout and sound alert. Raffles support tickets, a credit cost, requirements (subs, followers, minimum watchtime) and weights (watchtime, sub, supporter tier, coins spent). The full user guide lives in the dashboard documentation under Wheel.
+
+---
+
+## Sound Commands
+
+The board of the [Sound Library](SOUND_LIBRARY.md) works on Twitch and Kick. The names can be changed in the panel (Ways to request); these are the default ones. Without permission or during a wait the bot does not answer.
+
+| Command | Access | Description |
+|---------|--------|-------------|
+| `!sonidos` | Everyone | Link to the public page or, if it is off, the list of sounds |
+| `!sonido <name>` (alias `!sound`) | Role of the button | Plays the button with that word or name |
+| `!<word>` | Role of the button | Plays the button that has that word, unless another command already uses it |
+| `!sonido skip` (`saltar`) | Mods, Lead Moderators, streamer (configurable) | Skips the current sound |
+| `!sonido pause` (`pausar`) | Mods, Lead Moderators, streamer (configurable) | Pauses the queue |
+| `!sonido resume` (`seguir`) | Mods, Lead Moderators, streamer (configurable) | Resumes the queue |
+| `!sonido clear` (`vaciar`) | Mods, Lead Moderators, streamer (configurable) | Empties the queue |
 
 ---
 

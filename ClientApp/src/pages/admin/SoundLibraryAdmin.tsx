@@ -5,6 +5,7 @@ import { ExternalLink, Flag, Music, Pause, Play, Settings2, ShieldAlert } from '
 import { Alert, Badge, Button, Field, Input, Spinner, Switch, Tabs } from '../../components/ds';
 import { ConfigCard, ConfigHeader } from '../../components/dashboard/config';
 import api from '../../services/api';
+import { SoundOpeningCard } from './SoundOpeningCard';
 
 // Biblioteca de sonidos F5.2 — cola de pedidos de retiro por derechos de autor y ajustes del formulario público.
 // Plan: .dev/plans/biblioteca-sonidos/PLAN.md «Decisiones de F5» y «Decisiones de F5.2».
@@ -243,7 +244,7 @@ function ReportsPanel({ playing, onPlay }: { playing: string | null; onPlay: (ke
 export default function SoundLibraryAdmin() {
     const { t } = useTranslation('soundlibrary');
     const navigate = useNavigate();
-    const [tab, setTab] = useState<'queue' | 'reports' | 'settings'>('queue');
+    const [tab, setTab] = useState<'queue' | 'reports' | 'settings' | 'opening'>('queue');
     const [group, setGroup] = useState<Group>('live');
     const [data, setData] = useState<{ now: string; strikesToBlock: number; counts: Record<string, number>; reports: Report[] } | null>(null);
     const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -283,9 +284,9 @@ export default function SoundLibraryAdmin() {
         <div className="panel-scale space-y-6">
             <ConfigHeader onBack={() => navigate('/admin')} icon={<Music />} title={t('admin.title')} subtitle={t('admin.subtitle')} />
             {enabled === false && <Alert tone="warn">{t('admin.formOff')}</Alert>}
-            <Tabs items={[{ id: 'queue', label: t('admin.tabQueue') }, { id: 'reports', label: t('admin.tabReports') }, { id: 'settings', label: t('admin.tabSettings') }]} value={tab} onChange={v => setTab(v as 'queue' | 'reports' | 'settings')} />
+            <Tabs items={[{ id: 'queue', label: t('admin.tabQueue') }, { id: 'reports', label: t('admin.tabReports') }, { id: 'settings', label: t('admin.tabSettings') }, { id: 'opening', label: t('opening.tab') }]} value={tab} onChange={v => setTab(v as 'queue' | 'reports' | 'settings')} />
 
-            {tab === 'settings' ? <SettingsCard onSaved={load} /> : tab === 'reports' ? <ReportsPanel playing={playing} onPlay={play} /> : (
+            {tab === 'opening' ? <SoundOpeningCard /> : tab === 'settings' ? <SettingsCard onSaved={load} /> : tab === 'reports' ? <ReportsPanel playing={playing} onPlay={play} /> : (
                 <ConfigCard icon={<ShieldAlert />} title={t('admin.queueTitle')} hint={t('admin.queueHint')}>
                     <div className="space-y-4">
                         <div className="flex flex-wrap gap-2" role="group" aria-label={t('admin.queueTitle')}>

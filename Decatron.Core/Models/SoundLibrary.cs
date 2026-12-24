@@ -84,6 +84,8 @@ namespace Decatron.Core.Models
         public string Settings { get; set; } = "{}";
         /// <summary>Cuándo se armó el tablero desde las recompensas de hoy.</summary>
         public DateTime? MigratedAt { get; set; }
+        /// <summary>null = sigue al interruptor general (SoundLibrarySettings.OpenToAll); on / off = decidido a mano para esta cuenta.</summary>
+        public string? Access { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
@@ -316,6 +318,8 @@ namespace Decatron.Core.Models
     {
         public long Id { get; set; }
         public bool TakedownsEnabled { get; set; }
+        /// <summary>La biblioteca abierta a todas las cuentas (Add_SoundLibrary_Opening.sql).</summary>
+        public bool OpenToAll { get; set; }
         public int TakedownMaxPerEmailDay { get; set; } = 3;
         public int TakedownMaxPerIpDay { get; set; } = 10;
         public int TakedownMaxEmailsDay { get; set; } = 40;

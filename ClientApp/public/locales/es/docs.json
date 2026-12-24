@@ -198,7 +198,7 @@
     },
     "sound-alerts": {
       "title": "Sound Alerts",
-      "description": "Alertas de sonido para tu stream"
+      "description": "Biblioteca de sonidos, tablero, formas de pedir y overlays"
     },
     "tips": {
       "title": "Donaciones",
@@ -779,6 +779,8 @@
       "promoVariables": "Mis variables (Promociones)",
       "promoOwnTemplates": "Mis plantillas (Promociones)",
       "queueSize": "Personas en la fila de la cola",
+      "soundButtons": "Sonidos encendidos por perfil del tablero",
+      "soundProfiles": "Perfiles de tablero",
       "queueModes": "Modos propios de la cola",
       "queueDesigns": "Diseños del overlay de la cola",
       "queueHistoryDays": "Días de historial de la cola",

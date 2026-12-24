@@ -1,7 +1,7 @@
 {
   "soundAlerts": {
     "title": "Sound Alerts",
-    "subtitle": "Sonidos, videos e imágenes con los puntos del canal",
+    "subtitle": "Biblioteca de sonidos, tablero y alertas para Twitch y Kick",
     "cta": {
       "to": "/overlays/sound-alerts",
       "label": "Ir a configuración"
@@ -13,14 +13,14 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Sound Alerts reproduce un sonido, un video o una imagen en tu stream cuando alguien canjea una recompensa de puntos del canal. Cada recompensa tiene su propio archivo. Funciona en Twitch y en Kick."
+            "x": "Armas un tablero de botones y cada botón reproduce un sonido, un video o una imagen en tu stream. Tus espectadores lo piden con puntos de canal, con un comando del chat o con una propina. Funciona en Twitch y en Kick."
           },
           {
             "t": "ul",
             "items": [
-              "Puntos del canal: cada recompensa dispara su propia alerta.",
-              "Sonido, video o imagen: a los sonidos se les puede poner una imagen.",
-              "Overlay en OBS: lo que ves en el editor es lo que sale en OBS."
+              "Biblioteca: sonidos de Decatron, de la comunidad y los tuyos.",
+              "Tablero: hasta 20 sonidos por botón; si pones varios, suena uno al azar.",
+              "Overlay en OBS: el enlace es el de siempre. Si ya lo tenías, no hay que cambiar nada."
             ]
           }
         ]
@@ -32,11 +32,18 @@
           {
             "t": "ol",
             "items": [
-              "Crea las recompensas en tu panel de creador de Twitch (o en Kick): Puntos de canal, Agregar recompensa. Aparecen solas en Sound Alerts.",
-              "En la pestaña Recompensas, haz clic en una recompensa o arrastra un archivo encima. Puedes subir uno nuevo o elegirlo de la Biblioteca.",
-              "Copia el link «Todo» de la pestaña Guía y agrégalo como fuente de navegador de 1920×1080. Haz clic una vez en la fuente (Interactuar) para desbloquear el audio. Si vinculaste Twitch y Kick, ese único link muestra las alertas de ambos; también hay un link por plataforma (en «Avanzado»), pero no los pongas juntos en la misma escena porque cada alerta sonaría repetida.",
-              "Elige una recompensa en la vista previa y usa «Probar en OBS». La prueba usa lo último que guardaste."
+              "Entra a la pestaña Biblioteca y acepta los términos (solo los puede aceptar el dueño del canal).",
+              "Busca un sonido o súbelo en Crear, y agrégalo al Tablero. Tus recompensas de antes ya aparecen como botones, con el mismo sonido y volumen.",
+              "En cada botón elige cómo se pide, quién puede pedirlo y las esperas.",
+              "En la pestaña Enlace copia el enlace «Todo» y agrégalo en OBS como fuente de navegador de 1920×1080. Haz clic una vez en la fuente (Interactuar) para desbloquear el audio.",
+              "Guarda y usa «Probar en OBS». La prueba no cuenta en el ranking ni en las esperas."
             ]
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "El enlace «Todo» muestra las alertas de Twitch y de Kick. También hay uno por plataforma; no los pongas juntos en la misma escena, porque cada alerta sonaría repetida.",
+            "title": "Un solo enlace por escena"
           }
         ]
       },
@@ -47,19 +54,27 @@
           {
             "t": "ul",
             "items": [
-              "Guía: los pasos para empezar y los links del overlay.",
-              "Recompensas: asigna un archivo a cada recompensa y ajusta su volumen propio.",
-              "Biblioteca: tus archivos subidos, para reutilizarlos en varias recompensas.",
-              "Básico: alertas activadas o apagadas (apagadas, los canjes se registran pero no se muestran), volumen general (0 a 100 %), duración de las imágenes (3 a 30 s), pausa entre alertas (0 a 10 s) y restablecer el diseño.",
-              "Textos, Fondo, Animación y Editor: el diseño de la alerta, descrito más abajo."
+              "Guía: los pasos, las reglas y lo que incluye cada plan.",
+              "Biblioteca: Explorar, Mis subidas, Favoritos y Crear.",
+              "Tablero: perfiles y botones.",
+              "Recompensas: todas tus recompensas de Twitch y Kick, también las que no tienen sonido.",
+              "Formas de pedir: comando, propinas, extensión de Twitch, página pública, canjes con puntos y quién modera.",
+              "Actividad: la cola y todo lo que se pidió, con el motivo si algo no sonó.",
+              "Estadísticas: resumen, mejores usuarios, sonidos principales, ingresos y uso de tus sonidos públicos.",
+              "Retiros: pedidos de derechos de autor y reportes sobre tus sonidos.",
+              "Overlay de OBS: Enlace, General, Textos, Fondo, Animación, Editor y Overlays de OBS."
             ]
           }
         ]
       },
       {
-        "id": "archivos",
-        "title": "Archivos",
+        "id": "biblioteca",
+        "title": "Biblioteca",
         "blocks": [
+          {
+            "t": "p",
+            "x": "Se busca por nombre, etiqueta o autor, y se filtra por origen, tipo, duración, categoría y estado de ánimo. El contenido +18 está oculto por defecto. Agregar un sonido de otra persona no gasta tu espacio."
+          },
           {
             "t": "table",
             "head": [
@@ -71,7 +86,7 @@
               [
                 "Sonido",
                 "MP3, WAV, OGG",
-                "10 MB"
+                "10 MB (5 MB para publicarlo)"
               ],
               [
                 "Video",
@@ -80,16 +95,143 @@
               ],
               [
                 "Imagen",
-                "PNG, JPG, JPEG",
+                "PNG, JPG",
                 "5 MB"
               ]
             ]
           },
           {
+            "t": "ul",
+            "items": [
+              "La imagen propia de un botón también puede ser un GIF, de hasta 10 MB.",
+              "Lo que subes es privado. Publicarlo es opcional y permite que otros canales lo usen, con tu nombre como autor.",
+              "Para publicar: hasta 30 s, con categoría y confirmando que tienes derecho a usarlo. Hasta 30 publicaciones por día.",
+              "Desde un clip: solo clips de tu propio canal de Twitch. El tramo privado puede durar hasta 60 s; para publicarlo, hasta 30 s.",
+              "A los sonidos se les iguala el volumen y se les quita el silencio del inicio.",
+              "Si vuelves privado o borras un sonido que otros ya agregaron, se queda en sus tableros."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tablero",
+        "title": "Tablero",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Cada perfil es un tablero distinto. El perfil activo es el que ven y usan tus espectadores."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Quién puede pedirlo: todos, seguidores, suscriptores, VIP o moderadores. El streamer y los Lead Moderators siempre pueden.",
+              "Espera del botón, espera por persona y máximo por directo (0 = sin límite).",
+              "Texto, animación e imagen propios. Las variables son `{usuario}`, `{sonido}`, `{monto}` y `{plataforma}`. Si los dejas vacíos, se usan los ajustes generales.",
+              "Mensaje en el chat cuando empieza a sonar: el general, uno propio o ninguno.",
+              "Miniatura: la imagen que se ve en tu página pública y en el tablero."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pedir",
+        "title": "Formas de pedir",
+        "blocks": [
+          {
+            "t": "table",
+            "head": [
+              "Forma",
+              "Cómo funciona"
+            ],
+            "rows": [
+              [
+                "Puntos de canal",
+                "Una o varias recompensas de Twitch o Kick por botón. Se pueden crear desde el mismo botón."
+              ],
+              [
+                "Comando",
+                "`!sonido nombre` o la palabra propia del botón, por ejemplo `!risa`. Se puede cambiar el nombre y agregar hasta 5 nombres más."
+              ],
+              [
+                "Propina",
+                "En tu página de Tips se elige un sonido si la propina llega al mínimo del botón. Si no llega, se acepta igual, sin sonido."
+              ],
+              [
+                "Página pública",
+                "`decatron.net/sonidos/tucanal`: se escucha cada sonido y se ve cómo pedirlo. También puede mostrar el ranking."
+              ],
+              [
+                "Extensión de Twitch",
+                "En preparación: todavía no se puede instalar desde Twitch. Puedes dejarla configurada."
+              ]
+            ]
+          },
+          {
+            "t": "h3",
+            "x": "Qué pasa con los puntos"
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Si el botón está en espera, el canje puede sonar igual, esperar su turno o no sonar.",
+              "Los puntos se pueden revisar a mano, cobrar siempre, o cobrar si suena y devolver si no.",
+              "La regla es general y cada botón puede tener la suya."
+            ]
+          },
+          {
             "t": "note",
             "kind": "info",
-            "x": "A un sonido le puedes poner una imagen (subida o por link, PNG/JPG/GIF de hasta 10 MB) con el lápiz de la recompensa. Si apagas «Mostrar imagen», solo se escucha el sonido.",
-            "title": "Imagen para los sonidos"
+            "x": "Twitch solo deja cobrar o devolver los puntos de las recompensas creadas por Decatron. Para usar esa opción, crea la recompensa desde el botón.",
+            "title": "Recompensas creadas fuera de Decatron"
+          }
+        ]
+      },
+      {
+        "id": "cola",
+        "title": "Cola y moderación",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Los sonidos suenan de a uno, en orden. La cola guarda hasta 100 en espera y se maneja desde Actividad o desde el chat."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Comando",
+              "Qué hace"
+            ],
+            "rows": [
+              [
+                "`!sonidos`",
+                "Responde con el enlace a tu página pública o, si está apagada, con la lista de sonidos."
+              ],
+              [
+                "`!sonido saltar`",
+                "Salta el sonido que está sonando."
+              ],
+              [
+                "`!sonido pausar`",
+                "Pausa la cola. Lo que llega se guarda."
+              ],
+              [
+                "`!sonido seguir`",
+                "Reanuda la cola."
+              ],
+              [
+                "`!sonido vaciar`",
+                "Descarta lo que espera."
+              ]
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Tú eliges quién modera: moderadores, Lead Moderators y el streamer; Lead Moderators y el streamer; o solo el streamer."
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "Si recargas la fuente en OBS, lo que esperaba se pierde. La pausa sí se conserva.",
+            "title": "La cola vive en el overlay"
           }
         ]
       },
@@ -100,36 +242,102 @@
           {
             "t": "ul",
             "items": [
-              "Textos: líneas con @redeemer (quien canjeó) y @reward (la recompensa), con su tamaño, grosor y alineación. Fuente, color, sombra y borde para todas.",
-              "Fondo: transparente, de un color o degradado, con opacidad.",
-              "Animación: fundido, deslizar, rebote, zoom o sin animación; velocidad lenta, normal o rápida.",
-              "Editor: arrastra la imagen, cada línea de texto y el fondo, y cambia su tamaño desde las esquinas.",
-              "Duración: los sonidos y videos duran lo que dura el archivo; las imágenes, lo que elijas en Básico."
+              "General: alertas activadas o apagadas, volumen, duración de las imágenes (3 a 30 s) y pausa entre alertas (0 a 10 s).",
+              "Textos: líneas con `@redeemer` (quien pidió) y `@reward` (el sonido).",
+              "Fondo: transparente, de un color o degradado.",
+              "Animación: fundido, deslizar, rebote, zoom o sin animación.",
+              "Editor: arrastra cada parte y cambia su tamaño.",
+              "Twitch y Kick tienen cada uno su diseño."
             ]
-          },
-          {
-            "t": "note",
-            "kind": "info",
-            "x": "Si llega un canje mientras otra alerta se está mostrando, espera su turno y suena después, en el orden en que llegaron. La pausa entre alertas (en Básico) es el tiempo mínimo entre el final de una y el comienzo de la siguiente. La cola vive en el overlay: si recargas la fuente en OBS, se vacía.",
-            "title": "Cola de alertas"
           }
         ]
       },
       {
-        "id": "tips",
-        "title": "Consejos",
+        "id": "overlays",
+        "title": "Otros overlays de OBS",
         "blocks": [
           {
-            "t": "note",
-            "kind": "tip",
-            "x": "Crea recompensas con distintos costos para alertas más largas o más llamativas.",
-            "title": "Costos diferentes"
+            "t": "p",
+            "x": "Son fuentes aparte y opcionales. Se configuran en «Overlays de OBS» y cambian solos cuando guardas."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Overlay",
+              "Qué muestra",
+              "Enlace"
+            ],
+            "rows": [
+              [
+                "Ranking",
+                "Quienes más sonidos pidieron.",
+                "`https://decatron.net/overlay/sounds-ranking?channel=tucanal`"
+              ],
+              [
+                "Último sonido",
+                "El último sonido y quién lo pidió.",
+                "`https://decatron.net/overlay/sounds-last?channel=tucanal`"
+              ],
+              [
+                "Tablero en pantalla",
+                "Los sonidos que se pueden pedir y cómo, por páginas que rotan.",
+                "`https://decatron.net/overlay/sounds-board?channel=tucanal`"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "estadisticas",
+        "title": "Estadísticas",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Períodos: este directo, semana, mes o siempre, en tu hora local.",
+              "Cuentan los sonidos que se mandaron a tu OBS. No cuentan las pruebas, la Rueda ni la API.",
+              "Ingresos: PayPal, Mercado Pago y Bits, con tabla por año y descarga en CSV. Los pagos de prueba no cuentan y cada moneda va por separado.",
+              "Los montos solo los ve quien tiene control total del canal."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "derechos",
+        "title": "Derechos de autor y reportes",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Quien tenga los derechos de un sonido público puede pedir su retiro en `decatron.net/retiro-sonidos`, sin cuenta.",
+              "El sonido se oculta de la biblioteca cuando esa persona confirma su correo. Tienes 14 días para apelar y decide un admin.",
+              "Si el retiro queda firme, el sonido deja de sonar en todos los tableros. Con 3 retiros firmes en 12 meses no se puede publicar.",
+              "El contenido ofensivo se reporta con la bandera de cada sonido."
+            ]
           },
           {
             "t": "note",
             "kind": "warning",
-            "x": "Usa contenido libre de derechos o con licencia para evitar problemas de copyright.",
-            "title": "Derechos de autor"
+            "x": "Eres responsable de lo que subes. Decatron no lo revisa antes de publicarse.",
+            "title": "Usa solo lo que tienes derecho a usar"
+          }
+        ]
+      },
+      {
+        "id": "planes",
+        "title": "Lo que incluye cada plan",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Todas las funciones están en todos los planes. Solo cambian las cantidades."
+          },
+          {
+            "t": "limits",
+            "rows": [
+              "soundButtons",
+              "soundProfiles",
+              "storageBytes"
+            ]
           }
         ]
       }

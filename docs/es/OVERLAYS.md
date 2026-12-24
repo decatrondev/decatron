@@ -73,6 +73,9 @@ Reemplaza `{nombre_del_canal}` por el login del canal (en minúsculas).
 | Timer | `/overlay/timer?channel={nombre}` | |
 | Alertas de eventos | `/overlay/event-alerts?channel={nombre}` | |
 | Alertas de sonido | `/overlay/soundalerts?channel={nombre}` | `source=all`, `twitch` o `kick` |
+| Ranking de sonidos | `/overlay/sounds-ranking?channel={nombre}` | `source=all`, `twitch` o `kick` |
+| Último sonido | `/overlay/sounds-last?channel={nombre}` | `source=all`, `twitch` o `kick` |
+| Tablero de sonidos | `/overlay/sounds-board?channel={nombre}` | `source=all`, `twitch` o `kick` |
 | Now playing | `/overlay/now-playing?channel={nombre}` | |
 | Propinas | `/overlay/tips?channel={nombre}` | |
 | Shoutout | `/overlay/shoutout?channel={nombre}` | |
@@ -256,17 +259,15 @@ Cada alerta lleva un `id` único y su `platform`. Las de Twitch van al grupo al 
 
 ## Overlay de alertas de sonido
 
-Reproduce una alerta audiovisual cuando un espectador canjea una recompensa de puntos del canal que tiene un archivo de medios asignado.
+Reproduce un sonido, un video o una imagen cuando alguien pide un botón del tablero: puntos de canal (Twitch y Kick), comando del chat, propina o extensión de Twitch. La Rueda y la API pública usan el mismo overlay. La arquitectura está en [SOUND_LIBRARY.md](SOUND_LIBRARY.md) y el manual en `/dashboard/docs/features/sound-alerts`.
 
-### Cómo funciona
+### Configuración
 
-1. Crea las recompensas en tu panel de Twitch.
-2. En Decatron, asigna un archivo de medios (audio, video o imagen) a cada recompensa.
-3. Cuando un espectador canjea la recompensa, el overlay reproduce el medio asignado.
+Las líneas de texto aceptan `@redeemer` y `@reward`. Cada botón puede tener su propio texto (`{usuario}`, `{sonido}`, `{monto}`, `{plataforma}`), animación e imagen. Twitch y Kick tienen cada uno su diseño. La cola vive en el overlay (hasta 100 en espera) y se salta, pausa, reanuda o vacía desde el panel o el chat.
 
-### Pestañas de configuración
+### Ranking, último sonido y tablero
 
-Guía, Recompensas, Biblioteca, Básico, Textos, Fondo, Animación y Editor. Las líneas de texto aceptan las variables `@redeemer` y `@reward`. La duración y el volumen se definen en Básico; la pestaña Recompensas vincula una recompensa de puntos del canal con un archivo, y Biblioteca lista la biblioteca del sistema.
+Tres fuentes aparte y opcionales, que se configuran en «Overlays de OBS» del panel. La página lee `GET /api/public/sound-overlays/{alias}/{rank|last|board}` (anónimo) y se recarga con el evento `SoundOverlaysChanged` cuando cambian los ajustes, los datos o el tablero.
 
 ### Medios admitidos
 

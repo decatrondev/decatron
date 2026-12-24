@@ -8,6 +8,7 @@ import type { TabId } from './sound-library-draft/data';
 import { useDraft, type Draft } from './sound-library-draft/store';
 import { useLiveBoard } from './sound-library-draft/live';
 import { Notice } from './sound-library-draft/shared';
+import { Welcome } from './sound-library-draft/Welcome';
 import api from '../../services/api';
 import LibraryTab from './sound-library-draft/LibraryTab';
 import BoardTab from './sound-library-draft/BoardTab';
@@ -100,9 +101,9 @@ export default function SoundLibraryDraft() {
     return (
         <div className="min-h-screen bg-ds-bg p-4 sm:p-6 lg:p-8">
             <div className="panel-scale max-w-[1920px] mx-auto">
-                <div className="mb-6 p-3 rounded-lg border border-ds-accent/40 bg-ds-accent/10 text-sm 3xl:text-base text-ds-accent-text font-semibold">
-                    {isLive ? t('live.banner') : t('draftBanner')}
-                </div>
+                {isLive ? <div className="mb-6 empty:hidden"><Welcome go={go} /></div> : (
+                    <div className="mb-6 p-3 rounded-lg border border-ds-accent/40 bg-ds-accent/10 text-sm 3xl:text-base text-ds-accent-text font-semibold">{t('draftBanner')}</div>
+                )}
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                     <div className="flex items-center gap-4">

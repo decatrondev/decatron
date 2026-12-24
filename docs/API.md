@@ -1274,6 +1274,101 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/SoundAlerts/test` | JWT |
 | `POST` | `/api/SoundAlerts/upload` | JWT |
 
+### Public Sounds
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/public/sound-overlays/{alias}/board` | Public |
+| `GET` | `/api/public/sound-overlays/{alias}/last` | Public |
+| `GET` | `/api/public/sound-overlays/{alias}/rank` | Public |
+| `GET` | `/api/public/sounds/{channel}` | Public |
+| `GET` | `/api/public/sounds/{channel}/ranking` | Public |
+| `GET` | `/sonidos/{channel}` | Public |
+| `GET` | `/sounds/{channel}` | Public |
+
+### Sound Board
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/sound-library/board` | JWT + `moderation` |
+| `GET` | `/api/sound-library/board/activity` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/add-sound` | JWT + `moderation` |
+| `DELETE` | `/api/sound-library/board/buttons/{id}` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/buttons/{id}/duplicate` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/buttons/{id}/test` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/images` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/profiles` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/profiles/{boardId}/buttons` | JWT + `moderation` |
+| `PUT` | `/api/sound-library/board/profiles/{boardId}/buttons/{id}` | JWT + `moderation` |
+| `DELETE` | `/api/sound-library/board/profiles/{id}` | JWT + `moderation` |
+| `PUT` | `/api/sound-library/board/profiles/{id}` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/profiles/{id}/activate` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/profiles/{id}/reorder` | JWT + `moderation` |
+| `GET` | `/api/sound-library/board/queue` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/queue/{action}` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/rewards` | JWT + `moderation` |
+| `GET` | `/api/sound-library/board/rewards/manageable` | JWT + `moderation` |
+| `GET` | `/api/sound-library/board/roles` | JWT + `moderation` |
+| `POST` | `/api/sound-library/board/roles/sync` | JWT + `moderation` |
+| `PUT` | `/api/sound-library/board/settings` | JWT + `moderation` |
+| `GET` | `/api/sound-library/catalog` | JWT + `moderation` |
+| `GET` | `/api/sound-library/explore` | JWT + `moderation` |
+| `GET` | `/api/sound-library/favorites` | JWT + `moderation` |
+| `GET` | `/api/sound-library/overlays/board` | JWT + `moderation` |
+| `PUT` | `/api/sound-library/overlays/board` | JWT + `moderation` |
+| `GET` | `/api/sound-library/overlays/board/status` | JWT + `moderation` |
+| `GET` | `/api/sound-library/overlays/last` | JWT + `moderation` |
+| `PUT` | `/api/sound-library/overlays/last` | JWT + `moderation` |
+| `GET` | `/api/sound-library/overlays/last/status` | JWT + `moderation` |
+| `GET` | `/api/sound-library/overlays/rank` | JWT + `moderation` |
+| `PUT` | `/api/sound-library/overlays/rank` | JWT + `moderation` |
+| `GET` | `/api/sound-library/overlays/rank/skipped` | JWT + `moderation` |
+| `GET` | `/api/sound-library/overlays/rank/status` | JWT + `moderation` |
+| `POST` | `/api/sound-library/sounds/{id}/favorite` | JWT + `moderation` |
+| `GET` | `/api/sound-library/stats` | JWT + `moderation` |
+| `GET` | `/api/sound-library/stats/authored` | JWT + `moderation` |
+| `GET` | `/api/sound-library/stats/income` | JWT + `moderation` (`control_total`) |
+| `GET` | `/api/sound-library/stats/people` | JWT + `moderation` |
+
+### Sound Library
+
+| Method | Route | Access |
+|---|---|---|
+| `POST` | `/api/sound-library/board/bootstrap` | JWT + `moderation` |
+| `GET` | `/api/sound-library/clips` | JWT + `moderation` |
+| `POST` | `/api/sound-library/clips/import` | JWT + `moderation` |
+| `GET` | `/api/sound-library/mine` | JWT + `moderation` |
+| `GET` | `/api/sound-library/notices` | JWT + `moderation` |
+| `POST` | `/api/sound-library/notices/seen` | JWT + `moderation` |
+| `POST` | `/api/sound-library/open` | JWT + `moderation` |
+| `POST` | `/api/sound-library/sounds` | JWT + `moderation` |
+| `PUT` | `/api/sound-library/sounds/{id}` | JWT + `moderation` |
+| `POST` | `/api/sound-library/sounds/{id}/appeal` | JWT + `moderation` |
+| `POST` | `/api/sound-library/sounds/{id}/publish` | JWT + `moderation` |
+| `POST` | `/api/sound-library/sounds/{id}/report` | JWT + `moderation` |
+| `POST` | `/api/sound-library/sounds/{id}/unpublish` | JWT + `moderation` |
+| `GET` | `/api/sound-library/status` | JWT + `moderation` |
+| `GET` | `/api/sound-library/takedowns` | JWT + `moderation` |
+| `POST` | `/api/sound-library/terms/accept` | JWT + `moderation` |
+
+### Sound Takedown
+
+| Method | Route | Access |
+|---|---|---|
+| `POST` | `/api/public/sound-library/takedown` | Public |
+| `GET` | `/api/public/sound-library/takedown/config` | Public |
+| `POST` | `/api/public/sound-library/takedown/confirm` | Public |
+| `GET` | `/api/public/sound-library/takedown/sounds` | Public |
+
+### Twitch Extension
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/twitch-extension/board` | Twitch extension token |
+| `POST` | `/api/twitch-extension/sounds/bits/play` | Twitch extension token |
+| `POST` | `/api/twitch-extension/sounds/{buttonId}/bits/check` | Twitch extension token |
+| `POST` | `/api/twitch-extension/sounds/{buttonId}/play` | Twitch extension token |
+
 ### Speak Chat
 
 | Method | Route | Access |

@@ -154,16 +154,21 @@ namespace Decatron.Controllers
                 var wheelHistory = new Dictionary<string, long>();
                 var storage = new Dictionary<string, long>();
                 var standard = new Dictionary<string, long>();
+                var soundButtons = new Dictionary<string, long>();
+                var soundProfiles = new Dictionary<string, long>();
                 foreach (var t in tiers)
                 {
                     wheels[t]       = L(await Decatron.Core.Helpers.TierResolver.GetWheelLimitAsync(_db, t));
                     segments[t]     = L(await Decatron.Core.Helpers.TierResolver.GetWheelSegmentLimitAsync(_db, t));
                     wheelHistory[t] = L(await Decatron.Core.Helpers.TierResolver.GetWheelHistoryDaysAsync(_db, t));
                     storage[t]      = L(await Decatron.Core.Helpers.TierResolver.GetStorageBytesLimitAsync(_db, t));
+                    soundButtons[t] = L(await Decatron.Core.Helpers.TierResolver.GetSoundBoardButtonLimitAsync(_db, t));
+                    soundProfiles[t] = L(await Decatron.Core.Helpers.TierResolver.GetSoundBoardProfileLimitAsync(_db, t));
                     standard[t]     = Decatron.Services.TtsCreditService.StandardCreditsFor(t);
                 }
                 rows["wheels"] = wheels; rows["wheelSegments"] = segments; rows["wheelHistoryDays"] = wheelHistory;
                 rows["storageBytes"] = storage; rows["standardChars"] = standard;
+                rows["soundButtons"] = soundButtons; rows["soundProfiles"] = soundProfiles;
                 // Créditos premium: mensuales (se renuevan cada mes) y el bono único del permanente (no caduca)
                 Add("creditsMonthly", t => Decatron.Services.TtsCreditService.MonthlyPremiumCreditsFor(t));
                 Add("creditsOnce",    t => t == "patrocinador" ? Decatron.Services.TtsCreditService.PatrocinadorPermanentBonus : 0);

@@ -234,6 +234,8 @@ export function PlanComparison() {
             { key: 'songPlaylists', label: t('rSongPlaylists'), fmt: num }, { key: 'songItems', label: t('rSongItems'), fmt: num },
             { key: 'songHistoryDays', label: t('rSongHistory'), fmt: days }, { key: 'songTemplates', label: t('rSongTemplates'), fmt: num },
             { key: 'songHidePromo', label: t('rHidePromo'), fmt: flag } ] },
+        { title: t('tGroupSounds'), rows: [
+            { key: 'soundButtons', label: t('rSoundButtons'), fmt: num }, { key: 'soundProfiles', label: t('rSoundProfiles'), fmt: num } ] },
         { title: t('tGroupTimer'), rows: [
             { key: 'timerHidePromo', label: t('rHidePromo'), fmt: flag } ] },
         { title: t('tGroupWheel'), rows: [

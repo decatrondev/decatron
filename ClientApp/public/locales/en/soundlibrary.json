@@ -761,7 +761,6 @@
     "ownerOnly": "Only the channel owner can accept them: not a moderator."
   },
   "live": {
-    "banner": "Sound library is on for your account. Rewards, the chat command and tips play from the active profile, and the queue can be moderated here and from chat.",
     "comesIn": "This part comes in phase {{phase}}. What you see below is an example and isn't saved.",
     "notSounding": "The board isn't set up yet: redemptions still come from the usual Sound Alerts.",
     "loading": "Loading…",
@@ -1457,5 +1456,33 @@
       "image_too_big": "The image is over 4096 px per side.",
       "unknown": "The image could not be uploaded. Try again."
     }
+  },
+  "welcome": {
+    "title": "Your Sound Alerts now has a sound library",
+    "moved_one": "Your reward with a sound is already on the Board, with the same file, image and volume.",
+    "moved_other": "Your {{count}} rewards with a sound are already on the Board, with the same files, images and volumes.",
+    "empty": "Your board is empty: add sounds from the Library.",
+    "obs": "You do not have to change anything in OBS: it is the same link.",
+    "on": "The !sonidos command and your public page were left on. On that page anyone can listen to the sounds turned on in your board. You can turn them off in Ways to request.",
+    "goBoard": "See my board",
+    "goRequests": "Go to Ways to request",
+    "close": "Got it"
+  },
+  "opening": {
+    "title": "Open the library",
+    "hint": "Who uses the new Sound Alerts panel.",
+    "open": "Open to every account",
+    "openOn": "Each account moves to the new panel the first time it opens Sound Alerts. If you close it, all automatic accounts go back to the previous panel at once.",
+    "openOff": "Only accounts turned on by hand use it. The rest keep the previous Sound Alerts.",
+    "askOpen": "Open the library to every account?",
+    "askClose": "Close it and send automatic accounts back to the previous panel? What they changed in the new panel is kept, but is no longer used.",
+    "new": "New panel",
+    "old": "Previous panel",
+    "counts": "{{buttons}} on the board · {{assigned}} in the previous one",
+    "access": "Access of",
+    "auto": "Automatic",
+    "on": "Always the new one",
+    "off": "Always the previous one",
+    "tab": "Opening"
   }
 }

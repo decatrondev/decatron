@@ -1950,6 +1950,7 @@ namespace Decatron.Data
                 entity.Property(e => e.QueuePaused).HasColumnName("queue_paused");
                 entity.Property(e => e.Settings).HasColumnName("settings").HasColumnType("jsonb");
                 entity.Property(e => e.MigratedAt).HasColumnName("migrated_at");
+                entity.Property(e => e.Access).HasMaxLength(10).HasColumnName("access");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
@@ -2160,6 +2161,7 @@ namespace Decatron.Data
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Id).HasColumnName("id");
                 entity.Property(e => e.TakedownsEnabled).HasColumnName("takedowns_enabled");
+                entity.Property(e => e.OpenToAll).HasColumnName("open_to_all");
                 entity.Property(e => e.TakedownMaxPerEmailDay).HasColumnName("takedown_max_per_email_day");
                 entity.Property(e => e.TakedownMaxPerIpDay).HasColumnName("takedown_max_per_ip_day");
                 entity.Property(e => e.TakedownMaxEmailsDay).HasColumnName("takedown_max_emails_day");

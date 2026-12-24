@@ -8275,7 +8275,8 @@ CREATE TABLE public.sound_board_channels (
     settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     migrated_at timestamp without time zone,
     created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    access character varying(10)
 );
 
 
@@ -8605,7 +8606,8 @@ CREATE TABLE public.sound_library_settings (
     updated_by bigint,
     created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
     updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    report_max_per_user_day integer DEFAULT 10 NOT NULL
+    report_max_per_user_day integer DEFAULT 10 NOT NULL,
+    open_to_all boolean DEFAULT false NOT NULL
 );
 
 

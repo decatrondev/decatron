@@ -16,6 +16,7 @@ Referencia de los comandos del bot de Decatron: los comandos por defecto, los co
 - [Comandos de Song Request](#comandos-de-song-request)
 - [Comandos de rueda y sorteo](#comandos-de-rueda-y-sorteo)
 - [Comandos de la cola de jugadores](#comandos-de-la-cola-de-jugadores)
+- [Comandos de sonidos](#comandos-de-sonidos)
 - [Comando de ruleta](#comando-de-ruleta)
 - [Comando de clip](#comando-de-clip)
 - [Comandos y sistema de moderación](#comandos-y-sistema-de-moderación)
@@ -402,6 +403,22 @@ Estos son los nombres por defecto. Los comandos de giro, saldo, compra e inscrip
 | `!drueda reset` | Moderadores, Lead Moderators, streamer | Vacía el grupo de participantes sin anunciarlo |
 
 Los créditos vienen de bits, subs regaladas, donaciones, recompensas de puntos del canal o deca coins, con un precio configurable por giro, topes anti-farmeo (espera entre giros, giros por espectador por stream) y reglas de giro (sin repetir, pity, multigiro). Tipos de premio: sin premio, mensaje manual, giros gratis, tiradas de gacha, tiempo del timer, timeout y alerta de sonido. Los sorteos admiten tickets, costo en créditos, requisitos (subs, seguidores, tiempo mínimo de visualización) y pesos (tiempo de visualización, sub, tier de supporter, coins gastadas). La guía completa para usuarios está en la documentación del panel, en Rueda.
+
+---
+
+## Comandos de sonidos
+
+El tablero de la [Biblioteca de sonidos](SOUND_LIBRARY.md) funciona en Twitch y Kick. Los nombres se cambian en el panel (Formas de pedir); estos son los de por defecto. Sin permiso o durante una espera, el bot no responde.
+
+| Comando | Acceso | Descripción |
+|---------|--------|-------------|
+| `!sonidos` | Todos | Enlace a la página pública o, si está apagada, la lista de sonidos |
+| `!sonido <nombre>` (alias `!sound`) | Rol del botón | Hace sonar el botón con esa palabra o nombre |
+| `!<palabra>` | Rol del botón | Hace sonar el botón que tiene esa palabra, salvo que ya la use otro comando |
+| `!sonido saltar` (`skip`) | Mods, Lead Moderators, streamer (configurable) | Salta el sonido actual |
+| `!sonido pausar` (`pause`) | Mods, Lead Moderators, streamer (configurable) | Pausa la cola |
+| `!sonido seguir` (`resume`) | Mods, Lead Moderators, streamer (configurable) | Reanuda la cola |
+| `!sonido vaciar` (`clear`) | Mods, Lead Moderators, streamer (configurable) | Vacía la cola |
 
 ---
 

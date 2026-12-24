@@ -101,7 +101,7 @@
       },
       "sound": {
         "t": "Sound Alerts",
-        "d": "Asigna un sonido, video o imagen a cada recompensa de puntos del canal (Twitch y Kick)."
+        "d": "Un tablero de sonidos, videos e imágenes que se piden con puntos del canal, comandos o propinas (Twitch y Kick)."
       },
       "tips": {
         "t": "Donaciones / Tips",

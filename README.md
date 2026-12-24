@@ -72,7 +72,7 @@ Overlays are added to OBS as Browser Sources and update in real time through Sig
 |---------|-------------|
 | Extension timer | Subathon-style timer with time added by bits, subs, raids and tips, plus happy hours, schedules and TTS alerts |
 | Event alerts | Visual and audio alerts for follows, bits, subs, gift subs, raids, resubs and hype trains, with a drag-and-drop editor |
-| Sound alerts | Channel point reward alerts with media upload and per-reward configuration |
+| Sound alerts | Sound library and board: channel points, chat command and tips on Twitch and Kick, with queue, public page, ranking and OBS overlays |
 | Now playing | Current track from Spotify or Last.fm |
 | Tips | Donation alerts with TTS and timer integration |
 | Shoutout | Shoutout with a Twitch clip (downloaded with yt-dlp) and a customizable layout |
@@ -210,6 +210,9 @@ Each overlay is a page of the frontend, loaded as an OBS Browser Source. The das
 | Timer | `/overlay/timer?channel={name}` |
 | Event alerts | `/overlay/event-alerts?channel={name}` |
 | Sound alerts | `/overlay/soundalerts?channel={name}` |
+| Sound ranking | `/overlay/sounds-ranking?channel={name}` |
+| Last sound | `/overlay/sounds-last?channel={name}` |
+| Sound board | `/overlay/sounds-board?channel={name}` |
 | Now playing | `/overlay/now-playing?channel={name}` |
 | Shoutout | `/overlay/shoutout?channel={name}` |
 | Tips | `/overlay/tips?channel={name}` |
@@ -241,6 +244,7 @@ See [docs/OVERLAYS.md](docs/OVERLAYS.md) for sizes, options and the rest of the 
 | [INTEGRATIONS.md](docs/INTEGRATIONS.md) | Integrations decatron.net/integraciones: public catalog of the Twitch and Kick APIs with status read from the code, weekly watcher of dev.twitch.tv, request and vote board (data model, API, anti-spam) and admin |
 | [GIFT_TREE.md](docs/GIFT_TREE.md) | Gift Tree decatron.net/tree/{channel}: rules, data model, payments, moderation, chat, OBS overlay, API and configuration |
 | [PLAYER_QUEUE.md](docs/PLAYER_QUEUE.md) | Player queue: rules, data model, chat, channel points, LoL auto-advance, OBS overlay, API and plan limits |
+| [SOUND_LIBRARY.md](docs/SOUND_LIBRARY.md) | Sound library: pieces, data model, rules, OBS overlays and plan limits |
 | [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Common problems and solutions |
 
 Spanish versions are in [docs/es/](docs/es/). The user documentation lives in the app itself, under `/docs` (public) and `/dashboard/docs` (signed in).

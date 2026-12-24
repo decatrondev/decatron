@@ -1,7 +1,7 @@
 {
   "soundAlerts": {
     "title": "Sound Alerts",
-    "subtitle": "Sounds, videos and images with channel points",
+    "subtitle": "Sound library, board and alerts for Twitch and Kick",
     "cta": {
       "to": "/overlays/sound-alerts",
       "label": "Go to settings"
@@ -13,14 +13,14 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Sound Alerts plays a sound, a video or an image on your stream when someone redeems a channel points reward. Each reward has its own file. It works on Twitch and on Kick."
+            "x": "You build a board of buttons, and each button plays a sound, a video or an image on your stream. Your viewers ask for it with channel points, a chat command or a tip. It works on Twitch and on Kick."
           },
           {
             "t": "ul",
             "items": [
-              "Channel points: each reward triggers its own alert.",
-              "Sound, video or image: a sound can have an image.",
-              "OBS overlay: what you see in the editor is what shows in OBS."
+              "Library: sounds from Decatron, from the community and your own.",
+              "Board: up to 20 sounds per button; with several, one plays at random.",
+              "OBS overlay: the link is the same as always. If you already had it, there is nothing to change."
             ]
           }
         ]
@@ -32,11 +32,18 @@
           {
             "t": "ol",
             "items": [
-              "Create the rewards in your Twitch creator dashboard (or on Kick): Channel points, Add reward. They appear in Sound Alerts by themselves.",
-              "In the Rewards tab, click a reward or drag a file onto it. You can upload a new one or pick one from the Library.",
-              "Copy the \"All\" link from the Guide tab and add it as a 1920×1080 browser source. Click the source once (Interact) to unlock the audio. If you linked Twitch and Kick, that single link shows the alerts of both; there is also one link per platform (under \"Advanced\"), but do not put them together in the same scene or every alert would sound twice.",
-              "Pick a reward in the preview and use \"Test in OBS\". The test uses what you last saved."
+              "Open the Library tab and accept the terms (only the channel owner can accept them).",
+              "Find a sound or upload one in Create, and add it to the Board. Your previous rewards already appear as buttons, with the same sound and volume.",
+              "On each button choose how it is requested, who can request it and the waits.",
+              "In the Link tab copy the “All” link and add it in OBS as a 1920×1080 browser source. Click the source once (Interact) to unlock the audio.",
+              "Save and use “Test in OBS”. The test does not count in the ranking or in the waits."
             ]
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "The “All” link shows the alerts of Twitch and Kick. There is also one per platform; do not put them together in the same scene, or every alert would sound twice.",
+            "title": "One link per scene"
           }
         ]
       },
@@ -47,19 +54,27 @@
           {
             "t": "ul",
             "items": [
-              "Guide: the steps to get started and the overlay links.",
-              "Rewards: assign a file to each reward and adjust its own volume.",
-              "Library: your uploaded files, to reuse them in several rewards.",
-              "Basic: alerts on or off (when off, redemptions are recorded but not shown), general volume (0 to 100 %), image duration (3 to 30 s), pause between alerts (0 to 10 s) and reset the design.",
-              "Texts, Background, Animation and Editor: the alert design, described below."
+              "Guide: the steps, the rules and what each plan includes.",
+              "Library: Explore, My uploads, Favorites and Create.",
+              "Board: profiles and buttons.",
+              "Rewards: all your Twitch and Kick rewards, also the ones without a sound.",
+              "Ways to request: command, tips, Twitch extension, public page, channel points redemptions and who moderates.",
+              "Activity: the queue and everything requested, with the reason when something did not play.",
+              "Statistics: summary, top users, top sounds, income and use of your public sounds.",
+              "Takedowns: copyright requests and reports about your sounds.",
+              "OBS overlay: Link, General, Texts, Background, Animation, Editor and OBS overlays."
             ]
           }
         ]
       },
       {
-        "id": "archivos",
-        "title": "Files",
+        "id": "biblioteca",
+        "title": "Library",
         "blocks": [
+          {
+            "t": "p",
+            "x": "Search by name, tag or author, and filter by origin, type, duration, category and mood. 18+ content is hidden by default. Adding a sound from someone else does not use your storage."
+          },
           {
             "t": "table",
             "head": [
@@ -71,7 +86,7 @@
               [
                 "Sound",
                 "MP3, WAV, OGG",
-                "10 MB"
+                "10 MB (5 MB to publish it)"
               ],
               [
                 "Video",
@@ -80,16 +95,143 @@
               ],
               [
                 "Image",
-                "PNG, JPG, JPEG",
+                "PNG, JPG",
                 "5 MB"
               ]
             ]
           },
           {
+            "t": "ul",
+            "items": [
+              "A button’s own image can also be a GIF, up to 10 MB.",
+              "What you upload is private. Publishing is optional and lets other channels use it, with your name as the author.",
+              "To publish: up to 30 s, with a category and confirming that you have the right to use it. Up to 30 publications per day.",
+              "From a clip: only clips from your own Twitch channel. A private section can last up to 60 s; to publish it, up to 30 s.",
+              "The volume of sounds is leveled and the silence at the start is removed.",
+              "If you make private or delete a sound that others already added, it stays on their boards."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tablero",
+        "title": "Board",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Each profile is a different board. The active profile is the one your viewers see and use."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Who can request it: everyone, followers, subscribers, VIPs or moderators. The streamer and Lead Moderators always can.",
+              "Button wait, wait per person and maximum per stream (0 = no limit).",
+              "Its own text, animation and image. The variables are `{usuario}`, `{sonido}`, `{monto}` and `{plataforma}`. If you leave them empty, the general settings are used.",
+              "Chat message when it starts playing: the general one, its own or none.",
+              "Thumbnail: the image shown on your public page and on the board."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pedir",
+        "title": "Ways to request",
+        "blocks": [
+          {
+            "t": "table",
+            "head": [
+              "Way",
+              "How it works"
+            ],
+            "rows": [
+              [
+                "Channel points",
+                "One or several Twitch or Kick rewards per button. They can be created from the button itself."
+              ],
+              [
+                "Command",
+                "`!sonido name` or the button’s own word, for example `!risa`. You can rename it and add up to 5 more names."
+              ],
+              [
+                "Tip",
+                "On your Tips page a sound can be chosen if the tip reaches the minimum of the button. If it does not, the tip is still accepted, without a sound."
+              ],
+              [
+                "Public page",
+                "`decatron.net/sounds/yourchannel`: listen to each sound and see how to request it. It can also show the ranking."
+              ],
+              [
+                "Twitch extension",
+                "In preparation: it cannot be installed from Twitch yet. You can leave it configured."
+              ]
+            ]
+          },
+          {
+            "t": "h3",
+            "x": "What happens with the points"
+          },
+          {
+            "t": "ul",
+            "items": [
+              "If the button is waiting, the redemption can play anyway, wait for its turn or not play.",
+              "Points can be reviewed by hand, always charged, or charged if it plays and refunded if not.",
+              "The rule is general and each button can have its own."
+            ]
+          },
+          {
             "t": "note",
             "kind": "info",
-            "x": "A sound can have an image (uploaded or by link, PNG/JPG/GIF up to 10 MB) using the pencil on the reward. If you turn off \"Show image\", only the sound plays.",
-            "title": "Image for sounds"
+            "x": "Twitch only allows charging or refunding the points of rewards created by Decatron. To use that option, create the reward from the button.",
+            "title": "Rewards created outside Decatron"
+          }
+        ]
+      },
+      {
+        "id": "cola",
+        "title": "Queue and moderation",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Sounds play one at a time, in order. The queue keeps up to 100 waiting and is managed from Activity or from the chat."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Command",
+              "What it does"
+            ],
+            "rows": [
+              [
+                "`!sonidos`",
+                "Answers with the link to your public page or, if it is off, with the list of sounds."
+              ],
+              [
+                "`!sonido skip`",
+                "Skips the sound that is playing."
+              ],
+              [
+                "`!sonido pause`",
+                "Pauses the queue. What arrives is kept."
+              ],
+              [
+                "`!sonido resume`",
+                "Resumes the queue."
+              ],
+              [
+                "`!sonido clear`",
+                "Discards what is waiting."
+              ]
+            ]
+          },
+          {
+            "t": "p",
+            "x": "You choose who moderates: moderators, Lead Moderators and the streamer; Lead Moderators and the streamer; or only the streamer."
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "If you reload the source in OBS, what was waiting is lost. The pause is kept.",
+            "title": "The queue lives in the overlay"
           }
         ]
       },
@@ -100,36 +242,102 @@
           {
             "t": "ul",
             "items": [
-              "Texts: lines with @redeemer (who redeemed) and @reward (the reward), with their size, weight and alignment. Font, color, shadow and outline for all of them.",
-              "Background: transparent, a color or a gradient, with opacity.",
-              "Animation: fade, slide, bounce, zoom or none; slow, normal or fast speed.",
-              "Editor: drag the image, each text line and the background, and resize them from the corners.",
-              "Duration: sounds and videos last as long as the file; images last what you choose in Basic."
+              "General: alerts on or off, volume, image duration (3 to 30 s) and pause between alerts (0 to 10 s).",
+              "Texts: lines with `@redeemer` (who requested it) and `@reward` (the sound).",
+              "Background: transparent, one color or gradient.",
+              "Animation: fade, slide, bounce, zoom or no animation.",
+              "Editor: drag each part and change its size.",
+              "Twitch and Kick each have their own design."
             ]
-          },
-          {
-            "t": "note",
-            "kind": "info",
-            "x": "If a redemption arrives while another alert is showing, it waits its turn and plays afterwards, in the order received. The pause between alerts (in Basic) is the minimum time between the end of one and the start of the next. The queue lives in the overlay: if you reload the source in OBS, it empties.",
-            "title": "Alert queue"
           }
         ]
       },
       {
-        "id": "tips",
-        "title": "Tips",
+        "id": "overlays",
+        "title": "Other OBS overlays",
         "blocks": [
           {
-            "t": "note",
-            "kind": "tip",
-            "x": "Create rewards with different costs for longer or flashier alerts.",
-            "title": "Different costs"
+            "t": "p",
+            "x": "They are separate, optional sources. They are configured in “OBS overlays” and change by themselves when you save."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Overlay",
+              "What it shows",
+              "Link"
+            ],
+            "rows": [
+              [
+                "Ranking",
+                "Who requested the most sounds.",
+                "`https://decatron.net/overlay/sounds-ranking?channel=yourchannel`"
+              ],
+              [
+                "Last sound",
+                "The last sound and who requested it.",
+                "`https://decatron.net/overlay/sounds-last?channel=yourchannel`"
+              ],
+              [
+                "Board on screen",
+                "The sounds that can be requested and how, in rotating pages.",
+                "`https://decatron.net/overlay/sounds-board?channel=yourchannel`"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "estadisticas",
+        "title": "Statistics",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Periods: this stream, week, month or all time, in your local time.",
+              "Sounds sent to your OBS are counted. Tests, the Wheel and the API are not.",
+              "Income: PayPal, Mercado Pago and Bits, with a table per year and CSV download. Test payments do not count and each currency is separate.",
+              "Only people with full control of the channel see the amounts."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "derechos",
+        "title": "Copyright and reports",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Whoever owns the rights of a public sound can request its removal at `decatron.net/sound-takedown`, without an account.",
+              "The sound is hidden from the library when that person confirms their email. You have 14 days to appeal and an admin decides.",
+              "If the takedown becomes final, the sound stops playing on every board. With 3 final takedowns in 12 months you cannot publish.",
+              "Offensive content is reported with the flag on each sound."
+            ]
           },
           {
             "t": "note",
             "kind": "warning",
-            "x": "Use royalty-free or licensed content to avoid copyright problems.",
-            "title": "Copyright"
+            "x": "You are responsible for what you upload. Decatron does not review it before it is published.",
+            "title": "Use only what you have the right to use"
+          }
+        ]
+      },
+      {
+        "id": "planes",
+        "title": "What each plan includes",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Every feature is in every plan. Only the quantities change."
+          },
+          {
+            "t": "limits",
+            "rows": [
+              "soundButtons",
+              "soundProfiles",
+              "storageBytes"
+            ]
           }
         ]
       }

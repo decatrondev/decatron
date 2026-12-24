@@ -73,6 +73,9 @@ Replace `{channel_name}` with the channel login (lowercase).
 | Timer | `/overlay/timer?channel={name}` | |
 | Event alerts | `/overlay/event-alerts?channel={name}` | |
 | Sound alerts | `/overlay/soundalerts?channel={name}` | `source=all`, `twitch` or `kick` |
+| Sound ranking | `/overlay/sounds-ranking?channel={name}` | `source=all`, `twitch` or `kick` |
+| Last sound | `/overlay/sounds-last?channel={name}` | `source=all`, `twitch` or `kick` |
+| Sound board | `/overlay/sounds-board?channel={name}` | `source=all`, `twitch` or `kick` |
 | Now playing | `/overlay/now-playing?channel={name}` | |
 | Tips | `/overlay/tips?channel={name}` | |
 | Shoutout | `/overlay/shoutout?channel={name}` | |
@@ -256,17 +259,15 @@ Every alert carries a unique `id` and its `platform`. Twitch alerts go to the gr
 
 ## Sound Alerts Overlay
 
-Plays an audiovisual alert when a viewer redeems a Channel Points reward that has a media file assigned.
+Plays a sound, a video or an image when a viewer requests a button of the board: channel points (Twitch and Kick), chat command, tip or Twitch extension. The Wheel and the public API use the same overlay. The architecture is in [SOUND_LIBRARY.md](SOUND_LIBRARY.md) and the manual in `/dashboard/docs/features/sound-alerts`.
 
-### How it works
+### Configuration
 
-1. Create the rewards in your Twitch dashboard.
-2. In Decatron, assign a media file (audio, video or image) to each reward.
-3. When a viewer redeems the reward, the overlay plays the assigned media.
+Text lines accept `@redeemer` and `@reward`. Each button can have its own text (`{usuario}`, `{sonido}`, `{monto}`, `{plataforma}`), animation and image. Twitch and Kick each have their own design. The queue lives in the overlay (up to 100 waiting) and can be skipped, paused, resumed or cleared from the panel or the chat.
 
-### Configuration tabs
+### Ranking, last sound and board
 
-Guide, Rewards, Library, Basic, Texts, Background, Animation and Editor. Text lines accept the variables `@redeemer` and `@reward`. The duration and the volume are set in Basic; the Rewards tab links a Channel Points reward to a file, and Library lists the system library.
+Three separate, optional sources, configured in «OBS overlays» of the panel. The page reads `GET /api/public/sound-overlays/{alias}/{rank|last|board}` (anonymous) and reloads with the `SoundOverlaysChanged` event when the settings, the data or the board change.
 
 ### Supported media
 

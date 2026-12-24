@@ -129,6 +129,7 @@ namespace Decatron.Controllers
             {
                 success = true,
                 enabled,
+                canOpen = !enabled && await SoundOpening.CanOpenAsync(_db, ownerId), // la biblioteca ya está abierta y esta cuenta todavía no pasó
                 termsVersion = SoundLibraryRules.TermsVersion,
                 termsAccepted = enabled && await SoundLibraryStore.TermsAcceptedAsync(_db, ownerId),
                 boardReady = enabled && await _db.SoundBoardChannels.AsNoTracking().AnyAsync(c => c.ChannelOwnerId == ownerId && c.MigratedAt != null),
@@ -160,6 +161,24 @@ namespace Decatron.Controllers
                 _logger.LogInformation("[SoundLibrary] Tablero armado para la cuenta {OwnerId}: {Gallery} de la galería, {System} de sistema, {Buttons} botones (perfil {BoardId})",
                     ownerId, result.GalleryRegistered, result.SystemSounds, result.Buttons, result.BoardId);
             return Ok(new { success = true, ran = result.Ran, gallery = result.GalleryRegistered, systemSounds = result.SystemSounds, buttons = result.Buttons, boardId = result.BoardId });
+        }
+
+        /// <summary>Pasa la cuenta a la biblioteca (abierta a todos): arma el tablero con lo que ya tiene. Si falla, sigue el Sound Alerts de siempre.</summary>
+        [HttpPost("open")]
+        public async Task<IActionResult> Open()
+        {
+            var (ownerId, members) = await OwnerAsync();
+            try
+            {
+                var r = await SoundOpening.OpenAsync(_db, ownerId, members, await SoundLibraryGallery.ChannelNameAsync(_db, ownerId), DateTime.UtcNow);
+                if (r.JustOpened) _logger.LogInformation("[SoundLibrary] La cuenta {OwnerId} pasó a la biblioteca con {Buttons} botones", ownerId, r.Buttons);
+                return Ok(new { success = true, enabled = r.Enabled, justOpened = r.JustOpened, buttons = r.Buttons });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[SoundLibrary] La cuenta {OwnerId} no pudo pasar a la biblioteca; sigue el Sound Alerts de siempre", ownerId);
+                return StatusCode(500, new { success = false, error = "open_failed" });
+            }
         }
 
         public record AcceptTermsRequest(string Version, string? Language);
