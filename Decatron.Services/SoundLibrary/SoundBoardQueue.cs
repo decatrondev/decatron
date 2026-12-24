@@ -115,6 +115,7 @@ namespace Decatron.Services.SoundLibrary
             var affected = SoundBoardQueueRules.Affected(action, OverlayHub.GetSoundQueues(groups));
 
             var now = DateTime.UtcNow;
+            if (action == "clear") affected += await SoundRedemptionProcessor.ClearAsync(_db, ownerId, now);
             if (action is "pause" or "resume")
             {
                 channel.QueuePaused = action == "pause";

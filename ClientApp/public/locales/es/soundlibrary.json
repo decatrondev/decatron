@@ -258,7 +258,7 @@
     "limitsTitle": "Esperas y límites",
     "limitsDesc": "Además de la cola general, que ya existe.",
     "cooldown": "Espera del botón (s)",
-    "cooldownHint": "Tiempo antes de que alguien pueda volver a pedir este sonido. Las recompensas y las propinas lo respetan solo si lo activas en «Formas de pedir».",
+    "cooldownHint": "Tiempo antes de que alguien pueda volver a pedir este sonido. En «Formas de pedir» eliges qué pasa con las recompensas y las propinas mientras tanto.",
     "userCooldown": "Espera por persona (s)",
     "userCooldownHint": "Tiempo antes de que la misma persona lo pida otra vez. Igual que arriba para recompensas y propinas.",
     "perStream": "Máximo por directo",
@@ -322,11 +322,7 @@
     "missingOne": "La recompensa «{{reward}}» del botón «{{name}}» ya no existe en Kick: el botón sigue funcionando por las otras formas."
   },
   "req": {
-    "limitsTitle": "Qué respeta los límites de cada botón",
-    "limitsDesc": "Enfriamiento del sonido, enfriamiento por persona y límite por directo. El comando del chat siempre los respeta.",
-    "rewardsUseLimits": "Las recompensas de puntos de canal también los respetan",
     "tipsUseLimits": "Las propinas también los respetan",
-    "limitsNote": "Apagado (lo normal): lo que ya se pagó suena siempre. Si lo prendes y un límite frena el sonido, Twitch o Kick no devuelven los puntos: usa el enfriamiento de la propia recompensa en su panel.",
     "cmdTitle": "Comando de chat",
     "cmdDesc": "Sirve en Twitch y Kick. Muy útil en Kick, que no tiene extensiones.",
     "cmdOn": "Comando encendido",
@@ -465,7 +461,33 @@
       "cooldown": "En espera",
       "role": "No tiene el rol"
     },
-    "historyNote": "Cada pedido queda guardado, también los que no sonaron y el motivo."
+    "historyNote": "Cada pedido queda guardado, también los que no sonaron y el motivo.",
+    "why": {
+      "cooldown_one": "No sonó: el sonido estaba en espera, faltaba {{count}} s",
+      "cooldown_other": "No sonó: el sonido estaba en espera, faltaban {{count}} s",
+      "user_cooldown_one": "No sonó: a esta persona le faltaba {{count}} s de espera",
+      "user_cooldown_other": "No sonó: a esta persona le faltaban {{count}} s de espera",
+      "limit": "Llegó al límite por directo",
+      "disabled": "Botón apagado",
+      "system_off": "Sound Alerts apagado",
+      "no_file": "Sin archivo asignado",
+      "no_button": "El botón ya no existe",
+      "no_overlay": "No había un overlay abierto en OBS",
+      "wait_expired": "Esperó más del máximo y no sonó",
+      "cleared": "Se vació la cola",
+      "not_heard": "Se mandó, pero no llegó a sonar",
+      "role": "No tiene el rol"
+    },
+    "turnIn_one": "Suena en {{count}} s",
+    "turnIn_other": "Suena en {{count}} s",
+    "turnSoon": "Por sonar",
+    "points": {
+      "fulfill": "Cobrando puntos…",
+      "refund": "Devolviendo puntos…",
+      "fulfilled": "Puntos cobrados",
+      "refunded": "Puntos devueltos",
+      "failed": "No se pudieron cobrar ni devolver los puntos"
+    }
   },
   "stats": {
     "summary": "Resumen",
@@ -1274,6 +1296,57 @@
         "title": "Título",
         "sound": "Nombre del sonido",
         "viewer": "Quién lo pidió"
+      }
+    }
+  },
+  "points": {
+    "title": "Canjes con puntos de canal",
+    "desc": "Qué pasa cuando un botón todavía está en espera y qué se hace con los puntos. Cada botón puede tener su propia regla en el Tablero.",
+    "onLimit": "Si el botón está en espera",
+    "mode": {
+      "general": "General",
+      "play": "Suena igual",
+      "wait": "Espera su turno",
+      "block": "No suena"
+    },
+    "modeHint": {
+      "play": "Los canjes no respetan las esperas: entran a la cola y suenan uno tras otro.",
+      "wait": "El canje no se pierde: suena solo cuando se cumple la espera, en orden de llegada.",
+      "block": "El canje se descarta y queda en Actividad con el motivo."
+    },
+    "points": "Qué pasa con los puntos",
+    "rule": {
+      "general": "General",
+      "manual": "Los reviso yo",
+      "charge": "Cobrar siempre",
+      "played": "Cobrar si suena, devolver si no"
+    },
+    "ruleHint": {
+      "manual": "Decatron no los toca: apruebas o devuelves cada canje en Twitch o Kick.",
+      "charge": "Se cobran al canjear, suene o no.",
+      "played": "Se cobran cuando empieza a sonar. Si no suena (espera vencida, OBS cerrado, cola vaciada, archivo que falla), se devuelven solos."
+    },
+    "waitMax": "Espera máxima en minutos",
+    "waitMaxHint": "Si no le tocó antes de este tiempo, no suena.",
+    "cannot": "Twitch no deja cobrar ni devolver los puntos de estas recompensas: {{list}}. Se crearon fuera de Decatron o se completan solas. Crea una nueva desde el botón, en Tablero → Recompensa → Crear, y borra la anterior en Twitch.",
+    "tipsHint": "Una propina frenada no espera turno y no se devuelve.",
+    "note": "El límite por directo no se espera: al llegar al tope, el canje no suena. El comando del chat siempre respeta las esperas.",
+    "create": {
+      "title": "Crear recompensa en {{platform}}",
+      "name": "Nombre",
+      "cost": "Costo en puntos",
+      "hint": "Se crea ya en tu canal. Con ella Decatron puede cobrar o devolver los puntos. Después guarda el botón.",
+      "go": "Crear",
+      "busy": "Creando…",
+      "err": {
+        "error": "No se pudo crear. Intenta de nuevo.",
+        "duplicate_title": "Ya tienes una recompensa con ese nombre. Usa otro o borra la anterior.",
+        "limit": "Tu canal llegó al máximo de recompensas.",
+        "not_affiliate": "Tu canal no puede tener recompensas de puntos: hace falta ser afiliado o partner.",
+        "reauth": "Vuelve a iniciar sesión para dar el permiso de recompensas.",
+        "not_linked": "Esa plataforma no está vinculada a tu cuenta.",
+        "bad_title": "Escribe un nombre de hasta 45 letras.",
+        "bad_cost": "Pon un costo entre 1 y 1.000.000."
       }
     }
   }

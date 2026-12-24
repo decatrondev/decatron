@@ -258,7 +258,7 @@
     "limitsTitle": "Cooldowns and limits",
     "limitsDesc": "On top of the general queue, which already exists.",
     "cooldown": "Button cooldown (s)",
-    "cooldownHint": "Time before anyone can request this sound again. Rewards and tips only respect it if you turn that on in \"Ways to request\".",
+    "cooldownHint": "Time before anyone can request this sound again. In “Ways to request” you choose what happens with rewards and tips meanwhile.",
     "userCooldown": "Per-person cooldown (s)",
     "userCooldownHint": "Time before the same person can request it again. Same as above for rewards and tips.",
     "perStream": "Max per stream",
@@ -322,11 +322,7 @@
     "missingOne": "The reward \"{{reward}}\" of button \"{{name}}\" no longer exists on Kick: the button keeps working through the other ways."
   },
   "req": {
-    "limitsTitle": "What respects each button's limits",
-    "limitsDesc": "Sound cooldown, per-person cooldown and per-stream limit. The chat command always respects them.",
-    "rewardsUseLimits": "Channel point rewards respect them too",
     "tipsUseLimits": "Tips respect them too",
-    "limitsNote": "Off (the usual): anything already paid for always plays. If you turn it on and a limit stops the sound, Twitch or Kick won't refund the points: use the reward's own cooldown in its dashboard.",
     "cmdTitle": "Chat command",
     "cmdDesc": "Works on Twitch and Kick. Very useful on Kick, which has no extensions.",
     "cmdOn": "Command on",
@@ -465,7 +461,33 @@
       "cooldown": "On cooldown",
       "role": "Missing role"
     },
-    "historyNote": "Every request is saved, including the ones that did not play and why."
+    "historyNote": "Every request is saved, including the ones that did not play and why.",
+    "why": {
+      "cooldown_one": "Did not play: the sound was on cooldown, {{count}} s left",
+      "cooldown_other": "Did not play: the sound was on cooldown, {{count}} s left",
+      "user_cooldown_one": "Did not play: this person had {{count}} s of cooldown left",
+      "user_cooldown_other": "Did not play: this person had {{count}} s of cooldown left",
+      "limit": "Reached the per-stream limit",
+      "disabled": "Button turned off",
+      "system_off": "Sound Alerts turned off",
+      "no_file": "No file assigned",
+      "no_button": "The button no longer exists",
+      "no_overlay": "There was no overlay open in OBS",
+      "wait_expired": "Waited longer than the maximum and did not play",
+      "cleared": "The queue was cleared",
+      "not_heard": "It was sent but never played",
+      "role": "Does not have the role"
+    },
+    "turnIn_one": "Plays in {{count}} s",
+    "turnIn_other": "Plays in {{count}} s",
+    "turnSoon": "About to play",
+    "points": {
+      "fulfill": "Charging points…",
+      "refund": "Refunding points…",
+      "fulfilled": "Points charged",
+      "refunded": "Points refunded",
+      "failed": "The points could not be charged or refunded"
+    }
   },
   "stats": {
     "summary": "Summary",
@@ -1274,6 +1296,57 @@
         "title": "Title",
         "sound": "Sound name",
         "viewer": "Who requested it"
+      }
+    }
+  },
+  "points": {
+    "title": "Channel point redemptions",
+    "desc": "What happens when a button is still on cooldown and what to do with the points. Each button can have its own rule in the Board.",
+    "onLimit": "If the button is on cooldown",
+    "mode": {
+      "general": "General",
+      "play": "Play anyway",
+      "wait": "Wait its turn",
+      "block": "Do not play"
+    },
+    "modeHint": {
+      "play": "Redemptions ignore cooldowns: they join the queue and play one after another.",
+      "wait": "The redemption is not lost: it plays by itself when the cooldown ends, in order of arrival.",
+      "block": "The redemption is dropped and shown in Activity with the reason."
+    },
+    "points": "What happens with the points",
+    "rule": {
+      "general": "General",
+      "manual": "I review them",
+      "charge": "Always charge",
+      "played": "Charge if it plays, refund if not"
+    },
+    "ruleHint": {
+      "manual": "Decatron does not touch them: you approve or refund each redemption on Twitch or Kick.",
+      "charge": "Charged when redeemed, whether it plays or not.",
+      "played": "Charged when it starts playing. If it does not play (wait expired, OBS closed, queue cleared, broken file), they are refunded automatically."
+    },
+    "waitMax": "Maximum wait in minutes",
+    "waitMaxHint": "If its turn does not come before this, it does not play.",
+    "cannot": "Twitch does not allow charging or refunding the points of these rewards: {{list}}. They were created outside Decatron or complete on their own. Create a new one from the button, in Board → Reward → Create, and delete the old one on Twitch.",
+    "tipsHint": "A blocked tip does not wait its turn and is not refunded.",
+    "note": "The per-stream limit is not waited for: once reached, the redemption does not play. The chat command always respects cooldowns.",
+    "create": {
+      "title": "Create a reward on {{platform}}",
+      "name": "Name",
+      "cost": "Cost in points",
+      "hint": "It is created on your channel right away. With it, Decatron can charge or refund the points. Save the button afterwards.",
+      "go": "Create",
+      "busy": "Creating…",
+      "err": {
+        "error": "Could not create it. Try again.",
+        "duplicate_title": "You already have a reward with that name. Use another one or delete the old one.",
+        "limit": "Your channel reached the maximum number of rewards.",
+        "not_affiliate": "Your channel cannot have point rewards: it must be an affiliate or partner.",
+        "reauth": "Sign in again to grant the rewards permission.",
+        "not_linked": "That platform is not linked to your account.",
+        "bad_title": "Enter a name of up to 45 letters.",
+        "bad_cost": "Enter a cost between 1 and 1,000,000."
       }
     }
   }

@@ -324,6 +324,9 @@ namespace Decatron.Controllers
                 {
                     rewardsUseLimits = BoardTriggerSettings.Parse(channel.Settings).RewardsUseLimits,
                     tipsUseLimits = BoardTriggerSettings.Parse(channel.Settings).TipsUseLimits,
+                    rewardsWait = BoardTriggerSettings.Parse(channel.Settings).RewardsWait,
+                    rewardsWaitMaxMin = BoardTriggerSettings.Parse(channel.Settings).RewardsWaitMaxMin,
+                    rewardsPoints = BoardTriggerSettings.Parse(channel.Settings).RewardsPoints,
                 },
                 queueSettings = BoardQueueSettings.Parse(channel.Settings).ToJson(),
                 exploreSettings = BoardExploreSettings.Parse(channel.Settings).ToJson(),
@@ -352,7 +355,8 @@ namespace Decatron.Controllers
 
         public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
         public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
-            string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null, BoardRankingRequest? Ranking = null, bool? ExtensionEnabled = null);
+            string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null, BoardRankingRequest? Ranking = null, bool? ExtensionEnabled = null,
+            bool? RewardsWait = null, int? RewardsWaitMaxMin = null, string? RewardsPoints = null);
         public record BoardRankingRequest(bool Enabled, List<string>? Periods, string? DefaultPeriod, bool Split, int Size, List<string>? Hidden, bool Tips, bool TipAmounts, bool CountOwn = false);
 
         /// <summary>
@@ -369,6 +373,17 @@ namespace Decatron.Controllers
             if (request.ShowAdult is bool adult) dict["showAdult"] = JsonSerializer.SerializeToElement(adult);
             if (request.RewardsUseLimits is bool rul) dict["rewardsUseLimits"] = JsonSerializer.SerializeToElement(rul);
             if (request.TipsUseLimits is bool tul) dict["tipsUseLimits"] = JsonSerializer.SerializeToElement(tul);
+            if (request.RewardsWait is bool rw) dict["rewardsWait"] = JsonSerializer.SerializeToElement(rw);
+            if (request.RewardsWaitMaxMin is int wm)
+            {
+                if (wm is < BoardTriggerSettings.WaitMinMin or > BoardTriggerSettings.WaitMaxMin) return Fail("bad_wait");
+                dict["rewardsWaitMaxMin"] = JsonSerializer.SerializeToElement(wm);
+            }
+            if (request.RewardsPoints is string rp)
+            {
+                if (!SoundPointsRules.All.Contains(rp)) return Fail("bad_points");
+                dict["rewardsPoints"] = JsonSerializer.SerializeToElement(rp);
+            }
             if (request.PageEnabled != null || request.PageShowAdult != null)
             {
                 var page = BoardPageSettings.Parse(channel.Settings);
@@ -599,7 +614,15 @@ namespace Decatron.Controllers
             var rewardIds = await _db.SoundBoardButtonRewards.AsNoTracking().Where(r => r.ChannelOwnerId == ownerId).Select(r => r.RewardId).Distinct().ToListAsync();
             var plays = await _db.SoundBoardPlays.AsNoTracking().Where(p => p.ChannelOwnerId == ownerId)
                 .OrderByDescending(p => p.CreatedAt).Take(page * size)
-                .Select(p => new ActivityRow(p.CreatedAt, "board", p.ButtonName, p.Platform, p.Via, p.ViewerLogin, p.Status, p.Reason)).ToListAsync();
+                .Select(p => new ActivityRow(p.CreatedAt, "board", p.ButtonName, p.Platform, p.Via, p.ViewerLogin, p.Status, p.Reason, p.WaitLeftS,
+                    _db.SoundBoardRedemptions.Where(r => r.PlayId == p.Id).Select(r => r.Points).FirstOrDefault(),
+                    _db.SoundBoardRedemptions.Where(r => r.PlayId == p.Id).Select(r => r.PointsError).FirstOrDefault())).ToListAsync();
+            // Los que esperan turno todavía no tienen uso registrado.
+            var now = DateTime.UtcNow;
+            var waiting = page > 1 ? new() : await _db.SoundBoardRedemptions.AsNoTracking().Where(r => r.ChannelOwnerId == ownerId && r.State == "waiting")
+                .OrderByDescending(r => r.Id).Take(size).Select(r => new { r.CreatedAt, r.ButtonName, r.Platform, r.ViewerLogin, r.DueAt }).ToListAsync();
+            plays.InsertRange(0, waiting.Select(r => new ActivityRow(r.CreatedAt, "board", r.ButtonName, r.Platform, "reward", r.ViewerLogin, "queued", null,
+                Math.Max(0, (int)Math.Ceiling((DateTime.SpecifyKind(r.DueAt, DateTimeKind.Utc) - now).TotalSeconds)))));
             var legacy = await _db.SoundAlertHistories.AsNoTracking().Where(h => members.Contains(h.UserId) && rewardIds.Contains(h.RewardId))
                 .OrderByDescending(h => h.RedeemedAt).Take(page * size)
                 .Select(h => new { h.RedeemedAt, h.RewardTitle, h.RedeemedBy, h.PlayedSuccessfully, h.ErrorMessage, h.UserId }).ToListAsync();
@@ -608,6 +631,56 @@ namespace Decatron.Controllers
                     "reward", h.RedeemedBy, h.PlayedSuccessfully ? "played" : "failed", h.PlayedSuccessfully ? null : h.ErrorMessage)))
                 .OrderByDescending(r => r.At).Skip((page - 1) * size).Take(size).ToList();
             return Ok(new { success = true, page, pageSize = size, items = rows });
+        }
+
+        // ── Recompensas de puntos: solo las creadas por Decatron dejan cobrar o devolver ──
+
+        /// <summary>
+        /// De las recompensas de Twitch, cuáles deja resolver a Decatron: las creó Decatron y no se cumplen solas. twitch = null: no se
+        /// pudo saber. Kick no lo informa: se sabe al intentar.
+        /// </summary>
+        [HttpGet("board/rewards/manageable")]
+        public async Task<IActionResult> ManageableRewards([FromServices] Decatron.Services.TwitchApiService twitch)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
+            return Ok(new { success = true, twitch = account?.TwitchId == null ? null : await twitch.GetManageableRewardIdsAsync(account.TwitchId) });
+        }
+
+        public record CreateRewardRequest(string? Platform, string? Title, int Cost);
+
+        /// <summary>Crea en Twitch o Kick una recompensa de Decatron, lista para elegirla en un botón.</summary>
+        [HttpPost("board/rewards")]
+        public async Task<IActionResult> CreateReward([FromBody] CreateRewardRequest r, [FromServices] Decatron.Services.TwitchApiService twitch, [FromServices] Decatron.Core.Interfaces.IKickApiService kick)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            var title = (r.Title ?? "").Trim();
+            if (title.Length is 0 or > 45) return Fail("bad_title");
+            if (r.Cost is < 1 or > 1_000_000) return Fail("bad_cost");
+            var account = await _accounts.ResolveByUserIdAsync(ownerId.Value);
+            var body = new Dictionary<string, object> { ["title"] = title, ["cost"] = r.Cost, ["is_enabled"] = true, ["should_redemptions_skip_request_queue"] = false };
+            string? id, error; int status;
+            if (r.Platform == "kick")
+            {
+                var member = account?.Members.FirstOrDefault(m => !string.IsNullOrEmpty(m.KickId));
+                var user = member == null ? null : await _db.Users.FirstOrDefaultAsync(u => u.Id == member.UserId);
+                if (user == null) return Fail("not_linked");
+                var log = HttpContext.RequestServices.GetRequiredService<ILogger<SoundBoardController>>();
+                var token = await Decatron.Services.Platforms.Kick.KickChannelTokens.GetValidAsync(HttpContext.RequestServices, user, log);
+                if (token == null) return Fail("reauth");
+                (status, id, error) = await kick.UpsertRewardAsync(token, null, body);
+            }
+            else if (r.Platform == "twitch")
+            {
+                if (account?.TwitchId == null) return Fail("not_linked");
+                var made = await twitch.UpsertCustomRewardAsync(account.TwitchId, null, body);
+                (status, id, error) = (made.Status, made.RewardId, made.Error);
+            }
+            else return Fail("bad_platform");
+            if (id == null) return Fail(Decatron.Services.PlayerQueue.PlayerQueueRewards.MapError(status, error));
+            return Ok(new { success = true, reward = new { id, title, cost = r.Cost, platform = r.Platform } });
         }
 
         // ── Cola (F4.3) ──
@@ -727,6 +800,7 @@ namespace Decatron.Controllers
             return Ok(new { success = true, started = true });
         }
 
-        public record ActivityRow(DateTime At, string Source, string Name, string Platform, string Via, string? Viewer, string Status, string? Reason);
+        public record ActivityRow(DateTime At, string Source, string Name, string Platform, string Via, string? Viewer, string Status, string? Reason,
+            int? WaitLeftS = null, string? Points = null, string? PointsError = null);
     }
 }

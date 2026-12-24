@@ -43,7 +43,7 @@ export const newButton = (id: number, sound: LibrarySound, defaults: ButtonDefau
     rewardTwitch: null, rewardKick: null, command: sound.name.toLowerCase().split(' ')[0], commandEnabled: true, extensionFree: false, bits: null,
     tipMin: null, cooldown: defaults.cooldown, userCooldown: defaults.userCooldown, perStream: null, custom: false,
     animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '',
-    visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload',
+    visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload', onLimit: 'general', points: 'general',
 });
 
 /** Muestra un tope: ∞ si no tiene. */

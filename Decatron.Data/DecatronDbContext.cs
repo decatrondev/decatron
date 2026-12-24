@@ -266,6 +266,7 @@ namespace Decatron.Data
         public DbSet<SoundBoardButtonReward> SoundBoardButtonRewards { get; set; }
         public DbSet<SoundBoardBitsTransaction> SoundBoardBitsTransactions { get; set; }
         public DbSet<SoundBoardPlay> SoundBoardPlays { get; set; }
+        public DbSet<SoundBoardRedemption> SoundBoardRedemptions { get; set; }
         public DbSet<SoundBoardQueueEvent> SoundBoardQueueEvents { get; set; }
         public DbSet<SoundLibraryReport> SoundLibraryReports { get; set; }
         public DbSet<SoundLibrarySettings> SoundLibrarySettings { get; set; }
@@ -2036,6 +2037,37 @@ namespace Decatron.Data
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
 
+            modelBuilder.Entity<SoundBoardRedemption>(entity =>
+            {
+                entity.ToTable("sound_board_redemptions");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.ChannelUserId).HasColumnName("channel_user_id");
+                entity.Property(e => e.OverlayKey).HasColumnName("overlay_key");
+                entity.Property(e => e.Platform).HasColumnName("platform");
+                entity.Property(e => e.RedemptionId).HasColumnName("redemption_id");
+                entity.Property(e => e.RewardId).HasColumnName("reward_id");
+                entity.Property(e => e.RewardTitle).HasColumnName("reward_title");
+                entity.Property(e => e.ButtonId).HasColumnName("button_id");
+                entity.Property(e => e.ButtonName).HasColumnName("button_name");
+                entity.Property(e => e.ViewerId).HasColumnName("viewer_id");
+                entity.Property(e => e.ViewerLogin).HasColumnName("viewer_login");
+                entity.Property(e => e.State).HasColumnName("state");
+                entity.Property(e => e.Reason).HasColumnName("reason");
+                entity.Property(e => e.AlertId).HasColumnName("alert_id");
+                entity.Property(e => e.PlayId).HasColumnName("play_id");
+                entity.Property(e => e.PointsRule).HasColumnName("points_rule");
+                entity.Property(e => e.Points).HasColumnName("points");
+                entity.Property(e => e.PointsError).HasColumnName("points_error");
+                entity.Property(e => e.Tries).HasColumnName("tries");
+                entity.Property(e => e.DueAt).HasColumnName("due_at");
+                entity.Property(e => e.ExpiresAt).HasColumnName("expires_at");
+                entity.Property(e => e.SentAt).HasColumnName("sent_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
             modelBuilder.Entity<SoundBoardPlay>(entity =>
             {
                 entity.ToTable("sound_board_plays");
@@ -2055,6 +2087,7 @@ namespace Decatron.Data
                 entity.Property(e => e.Reason).HasColumnName("reason");
                 entity.Property(e => e.ViewerRole).HasMaxLength(10).HasColumnName("viewer_role");
                 entity.Property(e => e.ViewerRoleExact).HasColumnName("viewer_role_exact");
+                entity.Property(e => e.WaitLeftS).HasColumnName("wait_left_s");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             });
 

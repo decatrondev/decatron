@@ -11,7 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
--- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql, Add_SoundLibrary_Reports.sql and Add_SoundLibrary_Notices.sql included; Add_SoundBoard_Bits.sql too).
+-- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql, Add_SoundLibrary_Reports.sql and Add_SoundLibrary_Notices.sql included; Add_SoundBoard_Bits.sql and Add_SoundBoard_Redemptions.sql too).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -22,7 +22,7 @@
 -- Row-level security is enabled but not forced: the owner role (decatron_user) is not filtered by it.
 -- A non-superuser application role is what makes the policies effective; see docs/PLATFORM.md.
 --
--- Snapshot date: 2026-12-21
+-- Snapshot date: 2026-12-24
 --
 --
 -- PostgreSQL database dump
@@ -8319,7 +8319,8 @@ CREATE TABLE public.sound_board_plays (
     reason character varying(20),
     created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
     viewer_role character varying(10),
-    viewer_role_exact boolean
+    viewer_role_exact boolean,
+    wait_left_s integer
 );
 
 
@@ -8377,6 +8378,59 @@ CREATE SEQUENCE public.sound_board_queue_events_id_seq
 --
 
 ALTER SEQUENCE public.sound_board_queue_events_id_seq OWNED BY public.sound_board_queue_events.id;
+
+
+--
+-- Name: sound_board_redemptions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_board_redemptions (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    channel_user_id bigint NOT NULL,
+    overlay_key character varying(100) NOT NULL,
+    platform character varying(10) NOT NULL,
+    redemption_id character varying(100) NOT NULL,
+    reward_id character varying(64) NOT NULL,
+    reward_title character varying(100) DEFAULT ''::character varying NOT NULL,
+    button_id bigint NOT NULL,
+    button_name character varying(60) DEFAULT ''::character varying NOT NULL,
+    viewer_id character varying(64),
+    viewer_login character varying(100) DEFAULT ''::character varying NOT NULL,
+    state character varying(12) NOT NULL,
+    reason character varying(20),
+    alert_id character varying(40),
+    play_id bigint,
+    points_rule character varying(10) DEFAULT 'manual'::character varying NOT NULL,
+    points character varying(10) DEFAULT 'none'::character varying NOT NULL,
+    points_error character varying(20),
+    tries integer DEFAULT 0 NOT NULL,
+    due_at timestamp without time zone NOT NULL,
+    expires_at timestamp without time zone NOT NULL,
+    sent_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: sound_board_redemptions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_board_redemptions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_board_redemptions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_board_redemptions_id_seq OWNED BY public.sound_board_redemptions.id;
 
 
 --
@@ -14506,6 +14560,13 @@ ALTER TABLE ONLY public.sound_board_queue_events ALTER COLUMN id SET DEFAULT nex
 
 
 --
+-- Name: sound_board_redemptions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_redemptions ALTER COLUMN id SET DEFAULT nextval('public.sound_board_redemptions_id_seq'::regclass);
+
+
+--
 -- Name: sound_boards id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -17253,6 +17314,14 @@ ALTER TABLE ONLY public.sound_board_plays
 
 ALTER TABLE ONLY public.sound_board_queue_events
     ADD CONSTRAINT sound_board_queue_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_board_redemptions sound_board_redemptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_redemptions
+    ADD CONSTRAINT sound_board_redemptions_pkey PRIMARY KEY (id);
 
 
 --
@@ -21619,6 +21688,20 @@ CREATE INDEX ix_sound_board_queue_events_channel ON public.sound_board_queue_eve
 
 
 --
+-- Name: ix_sound_board_redemptions_open; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_redemptions_open ON public.sound_board_redemptions USING btree (tenant_id, due_at) WHERE (((state)::text = ANY ((ARRAY['waiting'::character varying, 'sent'::character varying])::text[])) OR ((points)::text = ANY ((ARRAY['fulfill'::character varying, 'refund'::character varying])::text[])));
+
+
+--
+-- Name: ix_sound_board_redemptions_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_redemptions_owner ON public.sound_board_redemptions USING btree (tenant_id, channel_owner_id, created_at DESC);
+
+
+--
 -- Name: ix_sound_boards_owner; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -22666,6 +22749,13 @@ CREATE UNIQUE INDEX ux_sound_board_button_rewards_board ON public.sound_board_bu
 --
 
 CREATE UNIQUE INDEX ux_sound_board_channels_owner ON public.sound_board_channels USING btree (tenant_id, channel_owner_id);
+
+
+--
+-- Name: ux_sound_board_redemptions_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_board_redemptions_id ON public.sound_board_redemptions USING btree (tenant_id, platform, redemption_id);
 
 
 --
@@ -25152,6 +25242,14 @@ ALTER TABLE ONLY public.sound_board_queue_events
 
 
 --
+-- Name: sound_board_redemptions sound_board_redemptions_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_redemptions
+    ADD CONSTRAINT sound_board_redemptions_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: sound_boards sound_boards_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -27290,6 +27388,12 @@ ALTER TABLE public.sound_board_plays ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sound_board_queue_events ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: sound_board_redemptions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_board_redemptions ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: sound_boards; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28584,6 +28688,13 @@ CREATE POLICY tenant_isolation ON public.sound_board_plays USING ((tenant_id = (
 --
 
 CREATE POLICY tenant_isolation ON public.sound_board_queue_events USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_board_redemptions tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_board_redemptions USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --

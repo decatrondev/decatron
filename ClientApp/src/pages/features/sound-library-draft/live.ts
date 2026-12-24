@@ -31,7 +31,14 @@ export interface CommandSettings { enabled: boolean; name: string; aliases: stri
 export interface CommandConflict { command: string; with: 'bot' | 'custom' | 'board'; buttonId: number | null }
 
 /** Ajustes de disparo de la cuenta (F4). Base: lo pagado (recompensas, propinas) suena siempre. */
-export interface TriggerSettings { rewardsUseLimits: boolean; tipsUseLimits: boolean }
+export interface TriggerSettings {
+    rewardsUseLimits: boolean; tipsUseLimits: boolean;
+    /** Con las esperas activas: el canje frenado espera su turno (true) o no suena. */
+    rewardsWait: boolean; rewardsWaitMaxMin: number; rewardsPoints: PointsRule;
+}
+/** Puntos de un canje: manual = los resuelve el streamer; charge = se cobran siempre; played = solo si sonó (si no, se devuelven). */
+export type PointsRule = 'manual' | 'charge' | 'played';
+export const DEFAULT_TRIGGER: TriggerSettings = { rewardsUseLimits: false, tipsUseLimits: false, rewardsWait: true, rewardsWaitMaxMin: 10, rewardsPoints: 'manual' };
 
 /** F4.3 — Cola de un overlay de Sound Alerts conectado, tal como la informó (la cola vive en OBS). */
 export interface QueueOverlay { variant: string; playing: boolean; current: string | null; waiting: number; paused: boolean; dropped: number; reportedAt: string }
@@ -55,6 +62,8 @@ export type LiveDraft = Draft & {
     sounding: boolean;
     trigger: TriggerSettings;
     setTrigger: (patch: Partial<TriggerSettings>) => void;
+    /** Crea la recompensa en la plataforma y la suma a la lista; devuelve el código de error o null. */
+    createReward: (platform: 'twitch' | 'kick', title: string, cost: number) => Promise<string | null>;
     command: CommandSettings;
     /** Guarda el comando del chat; devuelve el código de error o null. */
     saveCommand: (c: CommandSettings) => Promise<string | null>;
@@ -119,7 +128,7 @@ const toSound = (x: any, trend = 0): LibrarySound => ({
     publishedAt: x.publishedAt ?? null,
 });
 
-const DEFAULTS = { custom: false, animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '', visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload' };
+const DEFAULTS = { custom: false, animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '', visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload', onLimit: 'general', points: 'general' };
 const EDITABLE_KEYS = Object.keys(DEFAULTS);
 
 const toButton = (b: any): BoardButton => {
@@ -134,6 +143,7 @@ const toButton = (b: any): BoardButton => {
         custom: s.custom ?? DEFAULTS.custom, animation: s.animation ?? DEFAULTS.animation, animationText: s.animationText ?? DEFAULTS.animationText,
         chat: s.chat ?? DEFAULTS.chat, chatText: s.chatText ?? DEFAULTS.chatText, visual: s.visual ?? DEFAULTS.visual,
         visualStyle: s.visualStyle ?? DEFAULTS.visualStyle, visualColor: s.visualColor ?? DEFAULTS.visualColor, ownImage: s.ownImage ?? DEFAULTS.ownImage,
+        onLimit: s.onLimit ?? 'general', points: s.points ?? 'general',
         keep: { volume: b.volume ?? null, settings: s, rewardIds: { twitch: tw?.rewardId, kick: kk?.rewardId } },
     };
 };
@@ -186,7 +196,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [showAdult, setShowAdultState] = useState(false);
     const [exploreRoleMode, setExploreRoleModeState] = useState<ExploreRoleMode>('and_up');
     const [sounding, setSounding] = useState(false);
-    const [trigger, setTriggerState] = useState<TriggerSettings>({ rewardsUseLimits: false, tipsUseLimits: false });
+    const [trigger, setTriggerState] = useState<TriggerSettings>(DEFAULT_TRIGGER);
     const [command, setCommand] = useState<CommandSettings>(DEFAULT_COMMAND);
     const [commandConflicts, setCommandConflicts] = useState<CommandConflict[]>([]);
     const [tips, setTips] = useState<TipsInfo | null>(null);
@@ -252,7 +262,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setShowAdultState(!!board.data.settings?.showAdult);
             setExploreRoleModeState(board.data.exploreSettings?.roleMode === 'only' ? 'only' : 'and_up');
             setSounding(!!board.data.live);
-            setTriggerState({ rewardsUseLimits: !!board.data.triggerSettings?.rewardsUseLimits, tipsUseLimits: !!board.data.triggerSettings?.tipsUseLimits });
+            setTriggerState({ ...DEFAULT_TRIGGER, ...(board.data.triggerSettings ?? {}) });
             setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
             setCommandConflicts(board.data.commandConflicts ?? []);
             setTips(board.data.tips ?? null);
@@ -282,7 +292,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             const now = Date.now();
             setActivity(((act?.data?.items ?? []) as any[]).map((a, i) => ({
                 id: i + 1, minutesAgo: Math.max(0, Math.floor((now - parseAt(a.at).getTime()) / 60000)), user: a.viewer ?? '',
-                platform: a.platform === 'kick' ? 'kick' : 'twitch', button: a.name, via: a.via === 'reward' ? 'reward' : a.via, status: a.status, reasonText: a.reason,
+                platform: a.platform === 'kick' ? 'kick' : 'twitch', button: a.name, via: a.via === 'reward' ? 'reward' : a.via, status: a.status, reasonCode: a.reason, waitLeft: a.waitLeftS ?? undefined, points: a.points ?? undefined, pointsError: a.pointsError ?? undefined,
             })));
             setDirty(false);
             setError(null);
@@ -431,6 +441,13 @@ export function useLiveBoard(active: boolean): LiveBoard {
         setTrigger: patch => {
             setTriggerState(prev => ({ ...prev, ...patch }));
             api.put('/sound-library/board/settings', patch).catch(() => reload());
+        },
+        createReward: async (platform, title, cost) => {
+            try {
+                const { data } = await api.post('/sound-library/board/rewards', { platform, title, cost });
+                setChannelRewards(prev => [...prev, { platform, id: data.reward.id, title: data.reward.title, cost, color: '' }]);
+                return null;
+            } catch (e) { return errCode(e); }
         },
         command,
         saveCommand: async c => {

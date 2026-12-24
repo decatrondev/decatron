@@ -198,6 +198,32 @@ namespace Decatron.Services
             }
         }
 
+        /// <summary>
+        /// Ids de las recompensas cuyos canjes puede cobrar o devolver esta app: las creó ella y no se cumplen solas. Null = no se pudo saber.
+        /// </summary>
+        public async Task<List<string>?> GetManageableRewardIdsAsync(string broadcasterId)
+        {
+            try
+            {
+                var token = await GetUserAccessTokenAsync(broadcasterId);
+                if (string.IsNullOrEmpty(token)) return null;
+                using var request = new HttpRequestMessage(HttpMethod.Get, $"{TwitchApiBaseUrl}/channel_points/custom_rewards?broadcaster_id={Uri.EscapeDataString(broadcasterId)}&only_manageable_rewards=true");
+                request.Headers.Add("Client-ID", _credentials.GetTwitchApp().ClientId);
+                request.Headers.Add("Authorization", $"Bearer {token}");
+                using var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode) return null;
+                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                return doc.RootElement.GetProperty("data").EnumerateArray()
+                    .Where(r => !(r.TryGetProperty("should_redemptions_skip_request_queue", out var skip) && skip.ValueKind == JsonValueKind.True))
+                    .Select(r => r.GetProperty("id").GetString() ?? "").ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[Recompensa] Error leyendo las recompensas propias de {BroadcasterId}", broadcasterId);
+                return null;
+            }
+        }
+
         /// <summary>Crea la recompensa (rewardId null) o la edita. body = campos de Helix (title, cost, prompt, is_paused...).</summary>
         public async Task<CustomRewardResult> UpsertCustomRewardAsync(string broadcasterId, string? rewardId, Dictionary<string, object> body)
         {

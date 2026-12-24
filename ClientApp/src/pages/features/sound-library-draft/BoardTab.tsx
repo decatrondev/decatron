@@ -7,6 +7,7 @@ import { Card, Field, NumberInput, Slider, Toggle, inputClass } from '../../../c
 import { fmtDuration, soundById, type BoardButton, type Role } from './data';
 import { fmtMax, type Draft } from './store';
 import type { LiveDraft } from './live';
+import { ButtonRewardRules, CreateReward } from './LivePoints';
 import { Dialog, Grid2, Notice, Tag, Waveform, usePreview } from './shared';
 
 const ROLES: Role[] = ['everyone', 'followers', 'subs', 'vip', 'mods'];
@@ -19,6 +20,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
     const [multi, setMulti] = useState(false);
     const [picked, setPicked] = useState<Set<number>>(new Set());
     const [q, setQ] = useState('');
+    const [creating, setCreating] = useState<'twitch' | 'kick' | null>(null);
     const [newProfile, setNewProfile] = useState(false);
     const [profileName, setProfileName] = useState('');
     const [picking, setPicking] = useState(false);
@@ -206,20 +208,25 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                 <div className="space-y-4">
                                     <Grid2>
                                         <Field label={t('board.rewardTwitch')}>
-                                            <select className={inputClass} value={sel.rewardTwitch ?? ''} onChange={e => updCost({ rewardTwitch: e.target.value || null })}>
+                                            <select className={inputClass} value={sel.rewardTwitch ?? ''} onChange={e => (d.live && e.target.value === '__new' ? setCreating('twitch') : updCost({ rewardTwitch: e.target.value || null }))}>
                                                 <option value="">{t('board.none')}</option>
                                                 {d.twitchRewards.map(r => <option key={r} value={r}>{r}</option>)}
                                                 <option value="__new">{t('board.createReward')}</option>
                                             </select>
                                         </Field>
                                         <Field label={t('board.rewardKick')}>
-                                            <select className={inputClass} value={sel.rewardKick ?? ''} onChange={e => updCost({ rewardKick: e.target.value || null })}>
+                                            <select className={inputClass} value={sel.rewardKick ?? ''} onChange={e => (d.live && e.target.value === '__new' ? setCreating('kick') : updCost({ rewardKick: e.target.value || null }))}>
                                                 <option value="">{t('board.none')}</option>
                                                 {d.kickRewards.map(r => <option key={r} value={r}>{r}</option>)}
                                                 <option value="__new">{t('board.createReward')}</option>
                                             </select>
                                         </Field>
                                     </Grid2>
+                                    {d.live && creating && (
+                                        <CreateReward key={`${sel.id}-${creating}`} d={d as LiveDraft} platform={creating} name={sel.name} onClose={() => setCreating(null)}
+                                            onCreated={title => { updCost(creating === 'twitch' ? { rewardTwitch: title } : { rewardKick: title }); setCreating(null); }} />
+                                    )}
+                                    {d.live && (sel.rewardTwitch || sel.rewardKick) && <ButtonRewardRules b={sel} onChange={upd} />}
                                     <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-4 items-end">
                                         <Toggle checked={sel.commandEnabled} onChange={v => upd({ commandEnabled: v })} label={t('board.command')} />
                                         <Field label={t('board.commandWord')} hint={t('board.commandHint', { word: sel.command || '…', name: d.live ? (d as LiveDraft).command.name : 'sonido', button: sel.name })}>

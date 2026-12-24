@@ -6,6 +6,7 @@ import { TAKEDOWNS, soundById, type ActivityItem, type Role } from './data';
 import type { Draft } from './store';
 import type { LiveDraft, QueueModerators } from './live';
 import { Dialog, Grid2, Notice, PlatformTag, Tag } from './shared';
+import { LiveRewardRules } from './LivePoints';
 import { LiveQueueCard } from './LiveQueue';
 import { LiveRankingCard } from './LiveRanking';
 import { LiveRolesCard } from './LiveRoles';
@@ -98,13 +99,7 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
     return (
         <div className="space-y-6">
             {d && (
-                <Card title={t('req.limitsTitle')} description={t('req.limitsDesc')}>
-                    <div className="space-y-3">
-                        <Toggle checked={d.trigger.rewardsUseLimits} onChange={v => d.setTrigger({ rewardsUseLimits: v })} label={t('req.rewardsUseLimits')} />
-                        <Toggle checked={d.trigger.tipsUseLimits} onChange={v => d.setTrigger({ tipsUseLimits: v })} label={t('req.tipsUseLimits')} />
-                        <p className="text-xs 3xl:text-sm text-ds-soft">{t('req.limitsNote')}</p>
-                    </div>
-                </Card>
+                <LiveRewardRules d={d} />
             )}
             {d ? <LiveCommandCard d={d} /> : (
             <Card title={t('req.cmdTitle')} description={t('req.cmdDesc')}>
@@ -249,6 +244,9 @@ export function ActivityTab({ d }: { d: Draft }) {
                             <span className="text-xs 3xl:text-sm text-ds-soft">{t(`act.via.${x.via}`)}{x.amount ? ` · ${x.amount}` : ''}</span>
                             <span className="ml-auto flex items-center gap-2">
                                 {x.reason && <span className="text-xs 3xl:text-sm text-ds-danger">{t(`act.reason.${x.reason}`)}</span>}
+                                {x.reasonCode && <span className="text-xs 3xl:text-sm text-ds-danger">{t(`act.why.${x.reasonCode}`, { count: x.waitLeft ?? 0, defaultValue: x.reasonCode })}</span>}
+                                {x.status === 'queued' && x.waitLeft !== undefined && <span className="text-xs 3xl:text-sm text-ds-warn">{x.waitLeft > 0 ? t('act.turnIn', { count: x.waitLeft }) : t('act.turnSoon')}</span>}
+                                {x.points && x.points !== 'none' && !(x.points === 'failed' && x.pointsError === 'already') && <span className="text-xs 3xl:text-sm text-ds-soft">{t(`act.points.${x.points}`)}</span>}
                                 {x.reasonText && <span className="text-xs 3xl:text-sm text-ds-danger">{x.reasonText}</span>}
                                 <Tag tone={statusTone(x.status)}>{t(`act.status.${x.status}`)}</Tag>
                             </span>

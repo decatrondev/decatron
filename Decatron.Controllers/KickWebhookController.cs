@@ -310,7 +310,8 @@ namespace Decatron.Controllers
                     RewardTitle: reward.GetProperty("title").GetString() ?? "",
                     RedeemerUsername: redeemer.GetProperty("username").GetString() ?? "",
                     RedeemerId: redeemer.TryGetProperty("user_id", out var redeemerIdProp) ? redeemerIdProp.ToString() : null,
-                    RedeemedAt: redeemedAt));
+                    RedeemedAt: redeemedAt,
+                    RedemptionId: payload.TryGetProperty("id", out var canjeId) ? canjeId.ToString() : null));
             }
             catch (Exception ex)
             {

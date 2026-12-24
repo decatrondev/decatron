@@ -172,11 +172,47 @@ namespace Decatron.Core.Models
         public string Status { get; set; } = "played";
         /// <summary>disabled | system_off | cooldown | role | limit | no_file</summary>
         public string? Reason { get; set; }
+        /// <summary>Segundos que faltaban cuando una espera lo frenó.</summary>
+        public int? WaitLeftS { get; set; }
         /// <summary>F4.5b — rol de quien lo pidió: owner | lead_mod | mod | vip | sub | follower | none; null = no se sabe.</summary>
         public string? ViewerRole { get; set; }
         /// <summary>true = ningún rol de arriba quedó sin saber; false = es «al menos» ese rol.</summary>
         public bool? ViewerRoleExact { get; set; }
         public DateTime CreatedAt { get; set; }
+    }
+
+    /// <summary>Un canje de puntos que espera turno o cuyos puntos resuelve Decatron. Ver Add_SoundBoard_Redemptions.sql.</summary>
+    public class SoundBoardRedemption
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public long ChannelUserId { get; set; }
+        public string OverlayKey { get; set; } = string.Empty;
+        public string Platform { get; set; } = "twitch";
+        public string RedemptionId { get; set; } = string.Empty;
+        public string RewardId { get; set; } = string.Empty;
+        public string RewardTitle { get; set; } = string.Empty;
+        public long ButtonId { get; set; }
+        public string ButtonName { get; set; } = string.Empty;
+        public string? ViewerId { get; set; }
+        public string ViewerLogin { get; set; } = string.Empty;
+        /// <summary>waiting | sent | played | not_played</summary>
+        public string State { get; set; } = "waiting";
+        public string? Reason { get; set; }
+        public string? AlertId { get; set; }
+        public long? PlayId { get; set; }
+        /// <summary>manual | charge | played</summary>
+        public string PointsRule { get; set; } = "manual";
+        /// <summary>none | fulfill | refund | fulfilled | refunded | failed</summary>
+        public string Points { get; set; } = "none";
+        /// <summary>not_ours | already | error</summary>
+        public string? PointsError { get; set; }
+        public int Tries { get; set; }
+        public DateTime DueAt { get; set; }
+        public DateTime ExpiresAt { get; set; }
+        public DateTime? SentAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
     }
 
     /// <summary>F7.6 — Un pago con Bits en la extensión, según el recibo firmado por Twitch. Una fila por recibo.</summary>

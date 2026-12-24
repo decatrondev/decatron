@@ -85,6 +85,14 @@ public class SoundBoardTriggerTests
         Assert.Equal(new BoardTriggerSettings(true, false), BoardTriggerSettings.Parse("{\"rewardsUseLimits\":true}"));
         Assert.Equal(new BoardTriggerSettings(false, true), BoardTriggerSettings.Parse("{\"rewardsUseLimits\":false,\"tipsUseLimits\":true}"));
         Assert.Equal(BoardTriggerSettings.Default, BoardTriggerSettings.Parse("[1]"));
+        Assert.Equal(new BoardTriggerSettings(true, false, false, 240, "played"), BoardTriggerSettings.Parse("{\"rewardsUseLimits\":true,\"rewardsWait\":false,\"rewardsWaitMaxMin\":9999,\"rewardsPoints\":\"played\"}"));
+        Assert.Equal("manual", BoardTriggerSettings.Parse("{\"rewardsPoints\":\"x\"}").RewardsPoints);
+        // Regla propia de un botón
+        var general = new BoardTriggerSettings(true, false, false, 10, "charge");
+        Assert.Equal(general, general.ForButton("{\"onLimit\":\"general\",\"points\":\"general\"}"));
+        Assert.Equal((false, "played"), (general.ForButton("{\"onLimit\":\"play\",\"points\":\"played\"}").RewardsUseLimits, general.ForButton("{\"points\":\"played\"}").RewardsPoints));
+        Assert.True(general.ForButton("{\"onLimit\":\"wait\"}").RewardsWait);
+        Assert.Equal(("fulfill", "refund", "fulfill", "none"), (SoundPointsRules.After("charge", false), SoundPointsRules.After("played", false), SoundPointsRules.After("played", true), SoundPointsRules.After("manual", false)));
     }
 
     [Fact(DisplayName = "Biblioteca F4.1: un solo camino por canje (tablero o lo de hoy), Rueda por lo de hoy, límites según el ajuste")]
@@ -174,12 +182,80 @@ public class SoundBoardTriggerTests
         // 5) Enfriamiento de 60 s: con la base (lo pagado suena siempre) vuelve a sonar; con el ajuste prendido se frena.
         await svc.TriggerAsync(R("rw-tab", "v2"));
         Assert.Equal(5, calls.Count);
-        channel.Settings = "{\"rewardsUseLimits\":true}"; await db.SaveChangesAsync();
+        channel.Settings = "{\"rewardsUseLimits\":true,\"rewardsWait\":false}"; await db.SaveChangesAsync();
         await svc.TriggerAsync(R("rw-tab", "v3"));
         Assert.Equal(5, calls.Count);
         var skipped = await db.SoundBoardPlays.Where(p => p.ChannelOwnerId == me.Id).OrderByDescending(p => p.Id).FirstAsync();
         Assert.Equal(("skipped", "cooldown"), (skipped.Status, skipped.Reason));
         Assert.Equal("Botón en enfriamiento", (await History())[^1].ErrorMessage);
+
+        // 5b) Esperar turno y puntos: el frenado espera, suena en orden cuando puede y los puntos siguen la regla.
+        channel.Settings = "{\"rewardsUseLimits\":true,\"rewardsPoints\":\"played\"}"; await db.SaveChangesAsync();
+        var open = true;
+        // Con la cuenta resuelta (los avisos «empezó a sonar» van por cuenta): cada alerta sale a los dos grupos.
+        var hub2 = new RecordingHub();
+        var accounts2 = new AccountChannelResolver(new ServiceCollection().AddSingleton(db).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), NullLogger<AccountChannelResolver>.Instance);
+        var svc2 = new SoundAlertTriggerService(db, hub2, accounts2, NullLogger<SoundAlertTriggerService>.Instance, new ServiceCollection().BuildServiceProvider()) { OverlayOpen = (_, _) => open };
+        List<JsonElement> Sent() => hub2.C.P.Calls.Where(c => c.Method == "ShowSoundAlert").Select(c => JsonSerializer.SerializeToElement(c.Args[0])).DistinctBy(e => e.GetProperty("id").GetString()).ToList();
+        SoundAlertRedemption C(string id, string viewer) => R("rw-tab", viewer) with { RedemptionId = id };
+        async Task<SoundBoardRedemption> Row(string id) => await db.SoundBoardRedemptions.SingleAsync(r => r.RedemptionId == name + id);
+        var solved = new List<string>();
+        var processor = new SoundRedemptionProcessor(db, svc2, accounts2, (r, _) => { solved.Add(r.RedemptionId[name.Length..] + ":" + r.Points); return Task.FromResult((true, (string?)null)); }, NullLogger.Instance);
+        var t0 = DateTime.UtcNow;
+        await svc2.TriggerAsync(C(name + "a", "w1")); await svc2.TriggerAsync(C(name + "b", "w2")); await svc2.TriggerAsync(C(name + "a", "w1"));
+        Assert.Empty(Sent());                                                  // esperan, no dan error
+        Assert.Equal("waiting", (await Row("a")).State);
+        Assert.InRange(((await Row("a")).DueAt - t0).TotalSeconds, 50, 61);
+        Assert.Equal(1, await db.SoundBoardRedemptions.CountAsync(r => r.RedemptionId == name + "a")); // el mismo canje no entra dos veces
+        Assert.True(await processor.RunAsync(t0.AddSeconds(20)));
+        Assert.Empty(Sent());
+        await processor.RunAsync(t0.AddSeconds(62));                                   // suena uno solo: el segundo vuelve a esperar 60 s
+        Assert.Single(Sent());
+        Assert.Equal("w1_login", Sent()[^1].GetProperty("redeemer").GetString());
+        Assert.Equal(("sent", "waiting", "none"), ((await Row("a")).State, (await Row("b")).State, (await Row("a")).Points));
+        Assert.Empty(solved);                                                          // no se cobra hasta que empiece a sonar
+        SoundStarts.Started((await Row("a")).AlertId!, name, t0.AddSeconds(63));
+        await processor.RunAsync(t0.AddSeconds(64));
+        Assert.Equal(new[] { "a:fulfill" }, solved);
+        Assert.Equal(("played", "fulfilled"), ((await Row("a")).State, (await Row("a")).Points));
+        // Mandado y nunca empezó, y ya empezó uno posterior: se devuelve y deja de contar como sonado.
+        await processor.RunAsync(t0.AddSeconds(125));
+        Assert.Equal("sent", (await Row("b")).State);
+        SoundStarts.Sent(name + "x", new SoundStart(name, name, "Otro", "z", "twitch", t0.AddSeconds(130)));
+        SoundStarts.Started(name + "x", name, t0.AddSeconds(131));
+        await processor.RunAsync(t0.AddSeconds(140));
+        Assert.Equal(("not_played", "not_heard", "refunded"), ((await Row("b")).State, (await Row("b")).Reason, (await Row("b")).Points));
+        var lostId = (await Row("b")).PlayId;
+        Assert.Equal("skipped", (await db.SoundBoardPlays.SingleAsync(p => p.Id == lostId)).Status);
+        // OBS cerrado: no se manda y se devuelve. Vaciar la cola: también los que esperan. Pasado el máximo: no suena.
+        var n0 = Sent().Count; open = false; button.CooldownS = 0; await db.SaveChangesAsync();
+        await svc2.TriggerAsync(C(name + "c", "w3"));
+        Assert.Equal((n0, "no_overlay"), (Sent().Count, (await Row("c")).Reason));
+        open = true; button.CooldownS = 300; await db.SaveChangesAsync();
+        await svc2.TriggerAsync(C(name + "d", "w4"));
+        Assert.Equal(1, await SoundRedemptionProcessor.ClearAsync(db, me.Id, DateTime.UtcNow));
+        await svc2.TriggerAsync(C(name + "e", "w5"));
+        await processor.RunAsync(DateTime.UtcNow.AddMinutes(11));
+        Assert.Equal(("cleared", "refunded", "wait_expired", "refunded"), ((await Row("d")).Reason, (await Row("d")).Points, (await Row("e")).Reason, (await Row("e")).Points));
+        button.CooldownS = 3600; await db.SaveChangesAsync();
+        await svc2.TriggerAsync(C(name + "g", "w7"));                                  // ni en el máximo le tocaría: se devuelve ya
+        Assert.Equal(("not_played", "cooldown", "refund"), ((await Row("g")).State, (await Row("g")).Reason, (await Row("g")).Points));
+        // Sin esperar y cobrando siempre: el que no suena también se cobra, y queda cuánto faltaba.
+        channel.Settings = "{\"rewardsUseLimits\":true,\"rewardsWait\":false,\"rewardsPoints\":\"charge\"}"; await db.SaveChangesAsync();
+        await svc2.TriggerAsync(C(name + "f", "w6"));
+        await processor.RunAsync(DateTime.UtcNow.AddSeconds(1));
+        Assert.Equal(("not_played", "cooldown", "fulfilled"), ((await Row("f")).State, (await Row("f")).Reason, (await Row("f")).Points));
+        Assert.InRange((await db.SoundBoardPlays.Where(p => p.ChannelOwnerId == me.Id).OrderByDescending(p => p.Id).FirstAsync()).WaitLeftS!.Value, 1, 3700);
+        // Twitch no deja: se anota y no se insiste.
+        var refused = new SoundBoardRedemption { Points = "refund" }; SoundPointsRules.Settle(refused, false, "not_ours", t0);
+        Assert.Equal(("failed", "not_ours"), (refused.Points, refused.PointsError));
+        var retry = new SoundBoardRedemption { Points = "refund" }; SoundPointsRules.Settle(retry, false, null, t0);
+        Assert.Equal(("refund", t0.AddSeconds(30)), (retry.Points, retry.DueAt));
+        button.CooldownS = 60; await db.SaveChangesAsync();
+        db.SoundBoardPlays.RemoveRange(db.SoundBoardPlays.Where(p => p.ChannelOwnerId == me.Id && p.CreatedAt > DateTime.UtcNow)); // usos «del futuro» de esta parte
+        db.SoundBoardPlays.Add(new SoundBoardPlay { ChannelOwnerId = me.Id, ButtonId = button.Id, ButtonName = "Bocina", Platform = "twitch", Via = "reward", Status = "played", CreatedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        Assert.Equal(5, calls.Count);
 
         // 6) Botón apagado: no suena y queda el motivo.
         channel.Settings = "{}"; button.Enabled = false; await db.SaveChangesAsync();

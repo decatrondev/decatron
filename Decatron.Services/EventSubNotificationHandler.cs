@@ -700,7 +700,8 @@ namespace Decatron.Services
                         RewardTitle: rewardTitle ?? "",
                         RedeemerUsername: redeemerUserName,
                         RedeemerId: redeemerUserId,
-                        RedeemedAt: redeemedAtParsed));
+                        RedeemedAt: redeemedAtParsed,
+                        RedemptionId: datosEvento["id"]?.ToString()));
             }
             catch (Exception ex)
             {

@@ -283,13 +283,96 @@ namespace Decatron.Services
                 return;
             }
 
-            var result = await PlayCoreAsync(new BoardButtonPlay(
+            var rule = BoardTriggerSettings.Parse(target.Settings).ForButton(button.Settings);
+            // La recompensa de la Cola de jugadores ya resuelve sus propios puntos.
+            if (rule.RewardsPoints != SoundPointsRules.Manual && await _db.PlayerQueueChannels.AsNoTracking()
+                    .AnyAsync(c => c.ChannelOwnerId == target.OwnerId && (c.TwitchRewardId == redemption.RewardId || c.KickRewardId == redemption.RewardId)))
+                rule = rule with { RewardsPoints = SoundPointsRules.Manual };
+
+            SoundBoardRedemption? row = null;
+            if (redemption.RedemptionId is { Length: > 0 and <= 100 } canje && (rule.RewardsPoints != SoundPointsRules.Manual || rule is { RewardsUseLimits: true, RewardsWait: true }))
+            {
+                // El mismo canje dos veces (Kick vuelve a avisar cuando se acepta o se rechaza): no es un pedido nuevo.
+                if (await _db.SoundBoardRedemptions.AnyAsync(r => r.Platform == platform && r.RedemptionId == canje)) return;
+                row = new SoundBoardRedemption
+                {
+                    ChannelOwnerId = target.OwnerId, ChannelUserId = redemption.ChannelUserId, OverlayKey = redemption.OverlayGroupKey, Platform = platform,
+                    RedemptionId = canje, RewardId = redemption.RewardId, RewardTitle = Cut(redemption.RewardTitle, 100)!, ButtonId = button.Id, ButtonName = button.Name,
+                    ViewerId = Cut(redemption.RedeemerId, 64), ViewerLogin = Cut(redemption.RedeemerUsername, 100)!, State = "waiting",
+                    PointsRule = rule.RewardsPoints, Points = rule.RewardsPoints == SoundPointsRules.Charge ? SoundPointsRules.Fulfill : SoundPointsRules.None,
+                    // Un margen: quien lo toma primero es este pedido, no el proceso de fondo.
+                    DueAt = now.AddSeconds(30), ExpiresAt = now.AddMinutes(rule.RewardsWaitMaxMin), CreatedAt = now, UpdatedAt = now,
+                };
+                _db.SoundBoardRedemptions.Add(row);
+                try { await _db.SaveChangesAsync(); }
+                catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+                {
+                    _db.Entry(row).State = EntityState.Detached;
+                    return;
+                }
+
+                if (button.Enabled && rule is { RewardsUseLimits: true, RewardsWait: true })
+                {
+                    var next = await SoundBoardTrigger.NextAllowedAsync(_db, button, redemption.RedeemerId, now);
+                    // Si ni siquiera le tocaría dentro del máximo, se resuelve ya (y los puntos vuelven ahora, no en varios minutos).
+                    // Nadie se adelanta a quien ya esperaba este mismo sonido.
+                    if (next <= row.ExpiresAt && (next > now || await _db.SoundBoardRedemptions.AnyAsync(r => r.ButtonId == button.Id && r.State == "waiting" && r.Id < row.Id)))
+                    {
+                        row.DueAt = next;
+                        await _db.SaveChangesAsync();
+                        SoundRedemptionWorker.Wake();
+                        return;
+                    }
+                }
+            }
+            await PlayRedemptionAsync(redemption, button, target, rule, row, now);
+        }
+
+        /// <summary>Hace sonar el canje ahora (o anota por qué no), con su historial y, si hay fila, lo que toca con los puntos.</summary>
+        private async Task PlayRedemptionAsync(SoundAlertRedemption redemption, SoundBoardButton button, BoardTarget target, BoardTriggerSettings rule, SoundBoardRedemption? row, DateTime now)
+        {
+            var platform = row?.Platform ?? await PlatformOfAsync(redemption.ChannelUserId);
+            var play = new BoardButtonPlay(
                 ChannelUserId: redemption.ChannelUserId, OverlayGroupKey: redemption.OverlayGroupKey, OwnerId: target.OwnerId, ButtonId: button.Id,
                 Platform: platform, Via: "reward", ViewerId: redemption.RedeemerId, ViewerLogin: redemption.RedeemerUsername,
-                Label: redemption.RewardTitle, ApplyButtonLimits: BoardTriggerSettings.Parse(target.Settings).RewardsUseLimits), button, target.Account, now);
+                Label: redemption.RewardTitle, ApplyButtonLimits: rule.RewardsUseLimits);
+            var result = row != null && row.ExpiresAt < now ? await SkipAsync(play, button, target.Account, "wait_expired", now)
+                // Con «cobrar solo si suena» no se manda a un OBS cerrado: nadie lo escucharía.
+                : row?.PointsRule == SoundPointsRules.Played && !OverlayOpen(target.Account, platform) ? await SkipAsync(play, button, target.Account, "no_overlay", now)
+                : await PlayCoreAsync(play, button, target.Account, now);
             await RegistrarHistorialAsync(redemption, result.FilePath, result.Reason == null,
                 result.Reason == null ? null : SoundBoardTrigger.HistoryReason(result.Reason));
+            if (row == null) return;
+            row.PlayId = result.PlayId;
+            if (result.Reason == null && row.PointsRule == SoundPointsRules.Played)
+            {
+                row.State = "sent"; row.AlertId = result.AlertId; row.SentAt = now; row.DueAt = now; row.UpdatedAt = now;
+            }
+            else SoundRedemptionProcessor.Finish(row, result.Reason == null, result.Reason, now);
+            await _db.SaveChangesAsync();
+            SoundRedemptionWorker.Wake();
         }
+
+        /// <summary>Le toca revisar un canje que esperaba turno: suena, sigue esperando o se cierra.</summary>
+        public async Task PlayWaitingAsync(SoundBoardRedemption row, DateTime now)
+        {
+            var target = await BoardTargetAsync(row.ChannelUserId);
+            var button = target == null ? null : await _db.SoundBoardButtons.AsNoTracking().FirstOrDefaultAsync(b => b.Id == row.ButtonId && b.ChannelOwnerId == row.ChannelOwnerId);
+            if (target == null || button == null) { SoundRedemptionProcessor.Finish(row, false, target == null ? "system_off" : "no_button", now); return; }
+            // Manda lo que diga el ajuste ahora: si el streamer quitó las esperas, suena ya.
+            var rule = BoardTriggerSettings.Parse(target.Settings).ForButton(button.Settings);
+            if (button.Enabled && rule.RewardsUseLimits && row.ExpiresAt >= now)
+            {
+                var next = await SoundBoardTrigger.NextAllowedAsync(_db, button, row.ViewerId, now);
+                if (next > now) { row.DueAt = next < row.ExpiresAt ? next : row.ExpiresAt.AddSeconds(1); return; }
+            }
+            await PlayRedemptionAsync(new SoundAlertRedemption(row.ChannelUserId, row.OverlayKey, row.RewardId, row.RewardTitle, row.ViewerLogin, row.ViewerId,
+                new DateTimeOffset(DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc)), RedemptionId: row.RedemptionId), button, target, rule, row, now);
+        }
+
+        /// <summary>Si hay un overlay de Sound Alerts abierto que saque lo de esa plataforma. Las pruebas lo reemplazan.</summary>
+        public Func<AccountChannels?, string, bool> OverlayOpen { get; set; } = (account, platform) => account != null
+            && OverlayHub.GetSoundQueues(SoundBoardQueueRules.OverlayChannels(account)).Any(q => q.Variant != (platform == "kick" ? "twitch" : "kick"));
 
         /// <summary>
         /// Hace sonar un botón del tablero de la cuenta (comando del chat, propinas…). Devuelve null si sonó o el motivo si no
@@ -318,15 +401,18 @@ namespace Decatron.Services
             return await SoundBoardTrigger.CheckLimitsAsync(_db, button, viewerId, start, DateTime.UtcNow);
         }
 
-        private sealed record PlayResult(string? Reason, string? FilePath);
+        private sealed record PlayResult(string? Reason, string? FilePath, string? AlertId = null, long? PlayId = null);
+
+        private async Task<PlayResult> SkipAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels? account, string reason, DateTime now)
+        {
+            int? left = reason is "cooldown" or "user_cooldown"
+                ? (int)Math.Ceiling((await SoundBoardTrigger.NextAllowedAsync(_db, button, play.ViewerId, now) - now).TotalSeconds) : null;
+            return new PlayResult(reason, null, PlayId: await RegistrarPlayAsync(play, button, account, null, "skipped", reason, now, left));
+        }
 
         private async Task<PlayResult> PlayCoreAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels? account, DateTime now)
         {
-            async Task<PlayResult> Skip(string reason)
-            {
-                await RegistrarPlayAsync(play, button, account, null, "skipped", reason, now);
-                return new PlayResult(reason, null);
-            }
+            Task<PlayResult> Skip(string reason) => SkipAsync(play, button, account, reason, now);
 
             if (!button.Enabled) return await Skip("disabled");
 
@@ -408,8 +494,8 @@ namespace Decatron.Services
             {
                 _logger.LogError(ex, "[SoundBoard] Error sumando el uso del sonido {SoundId}", sound.Id);
             }
-            await RegistrarPlayAsync(play, button, account, sound.Id, "played", null, now);
-            return new PlayResult(null, rawPath);
+            var playId = await RegistrarPlayAsync(play, button, account, sound.Id, "played", null, now);
+            return new PlayResult(null, rawPath, account == null ? null : alertData.id, playId);
         }
 
         private static string? Cut(string? v, int max) => v == null || v.Length <= max ? v : v[..max];
@@ -436,26 +522,27 @@ namespace Decatron.Services
             }
         }
 
-        private async Task RegistrarPlayAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels? account, long? soundId, string status, string? reason, DateTime now)
+        private async Task<long?> RegistrarPlayAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels? account, long? soundId, string status, string? reason, DateTime now, int? waitLeftS = null)
         {
+            SoundBoardPlay row;
             try
             {
                 var (role, exact) = await PlayRoleAsync(play, account);
-                _db.SoundBoardPlays.Add(new SoundBoardPlay
+                _db.SoundBoardPlays.Add(row = new SoundBoardPlay
                 {
                     ChannelOwnerId = play.OwnerId, ButtonId = button.Id, SoundId = soundId, ButtonName = button.Name,
                     Platform = play.Platform, Via = play.Via, ViewerId = Cut(play.ViewerId, 64), ViewerLogin = Cut(play.ViewerLogin, 100),
                     Amount = play.Amount, Currency = Cut(play.Currency, 10),
-                    Status = status, Reason = reason, ViewerRole = role, ViewerRoleExact = exact, CreatedAt = now,
+                    Status = status, Reason = reason, ViewerRole = role, ViewerRoleExact = exact, WaitLeftS = waitLeftS, CreatedAt = now,
                 });
                 await _db.SaveChangesAsync();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SoundBoard] Error registrando el uso del botón {ButtonId}", button.Id);
-                return;
+                return null;
             }
-            if (status != "played" || account == null) return;
+            if (status != "played" || account == null) return row.Id;
             try
             {
                 // F8: el overlay de ranking vuelve a pedir su lista (sin datos en el aviso)
@@ -465,6 +552,7 @@ namespace Decatron.Services
             {
                 _logger.LogWarning(ex, "[SoundBoard] No se pudo avisar a los overlays del canal {OwnerId}", play.OwnerId);
             }
+            return row.Id;
         }
 
         private async Task RegistrarHistorialAsync(SoundAlertRedemption redemption, string? filePath, bool playedSuccessfully, string? errorMessage)

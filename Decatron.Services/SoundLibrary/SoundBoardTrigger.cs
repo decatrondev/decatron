@@ -13,10 +13,34 @@ namespace Decatron.Services.SoundLibrary
     /// <summary>
     /// Ajustes de disparo de la cuenta (en sound_board_channels.settings). Base decidida con el usuario 2026-12-18: lo pagado
     /// (recompensas, propinas) suena siempre; lo gratis respeta enfriamientos, límite por directo y «quién puede». El streamer
-    /// puede cambiar las dos cosas.
+    /// puede cambiar las dos cosas. 2026-12-24: si las recompensas respetan las esperas, el canje frenado espera su turno (RewardsWait,
+    /// base) hasta RewardsWaitMaxMin minutos o no suena; RewardsPoints = qué pasa con los puntos (SoundPointsRules). Cada botón puede
+    /// tener su propia regla.
     /// </summary>
-    public record BoardTriggerSettings(bool RewardsUseLimits, bool TipsUseLimits)
+    public record BoardTriggerSettings(bool RewardsUseLimits, bool TipsUseLimits, bool RewardsWait = true, int RewardsWaitMaxMin = 10, string RewardsPoints = SoundPointsRules.Manual)
     {
+        public const int WaitMinMin = 1, WaitMaxMin = 240;
+        /// <summary>Claves en settings del botón: onLimit = play | wait | block; points = manual | charge | played. Otra cosa = lo general.</summary>
+        public BoardTriggerSettings ForButton(string? buttonSettings)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(buttonSettings)) return this;
+                var root = JsonDocument.Parse(buttonSettings).RootElement;
+                if (root.ValueKind != JsonValueKind.Object) return this;
+                string? Str(string key) => root.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                var s = Str("onLimit") switch
+                {
+                    "play" => this with { RewardsUseLimits = false },
+                    "wait" => this with { RewardsUseLimits = true, RewardsWait = true },
+                    "block" => this with { RewardsUseLimits = true, RewardsWait = false },
+                    _ => this,
+                };
+                return Str("points") is string p && SoundPointsRules.All.Contains(p) ? s with { RewardsPoints = p } : s;
+            }
+            catch (JsonException) { return this; }
+        }
+
         public static readonly BoardTriggerSettings Default = new(false, false);
 
         public static BoardTriggerSettings Parse(string? json)
@@ -29,7 +53,9 @@ namespace Decatron.Services.SoundLibrary
                 bool Flag(string key, bool fallback) => root.TryGetProperty(key, out var v)
                     ? v.ValueKind == JsonValueKind.True || (v.ValueKind != JsonValueKind.False && fallback)
                     : fallback;
-                return new(Flag("rewardsUseLimits", Default.RewardsUseLimits), Flag("tipsUseLimits", Default.TipsUseLimits));
+                return new(Flag("rewardsUseLimits", Default.RewardsUseLimits), Flag("tipsUseLimits", Default.TipsUseLimits), Flag("rewardsWait", Default.RewardsWait),
+                    root.TryGetProperty("rewardsWaitMaxMin", out var m) && m.ValueKind == JsonValueKind.Number && m.TryGetInt32(out var min) ? Math.Clamp(min, WaitMinMin, WaitMaxMin) : Default.RewardsWaitMaxMin,
+                    root.TryGetProperty("rewardsPoints", out var p) && p.ValueKind == JsonValueKind.String && SoundPointsRules.All.Contains(p.GetString()) ? p.GetString()! : Default.RewardsPoints);
             }
             catch (JsonException) { return Default; }
         }
@@ -74,6 +100,17 @@ namespace Decatron.Services.SoundLibrary
             if (b.PerStreamLimit != null && streamStartUtc is DateTime start)
                 count = await played.CountAsync(p => p.CreatedAt >= start);
             return LimitBlock(b, nowUtc, Utc(lastButton), Utc(lastViewer), count);
+        }
+
+        /// <summary>Desde cuándo las esperas del botón dejarían sonar a esta persona (el límite por directo no se cuenta: no se espera).</summary>
+        public static async Task<DateTime> NextAllowedAsync(DecatronDbContext db, SoundBoardButton b, string? viewerId, DateTime nowUtc)
+        {
+            var played = db.SoundBoardPlays.AsNoTracking().Where(p => p.ButtonId == b.Id && p.Status == "played");
+            var next = nowUtc;
+            void Push(DateTime? last, int seconds) { if (Utc(last) is DateTime l && l.AddSeconds(seconds) > next) next = l.AddSeconds(seconds); }
+            if (b.CooldownS > 0) Push(await played.MaxAsync(p => (DateTime?)p.CreatedAt), b.CooldownS);
+            if (b.UserCooldownS > 0 && !string.IsNullOrEmpty(viewerId)) Push(await played.Where(p => p.ViewerId == viewerId).MaxAsync(p => (DateTime?)p.CreatedAt), b.UserCooldownS);
+            return next;
         }
 
         private static DateTime? Utc(DateTime? d) => d is DateTime v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
@@ -129,6 +166,8 @@ namespace Decatron.Services.SoundLibrary
             "user_cooldown" => "Enfriamiento por persona",
             "limit" => "Límite por directo alcanzado",
             "no_file" => "No hay archivo configurado",
+            "no_overlay" => "Sin overlay abierto en OBS",
+            "wait_expired" => "Esperó demasiado su turno",
             _ => reason,
         };
     }

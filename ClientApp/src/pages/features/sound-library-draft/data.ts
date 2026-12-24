@@ -119,6 +119,9 @@ export interface BoardButton {
     visualStyle: 'mascot' | 'eq' | 'waves';
     visualColor: string;
     ownImage: 'upload' | 'url';
+    /** Regla propia para canjes frenados por una espera y para sus puntos. general = lo de Formas de pedir. */
+    onLimit: 'general' | 'play' | 'wait' | 'block';
+    points: 'general' | 'manual' | 'charge' | 'played';
     /** Panel real: lo que el panel no edita y se conserva al guardar (volumen del botón, otras claves de ajustes, ids de recompensas). */
     keep?: { volume: number | null; settings: Record<string, unknown>; rewardIds: { twitch?: string; kick?: string } };
 }
@@ -130,7 +133,7 @@ const b = (id: number, name: string, media: number[], extra: Partial<BoardButton
     rewardTwitch: null, rewardKick: null, command: name.toLowerCase().split(' ')[0], commandEnabled: true, extensionFree: false, bits: null,
     tipMin: null, cooldown: 30, userCooldown: 120, perStream: null, custom: false,
     animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '',
-    visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload', ...extra,
+    visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload', onLimit: 'general', points: 'general', ...extra,
 });
 
 export const PROFILES: Profile[] = [
@@ -182,7 +185,9 @@ export const KICK_REWARDS = CHANNEL_REWARDS.filter(r => r.platform === 'kick').m
 export type Via = 'reward' | 'command' | 'tip' | 'extension' | 'wheel';
 export type ActivityStatus = 'played' | 'queued' | 'skipped' | 'playing' | 'failed';
 
-export interface ActivityItem { id: number; minutesAgo: number; user: string; platform: 'twitch' | 'kick'; button: string; via: Via; status: ActivityStatus; amount?: string; reason?: 'noFile' | 'disabled' | 'systemOff' | 'cooldown' | 'role'; reasonText?: string | null }
+export interface ActivityItem { id: number; minutesAgo: number; user: string; platform: 'twitch' | 'kick'; button: string; via: Via; status: ActivityStatus; amount?: string; reason?: 'noFile' | 'disabled' | 'systemOff' | 'cooldown' | 'role'; reasonText?: string | null;
+    /** Panel real: código del motivo, segundos que faltan o faltaban y qué pasó con los puntos. */
+    reasonCode?: string | null; waitLeft?: number; points?: string; pointsError?: string }
 
 export const ACTIVITY: ActivityItem[] = [
     { id: 1, minutesAgo: 0, user: 'mateo_juega', platform: 'twitch', button: 'Susto', via: 'tip', status: 'playing', amount: '5,00 USD' },

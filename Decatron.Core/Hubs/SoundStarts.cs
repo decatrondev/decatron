@@ -20,6 +20,11 @@ namespace Decatron.Hubs
         private static readonly ConcurrentDictionary<string, SoundStart> _pending = new();
         private static readonly ConcurrentDictionary<(string Key, string Platform), (SoundStart Sound, DateTime At)> _last = new();
 
+        private static readonly ConcurrentDictionary<string, DateTime> _started = new();
+
+        /// <summary>El overlay ya avisó que empezó (solo lo de las últimas horas y desde que arrancó el servidor).</summary>
+        public static bool WasStarted(string id) => _started.ContainsKey(id);
+
         public static void Sent(string id, SoundStart s)
         {
             if (_pending.Count >= MaxPending)
@@ -40,6 +45,9 @@ namespace Decatron.Hubs
             var key = channel.StartsWith("v2:", StringComparison.OrdinalIgnoreCase) ? channel[3..] : channel;
             if (!string.Equals(key, s.OverlayKey, StringComparison.OrdinalIgnoreCase) && !string.Equals(key, s.LegacyKey, StringComparison.OrdinalIgnoreCase)) return null;
             if (!_pending.TryRemove(id, out _)) return null;
+            if (_started.Count >= MaxPending)
+                foreach (var kv in _started) if (nowUtc - kv.Value > Ttl) _started.TryRemove(kv.Key, out _);
+            _started[id] = nowUtc;
             _last[(s.OverlayKey.ToLowerInvariant(), s.Platform)] = (s, nowUtc);
             return s.OverlayKey;
         }
