@@ -296,6 +296,7 @@ namespace Decatron.Controllers
                 userCooldownS = b.UserCooldownS,
                 perStreamLimit = b.PerStreamLimit,
                 volume = b.Volume,
+                thumbnail = b.ThumbnailPath,
                 settings = JsonDocument.Parse(string.IsNullOrWhiteSpace(b.Settings) ? "{}" : b.Settings).RootElement,
                 fromRewardFileId = b.LegacyRewardFileId,
                 media = media.Where(m => m.ButtonId == b.Id).Select(m => new { soundId = m.SoundId, volume = m.Volume, sound = soundDtos.GetValueOrDefault(m.SoundId) }),
@@ -320,6 +321,7 @@ namespace Decatron.Controllers
                 // F4: el tablero suena (las recompensas salen del botón del perfil activo) en cuanto está armado.
                 live = channel.MigratedAt != null,
                 commandSettings = BoardCommandSettings.Parse(channel.Settings).ToJson(),
+                chatMessage = BoardChatMessage.Parse(channel.Settings).ToJson(),
                 commandConflicts = await CommandConflictsAsync((await OwnerAsync()).MemberIds, BoardCommandSettings.Parse(channel.Settings), buttons),
                 triggerSettings = new
                 {
@@ -357,7 +359,8 @@ namespace Decatron.Controllers
         public record BoardCommandRequest(bool Enabled, string? Name, List<string>? Aliases, string? Role, int UserCooldownS, int SoundCooldownS, string? ListCommand);
         public record BoardSettingsRequest(bool? ShowAdult, bool? RewardsUseLimits = null, bool? TipsUseLimits = null, BoardCommandRequest? Command = null,
             string? QueueModerators = null, string? ExploreRoleMode = null, bool? PageEnabled = null, bool? PageShowAdult = null, BoardRankingRequest? Ranking = null, bool? ExtensionEnabled = null,
-            bool? RewardsWait = null, int? RewardsWaitMaxMin = null, string? RewardsPoints = null);
+            bool? RewardsWait = null, int? RewardsWaitMaxMin = null, string? RewardsPoints = null, BoardChatRequest? Chat = null);
+        public record BoardChatRequest(bool Enabled, string? Text);
         public record BoardRankingRequest(bool Enabled, List<string>? Periods, string? DefaultPeriod, bool Split, int Size, List<string>? Hidden, bool Tips, bool TipAmounts, bool CountOwn = false, bool CountBots = false);
 
         /// <summary>
@@ -379,6 +382,11 @@ namespace Decatron.Controllers
             {
                 if (wm is < BoardTriggerSettings.WaitMinMin or > BoardTriggerSettings.WaitMaxMin) return Fail("bad_wait");
                 dict["rewardsWaitMaxMin"] = JsonSerializer.SerializeToElement(wm);
+            }
+            if (request.Chat is BoardChatRequest ch)
+            {
+                if (ch.Text?.Length > SoundTextVars.MaxChars) return Fail("text_too_long");
+                dict["chat"] = JsonSerializer.SerializeToElement(new BoardChatMessage(ch.Enabled, string.IsNullOrWhiteSpace(ch.Text) ? BoardChatMessage.Default.Text : ch.Text.Trim()).ToJson());
             }
             if (request.RewardsPoints is string rp)
             {
@@ -601,6 +609,22 @@ namespace Decatron.Controllers
         public record AddSoundRequest(long SoundId, List<long> BoardIds);
 
         /// <summary>«Agregar» desde la biblioteca a uno o varios perfiles a la vez (un botón nuevo por perfil).</summary>
+        /// <summary>Sube la imagen de un botón (kind = alert: la que se ve en OBS; thumb: la miniatura). Se usa recién al guardar el botón.</summary>
+        [HttpPost("board/images")]
+        [RequestSizeLimit(SoundButtonImage.MaxBytes + 64 * 1024)]
+        public async Task<IActionResult> UploadImage([FromForm] IFormFile? file, [FromForm] string? kind)
+        {
+            var ownerId = await EnabledOwnerAsync();
+            if (ownerId == null) return NotEnabled();
+            if (file == null || file.Length == 0) return Fail("empty");
+            if (file.Length > SoundButtonImage.MaxBytes) return Fail("image_too_large");
+            using var buffer = new System.IO.MemoryStream();
+            await file.CopyToAsync(buffer);
+            var (path, error) = SoundButtonImage.Save(buffer.ToArray(), kind == "thumb", ownerId.Value,
+                System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "ClientApp", "public"));
+            return error != null ? Fail(error) : Ok(new { success = true, path });
+        }
+
         /// <summary>
         /// «Probar en OBS»: manda el botón guardado al overlay de Sound Alerts con el diseño de esa plataforma. No revisa esperas ni si el
         /// botón está apagado, y no cuenta en ningún lado. connected = false: no hay un overlay abierto que lo muestre.

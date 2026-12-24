@@ -17,7 +17,7 @@ import { GuideTab, SidePanel } from './sound-library-draft/GuideAndSide';
 import { LiveDesignContext, LiveDesignTab, isDesignTab, useLiveDesign } from './sound-library-draft/LiveDesign';
 import { ObsLinkTab, ObsSameTab, ObsWidgetsTab } from './sound-library-draft/ObsTabs';
 
-// Biblioteca de sonidos (.dev/plans/biblioteca-sonidos/PLAN.md). Ruta oculta. Si la cuenta tiene la biblioteca prendida
+// Biblioteca de sonidos (.dev/plans/biblioteca-sonidos/PLAN.md). Se abre desde SoundAlertsGate. Si la cuenta tiene la biblioteca prendida
 // (sound_board_channels.enabled) es el panel real (live.ts); si no, el borrador con datos de ejemplo, donde nada se guarda.
 // En los dos casos el Sound Alerts de hoy no se toca.
 

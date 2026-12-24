@@ -21,7 +21,8 @@ namespace Decatron.Services.SoundLibrary
         List<ButtonMediaInput>? Media,
         List<ButtonRewardInput>? Rewards,
         bool? ExtensionFree = null, // null = no se cambia (un panel viejo abierto no lo apaga)
-        int? BitsAmount = null);    // F7.6: null = no se cambia; 0 = sin Bits
+        int? BitsAmount = null,    // F7.6: null = no se cambia; 0 = sin Bits
+        string? Thumbnail = null); // null = no se cambia; "" = sin miniatura; si no, una imagen subida por esta cuenta
 
     public record ButtonMediaInput(long SoundId, int Volume);
     public record ButtonRewardInput(string Platform, string RewardId, string? RewardTitle);

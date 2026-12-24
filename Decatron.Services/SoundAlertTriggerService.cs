@@ -442,6 +442,8 @@ namespace Decatron.Services
             var rawPath = sound.MediaFile?.FilePath ?? sound.FilePath!;
             var fileType = sound.MediaFile?.FileType ?? sound.MediaType;
             var visual = SoundBoardTrigger.Visual(button.Settings, sound.MediaType);
+            var look = SoundButtonLook.Parse(button.Settings);
+            string Fill(string text) => SoundTextVars.Fill(text, play.ViewerLogin, button.Name, play.Amount, play.Currency, play.Platform);
 
             var alertData = new
             {
@@ -458,13 +460,13 @@ namespace Decatron.Services
                 soundVisual = visual.DecatronStyle == null ? null : new { style = visual.DecatronStyle, color = visual.DecatronColor },
                 volume = SoundBoardTrigger.Volume(button.Volume, config?.GlobalVolume, pick.Volume),
                 duration = config?.Duration ?? 10,
-                textLines = config?.TextLines ?? "[]",
+                textLines = look.Text != null ? SoundButtonLook.OwnLines(config?.TextLines, Fill(look.Text)) : config?.TextLines ?? "[]",
                 styles = config?.Styles ?? "{}",
                 layout = config?.Layout ?? "{}",
                 animation = new
                 {
-                    type = config?.AnimationType ?? "fade",
-                    speed = config?.AnimationSpeed ?? "normal"
+                    type = look.AnimationType ?? config?.AnimationType ?? "fade",
+                    speed = look.AnimationSpeed ?? config?.AnimationSpeed ?? "normal"
                 },
                 textOutline = new
                 {
@@ -476,7 +478,10 @@ namespace Decatron.Services
 
             // F8.2: se anota antes de emitir, para que el overlay pueda avisar cuándo empieza a sonar
             if (account != null && !test)
-                SoundStarts.Sent(alertData.id, new SoundStart(account.OverlayKey, play.OverlayGroupKey, button.Name, play.ViewerLogin, play.Platform, now));
+            {
+                var (chatChannel, chatText) = await ChatOnStartAsync(play, button, account, Fill);
+                SoundStarts.Sent(alertData.id, new SoundStart(account.OverlayKey, play.OverlayGroupKey, button.Name, play.ViewerLogin, play.Platform, now, chatChannel, chatText));
+            }
             await EmitAsync(play.ChannelUserId, play.OverlayGroupKey, "ShowSoundAlert", alertData);
             if (test) return new PlayResult(null, rawPath);
             _logger.LogInformation("✅ [SoundBoard] Botón {ButtonId} sonó en canal {ChannelUserId} ({Via})", button.Id, play.ChannelUserId, play.Via);
@@ -498,6 +503,27 @@ namespace Decatron.Services
             }
             var playId = await RegistrarPlayAsync(play, button, account, sound.Id, "played", null, now);
             return new PlayResult(null, rawPath, account == null ? null : alertData.id, playId);
+        }
+
+        /// <summary>
+        /// Qué escribe el bot cuando empiece y en qué chat: el de la plataforma del pedido; una propina, en Twitch (o Kick si no hay
+        /// Twitch). Nada si el streamer tiene el bot apagado. Nunca frena el sonido.
+        /// </summary>
+        private async Task<(string? Channel, string? Text)> ChatOnStartAsync(BoardButtonPlay play, SoundBoardButton button, AccountChannels account, Func<string, string> fill)
+        {
+            try
+            {
+                var settings = await _db.SoundBoardChannels.AsNoTracking().Where(c => c.ChannelOwnerId == play.OwnerId).Select(c => c.Settings).FirstOrDefaultAsync();
+                if (BoardChatMessage.Parse(settings).For(button.Settings) is not string template || SoundTextVars.ForChat(fill(template)) is not string text) return (null, null);
+                var row = (play.Platform == "kick" ? account.ForPlatform("kick") : account.ForPlatform("twitch")) ?? account.Principal;
+                if (await _db.SystemSettings.AsNoTracking().AnyAsync(s => s.UserId == row.UserId && !s.BotEnabled)) return (null, null);
+                return (play.Platform == "kick" || string.IsNullOrEmpty(row.TwitchId) ? row.KickId : row.Login.ToLowerInvariant(), text);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[SoundBoard] No se pudo armar el mensaje de chat del botón {ButtonId}", button.Id);
+                return (null, null);
+            }
         }
 
         private static string? Cut(string? v, int max) => v == null || v.Length <= max ? v : v[..max];

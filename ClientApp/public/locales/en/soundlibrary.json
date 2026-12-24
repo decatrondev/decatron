@@ -829,7 +829,8 @@
       "too_big": "The file is larger than allowed for publishing.",
       "too_many_media": "The button has too many files.",
       "too_many_rewards": "The button has too many rewards.",
-      "design_failed": "The alert design could not be saved. Everything else was saved."
+      "design_failed": "The alert design could not be saved. Everything else was saved.",
+      "bad_thumbnail": "The thumbnail is not valid. Upload it again."
     },
     "retry": "Retry",
     "exampleBelow": "What follows is still an example and isn’t saved."
@@ -1379,5 +1380,36 @@
     "shared": "These are the same settings as in Sound Alerts: they apply to every button and are saved with “Save”.",
     "off": "Sound alerts are turned off: nothing plays in OBS.",
     "goBasic": "Go to General"
+  },
+  "look": {
+    "textHint": "Leave it empty to use the general texts.",
+    "restGeneral": "Position, colors and background are the general ones.",
+    "imageUrl": "Image link",
+    "imageUrlHint": "A direct link to a PNG, JPG or GIF.",
+    "badUrl": "The link must start with https:// or http://.",
+    "noImage": "Until you choose an image, the Decatron animation is shown.",
+    "chooseImage": "Choose image",
+    "changeImage": "Change image",
+    "currentImage": "Chosen image",
+    "currentThumb": "Chosen thumbnail",
+    "uploading": "Uploading…",
+    "removeThumb": "Remove thumbnail",
+    "thumbHint": "It shows on your public page and in the Twitch extension. Without a thumbnail, the button's own image is used, if it has one.",
+    "chatGeneralOn": "Now it writes: {{text}}",
+    "chatGeneralOff": "The general message is off: nothing is written. Turn it on in Ways to request.",
+    "chatTextHint": "It is written even if the general message is off.",
+    "chatDesc": "What the bot writes when a sound starts playing in your OBS. Each button can have its own or none.",
+    "chatOn": "Write in chat when it plays",
+    "chatOnHint": "It goes to the chat of the platform where it was requested. Tips go to the Twitch chat.",
+    "chatExample": "Example:",
+    "chatSaved": "Message saved.",
+    "chatFailed": "The message could not be saved. Try again.",
+    "err": {
+      "empty": "The file is empty.",
+      "image_too_large": "The image is over 10 MB.",
+      "not_image": "That file is not a PNG, JPG or GIF.",
+      "image_too_big": "The image is over 4096 px per side.",
+      "unknown": "The image could not be uploaded. Try again."
+    }
   }
 }

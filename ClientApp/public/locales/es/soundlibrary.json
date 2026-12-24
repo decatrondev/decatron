@@ -829,7 +829,8 @@
       "too_big": "El archivo pesa más de lo permitido para publicarlo.",
       "too_many_media": "El botón tiene demasiados archivos.",
       "too_many_rewards": "El botón tiene demasiadas recompensas.",
-      "design_failed": "No se pudo guardar el diseño de la alerta. Lo demás quedó guardado."
+      "design_failed": "No se pudo guardar el diseño de la alerta. Lo demás quedó guardado.",
+      "bad_thumbnail": "La miniatura no es válida. Súbela de nuevo."
     },
     "retry": "Reintentar",
     "exampleBelow": "Lo de abajo todavía es de ejemplo y no se guarda."
@@ -1379,5 +1380,36 @@
     "shared": "Estos ajustes son los mismos de Sound Alerts: valen para todos los botones y se guardan con «Guardar».",
     "off": "Las alertas de sonido están apagadas: nada suena en OBS.",
     "goBasic": "Ir a General"
+  },
+  "look": {
+    "textHint": "Si lo dejas vacío, se usan los textos generales.",
+    "restGeneral": "La posición, los colores y el fondo son los generales.",
+    "imageUrl": "Enlace de la imagen",
+    "imageUrlHint": "Un enlace directo a un PNG, JPG o GIF.",
+    "badUrl": "El enlace debe empezar con https:// o http://.",
+    "noImage": "Mientras no elijas una imagen, se ve la animación de Decatron.",
+    "chooseImage": "Elegir imagen",
+    "changeImage": "Cambiar imagen",
+    "currentImage": "Imagen elegida",
+    "currentThumb": "Miniatura elegida",
+    "uploading": "Subiendo…",
+    "removeThumb": "Quitar miniatura",
+    "thumbHint": "Se ve en tu página pública y en la extensión de Twitch. Sin miniatura se usa la imagen propia del botón, si tiene.",
+    "chatGeneralOn": "Ahora escribe: {{text}}",
+    "chatGeneralOff": "El mensaje general está apagado: no se escribe nada. Se enciende en Formas de pedir.",
+    "chatTextHint": "Se escribe aunque el mensaje general esté apagado.",
+    "chatDesc": "Lo que escribe el bot cuando un sonido empieza a sonar en tu OBS. Cada botón puede tener uno propio o ninguno.",
+    "chatOn": "Escribir en el chat al sonar",
+    "chatOnHint": "Va al chat de la plataforma donde lo pidieron. Las propinas, al chat de Twitch.",
+    "chatExample": "Ejemplo:",
+    "chatSaved": "Mensaje guardado.",
+    "chatFailed": "No se pudo guardar el mensaje. Inténtalo de nuevo.",
+    "err": {
+      "empty": "El archivo está vacío.",
+      "image_too_large": "La imagen pesa más de 10 MB.",
+      "not_image": "Ese archivo no es un PNG, JPG o GIF.",
+      "image_too_big": "La imagen mide más de 4096 px por lado.",
+      "unknown": "No se pudo subir la imagen. Inténtalo de nuevo."
+    }
   }
 }

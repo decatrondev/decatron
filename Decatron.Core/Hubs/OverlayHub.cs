@@ -189,8 +189,20 @@ namespace Decatron.Hubs
         {
             if (!_connections.TryGetValue(Context.ConnectionId, out var info) ||
                 !string.Equals(info.Type, "soundalerts", StringComparison.OrdinalIgnoreCase)) return;
-            if (SoundStarts.Started(id, info.Channel, DateTime.UtcNow) is string key)
-                await Clients.Group($"overlay_{key}").SendAsync("SoundOverlaysChanged");
+            if (SoundStarts.Started(id, info.Channel, DateTime.UtcNow, out var sound) is not string key) return;
+            await Clients.Group($"overlay_{key}").SendAsync("SoundOverlaysChanged");
+            if (sound is not { ChatChannel: string chat, ChatText: string text }) return;
+            try
+            {
+                // Mensaje «al sonar»: lo arma el servidor al mandar el sonido; el overlay solo avisa el id
+                var sp = Context.GetHttpContext()?.RequestServices;
+                var sender = sp?.GetService(typeof(Decatron.Core.Interfaces.IMessageSender)) as Decatron.Core.Interfaces.IMessageSender;
+                if (sender != null) await sender.SendMessageAsync(chat, text);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[SoundBoard] No se pudo escribir en el chat de {Channel} al sonar", chat);
+            }
         }
 
         /// <summary>Qué variante muestra esta conexión ("all", "twitch" o "kick"). Se llama después de RegisterOverlay</summary>

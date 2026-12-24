@@ -112,6 +112,12 @@ export interface BoardButton {
     custom: boolean;
     animation: 'global' | 'animation' | 'gif';
     animationText: string;
+    /** Panel real: entrada propia (animation = 'animation'), imagen propia y miniatura. */
+    animationType?: string;
+    animationSpeed?: string;
+    imagePath?: string;
+    imageUrl?: string;
+    thumbnail?: string;
     chat: 'global' | 'custom' | 'none';
     chatText: string;
     /** Qué se ve con un sonido: animación de Decatron, imagen/GIF propio o nada (solo el sonido, como hoy). */

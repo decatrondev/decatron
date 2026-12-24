@@ -4,8 +4,10 @@ using System.Linq;
 
 namespace Decatron.Hubs
 {
-    /// <summary>Un sonido de la biblioteca mandado al overlay. Platform = twitch | kick | web (propinas).</summary>
-    public sealed record SoundStart(string OverlayKey, string LegacyKey, string ButtonName, string? Viewer, string Platform, DateTime SentAtUtc);
+    /// <summary>Un sonido de la biblioteca mandado al overlay. Platform = twitch | kick | web (propinas). ChatText = lo que
+    /// escribe el bot en ChatChannel cuando empieza (null = nada).</summary>
+    public sealed record SoundStart(string OverlayKey, string LegacyKey, string ButtonName, string? Viewer, string Platform, DateTime SentAtUtc,
+        string? ChatChannel = null, string? ChatText = null);
 
     /// <summary>
     /// F8.2 — Qué sonido empezó a sonar por última vez en cada cuenta. La cola vive en el navegador de OBS: el servidor anota cada sonido
@@ -39,8 +41,11 @@ namespace Decatron.Hubs
         /// El overlay conectado a <paramref name="channel"/> avisa que empezó. Devuelve la clave de la cuenta, o null si el id no existe,
         /// es de otro canal o ya se había avisado (dos overlays de la misma cuenta).
         /// </summary>
-        public static string? Started(string id, string channel, DateTime nowUtc)
+        public static string? Started(string id, string channel, DateTime nowUtc) => Started(id, channel, nowUtc, out _);
+
+        public static string? Started(string id, string channel, DateTime nowUtc, out SoundStart? sound)
         {
+            sound = null;
             if (string.IsNullOrEmpty(id) || !_pending.TryGetValue(id, out var s)) return null;
             var key = channel.StartsWith("v2:", StringComparison.OrdinalIgnoreCase) ? channel[3..] : channel;
             if (!string.Equals(key, s.OverlayKey, StringComparison.OrdinalIgnoreCase) && !string.Equals(key, s.LegacyKey, StringComparison.OrdinalIgnoreCase)) return null;
@@ -48,6 +53,7 @@ namespace Decatron.Hubs
             if (_started.Count >= MaxPending)
                 foreach (var kv in _started) if (nowUtc - kv.Value > Ttl) _started.TryRemove(kv.Key, out _);
             _started[id] = nowUtc;
+            sound = s;
             _last[(s.OverlayKey.ToLowerInvariant(), s.Platform)] = (s, nowUtc);
             return s.OverlayKey;
         }

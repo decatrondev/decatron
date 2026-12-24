@@ -151,6 +151,9 @@ namespace Decatron.Services.SoundLibrary
             if (SoundBoardRules.ButtonBlock(input) is string block) return ButtonResult.Fail(block);
             if (!await db.SoundBoards.AnyAsync(b => b.Id == boardId && b.ChannelOwnerId == ownerId)) return ButtonResult.Fail("not_found");
 
+            if (!string.IsNullOrEmpty(input.Thumbnail) && (!input.Thumbnail.StartsWith(SoundButtonImage.Folder(ownerId), StringComparison.Ordinal) || input.Thumbnail.Contains("..") || input.Thumbnail.Length > 300))
+                return ButtonResult.Fail("bad_thumbnail");
+
             SoundBoardButton? button = null;
             if (buttonId != null)
             {
@@ -217,6 +220,7 @@ namespace Decatron.Services.SoundLibrary
             button.PerStreamLimit = input.PerStreamLimit;
             button.Volume = input.Volume is int v ? (short)v : null;
             if (input.Settings is JsonElement s) button.Settings = s.GetRawText();
+            if (input.Thumbnail != null) button.ThumbnailPath = input.Thumbnail.Length == 0 ? null : input.Thumbnail;
             button.UpdatedAt = now;
             await db.SaveChangesAsync();
 

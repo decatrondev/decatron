@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Copy, Eye, Pause, Play, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import AlertPreview from './AlertPreview';
+import { ButtonLookCard, OwnImage, ThumbCard } from './LiveButtonLook';
 import SoundVisual, { type VisualStyle } from './SoundVisual';
 import { Card, Field, NumberInput, Slider, Toggle, inputClass } from '../../../components/overlay-editor/ui';
 import { fmtDuration, soundById, type BoardButton, type Role } from './data';
@@ -273,6 +274,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                 </div>
                             </Card>
 
+                            {d.live ? <ButtonLookCard d={d as LiveDraft} b={sel} upd={upd} onGoDesign={onGoDesign} /> : (
                             <Card title={t('board.customTitle')} description={t('board.customDesc')}>
                                 <div className="space-y-4">
                                     <Toggle checked={sel.custom} onChange={v => upd({ custom: v })} label={t('board.customToggle')} hint={t('board.customHint')} />
@@ -305,6 +307,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                     </div>
                                 </div>
                             </Card>
+                            )}
 
                             <Card title={t('visual.title')} description={t('visual.desc')}>
                                 <div className="space-y-4">
@@ -335,7 +338,8 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                             </div>
                                         </>
                                     )}
-                                    {sel.visual === 'own' && (
+                                    {d.live && sel.visual === 'own' && <OwnImage b={sel} upd={upd} />}
+                                    {!d.live && sel.visual === 'own' && (
                                         <div className="space-y-3">
                                             <div className="flex gap-2">
                                                 <button type="button" className={sel.ownImage === 'upload' ? 'ds-btn ds-btn--primary ds-btn--sm' : 'ds-btn ds-btn--secondary ds-btn--sm'} onClick={() => upd({ ownImage: 'upload' })}><Upload className="w-4 h-4" />{t('visual.upload')}</button>
@@ -349,6 +353,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                 </div>
                             </Card>
 
+                            {d.live ? <ThumbCard b={sel} upd={upd} summary={`${t('board.summary')}: ${ways(sel).join(' · ') || t('board.noWay')}`} /> : (
                             <Card title={t('board.thumbTitle')} description={t('board.thumbDesc')}>
                                 <div className="flex flex-wrap items-center gap-4">
                                     <div className="w-28 rounded-lg border border-ds-border bg-ds-bg p-2">
@@ -362,6 +367,7 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                 </div>
                                 <p className="mt-4 text-xs 3xl:text-sm text-ds-soft">{t('board.summary')}: {ways(sel).join(' · ') || t(d.live ? 'board.noWay' : 'board.onlyExtension')}</p>
                             </Card>
+                            )}
                         </>
                     )}
                 </div>

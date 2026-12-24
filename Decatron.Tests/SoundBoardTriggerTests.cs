@@ -285,9 +285,22 @@ public class SoundBoardTriggerTests
         Assert.Equal((7, plays), (calls.Count, await db.SoundBoardPlays.CountAsync(p => p.ChannelOwnerId == me.Id)));
         button.Enabled = true; await db.SaveChangesAsync();
 
+        // 6d) «Personalizar este botón»: su texto (con variables) y su entrada llegan al overlay; apagado, los generales
+        var general = Last().GetProperty("textLines").GetString();
+        var before = button.Settings;
+        button.Settings = "{\"custom\":true,\"animation\":\"animation\",\"animationType\":\"zoom\",\"animationSpeed\":\"slow\",\"animationText\":\"{usuario} · {sonido} · {plataforma}\"}";
+        await db.SaveChangesAsync();
+        var probe = cmd with { Via = BoardButtonPlay.Test, ApplyButtonLimits = false };
+        Assert.Null(await svc.PlayBoardButtonAsync(probe));
+        Assert.Contains("v9_login \\u00B7 Bocina \\u00B7 Twitch", Last().GetProperty("textLines").GetString());
+        Assert.Equal(("zoom", "slow"), (Last().GetProperty("animation").GetProperty("type").GetString(), Last().GetProperty("animation").GetProperty("speed").GetString()));
+        button.Settings = before; await db.SaveChangesAsync();
+        Assert.Null(await svc.PlayBoardButtonAsync(probe));
+        Assert.Equal(general, Last().GetProperty("textLines").GetString());
+
         // 7) Apagar el interruptor vuelve a lo de hoy al instante.
         channel.Enabled = false; await db.SaveChangesAsync();
         await svc.TriggerAsync(R("rw-hoy"));
-        Assert.Equal(8, calls.Count);
+        Assert.Equal(10, calls.Count);
     }
 }

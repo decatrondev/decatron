@@ -44,7 +44,7 @@ import ChannelEmotesPublic from './pages/ChannelEmotesPublic';
 import WatchtimePublicPage from './pages/WatchtimePublicPage';
 import SoundsPublicPage from './pages/SoundsPublicPage';
 import ChatOverlayConfig from './pages/features/ChatOverlayConfig';
-import SoundAlerts from './pages/features/SoundAlerts';
+import SoundAlertsGate from './pages/features/SoundAlertsGate';
 import DecatronAIConfig from './pages/features/DecatronAIConfig';
 import LiveTranslationConfig from './pages/features/LiveTranslationConfig';
 import LolCoachConfig from './pages/features/LolCoachConfig';
@@ -87,7 +87,6 @@ import SongRequestOverlay from './pages/SongRequestOverlay';
 import SongRequestConfig from './pages/features/SongRequestConfig';
 import GiftTreeConfig from './pages/features/GiftTreeConfig';
 import PlayerQueueConfig from './pages/features/PlayerQueueConfig';
-import SoundLibraryDraft from './pages/features/SoundLibraryDraft';
 import TranslatePublic from './pages/TranslatePublic';
 import IntegrationsPage from './pages/integrations/IntegrationsPage';
 import TournamentPublicPage from './pages/TournamentPublicPage';
@@ -446,7 +445,7 @@ function App() {
                     <Route path="features/gift-tree" element={<SafeRoute name="Árbol de regalos"><GiftTreeConfig /></SafeRoute>} />
                     <Route path="features/player-queue" element={<SafeRoute name="Cola de jugadores"><PlayerQueueConfig /></SafeRoute>} />
                     {/* Borrador de la biblioteca de sonidos (.dev/plans/biblioteca-sonidos): ruta oculta, datos de ejemplo */}
-                    <Route path="features/sound-alerts-nuevo" element={<SafeRoute name="Sound Alerts (borrador)"><SoundLibraryDraft /></SafeRoute>} />
+                    <Route path="features/sound-alerts-nuevo" element={<SafeRoute name="Sound Alerts (borrador)"><SoundAlertsGate draft /></SafeRoute>} />
                     <Route path="features/speak-chat" element={<SafeRoute name="Speak Chat"><SpeakChatConfig /></SafeRoute>} />
 
                     {/* Rutas de Admin */}
@@ -501,7 +500,7 @@ function App() {
                     <Route path="overlays/shoutout" element={<SafeRoute name="Shoutout"><ShoutoutConfig /></SafeRoute>} />
                     <Route path="overlays/chat" element={<SafeRoute name="Chat Overlay Config"><ChatOverlayConfig /></SafeRoute>} />
                     <Route path="overlays/timer" element={<SafeRoute name="Timer"><TimerConfig /></SafeRoute>} />
-                    <Route path="overlays/sound-alerts" element={<SafeRoute name="Sound Alerts"><SoundAlerts /></SafeRoute>} />
+                    <Route path="overlays/sound-alerts" element={<SafeRoute name="Sound Alerts"><SoundAlertsGate /></SafeRoute>} />
                     <Route path="overlays/promo" element={<SafeRoute name="Promo"><PromoConfig /></SafeRoute>} />
                     <Route path="overlays/goals" element={<SafeRoute name="Goals"><GoalsConfig /></SafeRoute>} />
                     <Route path="overlays/event-alerts" element={<SafeRoute name="Event Alerts"><EventAlertsConfig /></SafeRoute>} />

@@ -24,6 +24,10 @@ export interface LiveActions {
     importClip: (clipId: string, mode: 'sound' | 'video', startMs: number, endMs: number, meta: NewSoundMeta, publish: boolean, rights: boolean) => Promise<string | null>;
 }
 
+/** Lo que escribe el bot al empezar un sonido, salvo que el botón diga otra cosa. */
+export interface ChatMessage { enabled: boolean; text: string }
+const DEFAULT_CHAT: ChatMessage = { enabled: false, text: '🔊 {usuario} pidió «{sonido}»' };
+
 /** Comando del chat de la cuenta (F4.2). Rol y esperas son los valores de los botones nuevos; manda lo de cada botón. */
 export interface CommandSettings { enabled: boolean; name: string; aliases: string[]; role: Role; userCooldownS: number; soundCooldownS: number; listCommand: string }
 
@@ -66,6 +70,9 @@ export type LiveDraft = Draft & {
     setTrigger: (patch: Partial<TriggerSettings>) => void;
     /** Crea la recompensa en la plataforma y la suma a la lista; devuelve el código de error o null. */
     createReward: (platform: 'twitch' | 'kick', title: string, cost: number) => Promise<string | null>;
+    chatMessage: ChatMessage;
+    /** Guarda el mensaje general del chat; devuelve el código de error o null. */
+    saveChatMessage: (c: ChatMessage) => Promise<string | null>;
     command: CommandSettings;
     /** Guarda el comando del chat; devuelve el código de error o null. */
     saveCommand: (c: CommandSettings) => Promise<string | null>;
@@ -130,7 +137,7 @@ const toSound = (x: any, trend = 0): LibrarySound => ({
     publishedAt: x.publishedAt ?? null,
 });
 
-const DEFAULTS = { custom: false, animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '', visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload', onLimit: 'general', points: 'general' };
+const DEFAULTS = { custom: false, animation: 'global', animationText: '{usuario} pidió {sonido}', chat: 'global', chatText: '', visual: 'decatron', visualStyle: 'mascot', visualColor: '#3b82f6', ownImage: 'upload', onLimit: 'general', points: 'general', animationType: 'fade', animationSpeed: 'normal', imagePath: '', imageUrl: '' };
 const EDITABLE_KEYS = Object.keys(DEFAULTS);
 
 const toButton = (b: any): BoardButton => {
@@ -145,6 +152,8 @@ const toButton = (b: any): BoardButton => {
         custom: s.custom ?? DEFAULTS.custom, animation: s.animation ?? DEFAULTS.animation, animationText: s.animationText ?? DEFAULTS.animationText,
         chat: s.chat ?? DEFAULTS.chat, chatText: s.chatText ?? DEFAULTS.chatText, visual: s.visual ?? DEFAULTS.visual,
         visualStyle: s.visualStyle ?? DEFAULTS.visualStyle, visualColor: s.visualColor ?? DEFAULTS.visualColor, ownImage: s.ownImage ?? DEFAULTS.ownImage,
+        animationType: s.animationType ?? DEFAULTS.animationType, animationSpeed: s.animationSpeed ?? DEFAULTS.animationSpeed,
+        imagePath: s.imagePath ?? '', imageUrl: s.imageUrl ?? '', thumbnail: b.thumbnail ?? '',
         onLimit: s.onLimit ?? 'general', points: s.points ?? 'general',
         keep: { volume: b.volume ?? null, settings: s, rewardIds: { twitch: tw?.rewardId, kick: kk?.rewardId } },
     };
@@ -163,7 +172,7 @@ const toInput = (b: BoardButton, snap: BoardButton | undefined, rewards: Channel
     };
     return {
         name: b.name, enabled: b.enabled, allowedRole: b.role, command: b.command || null, commandEnabled: b.commandEnabled, extensionFree: b.extensionFree, bitsAmount: b.bits ?? 0,
-        tipMin: b.tipMin, cooldownS: b.cooldown, userCooldownS: b.userCooldown, perStreamLimit: b.perStream, volume: b.keep?.volume ?? null,
+        tipMin: b.tipMin, cooldownS: b.cooldown, userCooldownS: b.userCooldown, perStreamLimit: b.perStream, volume: b.keep?.volume ?? null, thumbnail: b.thumbnail ?? '',
         settings, media: b.media.map(m => ({ soundId: m.soundId, volume: m.volume })),
         rewards: withRewards ? [reward('twitch', b.rewardTwitch), reward('kick', b.rewardKick)].filter(Boolean) : [],
     };
@@ -200,6 +209,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
     const [sounding, setSounding] = useState(false);
     const [sessionPlatform, setSessionPlatform] = useState<'twitch' | 'kick'>('twitch');
     const [trigger, setTriggerState] = useState<TriggerSettings>(DEFAULT_TRIGGER);
+    const [chatMessage, setChatMessage] = useState<ChatMessage>(DEFAULT_CHAT);
     const [command, setCommand] = useState<CommandSettings>(DEFAULT_COMMAND);
     const [commandConflicts, setCommandConflicts] = useState<CommandConflict[]>([]);
     const [tips, setTips] = useState<TipsInfo | null>(null);
@@ -267,6 +277,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             setSounding(!!board.data.live);
             setSessionPlatform(board.data.sessionPlatform === 'kick' ? 'kick' : 'twitch');
             setTriggerState({ ...DEFAULT_TRIGGER, ...(board.data.triggerSettings ?? {}) });
+            setChatMessage({ ...DEFAULT_CHAT, ...(board.data.chatMessage ?? {}) });
             setCommand({ ...DEFAULT_COMMAND, ...(board.data.commandSettings ?? {}) });
             setCommandConflicts(board.data.commandConflicts ?? []);
             setTips(board.data.tips ?? null);
@@ -453,6 +464,12 @@ export function useLiveBoard(active: boolean): LiveBoard {
                 setChannelRewards(prev => [...prev, { platform, id: data.reward.id, title: data.reward.title, cost, color: '' }]);
                 return null;
             } catch (e) { return errCode(e); }
+        },
+        chatMessage,
+        saveChatMessage: async c => {
+            const before = chatMessage;
+            setChatMessage(c);
+            try { await api.put('/sound-library/board/settings', { chat: c }); return null; } catch (e) { setChatMessage(before); return errCode(e); }
         },
         command,
         saveCommand: async c => {

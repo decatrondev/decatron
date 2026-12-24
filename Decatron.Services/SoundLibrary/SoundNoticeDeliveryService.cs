@@ -97,7 +97,7 @@ namespace Decatron.Services.SoundLibrary
             var users = await db.Users.AsNoTracking().Where(u => ownerIds.Contains(u.Id))
                 .Select(u => new { u.Id, u.DiscordId, u.PreferredLanguage }).ToDictionaryAsync(u => u.Id, ct);
             var dm = sp.GetService<IDiscordDmSender>();
-            var panelUrl = $"{BaseUrl}/features/sound-alerts-nuevo";
+            var panelUrl = $"{BaseUrl}/overlays/sound-alerts";
             foreach (var g in ready)
             {
                 if (ct.IsCancellationRequested) return;

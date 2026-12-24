@@ -7,6 +7,7 @@ import type { Draft } from './store';
 import type { LiveDraft, QueueModerators } from './live';
 import { Dialog, Grid2, Notice, PlatformTag, Tag } from './shared';
 import { LiveRewardRules } from './LivePoints';
+import { LiveChatCard } from './LiveButtonLook';
 import { LiveQueueCard } from './LiveQueue';
 import { LiveRankingCard } from './LiveRanking';
 import { LiveRolesCard } from './LiveRoles';
@@ -151,14 +152,17 @@ export function RequestsTab({ live = false, d }: { live?: boolean; d?: LiveDraft
                 </div>
             </Card>
             )}
+            {d && <LiveChatCard d={d} />}
             {d && <LivePageCard d={d} />}
             {d && <LiveRankingCard d={d} />}
             {d && <LiveRolesCard />}
             {live && <Notice tone="info">{t('live.exampleBelow')}</Notice>}
 
+            {!d && (
             <Card title={t('req.chatTitle')} description={t('req.chatDesc')}>
                 <Field label={t('req.chatMsg')} hint={t('board.vars')}><input className={inputClass} value={chatMsg} onChange={e => setChatMsg(e.target.value)} /></Field>
             </Card>
+            )}
 
             <Card title={t('req.otherTitle')} description={t('req.otherDesc')}>
                 <ul className="space-y-2 text-sm 3xl:text-base text-ds-soft">

@@ -304,7 +304,8 @@ namespace Decatron.Services.SoundLibrary
                 if (ext && SoundPublicPageRules.OnlyRewards(ways)) continue; // Twitch no deja canjear puntos desde una extensión (decidido 2026-12-22)
                 if (ways.Count == 0) continue; // no se puede pedir de ninguna forma (decidido 2026-12-21)
                 var list = files.Select(s => new PublicSoundMedia(MediaPathHelpers.ToPublicPath(s.MediaFile?.FilePath ?? s.FilePath!), s.MediaFile?.FileType ?? s.MediaType)).ToList();
-                var image = SoundBoardTrigger.Visual(b.Settings, "sound").ImageUrl ?? list.FirstOrDefault(m => m.Type is "image" or "gif")?.Url;
+                // La miniatura del botón manda; si no hay, su imagen propia o la del archivo
+                var image = (string.IsNullOrEmpty(b.ThumbnailPath) ? null : b.ThumbnailPath) ?? SoundBoardTrigger.Visual(b.Settings, "sound").ImageUrl ?? list.FirstOrDefault(m => m.Type is "image" or "gif")?.Url;
                 // Crédito al autor (decisión 5): solo cuando el sonido no es del propio canal.
                 var credit = files.Select(s => s.Origin == "decatron" ? "Decatron" : s.OwnerUserId is long a ? authors.GetValueOrDefault(a) : null)
                     .Where(n => n != null).Distinct().ToList();

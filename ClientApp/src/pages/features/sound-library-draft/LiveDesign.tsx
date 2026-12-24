@@ -9,7 +9,8 @@ import EditorTab from '../sound-alerts-extension/components/EditorTab';
 import SoundAlertRenderer from '../sound-alerts-extension/components/SoundAlertRenderer';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../sound-alerts-extension/constants/defaults';
 import { useSoundAlertsConfig, type SoundAlertsConfigState } from '../sound-alerts-extension/hooks/useSoundAlertsConfig';
-import type { AlertContent } from '../sound-alerts-extension/types';
+import { newLine } from '../sound-alerts-extension/model';
+import type { AlertContent, AlertDesign } from '../sound-alerts-extension/types';
 import { soundById, type BoardButton, type TabId } from './data';
 import { Notice } from './shared';
 
@@ -50,7 +51,7 @@ export function useLiveDesign(active: boolean, session: DesignPlatform, boardDir
     return { cfg, platform, setPlatform, both, previewId, setPreviewId, boardDirty };
 }
 
-const publicPath = (p: string) => {
+export const publicPath = (p: string) => {
     const path = p.replace(/\\/g, '/'), i = path.indexOf('ClientApp/public');
     const cut = i >= 0 ? path.slice(i + 'ClientApp/public'.length) : path;
     return /^(https?:)?\/\//.test(cut) || cut.startsWith('/') ? cut : `/${cut}`;
@@ -64,9 +65,21 @@ export function contentForButton(b: BoardButton | undefined, redeemer: string, s
     const base = { redeemer, reward: b.name, fileUrl: s?.fileUrl ?? undefined };
     if (s && s.type !== 'sound') return { ...base, fileType: s.type === 'video' ? 'video' : 'image', showImage: false };
     if (b.visual === 'none') return { ...base, fileType: 'sound', showImage: false };
-    const own = (b.keep?.settings ?? {}) as Record<string, unknown>;
-    const image = b.visual !== 'own' ? '' : b.ownImage === 'url' ? String(own.imageUrl ?? '') : own.imagePath ? publicPath(String(own.imagePath)) : '';
+    const image = b.visual !== 'own' ? '' : b.ownImage === 'url' ? (b.imageUrl ?? '').trim() : b.imagePath ? publicPath(b.imagePath) : '';
     return image ? { ...base, fileType: 'sound', showImage: true, imageUrl: image } : { ...base, fileType: 'sound', showImage: true, soundVisual: decatron };
+}
+
+/** El diseño general con lo propio del botón encima (misma regla que SoundButtonLook.cs). */
+export function designForButton(design: AlertDesign, b: BoardButton | undefined, redeemer: string): AlertDesign {
+    if (!b?.custom) return design;
+    const values: Record<string, string> = { usuario: redeemer, user: redeemer, sonido: b.name, sound: b.name, monto: '', amount: '', plataforma: 'Twitch', platform: 'Twitch' };
+    const text = b.animationText.trim() && b.animationText.replace(/\{(usuario|user|sonido|sound|monto|amount|plataforma|platform)\}/gi, (_, k: string) => values[k.toLowerCase()]);
+    const base = design.textLines.find(l => l.enabled) ?? design.textLines[0] ?? newLine(design, '');
+    return {
+        ...design,
+        textLines: text ? [{ ...base, text, enabled: true }] : design.textLines,
+        animation: b.animation === 'animation' ? { type: b.animationType ?? 'fade', speed: b.animationSpeed ?? 'normal' } : design.animation,
+    };
 }
 
 /** Vista previa con el diseño real y «Probar en OBS» de verdad. */
@@ -77,7 +90,7 @@ export function LiveAlertPreview({ design, button }: { design: LiveDesign; butto
     const [msg, setMsg] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
     const { cfg, platform } = design;
     useEffect(() => { setMsg(null); }, [button?.id, platform]);
-    const alert = cfg.settings.design;
+    const alert = designForButton(cfg.settings.design, button, t('design.sampleUser'));
     const unsaved = !button || button.id < 0;
 
     const test = async () => {
@@ -99,7 +112,7 @@ export function LiveAlertPreview({ design, button }: { design: LiveDesign; butto
             <style>{ALERT_KEYFRAMES}</style>
             <div className="rounded-lg overflow-hidden border border-ds-border" style={{ background: CHECKER_BG }} data-testid="alert-preview">
                 <ScaledCanvas width={CANVAS_WIDTH} height={CANVAS_HEIGHT}>
-                    <div key={replay} style={{ position: 'absolute', inset: 0, animation: alertAnimation(alert.animation.type, alert.animation.speed, true) }}>
+                    <div key={`${replay}-${alert.animation.type}-${alert.animation.speed}`} style={{ position: 'absolute', inset: 0, animation: alertAnimation(alert.animation.type, alert.animation.speed, true) }}>
                         <SoundAlertRenderer design={alert} content={contentForButton(button, t('design.sampleUser'), t('design.sampleSound'))} scale={1} previewMedia />
                     </div>
                 </ScaledCanvas>
