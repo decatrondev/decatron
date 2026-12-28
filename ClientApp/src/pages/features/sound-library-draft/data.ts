@@ -91,6 +91,9 @@ export type Role = 'everyone' | 'followers' | 'subs' | 'vip' | 'mods';
 
 export interface BoardMedia { soundId: number; volume: number }
 
+/** Efecto de pantalla completa: un video, GIF o imagen de la biblioteca que ocupa todo el overlay mientras sale la alerta. */
+export interface ButtonEffect { soundId: number; withSound: boolean; volume: number; layer: 'behind' | 'front'; fit: 'cover' | 'contain' }
+
 export interface BoardButton {
     id: number;
     name: string;
@@ -125,6 +128,8 @@ export interface BoardButton {
     visualStyle: 'mascot' | 'eq' | 'waves';
     visualColor: string;
     ownImage: 'upload' | 'url';
+    /** Panel real. Sin valor = sin efecto. */
+    effect?: ButtonEffect | null;
     /** Regla propia para canjes frenados por una espera y para sus puntos. general = lo de Formas de pedir. */
     onLimit: 'general' | 'play' | 'wait' | 'block';
     points: 'general' | 'manual' | 'charge' | 'played';

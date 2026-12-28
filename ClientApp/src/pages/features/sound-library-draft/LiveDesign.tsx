@@ -6,12 +6,14 @@ import { CHECKER_BG, Card, ScaledCanvas } from '../../../components/overlay-edit
 import { ALERT_KEYFRAMES, alertAnimation } from '../sound-alerts-extension/animations';
 import { AnimationTab, BackgroundTab, BasicTab, ObsLinks, TextsTab } from '../sound-alerts-extension/components/ConfigTabs';
 import EditorTab from '../sound-alerts-extension/components/EditorTab';
+import EffectLayer from '../sound-alerts-extension/components/EffectLayer';
 import SoundAlertRenderer from '../sound-alerts-extension/components/SoundAlertRenderer';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../sound-alerts-extension/constants/defaults';
 import { useSoundAlertsConfig, type SoundAlertsConfigState } from '../sound-alerts-extension/hooks/useSoundAlertsConfig';
 import { newLine } from '../sound-alerts-extension/model';
 import type { AlertContent, AlertDesign } from '../sound-alerts-extension/types';
 import { soundById, type BoardButton, type TabId } from './data';
+import { previewEffect } from './LiveEffect';
 import { Notice } from './shared';
 
 // El diseño general de la alerta en el panel de la biblioteca. Es la MISMA configuración que edita Sound Alerts (/soundalerts/config),
@@ -92,6 +94,8 @@ export function LiveAlertPreview({ design, button }: { design: LiveDesign; butto
     useEffect(() => { setMsg(null); }, [button?.id, platform]);
     const alert = designForButton(cfg.settings.design, button, t('design.sampleUser'));
     const unsaved = !button || button.id < 0;
+    const effect = previewEffect(button);
+    const effectLayer = effect && <EffectLayer key={`fx-${replay}`} effect={effect} animation={alert.animation} preview />;
 
     const test = async () => {
         if (!button) return;
@@ -112,9 +116,11 @@ export function LiveAlertPreview({ design, button }: { design: LiveDesign; butto
             <style>{ALERT_KEYFRAMES}</style>
             <div className="rounded-lg overflow-hidden border border-ds-border" style={{ background: CHECKER_BG }} data-testid="alert-preview">
                 <ScaledCanvas width={CANVAS_WIDTH} height={CANVAS_HEIGHT}>
+                    {effect?.layer === 'behind' && effectLayer}
                     <div key={`${replay}-${alert.animation.type}-${alert.animation.speed}`} style={{ position: 'absolute', inset: 0, animation: alertAnimation(alert.animation.type, alert.animation.speed, true) }}>
                         <SoundAlertRenderer design={alert} content={contentForButton(button, t('design.sampleUser'), t('design.sampleSound'))} scale={1} previewMedia />
                     </div>
+                    {effect?.layer === 'front' && effectLayer}
                 </ScaledCanvas>
             </div>
             <div className="flex flex-wrap gap-2">

@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import * as signalR from '@microsoft/signalr';
 import SoundAlertRenderer from './features/sound-alerts-extension/components/SoundAlertRenderer';
+import EffectLayer from './features/sound-alerts-extension/components/EffectLayer';
 import { normalizeDesign } from './features/sound-alerts-extension/model';
 import { ALERT_KEYFRAMES, alertAnimation, animationDurationMs } from './features/sound-alerts-extension/animations';
 import type { AlertContent, AlertDesign } from './features/sound-alerts-extension/types';
@@ -65,6 +66,12 @@ export default function SoundAlertsOverlay() {
     const nextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const videoRef = useRef<HTMLVideoElement | null>(null);
+    // Efecto de pantalla completa: tiene su propio video. La alerta termina cuando acaba lo más largo de los dos
+    const effectVideoRef = useRef<HTMLVideoElement | null>(null);
+    const [effectState, setEffectState] = useState<'on' | 'leaving' | 'off'>('off');
+    const effectEndRef = useRef(0);
+    const alertEndRef = useRef(0);
+    const exitingRef = useRef(false);
     const [autoplayUnlocked, setAutoplayUnlocked] = useState(false);
     // A qué grupo se une este overlay y qué plataforma deja pasar (null = todas). Se fijan al resolver el canal
     const groupRef = useRef(channel);
@@ -91,6 +98,9 @@ export default function SoundAlertsOverlay() {
                 }
                 if (audioRef.current && audioRef.current.paused) {
                     audioRef.current.play().catch(() => {});
+                }
+                if (effectVideoRef.current && effectVideoRef.current.paused && !effectVideoRef.current.ended) {
+                    effectVideoRef.current.play().catch(() => {});
                 }
             }
         };
@@ -131,6 +141,7 @@ export default function SoundAlertsOverlay() {
             if (videoRef.current) {
                 videoRef.current.pause();
             }
+            effectVideoRef.current?.pause();
         };
     }, [channel]);
 
@@ -378,6 +389,9 @@ export default function SoundAlertsOverlay() {
 
         // Resetear el flag del timer
         timerStartedRef.current = false;
+        exitingRef.current = false;
+        effectEndRef.current = 0;
+        setEffectState(data.effect?.fileUrl ? 'on' : 'off');
 
         // Pausar audio/video anterior si existe
         if (audioRef.current) {
@@ -404,6 +418,37 @@ export default function SoundAlertsOverlay() {
         if (data.fileType === 'image' || !data.fileUrl) {
             startExitTimer(currentDuration);
         }
+    };
+
+    /** Suelta el video del efecto: sin esto, uno desmontado podría seguir sonando. */
+    const stopEffect = () => {
+        const v = effectVideoRef.current;
+        if (v) {
+            v.pause();
+            v.removeAttribute('src');
+            v.load();
+        }
+        effectEndRef.current = 0;
+        setEffectState('off');
+    };
+
+    /** El efecto empezó: si dura más que la alerta, la alerta lo espera. Sin duración conocida (algunos WebM) no la alarga. */
+    const onEffectPlay = () => {
+        const v = effectVideoRef.current;
+        if (!v || exitingRef.current || !isFinite(v.duration) || v.duration <= 0) return;
+        effectEndRef.current = Date.now() + (v.duration - v.currentTime) * 1000;
+        if (timerStartedRef.current && effectEndRef.current > alertEndRef.current) {
+            alertEndRef.current = effectEndRef.current;
+            armExit();
+        }
+    };
+
+    /** Un efecto que no carga no afecta a la alerta: sale sin él. */
+    const onEffectError = () => {
+        if (effectVideoRef.current && !effectVideoRef.current.getAttribute('src')) return;
+        console.error('Error cargando el efecto de pantalla completa');
+        effectEndRef.current = 0;
+        setEffectState('off');
     };
 
     const forceCleanup = () => {
@@ -443,6 +488,8 @@ export default function SoundAlertsOverlay() {
             }
         }
 
+        stopEffect();
+
         // Resetear estados
         setAlertData(null);
         setIsVisible(false);
@@ -458,15 +505,23 @@ export default function SoundAlertsOverlay() {
         }
 
         timerStartedRef.current = true;
-        // 0 = el archivo no cargó: no llegó a sonar
+        // 0 = el archivo no cargó: no llegó a sonar, y el efecto tampoco se queda solo
         if (durationInSeconds > 0) reportStarted();
+        else stopEffect();
+        alertEndRef.current = Math.max(Date.now() + durationInSeconds * 1000, effectEndRef.current);
+        armExit();
+    };
+
+    /** Programa el final de la alerta para alertEndRef. Se vuelve a llamar si el efecto dura más. */
+    const armExit = () => {
+        const leftMs = Math.max(0, alertEndRef.current - Date.now());
 
         // Ya se sabe cuánto dura: el timeout de seguridad pasa a esa duración (antes cortaba los videos de más de 30 s)
         if (safetyTimeoutRef.current) clearTimeout(safetyTimeoutRef.current);
         safetyTimeoutRef.current = setTimeout(() => {
             console.warn('⚠️ [SEGURIDAD] La alerta no terminó sola - Forzando limpieza');
             forceCleanup();
-        }, durationInSeconds * 1000 + 5000);
+        }, leftMs + 5000);
 
         // Limpiar timeouts anteriores si existen
         if (timeoutRef.current) {
@@ -480,6 +535,11 @@ export default function SoundAlertsOverlay() {
 
         // Cuando expire el tiempo, iniciar animación de salida
         timeoutRef.current = setTimeout(() => {
+            exitingRef.current = true;
+            if (effectVideoRef.current) {
+                effectVideoRef.current.pause();
+                effectVideoRef.current.volume = 0;
+            }
 
             // Pausar medios inmediatamente
             if (audioRef.current) {
@@ -530,6 +590,8 @@ export default function SoundAlertsOverlay() {
                     videoRef.current.load();
                 }
 
+                stopEffect();
+
                 // IMPORTANTE: Limpiar alertData DESPUÉS de detener medios
                 setAlertData(null);
                 setIsVisible(false);
@@ -541,14 +603,38 @@ export default function SoundAlertsOverlay() {
                 timerStartedRef.current = false;
                 finishAlert();
             }, cleanupDelay);
-        }, durationInSeconds * 1000);
+        }, leftMs);
     };
 
     const { type: animType, speed: animSpeed } = design.animation;
+    const effect = alertData?.effect;
+    const effectLayer = effect && effectState !== 'off' ? (
+        <EffectLayer
+            key={alertData?.id}
+            effect={effect}
+            animation={design.animation}
+            exiting={isExiting || effectState === 'leaving'}
+            videoRef={effectVideoRef}
+            onImageError={onEffectError}
+            videoProps={{
+                onError: onEffectError,
+                onCanPlay: () => {
+                    const v = effectVideoRef.current;
+                    if (v && v.paused && !v.ended && !exitingRef.current) v.play().catch((err) => console.error('Autoplay blocked:', err));
+                },
+                onLoadedMetadata: () => { if (effectVideoRef.current) effectVideoRef.current.volume = effect.volume / 100; },
+                onPlay: onEffectPlay,
+                // Si acaba antes que la alerta se va solo: el último cuadro no se queda tapando la pantalla
+                onEnded: () => setEffectState('leaving'),
+            }}
+        />
+    ) : null;
 
     return (
         <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', position: 'relative' }}>
             <style>{ALERT_KEYFRAMES}</style>
+
+            {effect?.layer !== 'front' && effectLayer}
 
             {/* Caja de la alerta: la animación de entrada y salida mueve todo junto */}
             <div
@@ -617,6 +703,8 @@ export default function SoundAlertsOverlay() {
                     </SoundAlertRenderer>
                 )}
             </div>
+
+            {effect?.layer === 'front' && effectLayer}
         </div>
     );
 }

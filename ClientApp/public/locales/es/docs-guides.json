@@ -128,6 +128,7 @@
               "Espera del botón, espera por persona y máximo por directo (0 = sin límite).",
               "Texto, animación e imagen propios. Las variables son `{usuario}`, `{sonido}`, `{monto}` y `{plataforma}`. Si los dejas vacíos, se usan los ajustes generales.",
               "Mensaje en el chat cuando empieza a sonar: el general, uno propio o ninguno.",
+              "Efecto de pantalla completa: un video, GIF o imagen que ocupa todo el overlay mientras sale la alerta, detrás o delante. Es opcional y nace en silencio. Un MP4 o un JPG tapan el juego; un WebM, GIF o PNG con fondo transparente lo dejan ver.",
               "Miniatura: la imagen que se ve en tu página pública y en el tablero."
             ]
           }

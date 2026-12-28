@@ -263,6 +263,7 @@ namespace Decatron.Data
         public DbSet<SoundBoard> SoundBoards { get; set; }
         public DbSet<SoundBoardButton> SoundBoardButtons { get; set; }
         public DbSet<SoundBoardButtonMedia> SoundBoardButtonMedia { get; set; }
+        public DbSet<SoundBoardButtonEffect> SoundBoardButtonEffects { get; set; }
         public DbSet<SoundBoardButtonReward> SoundBoardButtonRewards { get; set; }
         public DbSet<SoundBoardBitsTransaction> SoundBoardBitsTransactions { get; set; }
         public DbSet<SoundBoardPlay> SoundBoardPlays { get; set; }
@@ -2003,6 +2004,19 @@ namespace Decatron.Data
                 entity.Property(e => e.SoundId).HasColumnName("sound_id");
                 entity.Property(e => e.Volume).HasColumnName("volume");
                 entity.Property(e => e.SortOrder).HasColumnName("sort_order");
+            });
+
+            modelBuilder.Entity<SoundBoardButtonEffect>(entity =>
+            {
+                entity.ToTable("sound_board_button_effects");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ButtonId).HasColumnName("button_id");
+                entity.Property(e => e.SoundId).HasColumnName("sound_id");
+                entity.Property(e => e.WithSound).HasColumnName("with_sound");
+                entity.Property(e => e.Volume).HasColumnName("volume");
+                entity.Property(e => e.Layer).HasColumnName("layer");
+                entity.Property(e => e.Fit).HasColumnName("fit");
             });
 
             modelBuilder.Entity<SoundBoardButtonReward>(entity =>

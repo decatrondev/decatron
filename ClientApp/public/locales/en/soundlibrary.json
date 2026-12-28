@@ -845,7 +845,9 @@
       "too_many_media": "The button has too many files.",
       "too_many_rewards": "The button has too many rewards.",
       "design_failed": "The alert design could not be saved. Everything else was saved.",
-      "bad_thumbnail": "The thumbnail is not valid. Upload it again."
+      "bad_thumbnail": "The thumbnail is not valid. Upload it again.",
+      "effect_not_visual": "The effect must be a video, a GIF or an image.",
+      "bad_effect": "The effect settings are not valid."
     },
     "retry": "Retry",
     "exampleBelow": "What follows is still an example and isn’t saved."
@@ -1486,5 +1488,31 @@
     "tab": "Opening",
     "autoNew": "Automatic (now the new one)",
     "autoOld": "Automatic (now the previous one)"
+  },
+  "effect": {
+    "title": "Full-screen effect",
+    "desc": "An extra clip that fills the whole overlay while the alert shows. It is optional.",
+    "none": "This button has no effect.",
+    "choose": "Choose effect",
+    "change": "Change",
+    "remove": "Remove",
+    "unknown": "File not available",
+    "removed": "This clip was taken down: the alert shows without the effect. Choose another one or remove it.",
+    "opaque": "This format has no transparency: while it plays, it covers the game and everything below it in OBS. To keep the game visible, use a WebM, GIF or PNG with a transparent background.",
+    "layer": "Position",
+    "layerHint": "Behind, the alert text can always be read.",
+    "behind": "Behind the alert",
+    "front": "In front of the alert",
+    "fit": "Fit",
+    "fitHint": "Noticeable when the clip is not the same size as your OBS source.",
+    "cover": "Fill the screen (crops the edges)",
+    "contain": "Show all of it",
+    "withSound": "Play the clip's sound too",
+    "withSoundHint": "Off: the clip is silent and only the button's sound is heard.",
+    "volume": "Clip volume",
+    "bitsMusic": "Twitch does not allow charging Bits for music: keep the clip silent or remove the Bits price.",
+    "duration": "The alert ends when the longer one ends: the sound or the effect video. A GIF or an image lasts as long as the alert.",
+    "empty": "You have no videos, GIFs or images in your uploads or favorites.",
+    "pickerHint": "The videos, GIFs and images from your favorites and uploads appear here."
   }
 }

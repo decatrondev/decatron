@@ -290,7 +290,8 @@ namespace Decatron.Controllers
             var buttonIds = buttons.Select(b => b.Id).ToList();
             var media = await _db.SoundBoardButtonMedia.AsNoTracking().Where(m => buttonIds.Contains(m.ButtonId)).OrderBy(m => m.SortOrder).ToListAsync();
             var rewards = await _db.SoundBoardButtonRewards.AsNoTracking().Where(r => r.ChannelOwnerId == ownerId).ToListAsync();
-            var soundIds = media.Select(m => m.SoundId).Distinct().ToList();
+            var effects = await _db.SoundBoardButtonEffects.AsNoTracking().Where(e => buttonIds.Contains(e.ButtonId)).ToDictionaryAsync(e => e.ButtonId);
+            var soundIds = media.Select(m => m.SoundId).Concat(effects.Values.Select(e => e.SoundId)).Distinct().ToList();
             var sounds = await _db.SoundLibrarySounds.AsNoTracking().Include(s => s.MediaFile).Where(s => soundIds.Contains(s.Id)).ToListAsync();
             var soundDtos = (await SoundsDtoAsync(sounds, ownerId.Value)).Zip(sounds, (dto, s) => (s.Id, dto)).ToDictionary(x => x.Id, x => x.dto);
             var limits = await SoundBoardStore.LimitsAsync(_db, ownerId.Value);
@@ -316,6 +317,7 @@ namespace Decatron.Controllers
                 settings = JsonDocument.Parse(string.IsNullOrWhiteSpace(b.Settings) ? "{}" : b.Settings).RootElement,
                 fromRewardFileId = b.LegacyRewardFileId,
                 media = media.Where(m => m.ButtonId == b.Id).Select(m => new { soundId = m.SoundId, volume = m.Volume, sound = soundDtos.GetValueOrDefault(m.SoundId) }),
+                effect = effects.TryGetValue(b.Id, out var e) ? new { soundId = e.SoundId, withSound = e.WithSound, volume = e.Volume, layer = e.Layer, fit = e.Fit, sound = soundDtos.GetValueOrDefault(e.SoundId) } : null,
                 rewards = rewards.Where(r => r.ButtonId == b.Id).Select(r => new { platform = r.Platform, rewardId = r.RewardId, rewardTitle = r.RewardTitle }),
             };
 
@@ -323,7 +325,8 @@ namespace Decatron.Controllers
             if (!await SoundLibraryStore.TermsAcceptedAsync(_db, ownerId.Value)) issues.Add(new { code = "terms_required" });
             foreach (var b in buttons.Where(b => b.Enabled && !media.Any(m => m.ButtonId == b.Id)))
                 issues.Add(new { code = "button_without_media", buttonId = b.Id, boardId = b.BoardId });
-            foreach (var m in media.Where(m => sounds.FirstOrDefault(s => s.Id == m.SoundId)?.Status == "removed"))
+            foreach (var m in media.Select(m => (m.ButtonId, m.SoundId)).Concat(effects.Values.Select(e => (e.ButtonId, e.SoundId)))
+                .Where(m => sounds.FirstOrDefault(s => s.Id == m.SoundId)?.Status == "removed"))
                 issues.Add(new { code = "sound_removed", buttonId = m.ButtonId, soundId = m.SoundId });
 
             // La lista de recompensas de hoy (/soundalerts/channel-points-rewards) es de la plataforma de la sesión.

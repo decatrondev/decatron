@@ -87,7 +87,7 @@ public class SoundOpeningTests
                 // showImage solo lo mira el overlay en los sonidos: un video se ve siempre (SoundAlertRenderer.audioVisual)
                 var sound = r.RewardId.Contains("onido");
                 res[r.RewardId] = string.Join("|", hub.Calls.Select(x => x.Method + JsonSerializer.Serialize(JsonSerializer.SerializeToElement(x.Args[0]).EnumerateObject()
-                    .Where(p => p.Name is not ("id" or "soundVisual") && (p.Name != "showImage" || sound)).OrderBy(p => p.Name).ToDictionary(p => p.Name, p => p.Value))));
+                    .Where(p => p.Name is not ("id" or "soundVisual") && !(p.Name == "effect" && p.Value.ValueKind == JsonValueKind.Null) && (p.Name != "showImage" || sound)).OrderBy(p => p.Name).ToDictionary(p => p.Name, p => p.Value))));
             }
             return res;
         }

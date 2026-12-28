@@ -445,6 +445,11 @@ namespace Decatron.Services
             var look = SoundButtonLook.Parse(button.Settings);
             string Fill(string text) => SoundTextVars.Fill(text, play.ViewerLogin, button.Name, play.Amount, play.Currency, play.Platform);
 
+            // F10: un problema con el efecto nunca frena la alerta
+            EffectAlert? effect = null;
+            try { effect = await SoundButtonEffects.ForAlertAsync(_db, button, config?.GlobalVolume); }
+            catch (Exception ex) { _logger.LogWarning(ex, "[SoundBoard] No se pudo leer el efecto del botón {ButtonId}: sale sin él", button.Id); }
+
             var alertData = new
             {
                 type = "soundalert",
@@ -452,6 +457,7 @@ namespace Decatron.Services
                 platform = play.Platform,
                 redeemer = play.ViewerLogin,
                 reward = play.Label,
+                effect,
                 fileUrl = ToPublicPath(rawPath),
                 fileType,
                 imageUrl = visual.ImageUrl,

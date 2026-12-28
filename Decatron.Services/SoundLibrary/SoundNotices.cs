@@ -32,9 +32,10 @@ namespace Decatron.Services.SoundLibrary
         /// <summary>Aviso a cada cuenta que tiene el sonido en algún botón: deja de sonar (con los nombres de los botones). Guarda los cambios.</summary>
         public static async Task BoardsAsync(DecatronDbContext db, SoundLibrarySound sound, long? reportId, DateTime now)
         {
-            var rows = await (from bm in db.SoundBoardButtonMedia
-                              join b in db.SoundBoardButtons on bm.ButtonId equals b.Id
-                              where bm.SoundId == sound.Id
+            // También donde es el efecto de pantalla completa (F10): deja de verse
+            var rows = await (from b in db.SoundBoardButtons
+                              where db.SoundBoardButtonMedia.Any(m => m.ButtonId == b.Id && m.SoundId == sound.Id)
+                                    || db.SoundBoardButtonEffects.Any(e => e.ButtonId == b.Id && e.SoundId == sound.Id)
                               select new { b.ChannelOwnerId, b.Name }).AsNoTracking().ToListAsync();
             foreach (var g in rows.GroupBy(r => r.ChannelOwnerId))
                 db.SoundLibraryNotices.Add(new SoundLibraryNotice

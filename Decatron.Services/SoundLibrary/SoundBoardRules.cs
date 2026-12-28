@@ -22,7 +22,8 @@ namespace Decatron.Services.SoundLibrary
         List<ButtonRewardInput>? Rewards,
         bool? ExtensionFree = null, // null = no se cambia (un panel viejo abierto no lo apaga)
         int? BitsAmount = null,    // F7.6: null = no se cambia; 0 = sin Bits
-        string? Thumbnail = null); // null = no se cambia; "" = sin miniatura; si no, una imagen subida por esta cuenta
+        string? Thumbnail = null, // null = no se cambia; "" = sin miniatura; si no, una imagen subida por esta cuenta
+        ButtonEffectInput? Effect = null); // F10: null = no se cambia; SoundId 0 = sin efecto
 
     public record ButtonMediaInput(long SoundId, int Volume);
     public record ButtonRewardInput(string Platform, string RewardId, string? RewardTitle);
@@ -93,6 +94,7 @@ namespace Decatron.Services.SoundLibrary
                 if (b.Rewards.Any(r => !Platforms.Contains(r.Platform) || string.IsNullOrWhiteSpace(r.RewardId) || r.RewardId.Length > 64)) return "bad_reward";
                 if (b.Rewards.Select(r => (r.Platform, r.RewardId)).Distinct().Count() != b.Rewards.Count) return "duplicate_reward";
             }
+            if (b.Effect is ButtonEffectInput effect && SoundButtonEffects.Block(effect) is string effectBlock) return effectBlock;
             if (b.Settings is JsonElement s)
             {
                 if (s.ValueKind != JsonValueKind.Object) return "bad_settings";

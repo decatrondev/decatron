@@ -141,6 +141,20 @@ namespace Decatron.Core.Models
         public short SortOrder { get; set; }
     }
 
+    /// <summary>F10 — Efecto de pantalla completa de un botón (como mucho uno). Sin fila = sin efecto.</summary>
+    public class SoundBoardButtonEffect
+    {
+        public long Id { get; set; }
+        public long ButtonId { get; set; }
+        public long SoundId { get; set; }
+        public bool WithSound { get; set; }
+        public short Volume { get; set; } = 80;
+        /// <summary>behind | front</summary>
+        public string Layer { get; set; } = "behind";
+        /// <summary>cover | contain</summary>
+        public string Fit { get; set; } = "cover";
+    }
+
     public class SoundBoardButtonReward
     {
         public long Id { get; set; }

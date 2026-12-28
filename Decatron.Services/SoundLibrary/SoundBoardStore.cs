@@ -75,7 +75,9 @@ namespace Decatron.Services.SoundLibrary
         public static async Task RecountAddsAsync(DecatronDbContext db, ICollection<long> soundIds)
         {
             if (soundIds.Count == 0) return;
-            var counts = await (from m in db.SoundBoardButtonMedia
+            var uses = db.SoundBoardButtonMedia.Select(m => new { m.ButtonId, m.SoundId })
+                .Concat(db.SoundBoardButtonEffects.Select(e => new { e.ButtonId, e.SoundId }));
+            var counts = await (from m in uses
                                 join b in db.SoundBoardButtons on m.ButtonId equals b.Id
                                 where soundIds.Contains(m.SoundId)
                                 select new { m.SoundId, b.ChannelOwnerId }).Distinct()
@@ -120,7 +122,9 @@ namespace Decatron.Services.SoundLibrary
             if (board == null) return "not_found";
             if (boards.Count == 1) return "last_profile";
             var soundIds = await (from m in db.SoundBoardButtonMedia join b in db.SoundBoardButtons on m.ButtonId equals b.Id
-                                  where b.BoardId == boardId select m.SoundId).Distinct().ToListAsync();
+                                  where b.BoardId == boardId select m.SoundId)
+                .Union(from e in db.SoundBoardButtonEffects join b in db.SoundBoardButtons on e.ButtonId equals b.Id
+                       where b.BoardId == boardId select e.SoundId).ToListAsync();
             var channel = await db.SoundBoardChannels.FirstOrDefaultAsync(c => c.ChannelOwnerId == ownerId);
             if (channel != null && channel.ActiveBoardId == boardId) channel.ActiveBoardId = boards.First(b => b.Id != boardId).Id;
             db.SoundBoards.Remove(board); // botones, archivos y recompensas caen en cascada
@@ -181,6 +185,13 @@ namespace Decatron.Services.SoundLibrary
                 var usable = await UsableSoundIdsAsync(db, ownerId, ids, currentMedia.Select(m => m.SoundId).ToList());
                 if (ids.Any(id => !usable.Contains(id))) return ButtonResult.Fail("sound_not_available");
             }
+            var currentEffect = button == null ? null : await db.SoundBoardButtonEffects.FirstOrDefaultAsync(e => e.ButtonId == button.Id);
+            if (input.Effect is { SoundId: > 0 } fx)
+            {
+                var keep = currentEffect == null ? new List<long>() : new List<long> { currentEffect.SoundId };
+                if ((await UsableSoundIdsAsync(db, ownerId, new[] { fx.SoundId }, keep)).Count == 0) return ButtonResult.Fail("sound_not_available");
+                if (await db.SoundLibrarySounds.AnyAsync(s => s.Id == fx.SoundId && s.MediaType == "sound")) return ButtonResult.Fail("effect_not_visual");
+            }
             if (input.Rewards != null)
             {
                 foreach (var r in input.Rewards)
@@ -199,6 +210,9 @@ namespace Decatron.Services.SoundLibrary
                 var mediaIds = input.Media?.Select(m => m.SoundId).ToList() ?? currentMedia.Select(m => m.SoundId).ToList();
                 var categories = await db.SoundLibrarySounds.Where(s => mediaIds.Contains(s.Id)).Select(s => s.Category).ToListAsync();
                 if (SoundBitsRules.Block(price, categories) is string bitsBlock) return ButtonResult.Fail(bitsBlock);
+                // F10: la música del efecto cuenta igual que la del botón
+                var (effectId, effectSounds) = input.Effect is ButtonEffectInput ie ? (ie.SoundId, ie.WithSound) : (currentEffect?.SoundId ?? 0, currentEffect?.WithSound == true);
+                if (effectSounds && await db.SoundLibrarySounds.AnyAsync(s => s.Id == effectId && s.Category == "music")) return ButtonResult.Fail("bits_music");
             }
 
             if (button == null)
@@ -235,6 +249,18 @@ namespace Decatron.Services.SoundLibrary
                     touched.Add(m.SoundId);
                 }
             }
+            if (input.Effect is ButtonEffectInput effect)
+            {
+                if (currentEffect != null) touched.Add(currentEffect.SoundId);
+                if (effect.SoundId == 0) { if (currentEffect != null) db.SoundBoardButtonEffects.Remove(currentEffect); }
+                else
+                {
+                    if (currentEffect == null) db.SoundBoardButtonEffects.Add(currentEffect = new SoundBoardButtonEffect { ButtonId = button.Id });
+                    currentEffect.SoundId = effect.SoundId; currentEffect.WithSound = effect.WithSound; currentEffect.Volume = (short)effect.Volume;
+                    currentEffect.Layer = effect.Layer ?? "behind"; currentEffect.Fit = effect.Fit ?? "cover";
+                    touched.Add(effect.SoundId);
+                }
+            }
             if (input.Rewards != null)
             {
                 db.SoundBoardButtonRewards.RemoveRange(await db.SoundBoardButtonRewards.Where(r => r.ButtonId == button.Id).ToListAsync());
@@ -246,7 +272,7 @@ namespace Decatron.Services.SoundLibrary
                     });
             }
             await db.SaveChangesAsync();
-            if (input.Media != null) await RecountAddsAsync(db, touched);
+            if (input.Media != null || input.Effect != null) await RecountAddsAsync(db, touched);
             return new ButtonResult(button, null);
         }
 
@@ -254,7 +280,8 @@ namespace Decatron.Services.SoundLibrary
         {
             var button = await db.SoundBoardButtons.FirstOrDefaultAsync(b => b.Id == buttonId && b.ChannelOwnerId == ownerId);
             if (button == null) return "not_found";
-            var soundIds = await db.SoundBoardButtonMedia.Where(m => m.ButtonId == buttonId).Select(m => m.SoundId).ToListAsync();
+            var soundIds = await db.SoundBoardButtonMedia.Where(m => m.ButtonId == buttonId).Select(m => m.SoundId)
+                .Union(db.SoundBoardButtonEffects.Where(e => e.ButtonId == buttonId).Select(e => e.SoundId)).ToListAsync();
             db.SoundBoardButtons.Remove(button);
             await db.SaveChangesAsync();
             await RecountAddsAsync(db, soundIds);
@@ -288,8 +315,11 @@ namespace Decatron.Services.SoundLibrary
             var media = await db.SoundBoardButtonMedia.AsNoTracking().Where(m => m.ButtonId == buttonId).ToListAsync();
             foreach (var m in media)
                 db.SoundBoardButtonMedia.Add(new SoundBoardButtonMedia { ButtonId = copy.Id, SoundId = m.SoundId, Volume = m.Volume, SortOrder = m.SortOrder });
+            var effect = await db.SoundBoardButtonEffects.AsNoTracking().FirstOrDefaultAsync(e => e.ButtonId == buttonId);
+            if (effect != null)
+                db.SoundBoardButtonEffects.Add(new SoundBoardButtonEffect { ButtonId = copy.Id, SoundId = effect.SoundId, WithSound = effect.WithSound, Volume = effect.Volume, Layer = effect.Layer, Fit = effect.Fit });
             await db.SaveChangesAsync();
-            await RecountAddsAsync(db, media.Select(m => m.SoundId).ToList());
+            await RecountAddsAsync(db, media.Select(m => m.SoundId).Concat(effect == null ? [] : [effect.SoundId]).ToList());
             return new ButtonResult(copy, null);
         }
 

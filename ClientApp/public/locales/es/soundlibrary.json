@@ -845,7 +845,9 @@
       "too_many_media": "El botón tiene demasiados archivos.",
       "too_many_rewards": "El botón tiene demasiadas recompensas.",
       "design_failed": "No se pudo guardar el diseño de la alerta. Lo demás quedó guardado.",
-      "bad_thumbnail": "La miniatura no es válida. Súbela de nuevo."
+      "bad_thumbnail": "La miniatura no es válida. Súbela de nuevo.",
+      "effect_not_visual": "El efecto tiene que ser un video, un GIF o una imagen.",
+      "bad_effect": "Los ajustes del efecto no son válidos."
     },
     "retry": "Reintentar",
     "exampleBelow": "Lo de abajo todavía es de ejemplo y no se guarda."
@@ -1486,5 +1488,31 @@
     "tab": "Apertura",
     "autoNew": "Automático (ahora el nuevo)",
     "autoOld": "Automático (ahora el de antes)"
+  },
+  "effect": {
+    "title": "Efecto de pantalla completa",
+    "desc": "Un clip extra que ocupa todo el overlay mientras sale la alerta. Es opcional.",
+    "none": "Este botón no tiene efecto.",
+    "choose": "Elegir efecto",
+    "change": "Cambiar",
+    "remove": "Quitar",
+    "unknown": "Archivo no disponible",
+    "removed": "Este clip fue retirado: la alerta sale sin efecto. Elige otro o quítalo.",
+    "opaque": "Este formato no tiene transparencia: mientras dure, tapa el juego y todo lo que esté debajo en OBS. Para que se vea el juego, usa un WebM, GIF o PNG con fondo transparente.",
+    "layer": "Dónde va",
+    "layerHint": "Detrás, el texto de la alerta se lee siempre.",
+    "behind": "Detrás de la alerta",
+    "front": "Delante de la alerta",
+    "fit": "Ajuste",
+    "fitHint": "Se nota cuando el clip no mide lo mismo que tu fuente de OBS.",
+    "cover": "Llenar la pantalla (recorta bordes)",
+    "contain": "Verlo entero",
+    "withSound": "Que el clip también suene",
+    "withSoundHint": "Apagado: el clip sale en silencio y solo se escucha el sonido del botón.",
+    "volume": "Volumen del clip",
+    "bitsMusic": "Twitch no permite cobrar Bits por música: deja el clip en silencio o quita el precio en Bits.",
+    "duration": "La alerta termina cuando acaba lo más largo: el sonido o el video del efecto. Un GIF o una imagen dura lo mismo que la alerta.",
+    "empty": "No tienes videos, GIF ni imágenes en tus subidas o favoritos.",
+    "pickerHint": "Aquí aparecen los videos, GIF e imágenes de tus favoritos y tus subidas."
   }
 }

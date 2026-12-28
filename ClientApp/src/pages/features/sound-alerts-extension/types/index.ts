@@ -85,6 +85,9 @@ export interface AlertDesign {
 }
 
 /** Lo que llega con cada canje. */
+/** Efecto de pantalla completa de un botón de la biblioteca (EffectAlert en el servidor). volume 0 = en silencio. */
+export interface AlertEffect { fileUrl: string; fileType: 'video' | 'image'; volume: number; layer: 'behind' | 'front'; fit: 'cover' | 'contain' }
+
 export interface AlertContent {
     redeemer: string;
     reward: string;
@@ -94,6 +97,8 @@ export interface AlertContent {
     showImage?: boolean;
     /** Biblioteca de sonidos: animación de Decatron para un sonido sin imagen (reemplaza al 🎵). Solo la trae el tablero. */
     soundVisual?: { style: 'mascot' | 'eq' | 'waves'; color?: string } | null;
+    /** Clip que ocupa toda la pantalla mientras sale la alerta. Lo dibuja EffectLayer, no el renderizador. */
+    effect?: AlertEffect | null;
 }
 
 /** La config completa que se edita y se guarda. */

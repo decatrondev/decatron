@@ -158,7 +158,7 @@ namespace Decatron.Services.TwitchExtension
             // Los +18 no existen en la extensión (decidido 2026-12-21): tampoco se pueden pedir a mano
             var adult = await (from bm in _db.SoundBoardButtonMedia join s in _db.SoundLibrarySounds on bm.SoundId equals s.Id
                                where bm.ButtonId == button.Id && s.Status != "removed" && s.Adult select s.Id).AnyAsync();
-            if (adult) return "not_available";
+            if (adult || (await SoundButtonEffects.FactsAsync(_db, new[] { button.Id })).GetValueOrDefault(button.Id)?.Adult == true) return "not_available";
 
             // Quien no puede escribir en el chat tampoco pide sonidos. Si Twitch no responde, se sigue: igual rigen el rol y las esperas.
             if (viewer.Role == "viewer" && await _viewers.IsBannedAsync(viewer.ChannelId, userId) == true) return "banned";
@@ -210,6 +210,7 @@ namespace Decatron.Services.TwitchExtension
                                 where bm.ButtonId == button.Id && s.Status != "removed" && (s.MediaFileId != null || s.FilePath != null)
                                 select new { s.Adult, s.Category }).ToListAsync();
             if (sounds.Count == 0 || sounds.Any(s => s.Adult) || SoundBitsRules.Block(bits, sounds.Select(s => s.Category).ToList()) != null) return ("not_available", null);
+            if ((await SoundButtonEffects.FactsAsync(_db, new[] { button.Id })).GetValueOrDefault(button.Id) is { } fx && (fx.Adult || fx.Music)) return ("not_available", null);
 
             var row = account.Members.First(m => m.TwitchId == viewer.ChannelId);
             if (await _db.SoundAlertConfigs.AsNoTracking().AnyAsync(c => c.UserId == row.UserId && !c.GlobalEnabled)) return ("system_off", null);

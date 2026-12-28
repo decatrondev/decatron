@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Copy, Eye, Pause, Play, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import AlertPreview from './AlertPreview';
+import { EffectCard } from './LiveEffect';
 import { ButtonLookCard, OwnImage, ThumbCard } from './LiveButtonLook';
 import SoundVisual, { type VisualStyle } from './SoundVisual';
 import { Card, Field, NumberInput, Slider, Toggle, inputClass } from '../../../components/overlay-editor/ui';
@@ -45,7 +46,8 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
 
     // F7.6 — Bits: precio de una lista fija. Twitch no deja cobrarlos por música ni por algo al azar, y con precio deja de ser gratis ahí.
     const bitsField = (b: BoardButton) => {
-        const blocked = b.media.length > 1 ? 'bitsRandom' : b.media.some(m => soundById(m.soundId)?.category === 'music') ? 'bitsMusic' : null;
+        const blocked = b.media.length > 1 ? 'bitsRandom' : b.media.some(m => soundById(m.soundId)?.category === 'music') ? 'bitsMusic'
+            : b.effect?.withSound && soundById(b.effect.soundId)?.category === 'music' ? 'bitsMusic' : null;
         return (
             <>
                 <Field label={t('board.bits')} hint={t('board.bitsHint')}>
@@ -352,6 +354,8 @@ export default function BoardTab({ d, onGoLibrary, onGoDesign }: { d: Draft; onG
                                     <p className="text-xs 3xl:text-sm text-ds-soft">{t('visual.onlySound')}</p>
                                 </div>
                             </Card>
+
+                            {d.live && <EffectCard key={`fx-${sel.id}`} sounds={d.sounds} favs={d.favs} b={sel} upd={upd} onGoLibrary={onGoLibrary} />}
 
                             {d.live ? <ThumbCard b={sel} upd={upd} summary={`${t('board.summary')}: ${ways(sel).join(' · ') || t('board.noWay')}`} /> : (
                             <Card title={t('board.thumbTitle')} description={t('board.thumbDesc')}>

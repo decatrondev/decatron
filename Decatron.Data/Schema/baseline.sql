@@ -11,7 +11,7 @@
 --
 -- This snapshot already includes the multi-tenant platform (tenants, row-level security policies,
 -- app_tenant_id(), plans and entitlements, buyer sign-up, two-step verification, team invitation and billing tables).
--- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql, Add_SoundLibrary_Reports.sql and Add_SoundLibrary_Notices.sql included; Add_SoundBoard_Bits.sql, Add_SoundBoard_Redemptions.sql and Add_SoundBoard_PlayProvider.sql too).
+-- It also includes Mercado Pago (connections, payments, test channels), the Gift Tree (Add_GiftTree*.sql) the Player Queue (Add_PlayerQueue*.sql, overlay designs included) and the Sound Library (Add_SoundLibrary*.sql, Add_SoundBoard_*.sql, Add_ViewerRoles.sql; Add_SoundLibrary_Takedowns.sql, Add_SoundLibrary_Reports.sql and Add_SoundLibrary_Notices.sql included; Add_SoundBoard_Bits.sql, Add_SoundBoard_Redemptions.sql, Add_SoundBoard_PlayProvider.sql and Add_SoundBoard_ButtonEffects.sql too).
 -- It does NOT contain data: Seed_Platform_Base.sql creates tenant #1 and the capability catalog,
 -- which every installation needs (users and channels reference tenant #1 by default).
 --
@@ -22,7 +22,7 @@
 -- Row-level security is enabled but not forced: the owner role (decatron_user) is not filtered by it.
 -- A non-superuser application role is what makes the policies effective; see docs/PLATFORM.md.
 --
--- Snapshot date: 2026-12-24
+-- Snapshot date: 2026-12-27
 --
 --
 -- PostgreSQL database dump
@@ -8145,6 +8145,41 @@ ALTER SEQUENCE public.sound_board_bits_transactions_id_seq OWNED BY public.sound
 
 
 --
+-- Name: sound_board_button_effects; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sound_board_button_effects (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    button_id bigint NOT NULL,
+    sound_id bigint NOT NULL,
+    with_sound boolean DEFAULT false NOT NULL,
+    volume smallint DEFAULT 80 NOT NULL,
+    layer character varying(10) DEFAULT 'behind'::character varying NOT NULL,
+    fit character varying(10) DEFAULT 'cover'::character varying NOT NULL
+);
+
+
+--
+-- Name: sound_board_button_effects_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sound_board_button_effects_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sound_board_button_effects_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sound_board_button_effects_id_seq OWNED BY public.sound_board_button_effects.id;
+
+
+--
 -- Name: sound_board_button_media; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -14521,6 +14556,13 @@ ALTER TABLE ONLY public.sound_board_bits_transactions ALTER COLUMN id SET DEFAUL
 
 
 --
+-- Name: sound_board_button_effects id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_effects ALTER COLUMN id SET DEFAULT nextval('public.sound_board_button_effects_id_seq'::regclass);
+
+
+--
 -- Name: sound_board_button_media id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -17269,6 +17311,14 @@ ALTER TABLE ONLY public.sound_alert_reward_files
 
 ALTER TABLE ONLY public.sound_board_bits_transactions
     ADD CONSTRAINT sound_board_bits_transactions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sound_board_button_effects sound_board_button_effects_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_effects
+    ADD CONSTRAINT sound_board_button_effects_pkey PRIMARY KEY (id);
 
 
 --
@@ -21628,6 +21678,13 @@ CREATE INDEX ix_sound_board_bits_transactions_owner ON public.sound_board_bits_t
 
 
 --
+-- Name: ix_sound_board_button_effects_sound; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sound_board_button_effects_sound ON public.sound_board_button_effects USING btree (tenant_id, sound_id);
+
+
+--
 -- Name: ix_sound_board_button_media_button; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -22738,6 +22795,13 @@ CREATE UNIQUE INDEX ux_song_request_playlists_share_code ON public.song_request_
 --
 
 CREATE UNIQUE INDEX ux_sound_board_bits_transactions_tx ON public.sound_board_bits_transactions USING btree (tenant_id, transaction_id);
+
+
+--
+-- Name: ux_sound_board_button_effects_button; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_sound_board_button_effects_button ON public.sound_board_button_effects USING btree (tenant_id, button_id);
 
 
 --
@@ -25157,6 +25221,30 @@ ALTER TABLE ONLY public.sound_board_bits_transactions
 
 
 --
+-- Name: sound_board_button_effects sound_board_button_effects_button_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_effects
+    ADD CONSTRAINT sound_board_button_effects_button_id_fkey FOREIGN KEY (button_id) REFERENCES public.sound_board_buttons(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sound_board_button_effects sound_board_button_effects_sound_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_effects
+    ADD CONSTRAINT sound_board_button_effects_sound_id_fkey FOREIGN KEY (sound_id) REFERENCES public.sound_library_sounds(id);
+
+
+--
+-- Name: sound_board_button_effects sound_board_button_effects_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sound_board_button_effects
+    ADD CONSTRAINT sound_board_button_effects_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: sound_board_button_media sound_board_button_media_button_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -27355,6 +27443,12 @@ ALTER TABLE public.sound_alert_reward_files ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sound_board_bits_transactions ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: sound_board_button_effects; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sound_board_button_effects ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: sound_board_button_media; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28649,6 +28743,13 @@ CREATE POLICY tenant_isolation ON public.sound_alert_reward_files USING ((tenant
 --
 
 CREATE POLICY tenant_isolation ON public.sound_board_bits_transactions USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: sound_board_button_effects tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.sound_board_button_effects USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -30114,3 +30215,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_library_settings TO decatro
 GRANT USAGE, SELECT ON SEQUENCE public.sound_library_settings_id_seq TO decatron_user, decatron_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_board_bits_transactions TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.sound_board_bits_transactions_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_board_button_effects TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.sound_board_button_effects_id_seq TO decatron_user, decatron_app;

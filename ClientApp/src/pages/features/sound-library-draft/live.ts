@@ -155,6 +155,7 @@ const toButton = (b: any): BoardButton => {
         animationType: s.animationType ?? DEFAULTS.animationType, animationSpeed: s.animationSpeed ?? DEFAULTS.animationSpeed,
         imagePath: s.imagePath ?? '', imageUrl: s.imageUrl ?? '', thumbnail: b.thumbnail ?? '',
         onLimit: s.onLimit ?? 'general', points: s.points ?? 'general',
+        effect: b.effect ? { soundId: b.effect.soundId, withSound: b.effect.withSound, volume: b.effect.volume, layer: b.effect.layer, fit: b.effect.fit } : null,
         keep: { volume: b.volume ?? null, settings: s, rewardIds: { twitch: tw?.rewardId, kick: kk?.rewardId } },
     };
 };
@@ -173,6 +174,7 @@ const toInput = (b: BoardButton, snap: BoardButton | undefined, rewards: Channel
     return {
         name: b.name, enabled: b.enabled, allowedRole: b.role, command: b.command || null, commandEnabled: b.commandEnabled, extensionFree: b.extensionFree, bitsAmount: b.bits ?? 0,
         tipMin: b.tipMin, cooldownS: b.cooldown, userCooldownS: b.userCooldown, perStreamLimit: b.perStream, volume: b.keep?.volume ?? null, thumbnail: b.thumbnail ?? '',
+        effect: b.effect ?? { soundId: 0 },
         settings, media: b.media.map(m => ({ soundId: m.soundId, volume: m.volume })),
         rewards: withRewards ? [reward('twitch', b.rewardTwitch), reward('kick', b.rewardKick)].filter(Boolean) : [],
     };
@@ -259,7 +261,7 @@ export function useLiveBoard(active: boolean): LiveBoard {
             (mine.data.sounds as any[]).forEach(x => map.set(x.id, { ...toSound({ ...x, mine: true, origin: 'user' }, map.get(x.id)?.trend ?? 0) }));
             for (const p of board.data.profiles as any[])
                 for (const b of p.buttons as any[])
-                    for (const m of b.media as any[]) if (m.sound && !map.has(m.soundId)) map.set(m.soundId, toSound(m.sound));
+                    for (const m of [...b.media, ...(b.effect ? [b.effect] : [])] as any[]) if (m.sound && !map.has(m.soundId)) map.set(m.soundId, toSound(m.sound));
             for (const f of (explore.data.featured ?? []) as any[]) if (!map.has(f.id)) map.set(f.id, toSound(f));
             const list = [...map.values()];
             setSoundRegistry(list);

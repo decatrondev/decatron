@@ -35,6 +35,7 @@ Módulo detrás de **Sound Alerts** (`/overlays/sound-alerts`): una biblioteca c
 | `sound_library_sounds`, `sound_library_tags`, `sound_library_favorites` | Sonidos, etiquetas y favoritos |
 | `sound_board_channels` | Una fila por cuenta: interruptor, `access` y `settings` (jsonb: comando, moderación, puntos, página, ranking, chat, overlays) |
 | `sound_boards`, `sound_board_buttons`, `sound_board_button_media`, `sound_board_button_rewards` | Perfiles, botones, sus archivos y sus recompensas |
+| `sound_board_button_effects` | Efecto de pantalla completa de un botón (como mucho uno) |
 | `sound_board_plays` | Todos los pedidos, también los que no sonaron, con el motivo |
 | `sound_board_redemptions` | Canjes de puntos en espera, por cobrar o por devolver |
 | `sound_board_bits_transactions` | Transacciones de Bits de la extensión |
@@ -48,6 +49,7 @@ Módulo detrás de **Sound Alerts** (`/overlays/sound-alerts`): una biblioteca c
 - Lo que se sube es privado. Publicar exige términos aceptados, categoría, derechos confirmados, hasta 30 s y 5 MB por sonido, y hasta 30 publicaciones por día.
 - Los sonidos que se vuelven privados o se borran siguen en los tableros que ya los tenían; un retiro firme deja de sonar en todos. Tres retiros firmes en 12 meses impiden publicar.
 - Un botón admite hasta 20 archivos (suena uno al azar) y hasta 20 recompensas. El rol, la espera, la espera por persona y el límite por directo son del botón.
+- Efecto de pantalla completa (`SoundButtonEffects.cs`, `EffectLayer.tsx`): un video, GIF o imagen que ocupa todo el overlay, detrás o delante de la alerta, en silencio de base. La alerta termina cuando acaba lo más largo. No se sortea, no se lista en la página ni en la extensión y no suma usos. Si es +18, el botón cuenta como +18; si lleva música que suena, no se puede cobrar con Bits. Si no carga o fue retirado, la alerta sale sin él.
 - La cola vive en el overlay y guarda hasta 100 sonidos en espera. La pausa se guarda en el servidor.
 - Solo se cobran o devuelven los puntos de las recompensas creadas por Decatron (regla de Twitch).
 - Las estadísticas usan la zona horaria del navegador (`tz`). Los montos y `GET /api/sound-library/stats/income` exigen `control_total`.

@@ -268,6 +268,7 @@ namespace Decatron.Services.SoundLibrary
                                where ids.Contains(bm.ButtonId) && snd.Status != "removed" // retiro firme: no suena (F5.2)
                                orderby bm.SortOrder, bm.Id
                                select new { bm.ButtonId, Sound = snd }).AsNoTracking().ToListAsync();
+            var effects = await SoundButtonEffects.FactsAsync(_db, ids); // F10
             var rewards = await _db.SoundBoardButtonRewards.AsNoTracking().Where(r => ids.Contains(r.ButtonId)).ToListAsync();
 
             var members = account.Members.Select(m => m.UserId).ToList();
@@ -290,7 +291,8 @@ namespace Decatron.Services.SoundLibrary
             var tipsOn = !ext && tips is { IsEnabled: true };
 
             var authorIds = media.Where(m => m.Sound.Origin != "decatron" && m.Sound.OwnerUserId != null && m.Sound.OwnerUserId != ownerId)
-                .Select(m => m.Sound.OwnerUserId!.Value).Distinct().ToList();
+                .Select(m => m.Sound.OwnerUserId!.Value)
+                .Concat(effects.Values.Where(e => e.Origin != "decatron" && e.OwnerUserId != null && e.OwnerUserId != ownerId).Select(e => e.OwnerUserId!.Value)).Distinct().ToList();
             var authors = await _db.Users.AsNoTracking().Where(u => authorIds.Contains(u.Id)).Select(u => new { u.Id, Name = u.DisplayName ?? u.Login })
                 .ToDictionaryAsync(u => u.Id, u => u.Name);
 
@@ -299,13 +301,14 @@ namespace Decatron.Services.SoundLibrary
             {
                 var files = media.Where(m => m.ButtonId == b.Id).Select(m => m.Sound).Where(s => s.MediaFile != null || !string.IsNullOrEmpty(s.FilePath)).ToList();
                 if (files.Count == 0) continue; // sin archivo no suena
-                var adult = files.Any(s => s.Adult);
+                var effect = effects.GetValueOrDefault(b.Id);
+                var adult = files.Any(s => s.Adult) || effect?.Adult == true;
                 if (adult && (ext || !page.ShowAdult)) continue;
                 var ways = SoundPublicPageRules.Ways(b, rewards.Where(r => r.ButtonId == b.Id), p => live.GetValueOrDefault(p), PlatformOn,
                     platforms.Any(m => PlatformOn(m.Platform)) ? SoundPublicPageRules.ChatCommand(buttons, b, command, Taken) : null, tipsOn, trigger);
                 if (ext && b.ExtensionFree && PlatformOn("twitch")) ways.Insert(0, new("free", "twitch", null, null, null, b.AllowedRole, null, true));
                 // F7.6 — Con Bits: solo en la extensión, y solo si Twitch permite cobrar por ese sonido
-                else if (ext && b.BitsAmount is int bits && PlatformOn("twitch") && SoundBitsRules.Block(bits, files.Select(s => s.Category).ToList()) == null)
+                else if (ext && b.BitsAmount is int bits && PlatformOn("twitch") && effect?.Music != true && SoundBitsRules.Block(bits, files.Select(s => s.Category).ToList()) == null)
                     ways.Insert(0, new("bits", "twitch", SoundBitsRules.Sku(bits), bits, null, b.AllowedRole, null, true));
                 if (ext && SoundPublicPageRules.OnlyRewards(ways)) continue; // Twitch no deja canjear puntos desde una extensión (decidido 2026-12-22)
                 if (ways.Count == 0) continue; // no se puede pedir de ninguna forma (decidido 2026-12-21)
@@ -313,7 +316,8 @@ namespace Decatron.Services.SoundLibrary
                 // La miniatura del botón manda; si no hay, su imagen propia o la del archivo
                 var image = (string.IsNullOrEmpty(b.ThumbnailPath) ? null : b.ThumbnailPath) ?? SoundBoardTrigger.Visual(b.Settings, "sound").ImageUrl ?? list.FirstOrDefault(m => m.Type is "image" or "gif")?.Url;
                 // Crédito al autor (decisión 5): solo cuando el sonido no es del propio canal.
-                var credit = files.Select(s => s.Origin == "decatron" ? "Decatron" : s.OwnerUserId is long a ? authors.GetValueOrDefault(a) : null)
+                var credit = files.Select(s => (s.Origin, s.OwnerUserId)).Concat(effect == null ? [] : [(effect.Origin, effect.OwnerUserId)])
+                    .Select(s => s.Origin == "decatron" ? "Decatron" : s.OwnerUserId is long a ? authors.GetValueOrDefault(a) : null)
                     .Where(n => n != null).Distinct().ToList();
                 sounds.Add(new PublicSound(b.Id, b.Name, adult, credit.Count == 0 ? null : string.Join(", ", credit), image, list, ways,
                     b.CooldownS, b.UserCooldownS, b.PerStreamLimit));

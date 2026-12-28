@@ -263,7 +263,7 @@ Reproduce un sonido, un video o una imagen cuando alguien pide un botón del tab
 
 ### Configuración
 
-Las líneas de texto aceptan `@redeemer` y `@reward`. Cada botón puede tener su propio texto (`{usuario}`, `{sonido}`, `{monto}`, `{plataforma}`), animación e imagen. Twitch y Kick tienen cada uno su diseño. La cola vive en el overlay (hasta 100 en espera) y se salta, pausa, reanuda o vacía desde el panel o el chat.
+Las líneas de texto aceptan `@redeemer` y `@reward`. Cada botón puede tener su propio texto (`{usuario}`, `{sonido}`, `{monto}`, `{plataforma}`), animación, imagen y efecto de pantalla completa (un clip que ocupa toda la fuente, detrás o delante de la alerta). Twitch y Kick tienen cada uno su diseño. La cola vive en el overlay (hasta 100 en espera) y se salta, pausa, reanuda o vacía desde el panel o el chat.
 
 ### Ranking, último sonido y tablero
 

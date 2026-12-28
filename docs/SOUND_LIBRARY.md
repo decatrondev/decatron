@@ -35,6 +35,7 @@ Module behind **Sound Alerts** (`/overlays/sound-alerts`): a shared library of s
 | `sound_library_sounds`, `sound_library_tags`, `sound_library_favorites` | Sounds, tags and favorites |
 | `sound_board_channels` | One row per account: switch, `access` and `settings` (jsonb: command, moderation, points, page, ranking, chat, overlays) |
 | `sound_boards`, `sound_board_buttons`, `sound_board_button_media`, `sound_board_button_rewards` | Profiles, buttons, their files and their rewards |
+| `sound_board_button_effects` | Full-screen effect of a button (one at most) |
 | `sound_board_plays` | Every request, also the ones that did not play, with the reason |
 | `sound_board_redemptions` | Channel points redemptions waiting, to charge or to refund |
 | `sound_board_bits_transactions` | Bits transactions of the extension |
@@ -48,6 +49,7 @@ Module behind **Sound Alerts** (`/overlays/sound-alerts`): a shared library of s
 - What a user uploads is private. Publishing requires accepted terms, a category, confirmed rights, at most 30 s and 5 MB for a sound, and at most 30 publications per day.
 - Private and removed sounds stay on the boards that already had them; a final takedown stops the sound everywhere. Three final takedowns in 12 months block publishing.
 - A button can have up to 20 files (one plays at random) and up to 20 rewards. Role, wait, wait per person and limit per stream belong to the button.
+- Full-screen effect (`SoundButtonEffects.cs`, `EffectLayer.tsx`): a video, GIF or image that fills the whole overlay, behind the alert or in front of it, silent by default. The alert ends when the longer one ends. It is not part of the random pick, is not listed on the page or in the extension, and adds no plays. If it is 18+, the button counts as 18+; if it plays music, it cannot be charged with Bits. If it does not load or was taken down, the alert shows without it.
 - The queue lives in the overlay and holds up to 100 waiting sounds. The pause is stored on the server.
 - Rewards charge or refund points only if Decatron created them (a Twitch rule).
 - Statistics use the browser time zone (`tz`). Amounts and `GET /api/sound-library/stats/income` require `control_total`.

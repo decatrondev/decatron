@@ -263,7 +263,7 @@ Plays a sound, a video or an image when a viewer requests a button of the board:
 
 ### Configuration
 
-Text lines accept `@redeemer` and `@reward`. Each button can have its own text (`{usuario}`, `{sonido}`, `{monto}`, `{plataforma}`), animation and image. Twitch and Kick each have their own design. The queue lives in the overlay (up to 100 waiting) and can be skipped, paused, resumed or cleared from the panel or the chat.
+Text lines accept `@redeemer` and `@reward`. Each button can have its own text (`{usuario}`, `{sonido}`, `{monto}`, `{plataforma}`), animation, image and full-screen effect (a clip that fills the whole source, behind the alert or in front of it). Twitch and Kick each have their own design. The queue lives in the overlay (up to 100 waiting) and can be skipped, paused, resumed or cleared from the panel or the chat.
 
 ### Ranking, last sound and board
 

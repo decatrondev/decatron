@@ -323,6 +323,11 @@ public class TwitchExtensionTests
         Assert.Null(await svc.PlayAsync(viewer with { Role = "moderator" }, subs.Id));
         fake.Reason = "cooldown"; Assert.Equal("cooldown", await svc.PlayAsync(viewer, free.Id));
 
+        // F10: con un efecto +18 el botón deja de existir en la extensión; al quitarlo, vuelve
+        fake.Reason = null; var fx = new SoundBoardButtonEffect { ButtonId = free.Id, SoundId = adult.Id }; db.SoundBoardButtonEffects.Add(fx); await db.SaveChangesAsync();
+        Assert.Equal("not_available", await svc.PlayAsync(viewer, free.Id)); Assert.DoesNotContain("Gratis", (await svc.BoardAsync(tid))!.Sounds.Select(x => x.Name));
+        db.SoundBoardButtonEffects.Remove(fx); await db.SaveChangesAsync(); Assert.Null(await svc.PlayAsync(viewer, free.Id));
+
         // La página pública no anuncia lo gratis de la extensión
         channel.Settings = "{\"extension\":{\"enabled\":true}}"; await db.SaveChangesAsync();
         Assert.DoesNotContain((await pages.GetAsync(name))!.Sounds.SelectMany(s => s.Ways), w => w.Kind == "free");
