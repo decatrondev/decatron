@@ -4,7 +4,7 @@
 
 El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie en el panel (modpack o versión, dirección de su servidor, reglas y requisito para entrar) y su comunidad pide entrar desde Decatron Launcher. Sirve igual para Twitch y Kick.
 
-**Estado: en prueba.** Solo la ven los canales de prueba (ver [Configuración](#configuración)). El panel está completo; pedir entrar desde el launcher todavía no existe, y tampoco el complemento que protege el servidor de Minecraft.
+**Estado: en prueba.** Solo la ven los canales de prueba (ver [Configuración](#configuración)). El panel está completo; el bot ya puede recibir solicitudes, pero la pantalla del launcher todavía no existe, y tampoco el complemento que protege el servidor de Minecraft.
 
 ## Cómo está hecha
 
@@ -44,6 +44,24 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 ## API
 
 Todo exige sesión, el módulo `module.series`, el nivel `moderation` en el canal y que el canal tenga las series disponibles. La lista de rutas está en [API.md](API.md#series). La imagen de la serie es pública: `GET /api/public/series/assets/{seriesId}/{file}`.
+
+## Decatron Launcher
+
+Rutas en `/api/launcher/series` (`LauncherSeriesController`), con la sesión OAuth de la persona y el permiso `action:series`. Hasta 60 peticiones por minuto y persona.
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `GET` | `/api/launcher/series` | `mine` (las de la persona) y `open` (públicas que reciben solicitudes) |
+| `GET` | `/api/launcher/series/{code}` | Detalle y situación de la persona. `serverAddress` solo viaja a un aceptado con la serie activa |
+| `POST` | `/api/launcher/series/minecraft-proof` | Da un `serverId` de un solo uso, válido cinco minutos |
+| `POST` | `/api/launcher/series/{code}/join` | `mcName`, `answer`, `acceptRules`: pide entrar |
+| `POST` | `/api/launcher/series/{code}/leave` | Sale de la serie o retira la solicitud |
+
+- **La cuenta de Minecraft se comprueba con Mojang**, como hace un servidor de Minecraft: el launcher presenta el `serverId` con la sesión de la persona y el bot pregunta quién lo presentó. El bot nunca recibe la llave de Minecraft (`MinecraftProof.cs`).
+- **El rol** se consulta en vivo en Twitch con la sesión del streamer; si no se puede, se usa lo guardado. En Kick solo hay lo guardado, porque su API no permite preguntarlo (`SeriesRoleChecker.cs`). Un canal con una serie activa que pide un rol entra en la revisión periódica de roles.
+- Un invitado por nombre vale en cada plataforma donde el streamer tiene canal.
+- El streamer entra a su propia serie sin revisión.
+- Motivos de rechazo: `not_open`, `rules_required`, `invalid_mc`, `proof_expired`, `proof_failed`, `mojang_down`, `not_eligible`, `full`, `blocked`, `rejected`, `removed`, `mc_taken`.
 
 ## Límites por plan
 

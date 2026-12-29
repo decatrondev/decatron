@@ -483,7 +483,7 @@ sequenceDiagram
 |-----------|--------|
 | Lectura (10) | `read:profile`, `read:timer`, `read:commands`, `read:alerts`, `read:giveaways`, `read:goals`, `read:analytics`, `read:sounds`, `read:games`, `read:stream` |
 | Escritura (6) | `write:timer`, `write:commands`, `write:alerts`, `write:giveaways`, `write:goals`, `write:sounds` |
-| Acción (9) | `action:timer`, `action:alerts`, `action:chat`, `action:giveaway`, `action:goals`, `action:sounds`, `action:category`, `action:title`, `action:marker` |
+| Acción (10) | `action:timer`, `action:alerts`, `action:chat`, `action:giveaway`, `action:goals`, `action:sounds`, `action:category`, `action:title`, `action:marker`, `action:series` |
 
 `action:chat` (enviar mensajes al chat) es el único scope marcado como requeridor de verificación de la aplicación (`VerificationRequiredScopes`).
 

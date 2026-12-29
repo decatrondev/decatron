@@ -73,7 +73,7 @@ Authorization: Bearer <OAUTH_ACCESS_TOKEN>
 |-----------|--------|
 | Lectura | `read:profile`, `read:timer`, `read:commands`, `read:alerts`, `read:giveaways`, `read:analytics`, `read:sounds`, `read:games`, `read:stream` |
 | Escritura | `write:timer`, `write:commands`, `write:alerts`, `write:giveaways`, `write:sounds` |
-| Acción | `action:timer`, `action:alerts`, `action:chat`, `action:giveaway`, `action:sounds`, `action:category`, `action:title`, `action:marker` |
+| Acción | `action:timer`, `action:alerts`, `action:chat`, `action:giveaway`, `action:sounds`, `action:category`, `action:title`, `action:marker`, `action:series` |
 
 `action:chat` requiere la verificación de la aplicación.
 
@@ -842,6 +842,16 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `GET` | `/api/Language` | JWT |
 | `PUT` | `/api/Language` | JWT |
 | `GET` | `/api/Language/supported` | JWT |
+
+### Launcher Series
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/launcher/series` | Scope OAuth `action:series` |
+| `POST` | `/api/launcher/series/minecraft-proof` | Scope OAuth `action:series` |
+| `GET` | `/api/launcher/series/{code}` | Scope OAuth `action:series` |
+| `POST` | `/api/launcher/series/{code}/join` | Scope OAuth `action:series` |
+| `POST` | `/api/launcher/series/{code}/leave` | Scope OAuth `action:series` |
 
 ### Live Overlays
 

@@ -113,7 +113,7 @@ namespace Decatron.Services.Series
             if (await db.GameSeriesMembers.AnyAsync(m => m.SeriesId == s.Id && m.McUuid == uuid && m.PersonId != p.PersonId)) return ("mc_taken", null);
 
             var entry = SeriesRules.ReadEntry(s.Entry);
-            var (code, needsCheck) = SeriesRules.Decide(s, entry, SeriesRules.IsNamed(entry, p.Logins), check, await AcceptedAsync(db, s.Id));
+            var (code, needsCheck) = SeriesRules.Decide(s, entry, p.IsOwner || SeriesRules.IsNamed(entry, p.InviteLogins ?? p.Logins), check, await AcceptedAsync(db, s.Id));
             if (code is not (SeriesRules.Accepted or SeriesRules.Pending)) return (code, null);
 
             if (mine == null)
@@ -135,6 +135,53 @@ namespace Decatron.Services.Series
             mine.UpdatedAt = now;
             await db.SaveChangesAsync();
             return (code, mine);
+        }
+
+        /// <summary>Salir de la serie: aceptado o pendiente. Code: ok | not_found | invalid_status (rechazado o expulsado: no borra esa decisión).</summary>
+        public static async Task<string> LeaveAsync(DecatronDbContext db, GameSeries s, long personId, DateTime now)
+        {
+            var m = await db.GameSeriesMembers.FirstOrDefaultAsync(x => x.SeriesId == s.Id && x.PersonId == personId);
+            if (m == null) return "not_found";
+            if (m.Status == SeriesRules.Left) return "ok";
+            if (m.Status is not (SeriesRules.Accepted or SeriesRules.Pending)) return "invalid_status";
+            (m.Status, m.DecidedAt, m.DecidedBy, m.UpdatedAt) = (SeriesRules.Left, now, null, now);
+            await db.SaveChangesAsync();
+            return "ok";
+        }
+
+        // ── Lo que pide el launcher ──
+
+        /// <summary>El código es la llave del enlace: 10 letras y números en minúsculas.</summary>
+        public static Task<GameSeries?> FindByCodeAsync(DecatronDbContext db, string? code)
+        {
+            var c = (code ?? "").Trim().ToLowerInvariant();
+            return c.Length is < 6 or > 16 ? Task.FromResult<GameSeries?>(null) : db.GameSeries.FirstOrDefaultAsync(s => s.Code == c);
+        }
+
+        public static Task<List<GameSeries>> PublicAsync(DecatronDbContext db, int max) =>
+            db.GameSeries.AsNoTracking().Where(s => s.Visibility == "public" && s.Status == SeriesRules.Open).OrderByDescending(s => s.UpdatedAt).Take(max).ToListAsync();
+
+        /// <summary>Las series de una persona (no las que dejó), lo más nuevo primero.</summary>
+        public static async Task<List<(GameSeries Series, GameSeriesMember Me)>> MineAsync(DecatronDbContext db, long personId, int max)
+        {
+            var rows = await (from m in db.GameSeriesMembers.AsNoTracking()
+                              join s in db.GameSeries.AsNoTracking() on m.SeriesId equals s.Id
+                              where m.PersonId == personId && m.Status != SeriesRules.Left && s.Status != SeriesRules.Draft
+                              orderby m.UpdatedAt descending
+                              select new { s, m }).Take(max).ToListAsync();
+            return rows.Select(r => (r.s, r.m)).ToList();
+        }
+
+        public static async Task<Dictionary<long, int>> AcceptedCountsAsync(DecatronDbContext db, IReadOnlyCollection<long> ids) =>
+            await db.GameSeriesMembers.Where(m => ids.Contains(m.SeriesId) && m.Status == SeriesRules.Accepted)
+                .GroupBy(m => m.SeriesId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N);
+
+        /// <summary>Canales con una serie activa que pide un rol: su tabla de roles tiene que estar al día (sobre todo en Kick, que no se puede consultar).</summary>
+        public static async Task<List<long>> OwnersNeedingRolesAsync(DecatronDbContext db)
+        {
+            var rows = await db.GameSeries.AsNoTracking().Where(s => s.Status == SeriesRules.Open || s.Status == SeriesRules.Closed)
+                .Select(s => new { s.ChannelOwnerId, s.Entry }).ToListAsync();
+            return rows.Where(r => SeriesRules.ByRole(SeriesRules.ReadEntry(r.Entry))).Select(r => r.ChannelOwnerId).Distinct().ToList();
         }
 
         /// <summary>

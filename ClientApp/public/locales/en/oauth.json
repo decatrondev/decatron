@@ -122,6 +122,10 @@
     "action_marker": {
       "name": "Marker",
       "description": "Create a marker on the stream"
+    },
+    "action_series": {
+      "name": "Minecraft series",
+      "description": "See your Minecraft series, ask to join and leave on your behalf"
     }
   }
 }

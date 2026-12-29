@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Decatron.Core.Models;
 using Decatron.Services.LiveTranslation;
+using Decatron.Services.ViewerRoles;
 
 namespace Decatron.Services.Series
 {
@@ -42,7 +43,13 @@ namespace Decatron.Services.Series
     }
 
     /// <summary>La persona que pide entrar: su cuenta de Decatron (con todos sus nombres) y su cuenta de Minecraft.</summary>
-    public sealed record SeriesPerson(long PersonId, string Platform, string Login, string DisplayName, IReadOnlyList<string> Logins, string McUuid, string McName);
+    public sealed record SeriesPerson(long PersonId, string Platform, string Login, string DisplayName, IReadOnlyList<string> Logins, string McUuid, string McName)
+    {
+        /// <summary>Nombres que valen para «Invitados por nombre»: solo los de plataformas donde el streamer tiene canal. null = todos.</summary>
+        public IReadOnlyList<string>? InviteLogins { get; init; }
+        /// <summary>El dueño de la serie: entra siempre.</summary>
+        public bool IsOwner { get; init; }
+    }
 
     /// <summary>Lo que se sabe de la persona en una plataforma. null = no se sabe (nunca se adivina).</summary>
     public sealed record SeriesRole(bool? Mod, bool? Vip, int? SubTier, bool? Follower, DateTime? FollowedAt = null);
@@ -198,6 +205,41 @@ namespace Decatron.Services.Series
             }
             return result;
         }
+
+        /// <summary>
+        /// Junta lo que Twitch respondió en vivo con lo guardado. Un «no» de Twitch solo vale si el token tenía el permiso para preguntarlo;
+        /// si no, manda lo guardado y, si tampoco está, no se sabe.
+        /// </summary>
+        public static SeriesRole Merge(ViewerRole? live, IReadOnlySet<string>? scopes, string mode, ViewerRoleFacts saved)
+        {
+            bool Asked(string scope) => live != null && scopes?.Contains(scope) == true;
+            var mods = live != null && scopes != null && StreamerRoleService.ScopeMods.Any(scopes.Contains);
+            var vips = mode is "followers" or "subscribers" or "vip" && Asked(StreamerRoleService.ScopeVips);
+            var subs = mode is "followers" or "subscribers" && Asked(StreamerRoleService.ScopeSubs);
+            var follows = mode == "followers" && Asked(StreamerRoleService.ScopeFollowers);
+            return new SeriesRole(
+                mods ? live!.IsMod : saved.Mod,
+                vips ? live!.IsVip : saved.Vip,
+                subs ? live!.SubTier : saved.SubTier,
+                follows ? live!.FollowedAt != null : saved.Follower,
+                follows ? live!.FollowedAt : null);
+        }
+
+        /// <summary>Sin entrada por rol no hace falta preguntarle nada a las plataformas.</summary>
+        public static bool ByRole(SeriesEntry e) => e.Mode is not ("everyone" or "list");
+
+        // ── Lo que ve quien pide entrar (Decatron Launcher) ──
+
+        /// <summary>¿Puede ver la serie? Un borrador no lo ve nadie de fuera; una terminada, solo quien ya estaba.</summary>
+        public static bool CanSee(GameSeries s, bool isOwner, string? myStatus) => s.Status switch
+        {
+            Draft => isOwner,
+            Ended => isOwner || (myStatus != null && myStatus != Left),
+            _ => true,
+        };
+
+        /// <summary>¿Recibe la dirección del servidor? Solo un aceptado (sin bloqueo) mientras la serie está activa.</summary>
+        public static bool CanPlay(GameSeries s, string? myStatus, bool blocked) => IsActive(s.Status) && myStatus == Accepted && !blocked;
 
         public static bool IsNamed(SeriesEntry e, IEnumerable<string> logins)
         {

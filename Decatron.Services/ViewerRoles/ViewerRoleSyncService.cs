@@ -21,7 +21,7 @@ namespace Decatron.Services.ViewerRoles
 
     /// <summary>
     /// Mantiene la tabla de roles de los espectadores (Biblioteca de sonidos F4.5a).
-    /// - Qué canales: los que tienen la biblioteca prendida (sound_board_channels.enabled); al apagarla el canal queda en pausa, sin borrar.
+    /// - Qué canales: los que tienen la biblioteca prendida (sound_board_channels.enabled) o una serie de Minecraft activa que pide un rol; sin nada de eso el canal queda en pausa, sin borrar.
     /// - Twitch: baja las listas completas de suscriptores, VIP y moderadores con el token del streamer (de a 100) y crea los avisos que
     ///   faltan (fin de suscripción, VIP y moderador agregado o quitado). Una lista a medias no toca nada.
     /// - Kick: su API no lista roles; solo se registra el canal y lo llena el chat.
@@ -49,12 +49,13 @@ namespace Decatron.Services.ViewerRoles
         }
 
         /// <summary>
-        /// Deja viewer_role_channels igual a los canales con la biblioteca prendida en este tenant: agrega los que faltan (Twitch y Kick
+        /// Deja viewer_role_channels igual a los canales con la biblioteca prendida o con una serie que pide un rol en este tenant: agrega los que faltan (Twitch y Kick
         /// de la cuenta) y pone en pausa los que se apagaron. Devuelve los canales activos.
         /// </summary>
         public async Task<List<ViewerRoleChannel>> RefreshChannelsAsync(CancellationToken ct = default)
         {
             var owners = await _db.SoundBoardChannels.AsNoTracking().Where(c => c.Enabled).Select(c => c.ChannelOwnerId).ToListAsync(ct);
+            owners.AddRange(await Series.SeriesStore.OwnersNeedingRolesAsync(_db));
             var wanted = new Dictionary<(string, string), long>();
             foreach (var owner in owners.Distinct())
             {

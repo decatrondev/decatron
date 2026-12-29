@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading;
+using System.Threading.Tasks;
+using Decatron.Core.Interfaces;
+using Decatron.Core.Models;
+using Decatron.Data;
+using Decatron.OAuth.Attributes;
+using Decatron.Services.Accounts;
+using Decatron.Services.Series;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+
+namespace Decatron.Controllers
+{
+    /// <summary>
+    /// Series de Minecraft para Decatron Launcher: ver, pedir entrar y salir, siempre en nombre de quien dio el permiso «action:series».
+    /// La dirección del servidor solo viaja a un aceptado con la serie activa.
+    /// </summary>
+    [ApiController]
+    [OAuthAuthorize]
+    [RequireScope("action:series")]
+    [RequiresModule("module.series")]
+    [EnableRateLimiting("launcher-series")]
+    [Route("api/launcher/series")]
+    public class LauncherSeriesController : ControllerBase
+    {
+        private const int MaxPublic = 60, MaxMine = 100;
+
+        private readonly DecatronDbContext _db;
+        private readonly SeriesService _series;
+        private readonly SeriesRoleChecker _roles;
+        private readonly MinecraftProof _proof;
+        private readonly AccountChannelResolver _accounts;
+
+        public LauncherSeriesController(DecatronDbContext db, SeriesService series, SeriesRoleChecker roles, MinecraftProof proof, AccountChannelResolver accounts)
+        {
+            _db = db; _series = series; _roles = roles; _proof = proof; _accounts = accounts;
+        }
+
+        public sealed class JoinBody
+        {
+            public string? McName { get; set; }
+            public string? Answer { get; set; }
+            public bool AcceptRules { get; set; }
+        }
+
+        private IActionResult Fail(string code) => code switch
+        {
+            "not_found" => NotFound(new { success = false, error = code }),
+            "mojang_down" => StatusCode(503, new { success = false, error = code }),
+            "no_account" => StatusCode(403, new { success = false, error = code }),
+            _ => BadRequest(new { success = false, error = code }),
+        };
+
+        private async Task<AccountChannels?> PersonAsync() =>
+            long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? await _accounts.ResolveByUserIdAsync(id) : null;
+
+        private static DateTime? Utc(DateTime? d) => d == null ? null : DateTime.SpecifyKind(d.Value, DateTimeKind.Utc);
+
+        /// <summary>En Kick el nombre visible es el del canal, no el «kick_123» interno.</summary>
+        private static string LoginOf(AccountChannel c) => (c.Platform == "kick" && !string.IsNullOrEmpty(c.KickUsername) ? c.KickUsername : c.Login).ToLowerInvariant();
+
+        /// <summary>El dueño de la serie, si las series están abiertas para su canal.</summary>
+        private async Task<AccountChannels?> OwnerAsync(GameSeries s)
+        {
+            var a = await _accounts.ResolveByUserIdAsync(s.ChannelOwnerId);
+            return a != null && _series.IsAvailable(a.Principal.Login) ? a : null;
+        }
+
+        private async Task<Dictionary<long, string>> NamesAsync(IEnumerable<long> ids)
+        {
+            var list = ids.Distinct().ToList();
+            return await _db.Users.AsNoTracking().Where(u => list.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName);
+        }
+
+        private static string NameOf(AccountChannel c, IReadOnlyDictionary<long, string> names) =>
+            names.TryGetValue(c.UserId, out var n) && !string.IsNullOrWhiteSpace(n) ? n : LoginOf(c);
+
+        private static object Card(GameSeries s, AccountChannels owner, IReadOnlyDictionary<long, string> names, int accepted, string? me) => new
+        {
+            s.Code, s.Name, s.ImageUrl, s.Status, s.MaxPlayers, accepted, s.McVersion, s.Loader, s.PackTitle, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
+            host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform }, me,
+        };
+
+        /// <summary>Las series públicas que reciben solicitudes y las de la persona.</summary>
+        [HttpGet]
+        public async Task<IActionResult> List()
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var mine = await SeriesStore.MineAsync(_db, person.Principal.UserId, MaxMine);
+            var open = await SeriesStore.PublicAsync(_db, MaxPublic);
+            var all = mine.Select(m => m.Series).Concat(open).DistinctBy(s => s.Id).ToList();
+            var counts = await SeriesStore.AcceptedCountsAsync(_db, all.Select(s => s.Id).ToList());
+            var names = await NamesAsync(all.Select(s => s.ChannelOwnerId));
+            var owners = new Dictionary<long, AccountChannels?>();
+            foreach (var s in all) if (!owners.ContainsKey(s.ChannelOwnerId)) owners[s.ChannelOwnerId] = await OwnerAsync(s);
+            object Make(GameSeries s, string? me) => Card(s, owners[s.ChannelOwnerId]!, names, counts.GetValueOrDefault(s.Id), me);
+
+            var status = mine.ToDictionary(m => m.Series.Id, m => m.Me.Status);
+            return Ok(new
+            {
+                success = true,
+                mine = mine.Where(m => owners[m.Series.ChannelOwnerId] != null).Select(m => Make(m.Series, m.Me.Status)),
+                open = open.Where(s => owners[s.ChannelOwnerId] != null && !status.ContainsKey(s.Id)).Select(s => Make(s, null)),
+            });
+        }
+
+        [HttpGet("{code}")]
+        public async Task<IActionResult> Get(string code)
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var s = await SeriesStore.FindByCodeAsync(_db, code);
+            var owner = s == null ? null : await OwnerAsync(s);
+            return s == null || owner == null ? Fail("not_found") : await DetailAsync(s, owner, person);
+        }
+
+        private async Task<IActionResult> DetailAsync(GameSeries s, AccountChannels owner, AccountChannels person)
+        {
+            var id = person.Principal.UserId;
+            var isOwner = id == owner.Principal.UserId;
+            var me = await _db.GameSeriesMembers.AsNoTracking().FirstOrDefaultAsync(m => m.SeriesId == s.Id && m.PersonId == id);
+            if (!SeriesRules.CanSee(s, isOwner, me?.Status)) return Fail("not_found");
+            var blocks = await SeriesStore.BlocksAsync(_db, s.ChannelOwnerId);
+            var blocked = SeriesRules.IsBlocked(blocks, s.Id, new SeriesPerson(id, person.Principal.Platform, LoginOf(person.Principal), "", Logins(person), me?.McUuid ?? "", me?.McName ?? ""));
+            var play = SeriesRules.CanPlay(s, me?.Status, blocked);
+            var entry = SeriesRules.ReadEntry(s.Entry);
+            var names = await NamesAsync(new[] { s.ChannelOwnerId });
+            return Ok(new
+            {
+                success = true,
+                series = new
+                {
+                    s.Code, s.Name, s.Description, s.ImageUrl, s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
+                    s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt), s.Rules, s.Question,
+                    host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform },
+                    requirement = new { entry.Mode, entry.MinSubTier, entry.MinFollowDays, entry.Approval },
+                },
+                me = new
+                {
+                    isOwner, blocked, status = me?.Status == SeriesRules.Left ? null : me?.Status, mcName = me?.McName, mcUuid = me?.McUuid, requestedAt = Utc(me?.RequestedAt),
+                    canPlay = play, serverAddress = play ? s.ServerAddress : null,
+                },
+            });
+        }
+
+        /// <summary>Paso 1 para pedir entrar: un número para demostrar ante Mojang que la cuenta de Minecraft es suya.</summary>
+        [HttpPost("minecraft-proof")]
+        public async Task<IActionResult> Proof()
+        {
+            var person = await PersonAsync();
+            return person == null ? Fail("no_account") : Ok(new { success = true, serverId = _proof.Start(person.Principal.UserId) });
+        }
+
+        /// <summary>Paso 2: pedir entrar. Responde el detalle con el estado nuevo, o el motivo por el que no se pudo.</summary>
+        [HttpPost("{code}/join")]
+        public async Task<IActionResult> Join(string code, [FromBody] JoinBody body, CancellationToken ct)
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var s = await SeriesStore.FindByCodeAsync(_db, code);
+            var owner = s == null ? null : await OwnerAsync(s);
+            if (s == null || owner == null) return Fail("not_found");
+            var isOwner = person.Principal.UserId == owner.Principal.UserId;
+            if (!SeriesRules.CanSee(s, isOwner, null)) return Fail("not_found");
+            if (s.Status != SeriesRules.Open) return Fail("not_open");
+            if (s.Rules.Length > 0 && !body.AcceptRules) return Fail("rules_required");
+
+            var (proof, uuid, name) = await _proof.CheckAsync(person.Principal.UserId, body.McName, ct);
+            if (proof != "ok") return Fail(proof);
+
+            // Fuera del turno del canal: Twitch puede tardar
+            var check = await _roles.CheckAsync(owner, person, SeriesRules.ReadEntry(s.Entry), DateTime.UtcNow);
+            var names = await NamesAsync(new[] { person.Principal.UserId });
+            var p = new SeriesPerson(person.Principal.UserId, person.Principal.Platform, LoginOf(person.Principal), NameOf(person.Principal, names), Logins(person), uuid, name)
+            {
+                IsOwner = isOwner,
+                InviteLogins = person.Members.Where(m => (m.Platform == "twitch" && owner.HasTwitch) || (m.Platform == "kick" && owner.HasKick)).Select(LoginOf).ToList(),
+            };
+            var result = await _series.RunAsync(owner.Principal.UserId, async c =>
+            {
+                var fresh = await SeriesStore.FindAsync(c.Db, c.OwnerId, s.Id);
+                return fresh == null ? "not_found" : (await SeriesStore.RequestAsync(c.Db, fresh, p, check, body.Answer, c.Now)).Code;
+            });
+            return result is SeriesRules.Accepted or SeriesRules.Pending ? await DetailAsync(s, owner, person) : Fail(result);
+        }
+
+        [HttpPost("{code}/leave")]
+        public async Task<IActionResult> Leave(string code)
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var s = await SeriesStore.FindByCodeAsync(_db, code);
+            if (s == null) return Fail("not_found");
+            var result = await _series.RunAsync(s.ChannelOwnerId, c => SeriesStore.LeaveAsync(c.Db, s, person.Principal.UserId, c.Now));
+            return result == "ok" ? Ok(new { success = true }) : Fail(result);
+        }
+
+        private static List<string> Logins(AccountChannels a) => a.Members.SelectMany(m => new[] { m.Login, LoginOf(m) }).Distinct().ToList();
+    }
+}

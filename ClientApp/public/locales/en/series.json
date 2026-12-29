@@ -160,6 +160,7 @@
     "namesDesc": "They always get in without review, even if they don't meet the requirement.",
     "names": "Twitch or Kick names",
     "namesHint": "Separated by commas. Up to 200.",
+    "namesBoth": "The name counts on both Twitch and Kick. If someone else uses it on the other platform, they would get in too.",
     "listEmpty": "The list is empty: nobody can join like this."
   },
   "people": {

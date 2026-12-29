@@ -45,6 +45,7 @@ export default function EntryTab({ edit, server }: { edit: SeriesEdit; server: S
                 <Field label={t('entry.names')} hint={t('entry.namesHint')}>
                     <textarea className={area} rows={3} value={e.allowNames} spellCheck={false} placeholder="ana, beto" onChange={ev => set({ allowNames: ev.target.value })} />
                 </Field>
+                {server.hasTwitch && server.hasKick && e.allowNames.trim() && <div className="mt-4"><Notice tone="info"><p>{t('entry.namesBoth')}</p></Notice></div>}
                 {e.mode === 'list' && !e.allowNames.trim() && <div className="mt-4"><Notice tone="warn"><p>{t('entry.listEmpty')}</p></Notice></div>}
             </Card>
         </div>

@@ -122,6 +122,10 @@
     "action_marker": {
       "name": "Marcador",
       "description": "Crear un marcador en el stream"
+    },
+    "action_series": {
+      "name": "Series de Minecraft",
+      "description": "Ver tus series de Minecraft, pedir entrar y salir en tu nombre"
     }
   }
 }

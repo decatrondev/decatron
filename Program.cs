@@ -420,6 +420,21 @@ try
                 });
         });
 
+        // Series en Decatron Launcher: por persona (su llave), no por IP: en una casa pueden jugar varios.
+        options.AddPolicy("launcher-series", context =>
+        {
+            var auth = context.Request.Headers.Authorization.ToString();
+            var key = auth.Length > 0
+                ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(auth)))
+                : context.Connection.RemoteIpAddress?.ToString() ?? "anon";
+            return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(key, _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 60,
+                QueueLimit = 0,
+            });
+        });
+
         // Ranking público de watchtime: lectura anónima con buscador; holgado para una persona, freno para un script.
         options.AddPolicy("watchtime-public", context =>
         {
@@ -791,6 +806,8 @@ try
     builder.Services.AddSingleton<Decatron.Services.Promo.PromoCommandService>(); // Comando de chat de Promociones (!dpromo)
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueService>(); // Cola de jugadores: una operación a la vez por canal
     builder.Services.AddSingleton<Decatron.Services.Series.SeriesService>(); // Series de Minecraft: una operación a la vez por canal
+    builder.Services.AddSingleton<Decatron.Services.Series.MinecraftProof>(); // Series: comprueba que la cuenta de Minecraft es de quien pide entrar
+    builder.Services.AddScoped<Decatron.Services.Series.SeriesRoleChecker>(); // Series: ¿cumple el requisito del streamer?
     builder.Services.AddSingleton<Decatron.Services.Series.ModrinthPacks>(); // Series: modpacks de Modrinth (solo lectura)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundMediaProcessor>(); // Biblioteca de sonidos: ffprobe/ffmpeg (solo lo subido nuevo)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundBoardChatHandler>(); // Biblioteca de sonidos F4.2: comando del chat (Twitch y Kick)

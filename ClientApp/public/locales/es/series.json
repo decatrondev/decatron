@@ -160,6 +160,7 @@
     "namesDesc": "Entran siempre y sin revisión, aunque no cumplan el requisito.",
     "names": "Nombres de Twitch o Kick",
     "namesHint": "Separados por comas. Hasta 200.",
+    "namesBoth": "El nombre vale en Twitch y en Kick. Si en la otra plataforma lo usa otra persona, también entraría.",
     "listEmpty": "La lista está vacía: así no puede entrar nadie."
   },
   "people": {

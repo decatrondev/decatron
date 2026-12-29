@@ -107,6 +107,9 @@ namespace Decatron.OAuth.Scopes
         /// <summary>Crear un marcador en el stream</summary>
         public const string ActionMarker = "action:marker";
 
+        /// <summary>Series de Minecraft: ver las tuyas, pedir entrar y salir (Decatron Launcher)</summary>
+        public const string ActionSeries = "action:series";
+
         // ═══════════════════════════════════════════════════════════════
         // CATÁLOGO COMPLETO DE SCOPES
         // ═══════════════════════════════════════════════════════════════
@@ -248,6 +251,12 @@ namespace Decatron.OAuth.Scopes
                 "Crear un marcador en el stream",
                 "action"
             ),
+            [ActionSeries] = new(
+                "Series de Minecraft",
+                "Ver tus series, pedir entrar y salir en tu nombre",
+                "action",
+                RequiresVerification: true
+            ),
         };
 
         // ═══════════════════════════════════════════════════════════════
@@ -273,7 +282,7 @@ namespace Decatron.OAuth.Scopes
         {
             ActionTimer, ActionAlerts, ActionChat,
             ActionGiveaway, ActionGoals, ActionSounds,
-            ActionCategory, ActionTitle, ActionMarker
+            ActionCategory, ActionTitle, ActionMarker, ActionSeries
         };
 
         /// <summary>Scopes que requieren verificación de la app</summary>

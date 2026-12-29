@@ -4,7 +4,7 @@
 
 The streamer organizes a Minecraft series and decides who plays. They create it in the dashboard (modpack or version, their server address, rules and entry requirement) and their community asks to join from Decatron Launcher. It works the same for Twitch and Kick.
 
-**Status: being tested.** Only pilot channels can see it (see [Configuration](#configuration)). The dashboard is complete; asking to join from the launcher doesn't exist yet, and neither does the add-on that protects the Minecraft server.
+**Status: being tested.** Only pilot channels can see it (see [Configuration](#configuration)). The dashboard is complete; the bot can already take requests, but the launcher screen doesn't exist yet, and neither does the add-on that protects the Minecraft server.
 
 ## How it is built
 
@@ -44,6 +44,24 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 ## API
 
 Everything requires a session, the `module.series` module, the `moderation` level on the channel and a channel with series available. The route list is in [API.md](API.md#series). The series image is public: `GET /api/public/series/assets/{seriesId}/{file}`.
+
+## Decatron Launcher
+
+Routes under `/api/launcher/series` (`LauncherSeriesController`), with the person's OAuth session and the `action:series` scope. Up to 60 requests per minute and person.
+
+| Method | Route | What it does |
+|---|---|---|
+| `GET` | `/api/launcher/series` | `mine` (the person's) and `open` (public ones taking requests) |
+| `GET` | `/api/launcher/series/{code}` | Details and the person's situation. `serverAddress` is only sent to an accepted player while the series is active |
+| `POST` | `/api/launcher/series/minecraft-proof` | Gives a single-use `serverId`, valid for five minutes |
+| `POST` | `/api/launcher/series/{code}/join` | `mcName`, `answer`, `acceptRules`: asks to join |
+| `POST` | `/api/launcher/series/{code}/leave` | Leaves the series or withdraws the request |
+
+- **The Minecraft account is verified with Mojang**, the way a Minecraft server does it: the launcher presents the `serverId` with the person's session and the bot asks who presented it. The bot never receives the Minecraft token (`MinecraftProof.cs`).
+- **The role** is checked live on Twitch with the streamer's session, falling back to stored data. On Kick there is only stored data, because its API doesn't allow asking (`SeriesRoleChecker.cs`). A channel with an active series that requires a role joins the periodic role sync.
+- Someone invited by name counts on each platform where the streamer has a channel.
+- The streamer joins their own series without review.
+- Rejection reasons: `not_open`, `rules_required`, `invalid_mc`, `proof_expired`, `proof_failed`, `mojang_down`, `not_eligible`, `full`, `blocked`, `rejected`, `removed`, `mc_taken`.
 
 ## Plan limits
 
