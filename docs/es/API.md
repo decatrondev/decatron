@@ -98,11 +98,11 @@ Authorization: Bearer <OAUTH_ACCESS_TOKEN>
 
 | Método | Ruta | Auth | Descripción |
 |--------|------|------|-------------|
-| GET | `/api/oauth/authorize` | No | Inicia el flujo Authorization Code de OAuth2. Valida los parámetros y devuelve la información de la aplicación y los scopes |
+| GET | `/api/oauth/authorize` | No | Inicia el flujo Authorization Code de OAuth2. Valida los parámetros y devuelve la información de la aplicación y los scopes. Si hay un error, solo redirige a una `redirect_uri` registrada por la aplicación; si no, responde 400 |
 | POST | `/api/oauth/authorize` | Sí (JWT) | Procesa la decisión del usuario (aprobar o denegar). Genera el código de autorización |
 | POST | `/api/oauth/token` | No (credenciales del cliente en el cuerpo) | Intercambia un código de autorización o un refresh token por un token de acceso. Form-urlencoded |
 | POST | `/api/oauth/revoke` | No | Revoca un token (RFC 7009, siempre responde 200) |
-| GET | `/api/oauth/userinfo` | Sí (OAuth + `read:profile`) | Devuelve la información del usuario autenticado mediante OAuth |
+| GET | `/api/oauth/userinfo` | Sí (OAuth + `read:profile`) | Devuelve la información del usuario autenticado mediante OAuth: `sub`, `login`, `display_name`, `twitch_id` y `picture` (dirección del avatar, o `null`) |
 | GET | `/api/oauth/scopes` | No | Lista todos los scopes disponibles agrupados por categoría |
 
 ---

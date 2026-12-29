@@ -98,11 +98,11 @@ Authorization: Bearer <OAUTH_ACCESS_TOKEN>
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| GET | `/api/oauth/authorize` | No | Initiates OAuth2 Authorization Code flow. Validates parameters, returns app info and scopes |
+| GET | `/api/oauth/authorize` | No | Initiates OAuth2 Authorization Code flow. Validates parameters, returns app info and scopes. On error it only redirects to a `redirect_uri` registered by the app; otherwise it answers 400 |
 | POST | `/api/oauth/authorize` | Yes (JWT) | Processes user decision (approve/deny). Generates authorization code |
 | POST | `/api/oauth/token` | No (client credentials in body) | Exchanges authorization code or refresh token for access token. Form-urlencoded |
 | POST | `/api/oauth/revoke` | No | Revokes a token (RFC 7009, always returns 200) |
-| GET | `/api/oauth/userinfo` | Yes (OAuth + `read:profile`) | Returns authenticated user info via OAuth |
+| GET | `/api/oauth/userinfo` | Yes (OAuth + `read:profile`) | Returns authenticated user info via OAuth: `sub`, `login`, `display_name`, `twitch_id` and `picture` (avatar URL, or `null`) |
 | GET | `/api/oauth/scopes` | No | Lists all available scopes grouped by category |
 
 ---

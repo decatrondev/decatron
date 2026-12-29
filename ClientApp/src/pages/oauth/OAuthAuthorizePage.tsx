@@ -14,6 +14,7 @@ import {
     ArrowRight
 } from 'lucide-react';
 import api from '../../services/api';
+import { currentLoginReturn, loginUrlFor } from '../../utils/loginReturn';
 import { BrandMark } from '../../brand/BrandMark';
 
 interface AppInfo {
@@ -148,9 +149,8 @@ export default function OAuthAuthorizePage() {
             }
         } catch (err: any) {
             if (err.response?.status === 401 || err.message === 'Token expirado' || err.message === 'Token inválido') {
-                // Session expired - redirect to login
-                const returnUrl = encodeURIComponent(window.location.href);
-                window.location.href = `/login?returnUrl=${returnUrl}`;
+                // Session expired - log in and come back to this same request
+                window.location.href = loginUrlFor(currentLoginReturn());
             } else {
                 const errorMsg = err.response?.data?.error || 'Authorization failed';
                 setError(errorMsg);

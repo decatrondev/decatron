@@ -86,6 +86,9 @@ namespace Decatron.OAuth.Handlers
                 claims.Add(new Claim(ClaimTypes.Name, accessToken.User.Login));
                 claims.Add(new Claim("display_name", accessToken.User.DisplayName ?? accessToken.User.Login));
                 claims.Add(new Claim("twitch_id", accessToken.User.TwitchId ?? ""));
+                // El permiso read:profile promete nombre y avatar.
+                var picture = string.IsNullOrEmpty(accessToken.User.ProfileImageUrl) ? accessToken.User.KickProfilePic : accessToken.User.ProfileImageUrl;
+                if (!string.IsNullOrEmpty(picture)) claims.Add(new Claim("picture", picture));
             }
 
             // Agregar información de la app

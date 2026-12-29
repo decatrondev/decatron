@@ -61,8 +61,9 @@ namespace Decatron.Controllers
             {
                 _logger.LogWarning("Invalid authorize request: {Error}", error);
 
-                // Si hay redirect_uri válida, redirigir con error
-                if (!string.IsNullOrEmpty(redirect_uri))
+                // Solo se vuelve a una dirección registrada por la app (RFC 6749, 4.1.2.1): con cualquier otra,
+                // un enlace de este dominio serviría para mandar a la persona a otra página.
+                if (await IsRegisteredRedirectAsync(client_id, redirect_uri))
                 {
                     var errorUri = $"{redirect_uri}?error={error}";
                     if (!string.IsNullOrEmpty(state))
@@ -150,6 +151,10 @@ namespace Decatron.Controllers
 
             if (!isValid || app == null)
             {
+                if (!await IsRegisteredRedirectAsync(request.ClientId, request.RedirectUri))
+                {
+                    return BadRequest(new { error = error ?? "invalid_request", error_description = GetErrorDescription(error) });
+                }
                 return RedirectWithError(request.RedirectUri, error ?? "invalid_request", request.State);
             }
 
@@ -286,13 +291,15 @@ namespace Decatron.Controllers
             var login = User.FindFirst(ClaimTypes.Name)?.Value;
             var displayName = User.FindFirst("display_name")?.Value;
             var twitchId = User.FindFirst("twitch_id")?.Value;
+            var picture = User.FindFirst("picture")?.Value;
 
             return Ok(new
             {
                 sub = userId,
                 login = login,
                 display_name = displayName ?? login,
-                twitch_id = twitchId
+                twitch_id = twitchId,
+                picture = string.IsNullOrEmpty(picture) ? null : picture
             });
         }
 
@@ -327,6 +334,13 @@ namespace Decatron.Controllers
         // ═══════════════════════════════════════════════════════════════════
         // HELPERS
         // ═══════════════════════════════════════════════════════════════════
+
+        private async Task<bool> IsRegisteredRedirectAsync(string? clientId, string? redirectUri)
+        {
+            if (string.IsNullOrEmpty(clientId) || string.IsNullOrEmpty(redirectUri)) return false;
+            var app = await _oauthService.GetApplicationByClientIdAsync(clientId);
+            return app?.RedirectUris.Contains(redirectUri) == true;
+        }
 
         private IActionResult RedirectWithError(string redirectUri, string error, string? state)
         {

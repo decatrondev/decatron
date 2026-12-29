@@ -30,6 +30,7 @@
     <Using Include="Microsoft.Extensions.DependencyInjection" />
     <Using Include="Microsoft.Extensions.Configuration" />
     <Compile Include="../Decatron.Controllers/AuthController.cs" Link="Controllers/AuthController.cs" />
+    <Compile Include="../Decatron.Controllers/OAuthController.cs" Link="Controllers/OAuthController.cs" />
     <Compile Include="../Decatron.Controllers/KickAuthController.cs" Link="Controllers/KickAuthController.cs" />
     <Compile Include="../Decatron.Discord/DiscordAuthController.cs" Link="Controllers/DiscordAuthController.cs" />
     <Compile Include="../Decatron.Controllers/TournamentCallDonationsController.cs" Link="Controllers/TournamentCallDonationsController.cs" />
