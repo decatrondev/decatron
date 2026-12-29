@@ -1161,6 +1161,25 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `GET` | `/api/Scripts/{id}` | JWT |
 | `PUT` | `/api/Scripts/{id}` | JWT |
 
+### Series
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/public/series/assets/{seriesId}/{file}` | Público |
+| `GET` | `/api/series` | JWT + `moderation` |
+| `POST` | `/api/series` | JWT + `moderation` |
+| `GET` | `/api/series/available` | JWT + `moderation` |
+| `POST` | `/api/series/blocks` | JWT + `moderation` |
+| `DELETE` | `/api/series/blocks/{blockId}` | JWT + `moderation` |
+| `GET` | `/api/series/packs` | JWT + `moderation` |
+| `GET` | `/api/series/packs/{projectId}/versions` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}` | JWT + `moderation` |
+| `GET` | `/api/series/{id}` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/members/{memberId}/{accept,reject,remove}` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/status` | JWT + `moderation` |
+
 ### Settings
 
 | Método | Ruta | Acceso |

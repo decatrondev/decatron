@@ -95,6 +95,7 @@ const ROUTE_MODULES: [string, string | string[]][] = [
     ['/features/tips', 'tips'],
     ['/features/gift-tree', 'tips'],
     ['/features/player-queue', 'player_queue'],
+    ['/features/series', 'series'],
     ['/features/decatron-chat', 'decatron_chat'],
     ['/features/decatron-ai', 'decatron_ai'],
     ['/features/gacha', 'gacha'],

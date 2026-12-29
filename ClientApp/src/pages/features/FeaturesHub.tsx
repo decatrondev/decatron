@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import api from '../../services/api';
-import { Clock, Gift, Bell, MessageSquare, DollarSign, Cpu, Settings, Dices, Mic, Zap, Trophy, Languages, Gamepad2, Smile, Lock, TreePine } from 'lucide-react';
+import { Clock, Gift, Bell, MessageSquare, DollarSign, Cpu, Settings, Dices, Mic, Zap, Trophy, Languages, Gamepad2, Smile, Lock, TreePine, Blocks } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -39,10 +39,17 @@ export default function FeaturesHub() {
     const { t } = useTranslation('layout');
     const { t: tg } = useTranslation('gifttree');
     const { t: tq } = useTranslation('playerqueue');
+    const { t: ts } = useTranslation('series');
     // Árbol de regalos: lanzamiento por etapas (solo cuentas de prueba hasta abrir la página pública).
     const [giftTreeAvailable, setGiftTreeAvailable] = useState(false);
     useEffect(() => {
         api.get('/gift-tree/available').then(r => setGiftTreeAvailable(!!r.data?.available)).catch(() => setGiftTreeAvailable(false));
+    }, []);
+
+    // Series de Minecraft: solo los canales de prueba hasta que exista la puerta del servidor.
+    const [seriesAvailable, setSeriesAvailable] = useState(false);
+    useEffect(() => {
+        api.get('/series/available').then(r => setSeriesAvailable(!!r.data?.available)).catch(() => setSeriesAvailable(false));
     }, []);
 
     const isKickSession = useMemo(() => {
@@ -108,6 +115,14 @@ export default function FeaturesHub() {
             module: 'player_queue'
         },
         {
+            id: 'series',
+            name: ts('title'),
+            description: ts('subtitle'),
+            icon: <Blocks className="w-6 h-6 text-ds-accent-text" />,
+            route: '/features/series',
+            module: 'series'
+        },
+        {
             id: 'speak-chat',
             name: 'Speak Chat',
             description: 'Lee los mensajes del chat en voz alta con voz estándar o premium',
@@ -170,6 +185,7 @@ export default function FeaturesHub() {
 
     const visibleCards = cards.filter(card =>
         (card.id !== 'gift-tree' || giftTreeAvailable) &&
+        (card.id !== 'series' || seriesAvailable) &&
         (!card.requiresControlTotal || hasMinimumLevel('control_total')) && (!card.module || planHas(card.module))
     );
 

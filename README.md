@@ -244,6 +244,7 @@ See [docs/OVERLAYS.md](docs/OVERLAYS.md) for sizes, options and the rest of the 
 | [INTEGRATIONS.md](docs/INTEGRATIONS.md) | Integrations decatron.net/integraciones: public catalog of the Twitch and Kick APIs with status read from the code, weekly watcher of dev.twitch.tv, request and vote board (data model, API, anti-spam) and admin |
 | [GIFT_TREE.md](docs/GIFT_TREE.md) | Gift Tree decatron.net/tree/{channel}: rules, data model, payments, moderation, chat, OBS overlay, API and configuration |
 | [PLAYER_QUEUE.md](docs/PLAYER_QUEUE.md) | Player queue: rules, data model, chat, channel points, LoL auto-advance, OBS overlay, API and plan limits |
+| [SERIES.md](docs/SERIES.md) | Minecraft series (being tested): rules, data model, requests, API, plan limits and configuration |
 | [SOUND_LIBRARY.md](docs/SOUND_LIBRARY.md) | Sound library: pieces, data model, rules, OBS overlays and plan limits |
 | [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Common problems and solutions |
 

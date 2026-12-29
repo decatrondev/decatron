@@ -1,0 +1,75 @@
+using System;
+
+namespace Decatron.Core.Models
+{
+    /// <summary>Una serie de Minecraft de un canal (Add_Series.sql). Se juega con Decatron Launcher.</summary>
+    public class GameSeries
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        /// <summary>Identificador público de la serie (va en su enlace).</summary>
+        public string Code { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
+        /// <summary>draft | open | closed | ended</summary>
+        public string Status { get; set; } = "draft";
+        /// <summary>public | link</summary>
+        public string Visibility { get; set; } = "link";
+        public short MaxPlayers { get; set; } = 20;
+        public DateTime? StartsAt { get; set; }
+        public DateTime? EndsAt { get; set; }
+        public string McVersion { get; set; } = string.Empty;
+        /// <summary>vanilla | fabric | quilt | forge | neoforge</summary>
+        public string Loader { get; set; } = "vanilla";
+        /// <summary>Modpack de Modrinth; null = serie sin modpack.</summary>
+        public string? PackProjectId { get; set; }
+        public string? PackVersionId { get; set; }
+        public string? PackTitle { get; set; }
+        public string? PackVersionName { get; set; }
+        /// <summary>Solo la ven quienes manejan la serie y los aceptados.</summary>
+        public string? ServerAddress { get; set; }
+        public string Rules { get; set; } = string.Empty;
+        public string Question { get; set; } = string.Empty;
+        /// <summary>JSON: quién entra (SeriesEntry).</summary>
+        public string Entry { get; set; } = "{}";
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>Una persona en una serie. Status: pending | accepted | rejected | removed | left.</summary>
+    public class GameSeriesMember
+    {
+        public long Id { get; set; }
+        public long SeriesId { get; set; }
+        public long PersonId { get; set; }
+        public string Platform { get; set; } = "twitch";
+        public string Login { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public string McUuid { get; set; } = string.Empty;
+        public string McName { get; set; } = string.Empty;
+        public string Answer { get; set; } = string.Empty;
+        /// <summary>No se pudo comprobar el requisito (por ejemplo, el rol en Kick): decide el streamer.</summary>
+        public bool NeedsCheck { get; set; }
+        public string Status { get; set; } = "pending";
+        public DateTime RequestedAt { get; set; }
+        public DateTime? DecidedAt { get; set; }
+        public long? DecidedBy { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>Alguien bloqueado por el streamer. SeriesId null = en todas sus series.</summary>
+    public class GameSeriesBlock
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public long? SeriesId { get; set; }
+        public long? PersonId { get; set; }
+        public string Login { get; set; } = string.Empty;
+        public string? McUuid { get; set; }
+        public string? McName { get; set; }
+        public string Note { get; set; } = string.Empty;
+        public long? CreatedBy { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+}

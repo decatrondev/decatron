@@ -790,6 +790,8 @@ try
     builder.Services.AddSingleton<Decatron.Services.ClipCommand.ClipCommandService>();
     builder.Services.AddSingleton<Decatron.Services.Promo.PromoCommandService>(); // Comando de chat de Promociones (!dpromo)
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueService>(); // Cola de jugadores: una operación a la vez por canal
+    builder.Services.AddSingleton<Decatron.Services.Series.SeriesService>(); // Series de Minecraft: una operación a la vez por canal
+    builder.Services.AddSingleton<Decatron.Services.Series.ModrinthPacks>(); // Series: modpacks de Modrinth (solo lectura)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundMediaProcessor>(); // Biblioteca de sonidos: ffprobe/ffmpeg (solo lo subido nuevo)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundBoardChatHandler>(); // Biblioteca de sonidos F4.2: comando del chat (Twitch y Kick)
     builder.Services.AddHostedService<Decatron.Services.SoundLibrary.SoundRedemptionWorker>(); // Biblioteca de sonidos: canjes que esperan turno y puntos

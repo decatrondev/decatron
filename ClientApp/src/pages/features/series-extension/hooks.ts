@@ -1,0 +1,87 @@
+import { useCallback, useEffect, useState } from 'react';
+import api from '../../../services/api';
+import type { SeriesDetail, SeriesMember, SeriesServer, SeriesStatus } from './types';
+
+type ApiError = { response?: { status?: number; data?: { error?: string } } };
+export const errorCode = (e: unknown): string => (e as ApiError)?.response?.data?.error ?? 'failed';
+
+/** Pide algo al servidor y devuelve el código de error, o null si salió bien. */
+export async function run(work: () => Promise<unknown>): Promise<string | null> {
+    try { await work(); return null; } catch (e) { return errorCode(e); }
+}
+
+/** Series del canal, límites y bloqueos. */
+export function useSeriesList() {
+    const [server, setServer] = useState<SeriesServer | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    const load = useCallback(async () => {
+        try {
+            const { data } = await api.get('/series');
+            setServer(data);
+            setError(null);
+        } catch (e) {
+            const status = (e as ApiError)?.response?.status;
+            setError(status === 404 || errorCode(e) === 'module_not_included' ? 'not_available' : status === 403 ? 'forbidden' : 'failed');
+        }
+    }, []);
+    useEffect(() => { load(); }, [load]);
+    return { server, error, load };
+}
+
+/** Una serie abierta en el panel: lo editado, lo guardado y sus personas (se vuelven a pedir cada 20 segundos). */
+export function useSeriesDetail(id: number | null) {
+    const [draft, setDraft] = useState<SeriesDetail | null>(null);
+    const [saved, setSaved] = useState('');
+    const [members, setMembers] = useState<SeriesMember[]>([]);
+    const [failed, setFailed] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+
+    const accept = useCallback((s: SeriesDetail) => { setDraft(s); setSaved(JSON.stringify(s)); }, []);
+
+    useEffect(() => {
+        setDraft(null); setMembers([]); setFailed(null);
+        if (id == null) return;
+        let alive = true;
+        api.get(`/series/${id}`)
+            .then(({ data }) => { if (alive) { accept(data.series); setMembers(data.members ?? []); } })
+            .catch(e => { if (alive) setFailed(errorCode(e)); });
+        return () => { alive = false; };
+    }, [id, accept]);
+
+    const refreshMembers = useCallback(async () => {
+        if (id == null) return;
+        try { const { data } = await api.get(`/series/${id}`); setMembers(data.members ?? []); } catch { /* se reintenta en la próxima vuelta */ }
+    }, [id]);
+    useEffect(() => {
+        if (id == null) return;
+        const timer = window.setInterval(() => { if (!document.hidden) refreshMembers(); }, 20000);
+        return () => window.clearInterval(timer);
+    }, [id, refreshMembers]);
+
+    const set = useCallback((patch: Partial<SeriesDetail>) => setDraft(d => (d ? { ...d, ...patch } : d)), []);
+    /** Cambios que el servidor ya guardó aparte (estado e imagen): no cuentan como «sin guardar». */
+    const setSavedPart = useCallback((patch: Partial<SeriesDetail>) => {
+        setDraft(d => (d ? { ...d, ...patch } : d));
+        setSaved(s => (s ? JSON.stringify({ ...JSON.parse(s), ...patch }) : s));
+    }, []);
+
+    const save = useCallback(async (): Promise<string | null> => {
+        if (!draft) return 'failed';
+        setSaving(true);
+        try { const { data } = await api.put(`/series/${draft.id}`, draft); accept(data.series); return null; }
+        catch (e) { return errorCode(e); }
+        finally { setSaving(false); }
+    }, [draft, accept]);
+
+    const move = useCallback(async (status: SeriesStatus): Promise<string | null> => {
+        const code = await run(() => api.post(`/series/${id}/status`, { status }));
+        if (!code) setSavedPart({ status });
+        return code;
+    }, [id, setSavedPart]);
+
+    const dirty = draft != null && JSON.stringify(draft) !== saved;
+    return { draft, set, setSavedPart, dirty, saving, save, move, members, refreshMembers, failed };
+}
+
+export type SeriesEdit = ReturnType<typeof useSeriesDetail>;

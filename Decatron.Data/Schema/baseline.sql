@@ -3967,6 +3967,138 @@ ALTER SEQUENCE public.game_overlay_promos_id_seq OWNED BY public.game_overlay_pr
 
 
 --
+-- Name: game_series; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.game_series (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    code character varying(16) NOT NULL,
+    name character varying(60) NOT NULL,
+    description character varying(600) DEFAULT ''::character varying NOT NULL,
+    image_url character varying(200),
+    status character varying(10) DEFAULT 'draft'::character varying NOT NULL,
+    visibility character varying(10) DEFAULT 'link'::character varying NOT NULL,
+    max_players smallint DEFAULT 20 NOT NULL,
+    starts_at timestamp without time zone,
+    ends_at timestamp without time zone,
+    mc_version character varying(20) DEFAULT ''::character varying NOT NULL,
+    loader character varying(10) DEFAULT 'vanilla'::character varying NOT NULL,
+    pack_project_id character varying(20),
+    pack_version_id character varying(20),
+    pack_title character varying(120),
+    pack_version_name character varying(120),
+    server_address character varying(260),
+    rules character varying(3000) DEFAULT ''::character varying NOT NULL,
+    question character varying(200) DEFAULT ''::character varying NOT NULL,
+    entry jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: game_series_blocks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.game_series_blocks (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    series_id bigint,
+    person_id bigint,
+    login character varying(100) NOT NULL,
+    mc_uuid character varying(32),
+    mc_name character varying(16),
+    note character varying(200) DEFAULT ''::character varying NOT NULL,
+    created_by bigint,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: game_series_blocks_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.game_series_blocks_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: game_series_blocks_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.game_series_blocks_id_seq OWNED BY public.game_series_blocks.id;
+
+
+--
+-- Name: game_series_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.game_series_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: game_series_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.game_series_id_seq OWNED BY public.game_series.id;
+
+
+--
+-- Name: game_series_members; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.game_series_members (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    series_id bigint NOT NULL,
+    person_id bigint NOT NULL,
+    platform character varying(10) NOT NULL,
+    login character varying(100) NOT NULL,
+    display_name character varying(100) NOT NULL,
+    mc_uuid character varying(32) NOT NULL,
+    mc_name character varying(16) NOT NULL,
+    answer character varying(300) DEFAULT ''::character varying NOT NULL,
+    needs_check boolean DEFAULT false NOT NULL,
+    status character varying(10) DEFAULT 'pending'::character varying NOT NULL,
+    requested_at timestamp without time zone NOT NULL,
+    decided_at timestamp without time zone,
+    decided_by bigint,
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+);
+
+
+--
+-- Name: game_series_members_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.game_series_members_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: game_series_members_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.game_series_members_id_seq OWNED BY public.game_series_members.id;
+
+
+--
 -- Name: game_session_snapshots; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -13961,6 +14093,27 @@ ALTER TABLE ONLY public.game_overlay_promos ALTER COLUMN id SET DEFAULT nextval(
 
 
 --
+-- Name: game_series id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series ALTER COLUMN id SET DEFAULT nextval('public.game_series_id_seq'::regclass);
+
+
+--
+-- Name: game_series_blocks id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_blocks ALTER COLUMN id SET DEFAULT nextval('public.game_series_blocks_id_seq'::regclass);
+
+
+--
+-- Name: game_series_members id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_members ALTER COLUMN id SET DEFAULT nextval('public.game_series_members_id_seq'::regclass);
+
+
+--
 -- Name: game_session_snapshots id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -18202,6 +18355,30 @@ ALTER TABLE ONLY public.card_level_art
 
 
 --
+-- Name: game_series_blocks game_series_blocks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_blocks
+    ADD CONSTRAINT game_series_blocks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: game_series_members game_series_members_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_members
+    ADD CONSTRAINT game_series_members_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: game_series game_series_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series
+    ADD CONSTRAINT game_series_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: global_emote_managers uq_global_emote_managers; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21412,6 +21589,20 @@ CREATE INDEX ix_follower_history_tenant_id ON public.follower_history USING btre
 
 
 --
+-- Name: ix_game_series_members_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_game_series_members_status ON public.game_series_members USING btree (tenant_id, series_id, status, requested_at);
+
+
+--
+-- Name: ix_game_series_owner; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_game_series_owner ON public.game_series USING btree (tenant_id, channel_owner_id, status);
+
+
+--
 -- Name: ix_gift_tree_events_name; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -22662,6 +22853,34 @@ CREATE UNIQUE INDEX ux_design_versions_published ON public.design_versions USING
 --
 
 CREATE UNIQUE INDEX ux_follower_sync_status ON public.follower_sync_status USING btree (tenant_id, platform, broadcaster_id);
+
+
+--
+-- Name: ux_game_series_blocks; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_game_series_blocks ON public.game_series_blocks USING btree (tenant_id, channel_owner_id, COALESCE(series_id, (0)::bigint), login);
+
+
+--
+-- Name: ux_game_series_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_game_series_code ON public.game_series USING btree (tenant_id, code);
+
+
+--
+-- Name: ux_game_series_members_mc; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_game_series_members_mc ON public.game_series_members USING btree (tenant_id, series_id, mc_uuid);
+
+
+--
+-- Name: ux_game_series_members_person; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_game_series_members_person ON public.game_series_members USING btree (tenant_id, series_id, person_id);
 
 
 --
@@ -24466,6 +24685,46 @@ ALTER TABLE ONLY public.live_translation_access
 
 ALTER TABLE ONLY public.desktop_devices
     ADD CONSTRAINT live_translation_devices_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: game_series_blocks game_series_blocks_series_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_blocks
+    ADD CONSTRAINT game_series_blocks_series_id_fkey FOREIGN KEY (series_id) REFERENCES public.game_series(id) ON DELETE CASCADE;
+
+
+--
+-- Name: game_series_blocks game_series_blocks_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_blocks
+    ADD CONSTRAINT game_series_blocks_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: game_series_members game_series_members_series_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_members
+    ADD CONSTRAINT game_series_members_series_id_fkey FOREIGN KEY (series_id) REFERENCES public.game_series(id) ON DELETE CASCADE;
+
+
+--
+-- Name: game_series_members game_series_members_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_members
+    ADD CONSTRAINT game_series_members_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: game_series game_series_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series
+    ADD CONSTRAINT game_series_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --
@@ -26921,6 +27180,27 @@ ALTER TABLE public.game_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.game_overlay_configs ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: game_series; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.game_series ENABLE ROW LEVEL SECURITY;
+
+
+--
+-- Name: game_series_blocks; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.game_series_blocks ENABLE ROW LEVEL SECURITY;
+
+
+--
+-- Name: game_series_members; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.game_series_members ENABLE ROW LEVEL SECURITY;
+
+
+--
 -- Name: game_session_snapshots; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28134,6 +28414,27 @@ CREATE POLICY tenant_isolation ON public.game_history USING ((tenant_id = ( SELE
 --
 
 CREATE POLICY tenant_isolation ON public.game_overlay_configs USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: game_series tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.game_series USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: game_series_blocks tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.game_series_blocks USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: game_series_members tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.game_series_members USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
@@ -30217,3 +30518,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_board_bits_transactions TO 
 GRANT USAGE, SELECT ON SEQUENCE public.sound_board_bits_transactions_id_seq TO decatron_user, decatron_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.sound_board_button_effects TO decatron_user, decatron_app;
 GRANT USAGE, SELECT ON SEQUENCE public.sound_board_button_effects_id_seq TO decatron_user, decatron_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.game_series, public.game_series_members, public.game_series_blocks TO decatron_user, decatron_app;
+GRANT USAGE, SELECT ON SEQUENCE public.game_series_id_seq, public.game_series_members_id_seq, public.game_series_blocks_id_seq TO decatron_user, decatron_app;
