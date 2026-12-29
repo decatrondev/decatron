@@ -1,0 +1,127 @@
+{
+  "title": "Autorizar {{app}}",
+  "verified": "Aplicación verificada",
+  "unverified": "Aplicación no verificada",
+  "unverifiedText": "Decatron no ha verificado esta aplicación. Autoriza solo si confías en quien la hizo.",
+  "wants": "Esta aplicación quiere:",
+  "redirect": "Después de autorizar, irás a:",
+  "deny": "Rechazar",
+  "authorize": "Autorizar",
+  "authorizing": "Autorizando…",
+  "footer": "Al autorizar, compartes la información marcada con {{app}}.",
+  "errorTitle": "No se pudo autorizar",
+  "home": "Volver al inicio",
+  "errors": {
+    "missing_params": "Al enlace le faltan datos. Vuelve a la aplicación e inténtalo de nuevo.",
+    "unsupported_response_type": "La aplicación pidió el permiso de una forma que Decatron no admite.",
+    "invalid_client": "Esta aplicación no existe o está desactivada.",
+    "invalid_redirect_uri": "La aplicación pide volver a una dirección que no tiene registrada. Por seguridad, no se puede continuar.",
+    "invalid_scope": "La aplicación pide permisos que no tiene habilitados.",
+    "invalid_code_challenge_method": "La aplicación usa un método de seguridad que Decatron no admite.",
+    "load_failed": "No se pudo cargar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
+    "authorize_failed": "No se pudo completar la autorización. Inténtalo de nuevo.",
+    "other": "Algo falló. Vuelve a la aplicación e inténtalo de nuevo."
+  },
+  "scopes": {
+    "read_profile": {
+      "name": "Perfil",
+      "description": "Ver tu información de perfil (nombre, avatar)"
+    },
+    "read_timer": {
+      "name": "Timer",
+      "description": "Ver el estado actual del timer (tiempo, configuración)"
+    },
+    "read_commands": {
+      "name": "Comandos",
+      "description": "Ver la lista de comandos configurados"
+    },
+    "read_alerts": {
+      "name": "Alertas",
+      "description": "Ver configuración de alertas de eventos"
+    },
+    "read_giveaways": {
+      "name": "Sorteos",
+      "description": "Ver sorteos activos e historial"
+    },
+    "read_goals": {
+      "name": "Metas",
+      "description": "Ver metas configuradas y su progreso"
+    },
+    "read_analytics": {
+      "name": "Analytics",
+      "description": "Ver estadísticas y métricas del canal"
+    },
+    "read_sounds": {
+      "name": "Sonidos",
+      "description": "Ver configuración de alertas de sonido"
+    },
+    "read_games": {
+      "name": "Categorías",
+      "description": "Buscar categorías/juegos de Twitch por nombre"
+    },
+    "read_stream": {
+      "name": "Stream en vivo",
+      "description": "Ver categoría, título, espectadores y último seguidor en vivo"
+    },
+    "write_timer": {
+      "name": "Timer",
+      "description": "Modificar la configuración del timer"
+    },
+    "write_commands": {
+      "name": "Comandos",
+      "description": "Crear, editar y eliminar comandos"
+    },
+    "write_alerts": {
+      "name": "Alertas",
+      "description": "Modificar configuración de alertas"
+    },
+    "write_giveaways": {
+      "name": "Sorteos",
+      "description": "Crear y gestionar sorteos"
+    },
+    "write_goals": {
+      "name": "Metas",
+      "description": "Crear y modificar metas"
+    },
+    "write_sounds": {
+      "name": "Sonidos",
+      "description": "Modificar configuración de sonidos"
+    },
+    "action_timer": {
+      "name": "Timer",
+      "description": "Controlar el timer (iniciar, pausar, detener)"
+    },
+    "action_alerts": {
+      "name": "Alertas",
+      "description": "Disparar alertas personalizadas en tu stream"
+    },
+    "action_chat": {
+      "name": "Chat",
+      "description": "Enviar mensajes al chat de Twitch en tu nombre"
+    },
+    "action_giveaway": {
+      "name": "Sorteos",
+      "description": "Iniciar sorteos y seleccionar ganadores"
+    },
+    "action_goals": {
+      "name": "Metas",
+      "description": "Actualizar el progreso de las metas"
+    },
+    "action_sounds": {
+      "name": "Sonidos",
+      "description": "Reproducir sonidos en el overlay"
+    },
+    "action_category": {
+      "name": "Categoría",
+      "description": "Cambiar la categoría/juego del stream"
+    },
+    "action_title": {
+      "name": "Título",
+      "description": "Cambiar el título del stream"
+    },
+    "action_marker": {
+      "name": "Marcador",
+      "description": "Crear un marcador en el stream"
+    }
+  }
+}

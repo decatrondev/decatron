@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
     Shield,
     CheckCircle,
@@ -46,9 +47,11 @@ interface AuthorizeData {
 export default function OAuthAuthorizePage() {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { t, ready } = useTranslation('oauth');
 
     const [loading, setLoading] = useState(true);
     const [authorizing, setAuthorizing] = useState(false);
+    /** Código del error; el texto sale de las traducciones. */
     const [error, setError] = useState<string | null>(null);
     const [authData, setAuthData] = useState<AuthorizeData | null>(null);
     const [selectedScopes, setSelectedScopes] = useState<Set<string>>(new Set());
@@ -68,13 +71,13 @@ export default function OAuthAuthorizePage() {
 
     const validateAndLoadApp = async () => {
         if (!clientId || !redirectUri || !responseType || !scope) {
-            setError('Missing required OAuth parameters');
+            setError('missing_params');
             setLoading(false);
             return;
         }
 
         if (responseType !== 'code') {
-            setError('Unsupported response_type. Only "code" is supported.');
+            setError('unsupported_response_type');
             setLoading(false);
             return;
         }
@@ -102,14 +105,11 @@ export default function OAuthAuthorizePage() {
                 });
 
                 // Pre-select all requested scopes
-                const allScopes = new Set(res.data.requested_scopes.map((s: ScopeInfo) => s.scope));
+                const allScopes = new Set<string>(res.data.requested_scopes.map((s: ScopeInfo) => s.scope));
                 setSelectedScopes(allScopes);
             }
         } catch (err: any) {
-            const errorMsg = err.response?.data?.error_description ||
-                            err.response?.data?.error ||
-                            'Failed to load authorization details';
-            setError(errorMsg);
+            setError(err.response?.data?.error || 'load_failed');
         } finally {
             setLoading(false);
         }
@@ -152,8 +152,7 @@ export default function OAuthAuthorizePage() {
                 // Session expired - log in and come back to this same request
                 window.location.href = loginUrlFor(currentLoginReturn());
             } else {
-                const errorMsg = err.response?.data?.error || 'Authorization failed';
-                setError(errorMsg);
+                setError(err.response?.data?.error || 'authorize_failed');
             }
         } finally {
             setAuthorizing(false);
@@ -194,21 +193,25 @@ export default function OAuthAuthorizePage() {
         }
     };
 
+    // Los permisos llegan del servidor en español; aquí se muestran en el idioma de la persona.
+    const scopeText = (s: ScopeInfo, field: 'name' | 'description') =>
+        t(`scopes.${s.scope.replace(':', '_')}.${field}`, { defaultValue: s.info?.[field] ?? (field === 'name' ? s.scope : '') });
+
     // Error state
-    if (error) {
+    if (error && ready) {
         return (
             <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-4">
                 <div className="bg-gray-800 rounded-2xl p-8 max-w-md w-full text-center">
                     <div className="w-16 h-16 mx-auto mb-6 bg-red-600/20 rounded-full flex items-center justify-center">
                         <XCircle className="w-8 h-8 text-red-400" />
                     </div>
-                    <h1 className="text-xl font-bold mb-2">Authorization Error</h1>
-                    <p className="text-gray-400 mb-6">{error}</p>
+                    <h1 className="text-xl font-bold mb-2">{t('errorTitle')}</h1>
+                    <p className="text-gray-400 mb-6">{t(`errors.${error}`, { defaultValue: t('errors.other') })}</p>
                     <button
                         onClick={() => navigate('/')}
                         className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
                     >
-                        Return Home
+                        {t('home')}
                     </button>
                 </div>
             </div>
@@ -216,7 +219,7 @@ export default function OAuthAuthorizePage() {
     }
 
     // Loading state
-    if (loading) {
+    if (loading || !ready) {
         return (
             <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
                 <Loader2 className="w-10 h-10 animate-spin text-purple-500" />
@@ -258,12 +261,12 @@ export default function OAuthAuthorizePage() {
                     </div>
 
                     <h1 className="text-2xl font-bold mb-1">
-                        Authorize {authData.app.name}
+                        {t('title', { app: authData.app.name })}
                     </h1>
                     {authData.app.is_verified && (
                         <div className="inline-flex items-center gap-1 px-2 py-1 bg-blue-600/20 text-blue-400 rounded-full text-xs mb-2">
                             <CheckCircle className="w-3 h-3" />
-                            Verified Application
+                            {t('verified')}
                         </div>
                     )}
                     {authData.app.description && (
@@ -291,11 +294,10 @@ export default function OAuthAuthorizePage() {
                             <AlertTriangle className="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" />
                             <div>
                                 <p className="text-yellow-400 font-medium text-sm">
-                                    Unverified Application
+                                    {t('unverified')}
                                 </p>
                                 <p className="text-yellow-200/70 text-xs mt-1">
-                                    This application has not been verified by Decatron.
-                                    Only authorize if you trust the developer.
+                                    {t('unverifiedText')}
                                 </p>
                             </div>
                         </div>
@@ -305,7 +307,7 @@ export default function OAuthAuthorizePage() {
                 {/* Requested Permissions */}
                 <div className="mb-6">
                     <h2 className="text-sm font-medium text-gray-300 mb-3">
-                        This application wants to:
+                        {t('wants')}
                     </h2>
                     <div className="space-y-2">
                         {authData.requested_scopes.map((scopeData) => (
@@ -327,12 +329,12 @@ export default function OAuthAuthorizePage() {
                                     <div className="flex items-center gap-2">
                                         {scopeData.info && getScopeIcon(scopeData.info.category)}
                                         <span className="font-medium text-sm">
-                                            {scopeData.info?.name || scopeData.scope}
+                                            {scopeText(scopeData, 'name')}
                                         </span>
                                     </div>
-                                    {scopeData.info?.description && (
+                                    {scopeText(scopeData, 'description') && (
                                         <p className="text-xs text-gray-400 mt-1">
-                                            {scopeData.info.description}
+                                            {scopeText(scopeData, 'description')}
                                         </p>
                                     )}
                                     <code className="text-xs text-purple-400/70 font-mono mt-1 block">
@@ -349,7 +351,7 @@ export default function OAuthAuthorizePage() {
                     <div className="flex items-center gap-2 text-xs text-gray-400">
                         <Lock className="w-3 h-3" />
                         <span>
-                            After authorization, you'll be redirected to:
+                            {t('redirect')}
                         </span>
                     </div>
                     <code className="text-xs text-blue-400 font-mono mt-1 block break-all">
@@ -364,7 +366,7 @@ export default function OAuthAuthorizePage() {
                         disabled={authorizing}
                         className="flex-1 px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors disabled:opacity-50"
                     >
-                        Deny
+                        {t('deny')}
                     </button>
                     <button
                         onClick={handleAuthorize}
@@ -374,12 +376,12 @@ export default function OAuthAuthorizePage() {
                         {authorizing ? (
                             <>
                                 <Loader2 className="w-5 h-5 animate-spin" />
-                                Authorizing...
+                                {t('authorizing')}
                             </>
                         ) : (
                             <>
                                 <CheckCircle className="w-5 h-5" />
-                                Authorize
+                                {t('authorize')}
                             </>
                         )}
                     </button>
@@ -387,8 +389,7 @@ export default function OAuthAuthorizePage() {
 
                 {/* Footer */}
                 <p className="text-center text-xs text-gray-500 mt-6">
-                    By authorizing, you agree to share the selected information with {authData.app.name}.
-                    You can revoke access at any time from your account settings.
+                    {t('footer', { app: authData.app.name })}
                 </p>
             </div>
         </div>
