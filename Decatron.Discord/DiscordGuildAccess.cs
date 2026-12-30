@@ -48,6 +48,19 @@ public static class DiscordGuildAccess
         return row;
     }
 
+    /// <summary>Pone un canal ya vinculado como principal. false si ese canal no está vinculado. No guarda.</summary>
+    public static async Task<bool> SetPrimaryAsync(DecatronDbContext db, string guildId, string channelName)
+    {
+        var rows = await db.DiscordGuildConfigs.Where(g => g.GuildId == guildId && g.IsActive).ToListAsync();
+        if (!rows.Any(g => g.ChannelName == channelName)) return false;
+        foreach (var g in rows.Where(g => g.IsDefault != (g.ChannelName == channelName)))
+        {
+            g.IsDefault = !g.IsDefault;
+            g.UpdatedAt = DateTime.UtcNow;
+        }
+        return true;
+    }
+
     /// <summary>Desactiva el enlace; si era el principal, pasa a serlo el canal activo más antiguo. No guarda.</summary>
     public static async Task<bool> UnlinkAsync(DecatronDbContext db, string guildId, string channelName)
     {

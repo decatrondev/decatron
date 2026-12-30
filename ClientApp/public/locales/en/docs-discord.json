@@ -44,6 +44,10 @@
               [
                 "Slash commands",
                 "Stream status, ranking, level, store and more, for any member."
+              ],
+              [
+                "Server view",
+                "Your server's channels, roles and members from the panel, for its owner and administrators."
               ]
             ]
           }
@@ -122,6 +126,10 @@
           },
           {
             "t": "p",
+            "x": "The “Server” card opens the channels, roles and members of the server. It also lets the server owner on Discord choose the primary channel."
+          },
+          {
+            "t": "p",
             "x": "The unlink icon on the server card removes it from the dashboard. The bot stays in the server until you remove it from Discord."
           },
           {
@@ -152,6 +160,10 @@
             ],
             "rows": [
               [
+                "See channels, roles and members",
+                "Server"
+              ],
+              [
                 "Announce when my stream starts",
                 "Live alerts"
               ],
@@ -168,6 +180,150 @@
           {
             "t": "link",
             "to": "discord-alerts"
+          }
+        ]
+      }
+    ]
+  },
+  "server": {
+    "title": "Discord: server",
+    "subtitle": "See your server's channels, roles and members and prepare changes",
+    "sections": [
+      {
+        "id": "que-es",
+        "title": "What you can see",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "In the panel, go to Discord and open “Server” (`/discord/server`). If you have several servers, choose one at the top."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Tab",
+              "What it shows"
+            ],
+            "rows": [
+              [
+                "Channels",
+                "Categories and channels in the same order as on Discord, with their type and whether they are private."
+              ],
+              [
+                "Roles",
+                "Roles from highest to lowest, their permissions and how many people have them."
+              ],
+              [
+                "Members",
+                "The full list in pages, with search, a role filter and sorting. Select a person to open their details."
+              ],
+              [
+                "Design",
+                "A draft where you prepare channel, role and permission changes without touching Discord."
+              ],
+              [
+                "Bot and primary channel",
+                "The permissions the bot has and which channel is in charge if the server is linked to several."
+              ]
+            ]
+          },
+          {
+            "t": "note",
+            "kind": "info",
+            "x": "This page changes nothing on Discord. What you prepare in “Design” stays in a draft; sending it to Discord will come later."
+          }
+        ]
+      },
+      {
+        "id": "quien",
+        "title": "Who can open it",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "The server owner on Discord, as long as the server is linked to a Decatron channel.",
+              "Anyone with Full control on the channel who is also an administrator of the server on Discord. Just one of the two is not enough."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "To check this, your Discord account must be connected in “My accounts” (`/me/account`). If you stop being an administrator on Discord, you stop seeing the server here."
+          }
+        ]
+      },
+      {
+        "id": "miembros",
+        "title": "Searching members",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Search looks at the name, nickname and ID. On very large servers the first 10,000 members are read: outside that list it only finds names that start with what you type, and the role filter does not count them. The page tells you when this happens."
+          }
+        ]
+      },
+      {
+        "id": "disenar",
+        "title": "Design changes in a draft",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "In the “Design” tab, press “Start designing”. The draft starts from your server as it is at that moment."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Move channels and categories by dragging them or with the arrows. To take a channel to another category on a phone, select the channel and choose the category.",
+              "Create channels, categories and roles, and change their name, topic, slow mode, color and permissions.",
+              "Choose “Open”, “Read only” or “Private”, or decide permission by permission what each role can do. A channel can follow its category's permissions.",
+              "Undo and redo, and review in “Changes” everything that differs from your server."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "It saves by itself and there is one draft per server, shared by everyone who can manage it. If two people change it at once, the second one is warned and the first one's work is not erased."
+          }
+        ]
+      },
+      {
+        "id": "disenar-limites",
+        "title": "Limits",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Only the primary channel and the server owner on Discord can design.",
+              "Roles level with or above the bot cannot be changed. If you are not the server owner, neither can those level with or above yours. Integration roles can only be moved.",
+              "Announcement, stage and forum channels need Community enabled on Discord.",
+              "What already exists on Discord cannot be removed from the draft yet; new items can.",
+              "If the server changes on Discord after you start, the draft warns you but does not include those changes: discard it and start again."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "principal",
+        "title": "Choosing the primary channel",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "If the server is linked to several channels, the primary one is in charge of the settings. Only the server owner on Discord can choose another, in the “Bot and primary channel” tab."
+          }
+        ]
+      },
+      {
+        "id": "faltan",
+        "title": "If something is missing",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Channels are missing: the bot is not an administrator and Discord does not show it the ones it cannot see.",
+              "“The bot is not in this server”: link it again from the Discord page.",
+              "A recent change does not appear: select “Refresh”. Data is kept for a few seconds, and the member list for up to two minutes."
+            ]
+          },
+          {
+            "t": "link",
+            "to": "discord-setup"
           }
         ]
       }

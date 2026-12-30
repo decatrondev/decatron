@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import {
     Book, HelpCircle, Rocket, Grid, MessageSquare, Plug, Zap, Code, Variable, Monitor, Dice6,
     Clock, Bell, Gift, Volume2, DollarSign, Shield, Sparkles, Music, Gamepad2, Radio, Cat,
-    BarChart3, Users, Code2, Settings, Lock, ListMusic, SlidersHorizontal, Terminal, Palette, History, PlayCircle, Disc, Coins, Trophy, MessageSquareText, Crosshair, Languages, Download, Mic, Tv2, Bot, UserCircle, Globe, Clapperboard, Megaphone, AtSign, TreePine,
+    BarChart3, Users, Code2, Settings, Lock, ListMusic, SlidersHorizontal, Terminal, Palette, History, PlayCircle, Disc, Coins, Trophy, MessageSquareText, Crosshair, Languages, Download, Mic, Tv2, Bot, UserCircle, Globe, Clapperboard, Megaphone, AtSign, TreePine, Server,
 } from 'lucide-react';
 
 // REGISTRO ÚNICO de las páginas de documentación. De aquí salen el menú lateral, las tarjetas de
@@ -180,6 +180,7 @@ export const DOC_PAGES: DocPage[] = [
 
     // — Discord: manual con cuenta —
     { id: 'discord-setup', scopes: priv, group: 'discord', path: 'discord/setup', icon: PlayCircle, color: 'purple' },
+    { id: 'discord-server', scopes: priv, group: 'discord', path: 'discord/server', icon: Server, color: 'purple' },
     { id: 'discord-alerts', scopes: priv, group: 'discord', path: 'discord/alerts', icon: Bell, color: 'purple' },
     { id: 'discord-welcome', scopes: priv, group: 'discord', path: 'discord/welcome', icon: Users, color: 'purple' },
     { id: 'discord-levels', scopes: priv, group: 'discord', path: 'discord/levels', icon: Zap, color: 'purple' },

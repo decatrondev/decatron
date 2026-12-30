@@ -3,12 +3,30 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   MessageSquare, CheckCircle, XCircle, Unlink, Bell, Loader2, Wifi, WifiOff,
-  Settings, Plus, Lock, Users, Sparkles, ArrowRight
+  Settings, Plus, Lock, Users, Sparkles, ArrowRight, Server
 } from 'lucide-react';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useDiscordGuild } from './alerts/hooks/useDiscordGuild';
 import LinkErrorAlert from '../../components/discord/LinkErrorAlert';
 import api from '../../services/api';
+
+/** Va también sin servidores vinculados: el dueño de un servidor lo ve aunque lo haya vinculado otro canal. */
+function ServerCard({ guildId }: { guildId?: string }) {
+  const { t } = useTranslation('discord');
+  return (
+    <Link to={guildId ? `/discord/server?guild=${guildId}` : '/discord/server'} className="block bg-ds-surface rounded-lg p-5 border border-ds-border hover:border-ds-accent transition-all group">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="w-10 h-10 bg-ds-accent/10 rounded-lg flex items-center justify-center"><Server className="w-5 h-5 text-ds-accent-text" /></div>
+        <div className="flex-1">
+          <h3 className="font-bold text-ds-text">{t('serverCard.title')}</h3>
+          <p className="text-xs text-ds-soft">{t('serverCard.sub')}</p>
+        </div>
+        <ArrowRight className="w-4 h-4 text-ds-soft group-hover:text-ds-accent-text transition-colors" />
+      </div>
+      <p className="text-sm text-ds-soft">{t('serverCard.text')}</p>
+    </Link>
+  );
+}
 
 export default function DiscordConfig() {
   const navigate = useNavigate();
@@ -136,7 +154,8 @@ export default function DiscordConfig() {
           {selectedGuild ? (
             <div className="space-y-6">
               {/* Quick nav cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ServerCard guildId={selectedGuild.guildId} />
                 {/* Live Alerts card */}
                 <Link to="/discord/alerts" className="bg-ds-surface rounded-lg p-5 border border-ds-border hover:border-ds-accent transition-all group">
                   <div className="flex items-center gap-3 mb-3">
@@ -200,9 +219,12 @@ export default function DiscordConfig() {
               </div>
             </div>
           ) : (
+            <div className="space-y-4">
             <div className="bg-ds-surface rounded-lg p-12 text-center border border-ds-border">
               <Settings className="w-12 h-12 mx-auto mb-4 text-ds-soft opacity-50" />
               <p className="text-ds-soft">{linkedGuilds.length > 0 ? 'Selecciona un servidor para configurar' : 'Vincula un servidor para empezar'}</p>
+            </div>
+              <ServerCard />
             </div>
           )}
         </div>

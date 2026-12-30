@@ -2443,6 +2443,42 @@ ALTER SEQUENCE public.discord_live_alerts_id_seq OWNED BY public.discord_live_al
 
 
 --
+-- Name: discord_server_drafts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discord_server_drafts (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    guild_id character varying(32) NOT NULL,
+    base jsonb NOT NULL,
+    design jsonb NOT NULL,
+    revision integer DEFAULT 1 NOT NULL,
+    updated_by_user_id bigint NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: discord_server_drafts_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.discord_server_drafts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: discord_server_drafts_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.discord_server_drafts_id_seq OWNED BY public.discord_server_drafts.id;
+
+
+--
 -- Name: discord_template_bindings; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -13898,6 +13934,13 @@ ALTER TABLE ONLY public.discord_live_alerts ALTER COLUMN id SET DEFAULT nextval(
 
 
 --
+-- Name: discord_server_drafts id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_server_drafts ALTER COLUMN id SET DEFAULT nextval('public.discord_server_drafts_id_seq'::regclass);
+
+
+--
 -- Name: discord_template_bindings id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15632,6 +15675,22 @@ ALTER TABLE ONLY public.command_uses
 
 ALTER TABLE ONLY public.custom_commands
     ADD CONSTRAINT "PK_custom_commands" PRIMARY KEY ("Id");
+
+
+--
+-- Name: discord_server_drafts discord_server_drafts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_server_drafts
+    ADD CONSTRAINT discord_server_drafts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discord_server_drafts uq_discord_server_drafts; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_server_drafts
+    ADD CONSTRAINT uq_discord_server_drafts UNIQUE (tenant_id, guild_id);
 
 
 --
@@ -23574,6 +23633,14 @@ ALTER TABLE ONLY public.command_settings
 
 
 --
+-- Name: discord_server_drafts discord_server_drafts_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_server_drafts
+    ADD CONSTRAINT discord_server_drafts_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: game_aliases FK_game_aliases_game_cache_game_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -27124,6 +27191,12 @@ ALTER TABLE public.discord_guild_configs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.discord_live_alerts ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: discord_server_drafts; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.discord_server_drafts ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: discord_template_bindings; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28342,6 +28415,13 @@ CREATE POLICY tenant_isolation ON public.discord_guild_configs USING ((tenant_id
 --
 
 CREATE POLICY tenant_isolation ON public.discord_live_alerts USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: discord_server_drafts tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.discord_server_drafts USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --

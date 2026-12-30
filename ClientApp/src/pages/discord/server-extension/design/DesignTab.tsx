@@ -1,0 +1,105 @@
+import { useMemo, useState } from 'react';
+import { ListChecks, PencilRuler, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Alert, Badge, Button, IconButton, Segmented, Spinner } from '../../../../components/ds';
+import { ConfigCard } from '../../../../components/dashboard/config';
+import Dialog from '../Dialog';
+import type { ServerOverview } from '../types';
+import { diff, LOOSE, type Change, type Design } from './model';
+import RolesEditor from './RolesEditor';
+import StructureEditor from './StructureEditor';
+import { useDraft } from './useDraft';
+
+export default function DesignTab({ data }: { data: ServerOverview }) {
+    const { t } = useTranslation('discordmanage');
+    if (!data.you.canEdit) return <Alert tone="info">{t('design.onlyPrimary')}</Alert>;
+    return <Designer key={data.guild.id} data={data} />;
+}
+
+function Designer({ data }: { data: ServerOverview }) {
+    const { t, i18n } = useTranslation('discordmanage');
+    const d = useDraft(data.guild.id);
+    const [view, setView] = useState('structure');
+    const [showChanges, setShowChanges] = useState(false);
+    const [confirm, setConfirm] = useState(false);
+    const base = d.draft?.base, design = d.design;
+    const changes = useMemo(() => base && design ? diff(base, design) : [], [base, design]);
+    const changed = useMemo(() => new Set(changes.filter(c => c.key).map(c => c.key)), [changes]);
+    const message = (code: string) => t(`design.errors.${code}`, { defaultValue: t(`errors.${code}`, { defaultValue: t('design.errors.unexpected') }) });
+    const named = (key?: string) => key && design ? [...design.roles, ...design.categories, ...design.categories.flatMap(c => c.channels)].find(x => x.key === key)?.name : undefined;
+
+    if (d.loading) return <div className="flex justify-center py-16"><Spinner /></div>;
+    if (!d.draft || !design) return (
+        <div className="space-y-4">
+            {d.error && <Alert tone="danger">{message(d.error.code)}</Alert>}
+            {d.error ? <Button variant="secondary" onClick={d.load}>{t('retry')}</Button> : (
+                <ConfigCard icon={<PencilRuler />} title={t('design.introTitle')}>
+                    <div className="space-y-4 max-w-3xl">
+                        <p className="text-sm text-ds-soft">{t('design.intro')}</p>
+                        <ul className="list-disc pl-5 space-y-1.5 text-sm text-ds-text">{[1, 2, 3].map(n => <li key={n}>{t(`design.intro${n}`)}</li>)}</ul>
+                        {!data.bot.isAdmin && <Alert tone="warn">{t('channels.hidden')}</Alert>}
+                        <Button onClick={d.start}>{t('design.start')}</Button>
+                    </div>
+                </ConfigCard>
+            )}
+        </div>
+    );
+
+    return (
+        <div className="space-y-5">
+            <Alert tone="info">{t('design.notApplied')}</Alert>
+            {d.draft.outdated && <Alert tone="warn">{t('design.outdated')}</Alert>}
+            {d.state === 'conflict' && <Alert tone="danger" title={t('design.conflictTitle')}><p className="mb-3">{t('design.conflict')}</p><Button size="sm" onClick={d.load}>{t('design.reload')}</Button></Alert>}
+            {d.error && <Alert tone="danger"><p className="mb-3">{named(d.error.key) ? `«${named(d.error.key)}»: ` : ''}{message(d.error.code)}</p><Button size="sm" variant="secondary" onClick={d.flush}>{t('retry')}</Button></Alert>}
+
+            <div className="flex flex-wrap items-center gap-3 bg-ds-surface rounded-lg p-3 border border-ds-border">
+                <Segmented value={view} onChange={setView} items={[{ id: 'structure', label: t('design.viewChannels') }, { id: 'roles', label: t('design.viewRoles') }]} />
+                <span className="flex">
+                    <IconButton label={t('design.undo')} icon={<Undo2 />} disabled={!d.canUndo} onClick={d.undo} />
+                    <IconButton label={t('design.redo')} icon={<Redo2 />} disabled={!d.canRedo} onClick={d.redo} />
+                </span>
+                <span role="status" className="text-sm text-ds-soft">{t(`design.state.${d.state}`)}</span>
+                <span className="flex flex-wrap gap-2 sm:ml-auto">
+                    <Button size="sm" variant="secondary" icon={<ListChecks />} onClick={() => setShowChanges(true)}>{t('design.changes', { count: changes.length })}</Button>
+                    <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => setConfirm(true)}>{t('design.discard')}</Button>
+                </span>
+            </div>
+            {d.draft.updatedBy && <p className="text-xs text-ds-soft">{t('design.lastSaved', { name: d.draft.updatedBy, date: d.draft.updatedAt ? new Date(d.draft.updatedAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '—' })}</p>}
+
+            {view === 'structure' ? <StructureEditor design={design} changed={changed} onChange={d.change} /> : <RolesEditor design={design} locked={d.draft.locked} changed={changed} onChange={d.change} />}
+
+            {showChanges && <Dialog title={t('design.changesTitle')} onClose={() => setShowChanges(false)}><ChangeList changes={changes} design={design} /></Dialog>}
+            {confirm && <Dialog title={t('design.discardTitle')} onClose={() => setConfirm(false)}
+                actions={<><Button variant="secondary" onClick={() => setConfirm(false)}>{t('design.cancel')}</Button><Button variant="danger" onClick={() => { setConfirm(false); d.discard(); }}>{t('design.discard')}</Button></>}>{t('design.discardText')}</Dialog>}
+        </div>
+    );
+}
+
+function ChangeList({ changes, design }: { changes: Change[]; design: Design }) {
+    const { t } = useTranslation('discordmanage');
+    const place = (key?: string) => key === LOOSE ? t('channels.loose') : design.categories.find(c => c.key === key)?.name ?? '';
+    if (!changes.length) return <p>{t('design.noChanges')}</p>;
+    const text = (c: Change) => {
+        if (c.fields[0] === 'order') return c.to ? t('design.reorderedIn', { place: place(c.to) }) : t(`design.reordered.${c.kind}`);
+        if (c.op === 'move') return t(c.fields.length ? 'design.movedInherits' : 'design.moved', { place: place(c.to) });
+        if (c.op === 'create') return c.to ? t('design.createdIn', { place: place(c.to) }) : t('design.created');
+        return c.fields.map(f => t(`design.field.${f}`)).join(', ');
+    };
+    return (
+        <div className="space-y-5">
+            {(['role', 'category', 'channel'] as const).filter(k => changes.some(c => c.kind === k)).map(k => (
+                <div key={k}>
+                    <h4 className="font-semibold text-ds-text mb-2">{t(`design.kind.${k}`)}</h4>
+                    <ul className="space-y-1.5">
+                        {changes.filter(c => c.kind === k).map((c, i) => (
+                            <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 rounded-lg bg-ds-bg border border-ds-border text-sm">
+                                <Badge tone={c.op === 'create' ? 'ok' : c.op === 'update' ? 'warn' : 'accent'}>{t(`design.op.${c.op}`)}</Badge>
+                                {c.name && <span className="font-semibold text-ds-text break-all">{c.name}</span>}<span className="text-ds-soft">{text(c)}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
+        </div>
+    );
+}

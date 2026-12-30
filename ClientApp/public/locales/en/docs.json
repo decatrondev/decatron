@@ -420,6 +420,10 @@
       "title": "Getting started",
       "description": "Link your server and permissions"
     },
+    "discord-server": {
+      "title": "Server",
+      "description": "See channels, roles and members, and design changes in a draft"
+    },
     "discord-alerts": {
       "title": "Live alerts",
       "description": "Notice when you go live"

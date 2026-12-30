@@ -44,6 +44,10 @@
               [
                 "Comandos de barra",
                 "Estado del directo, ranking, nivel, tienda y más, para cualquier miembro."
+              ],
+              [
+                "Vista del servidor",
+                "Canales, roles y miembros de tu servidor desde el panel, para su dueño y sus administradores."
               ]
             ]
           }
@@ -122,6 +126,10 @@
           },
           {
             "t": "p",
+            "x": "La tarjeta «Servidor» abre los canales, roles y miembros del servidor. También permite al dueño del servidor en Discord elegir el canal principal."
+          },
+          {
+            "t": "p",
             "x": "El icono de desvincular en la tarjeta del servidor lo quita del panel. El bot sigue dentro del servidor hasta que lo expulses desde Discord."
           },
           {
@@ -152,6 +160,10 @@
             ],
             "rows": [
               [
+                "Ver canales, roles y miembros",
+                "Servidor"
+              ],
+              [
                 "Avisar cuando empiece mi directo",
                 "Alertas de directo"
               ],
@@ -168,6 +180,150 @@
           {
             "t": "link",
             "to": "discord-alerts"
+          }
+        ]
+      }
+    ]
+  },
+  "server": {
+    "title": "Discord: servidor",
+    "subtitle": "Ver los canales, roles y miembros de tu servidor y preparar cambios",
+    "sections": [
+      {
+        "id": "que-es",
+        "title": "Qué puedes ver",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "En el panel, entra a Discord y abre «Servidor» (`/discord/server`). Si tienes varios servidores, elige uno arriba."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Pestaña",
+              "Qué muestra"
+            ],
+            "rows": [
+              [
+                "Canales",
+                "Categorías y canales en el mismo orden que en Discord, con su tipo y si son privados."
+              ],
+              [
+                "Roles",
+                "Los roles del más alto al más bajo, sus permisos y cuántas personas los tienen."
+              ],
+              [
+                "Miembros",
+                "La lista completa por páginas, con buscador, filtro por rol y orden. Al pulsar a una persona se abre su ficha."
+              ],
+              [
+                "Diseñar",
+                "Un borrador donde preparas cambios de canales, roles y permisos sin tocar Discord."
+              ],
+              [
+                "Bot y canal principal",
+                "Los permisos que tiene el bot y qué canal manda si el servidor está vinculado a varios."
+              ]
+            ]
+          },
+          {
+            "t": "note",
+            "kind": "info",
+            "x": "Esta página no cambia nada en Discord. Lo que prepares en «Diseñar» se queda en un borrador; pasarlo a Discord llegará más adelante."
+          }
+        ]
+      },
+      {
+        "id": "quien",
+        "title": "Quién puede entrar",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "El dueño del servidor en Discord, siempre que el servidor esté vinculado a algún canal de Decatron.",
+              "Quien tenga Control total en el canal y además sea administrador del servidor en Discord. Una sola de las dos cosas no basta."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Para comprobarlo hace falta tener tu cuenta de Discord conectada en «Mis cuentas» (`/me/account`). Si dejas de ser administrador en Discord, dejas de ver el servidor aquí."
+          }
+        ]
+      },
+      {
+        "id": "miembros",
+        "title": "Buscar miembros",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "El buscador mira el nombre, el apodo y el ID. En servidores muy grandes se leen los primeros 10.000 miembros: fuera de esa lista solo encuentra nombres que empiezan por lo que escribes, y el filtro por rol no los cuenta. La página lo avisa cuando ocurre."
+          }
+        ]
+      },
+      {
+        "id": "disenar",
+        "title": "Diseñar cambios en un borrador",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "En la pestaña «Diseñar», pulsa «Empezar a diseñar». El borrador parte de tu servidor tal como está en ese momento."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Mueve canales y categorías arrastrándolos o con las flechas. Para llevar un canal a otra categoría en el móvil, pulsa el canal y elige la categoría.",
+              "Crea canales, categorías y roles, y cambia su nombre, tema, modo lento, color y permisos.",
+              "Elige «Abierto», «Solo lectura» o «Privado», o decide permiso por permiso qué puede hacer cada rol. Un canal puede seguir los permisos de su categoría.",
+              "Deshaz y rehaz, y revisa en «Cambios» todo lo que es distinto de tu servidor."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Se guarda solo y hay un borrador por servidor, compartido entre quienes pueden administrarlo. Si dos personas lo cambian a la vez, la segunda recibe un aviso y no se borra el trabajo de la primera."
+          }
+        ]
+      },
+      {
+        "id": "disenar-limites",
+        "title": "Límites",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Solo diseñan el canal principal y el dueño del servidor en Discord.",
+              "Los roles a la altura del bot o por encima no se pueden cambiar. Si no eres el dueño del servidor, tampoco los de tu altura o por encima. Los roles de integraciones solo se pueden mover.",
+              "Los canales de anuncios, escenarios y foros necesitan activar Comunidad en Discord.",
+              "Lo que ya existe en Discord todavía no se puede quitar desde el borrador; lo nuevo sí.",
+              "Si el servidor cambia en Discord después de empezar, el borrador lo avisa pero no incluye esos cambios: descártalo y empieza de nuevo."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "principal",
+        "title": "Elegir el canal principal",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Si el servidor está vinculado a varios canales, el principal es el que manda en la configuración. Solo el dueño del servidor en Discord puede elegir otro, en la pestaña «Bot y canal principal»."
+          }
+        ]
+      },
+      {
+        "id": "faltan",
+        "title": "Si falta algo",
+        "blocks": [
+          {
+            "t": "ul",
+            "items": [
+              "Faltan canales: el bot no es administrador y Discord no le muestra los que no puede ver.",
+              "«El bot no está en este servidor»: vuelve a vincularlo desde la página de Discord.",
+              "Un cambio reciente no aparece: pulsa «Actualizar». Los datos se guardan unos segundos, y la lista de miembros hasta dos minutos."
+            ]
+          },
+          {
+            "t": "link",
+            "to": "discord-setup"
           }
         ]
       }

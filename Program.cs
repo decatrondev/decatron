@@ -606,6 +606,9 @@ try
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.IDiscordRest, Decatron.Services.DiscordServer.DiscordRest>();
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.IBindingStore, Decatron.Services.DiscordServer.DbBindingStore>();
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.ServerTemplateService>();
+    builder.Services.AddSingleton<Decatron.Services.DiscordServer.IDiscordGuildReader, Decatron.Services.DiscordServer.DiscordGuildReader>();
+    builder.Services.AddSingleton<Decatron.Discord.IGuildOwnerLookup, Decatron.Discord.GatewayGuildOwnerLookup>();
+    builder.Services.AddScoped<Decatron.Discord.DiscordServerAccess>();
     builder.Services.AddSingleton<Decatron.Services.Platforms.Kick.KickTitleCategoryHandler>();
     builder.Services.AddScoped<ISoundAlertTriggerService, Decatron.Services.SoundAlertTriggerService>();
     builder.Services.AddSingleton<Decatron.Services.Platforms.Kick.KickOAuthClient>();

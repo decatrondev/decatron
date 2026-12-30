@@ -207,6 +207,7 @@ import DiscordConfig from './pages/discord/DiscordConfig';
 import DiscordAlerts from './pages/discord/DiscordAlerts';
 import DiscordWelcome from './pages/discord/DiscordWelcome';
 import DiscordLevels from './pages/discord/DiscordLevels';
+import DiscordServer from './pages/discord/DiscordServer';
 import DeveloperPortal from './pages/developer/DeveloperPortal';
 import ApplicationCreate from './pages/developer/ApplicationCreate';
 import ApplicationEdit from './pages/developer/ApplicationEdit';
@@ -547,6 +548,7 @@ function App() {
                     <Route path="discord/alerts" element={<SafeRoute name="Discord Alerts"><DiscordAlerts /></SafeRoute>} />
                     <Route path="discord/welcome" element={<SafeRoute name="Discord Welcome"><DiscordWelcome /></SafeRoute>} />
                     <Route path="discord/levels" element={<SafeRoute name="Discord Levels"><DiscordLevels /></SafeRoute>} />
+                    <Route path="discord/server" element={<SafeRoute name="Discord Servidor"><DiscordServer /></SafeRoute>} />
 
                     {/* Developer Portal */}
                     <Route path="developer" element={<SafeRoute name="Developer"><DeveloperPortal /></SafeRoute>} />
@@ -632,6 +634,7 @@ function App() {
                         <Route path="translation/desktop" element={<TranslationDoc page="desktop" scope="private" />} />
                         <Route path="translation/extension" element={<TranslationDoc page="extension" scope="private" />} />
                         <Route path="discord/setup" element={<DiscordDoc page="setup" scope="private" />} />
+                        <Route path="discord/server" element={<DiscordDoc page="server" scope="private" />} />
                         <Route path="discord/alerts" element={<DiscordDoc page="alerts" scope="private" />} />
                         <Route path="discord/welcome" element={<DiscordDoc page="welcome" scope="private" />} />
                         <Route path="discord/levels" element={<DiscordDoc page="levels" scope="private" />} />

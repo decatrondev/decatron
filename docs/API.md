@@ -515,6 +515,19 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/discord/status` | JWT |
 | `DELETE` | `/api/discord/unlink/{guildId}` | JWT + `settings` |
 
+### Discord Server
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/discord/server` | JWT |
+| `GET` | `/api/discord/server/{guildId}` | JWT |
+| `GET` | `/api/discord/server/{guildId}/draft` | JWT |
+| `POST` | `/api/discord/server/{guildId}/draft` | JWT |
+| `PUT` | `/api/discord/server/{guildId}/draft` | JWT |
+| `DELETE` | `/api/discord/server/{guildId}/draft` | JWT |
+| `GET` | `/api/discord/server/{guildId}/members` | JWT |
+| `PUT` | `/api/discord/server/{guildId}/primary` | JWT |
+
 ### Discord Welcome
 
 | Method | Route | Access |

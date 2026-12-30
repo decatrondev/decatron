@@ -20,5 +20,10 @@
     "secondary": "Secondary"
   },
   "secondaryNotice": "Your channel is secondary in this server. You can view these settings, but only the primary channel can change them: {{channel}}.",
-  "noTwitch": "This account has no Twitch. You can use welcome, levels and alerts for other channels; commands that look up your Twitch channel will not be available."
+  "noTwitch": "This account has no Twitch. You can use welcome, levels and alerts for other channels; commands that look up your Twitch channel will not be available.",
+  "serverCard": {
+    "title": "Server",
+    "sub": "Channels, roles and members",
+    "text": "See how your server is organised and who is in it"
+  }
 }

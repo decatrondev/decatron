@@ -20,5 +20,10 @@
     "secondary": "Secundario"
   },
   "secondaryNotice": "Tu canal es secundario en este servidor. Puedes ver esta configuración, pero solo la cambia el canal principal: {{channel}}.",
-  "noTwitch": "Esta cuenta no tiene Twitch. Puedes usar bienvenida, niveles y alertas de otros canales; los comandos que consultan tu canal de Twitch no estarán disponibles."
+  "noTwitch": "Esta cuenta no tiene Twitch. Puedes usar bienvenida, niveles y alertas de otros canales; los comandos que consultan tu canal de Twitch no estarán disponibles.",
+  "serverCard": {
+    "title": "Servidor",
+    "sub": "Canales, roles y miembros",
+    "text": "Mira cómo está organizado tu servidor y quién forma parte de él"
+  }
 }

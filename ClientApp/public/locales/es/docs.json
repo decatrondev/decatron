@@ -420,6 +420,10 @@
       "title": "Puesta en marcha",
       "description": "Vincular tu servidor y permisos"
     },
+    "discord-server": {
+      "title": "Servidor",
+      "description": "Ver canales, roles y miembros, y diseñar cambios en un borrador"
+    },
     "discord-alerts": {
       "title": "Alertas de directo",
       "description": "Aviso cuando empiezas a transmitir"
