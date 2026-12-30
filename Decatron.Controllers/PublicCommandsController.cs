@@ -61,6 +61,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpGet("api/publiccommands/config")]
+        [Decatron.Attributes.RequirePermission("commands")]
         public async Task<IActionResult> GetConfig()
         {
             try
@@ -79,6 +80,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpPost("api/publiccommands/config")]
+        [Decatron.Attributes.RequirePermission("commands")]
         public async Task<IActionResult> SaveConfig([FromBody] List<PublicCommandOverrideDto> overrides)
         {
             try

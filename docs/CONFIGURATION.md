@@ -374,7 +374,7 @@ Decatron uses JWT Bearer authentication for the API. The same token format is is
 | `ProfileImage` | Profile image URL |
 | `Email` | User email |
 
-The `ChannelOwnerId` claim is **not** part of the issued token. Controllers and `RequirePermission` read it if it exists and otherwise fall back to the user's own ID (see below).
+The `ChannelOwnerId` claim is **not** part of the issued token. Controllers and `RequirePermission` read it if it exists after the active channel in the session, and otherwise fall back to the user's own ID (see below).
 
 ### Session Storage
 
@@ -424,7 +424,7 @@ Multiple controllers use a priority-based pattern to determine which channel the
 | 2 | JWT claim `ChannelOwnerId` | Only present if a middleware injects it (see note below) |
 | 3 (fallback) | Claim `NameIdentifier` (user's own ID) | Default to the user's own channel |
 
-`ChannelAccessMiddleware` (in `Decatron.Middleware/`) can inject the `ChannelOwnerId` claim from the session value, but it is **not registered** in the pipeline in `Program.cs`. In practice each controller reads the session value itself, and `RequirePermission` uses the claim if present or the user's own ID otherwise.
+`ChannelAccessMiddleware` (in `Decatron.Middleware/`) can inject the `ChannelOwnerId` claim from the session value, but it is **not registered** in the pipeline in `Program.cs`. It is not needed: `ActiveChannel.OwnerId(HttpContext)` (`Decatron.Attributes/`) applies this priority, and `RequirePermission` uses it, so the level is checked on the same channel the controller changes.
 
 ---
 
@@ -463,10 +463,12 @@ public async Task<IActionResult> GetAnalytics()
 ```
 
 The first argument is a section name from the table above; the optional second argument is a minimum level (`commands`, `moderation` or `control_total`) that is checked directly instead of looking the section up. The attribute:
-1. Reads the `ChannelOwnerId` claim, if any
-2. Falls back to the user's own ID if not present
+1. Resolves the active channel with `ActiveChannel.OwnerId` (session, then claim, then own ID)
+2. Skips actions marked `[AllowAnonymous]`, so it can be placed on the class
 3. Checks the `user_channel_permissions` table for the user's access level on that channel
 4. Channel owners automatically have `control_total` on their own channel
+
+Every controller that works on the active channel must check access; `ActiveChannelPermissionTests` fails if one does not.
 
 ### OAuth2 Scopes (Public API)
 

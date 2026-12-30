@@ -15,6 +15,7 @@ namespace Decatron.Default.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Decatron.Core.Interfaces.RequiresModule("module.ov_shoutout")]
+    [Decatron.Attributes.RequirePermission("overlays")]
     public class ShoutoutController : ControllerBase
     {
         private readonly DecatronDbContext _dbContext;

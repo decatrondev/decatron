@@ -20,6 +20,7 @@ namespace Decatron.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [Decatron.Core.Interfaces.RequiresModule("module.ov_event_alerts")]
+    [Decatron.Attributes.RequirePermission("overlays")]
     public class EventAlertsController : ControllerBase
     {
         private readonly IEventAlertsService _eventAlertsService;

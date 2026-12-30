@@ -17,6 +17,7 @@ namespace Decatron.Controllers
     [ApiController]
     [Route("api/tts/fish-voices")]
     [Authorize]
+    [Decatron.Attributes.RequirePermission("overlays")]
     public class FishVoicesController : ControllerBase
     {
         private readonly DecatronDbContext _db;

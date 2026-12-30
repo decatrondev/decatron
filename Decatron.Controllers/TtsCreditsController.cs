@@ -20,6 +20,7 @@ namespace Decatron.Controllers
     [Route("api/tts-credits")]
     [Authorize]
     [Decatron.Core.Interfaces.RequiresModule("module.credits")]
+    [Decatron.Attributes.RequirePermission("overlays")]
     public class TtsCreditsController : ControllerBase
     {
         private readonly ITtsCreditService _creditService;

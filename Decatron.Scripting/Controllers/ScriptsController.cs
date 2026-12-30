@@ -15,6 +15,7 @@ namespace Decatron.Scripting.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Decatron.Core.Interfaces.RequiresModule("module.cmd_scripting")]
+    [Decatron.Attributes.RequirePermission("commands")]
     public class ScriptsController : ControllerBase
     {
         private readonly DecatronDbContext _context;

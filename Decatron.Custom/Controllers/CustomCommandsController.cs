@@ -15,6 +15,7 @@ namespace Decatron.Custom.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Decatron.Core.Interfaces.RequiresModule("module.cmd_custom")]
+    [Decatron.Attributes.RequirePermission("commands")]
     public class CustomCommandsController : ControllerBase
     {
         private readonly DecatronDbContext _context;

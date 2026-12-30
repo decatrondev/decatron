@@ -21,15 +21,9 @@ public static class DiscordGuildAccess
         => guild.owner || (ulong.TryParse(guild.permissions, out var bits) && (bits & Administrator) != 0);
 
     /// <summary>El canal sobre el que trabaja la petición: el activo en la sesión, el del token o el propio.</summary>
-    public static long? ChannelOwnerId(HttpContext http)
-    {
-        if (long.TryParse(http.Session.GetString("ActiveChannelId"), out var active)) return active;
-        if (long.TryParse(http.User.FindFirst("ChannelOwnerId")?.Value, out var claimed)) return claimed;
-        return UserId(http.User);
-    }
+    public static long? ChannelOwnerId(HttpContext http) => Decatron.Attributes.ActiveChannel.OwnerId(http);
 
-    public static long? UserId(ClaimsPrincipal user)
-        => long.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) ? id : null;
+    public static long? UserId(ClaimsPrincipal user) => Decatron.Attributes.ActiveChannel.UserId(user);
 
     /// <summary>
     /// Enlaza el servidor al canal o reactiva el enlace que ya había. Es el principal solo si ningún otro canal activo lo es.
@@ -81,7 +75,7 @@ public sealed record PendingGuildLink(long UserId, long ChannelOwnerId, string G
 
 /// <summary>
 /// Exige control total sobre el canal en el que se está trabajando y, si la ruta lleva {guildId}, que ese servidor esté vinculado a ese canal.
-/// RequirePermission no basta: valida el canal del token, y los controladores trabajan sobre el canal activo de la sesión.
+/// Va aparte de RequirePermission porque también comprueba el servidor y devuelve códigos que la página traduce.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 public sealed class RequireLinkedGuildAttribute : Attribute, IAsyncAuthorizationFilter

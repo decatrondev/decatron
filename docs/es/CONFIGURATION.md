@@ -375,7 +375,7 @@ Decatron usa autenticación JWT Bearer para la API. El mismo formato de token se
 | `ProfileImage` | URL de la imagen de perfil |
 | `Email` | Correo del usuario |
 
-El claim `ChannelOwnerId` **no** forma parte del token emitido. Los controladores y `RequirePermission` lo leen si existe y, si no, usan el ID del propio usuario (ver abajo).
+El claim `ChannelOwnerId` **no** forma parte del token emitido. Los controladores y `RequirePermission` lo leen, si existe, después del canal activo de la sesión y, si no, usan el ID del propio usuario (ver abajo).
 
 ### Almacenamiento de la sesión
 
@@ -425,7 +425,7 @@ Varios controladores usan un patrón por prioridad para decidir en qué canal es
 | 2 | Claim `ChannelOwnerId` del JWT | Solo está presente si un middleware lo inyecta (ver la nota de abajo) |
 | 3 (respaldo) | Claim `NameIdentifier` (el ID del propio usuario) | Por defecto, el canal del propio usuario |
 
-`ChannelAccessMiddleware` (en `Decatron.Middleware/`) puede inyectar el claim `ChannelOwnerId` a partir del valor de la sesión, pero **no está registrado** en el pipeline de `Program.cs`. En la práctica, cada controlador lee por su cuenta el valor de la sesión, y `RequirePermission` usa el claim si está presente o, si no, el ID del propio usuario.
+`ChannelAccessMiddleware` (en `Decatron.Middleware/`) puede inyectar el claim `ChannelOwnerId` a partir del valor de la sesión, pero **no está registrado** en el pipeline de `Program.cs`. No hace falta: `ActiveChannel.OwnerId(HttpContext)` (`Decatron.Attributes/`) aplica esta prioridad y `RequirePermission` la usa, así que el nivel se comprueba en el mismo canal que modifica el controlador.
 
 ---
 
@@ -464,10 +464,12 @@ public async Task<IActionResult> GetAnalytics()
 ```
 
 El primer argumento es el nombre de una sección de la tabla de arriba; el segundo, opcional, es un nivel mínimo (`commands`, `moderation` o `control_total`) que se comprueba directamente en lugar de buscar la sección. El atributo:
-1. Lee el claim `ChannelOwnerId`, si existe
-2. Usa el ID del propio usuario si no está presente
+1. Obtiene el canal activo con `ActiveChannel.OwnerId` (sesión, luego claim, luego el ID propio)
+2. Omite las acciones con `[AllowAnonymous]`, así que se puede poner en la clase
 3. Consulta en la tabla `user_channel_permissions` el nivel de acceso del usuario en ese canal
 4. Los dueños de canal tienen automáticamente `control_total` en su propio canal
+
+Todo controlador que trabaje sobre el canal activo debe comprobar el acceso; `ActiveChannelPermissionTests` falla si alguno no lo hace.
 
 ### Scopes de OAuth2 (API pública)
 

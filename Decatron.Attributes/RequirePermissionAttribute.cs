@@ -1,13 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using System.Security.Claims;
 using Decatron.Services;
 
 namespace Decatron.Attributes
 {
     /// <summary>
-    /// Attribute para verificar permisos específicos antes de ejecutar una acción
+    /// Exige un nivel de acceso en el canal ACTIVO de la petición (ActiveChannel) antes de ejecutar una acción.
+    /// Se puede poner en la clase o en la acción; si está en ambas, se exigen las dos.
     /// </summary>
     public class RequirePermissionAttribute : Attribute, IAsyncAuthorizationFilter
     {
@@ -22,6 +22,9 @@ namespace Decatron.Attributes
 
         public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
+            // Puesto en la clase, no afecta a las acciones públicas (overlays y similares)
+            if (context.Result != null || context.ActionDescriptor.EndpointMetadata?.Any(m => m is IAllowAnonymous) == true) return;
+
             // Verificar si el usuario está autenticado
             if (!context.HttpContext.User.Identity?.IsAuthenticated ?? true)
             {
@@ -39,22 +42,15 @@ namespace Decatron.Attributes
 
             try
             {
-                // Obtener información del usuario
-                var userIdClaim = context.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var channelOwnerIdClaim = context.HttpContext.User.FindFirst("ChannelOwnerId")?.Value;
-
-                if (!long.TryParse(userIdClaim, out var userId))
+                var user = ActiveChannel.UserId(context.HttpContext.User);
+                var owner = ActiveChannel.OwnerId(context.HttpContext);
+                if (user == null || owner == null)
                 {
                     context.Result = new UnauthorizedResult();
                     return;
                 }
-
-                // Si no hay channelOwnerId en claims, asumir que es el propio canal
-                long channelOwnerId = userId;
-                if (!string.IsNullOrEmpty(channelOwnerIdClaim) && long.TryParse(channelOwnerIdClaim, out var parsedChannelOwnerId))
-                {
-                    channelOwnerId = parsedChannelOwnerId;
-                }
+                var userId = user.Value;
+                var channelOwnerId = owner.Value;
 
                 // Verificar permisos
                 bool hasAccess;

@@ -14,6 +14,7 @@ namespace Decatron.Controllers
     [Route("api/ruleta")]
     [Authorize]
     [Decatron.Core.Interfaces.RequiresModule("module.roulette")]
+    [Decatron.Attributes.RequirePermission("moderation")]
     public class RuletaController : ControllerBase
     {
         private readonly DecatronDbContext _dbContext;

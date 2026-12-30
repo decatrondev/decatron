@@ -14,6 +14,7 @@ namespace Decatron.Controllers
     [Route("api/watchtime")]
     [Authorize]
     [Decatron.Core.Interfaces.RequiresModule("module.cmd_watchtime")]
+    [Decatron.Attributes.RequirePermission("commands")]
     public class WatchtimeController : ControllerBase
     {
         private readonly DecatronDbContext _dbContext;

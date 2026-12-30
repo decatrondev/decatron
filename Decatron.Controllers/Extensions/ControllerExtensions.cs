@@ -23,22 +23,7 @@ namespace Decatron.Controllers.Extensions
         /// </summary>
         public static long GetChannelOwnerId(this ControllerBase controller)
         {
-            // PRIORITY 1: Active channel from session (after switch)
-            var sessionChannelId = controller.HttpContext.Session.GetString("ActiveChannelId");
-            if (!string.IsNullOrEmpty(sessionChannelId) && long.TryParse(sessionChannelId, out var sessionId))
-            {
-                return sessionId;
-            }
-
-            // PRIORITY 2: ChannelOwnerId claim from JWT
-            var channelOwnerIdClaim = controller.HttpContext.User.FindFirst("ChannelOwnerId")?.Value;
-            if (long.TryParse(channelOwnerIdClaim, out var channelOwnerId))
-            {
-                return channelOwnerId;
-            }
-
-            // PRIORITY 3: Fall back to the user's own ID
-            return controller.GetAuthenticatedUserId();
+            return Decatron.Attributes.ActiveChannel.OwnerId(controller.HttpContext) ?? 0;
         }
 
         /// <summary>

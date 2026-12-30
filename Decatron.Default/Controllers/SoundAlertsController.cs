@@ -20,6 +20,7 @@ namespace Decatron.Default.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Decatron.Core.Interfaces.RequiresModule("module.ov_sound_alerts")]
+    [Decatron.Attributes.RequirePermission("overlays")]
     public class SoundAlertsController : ControllerBase
     {
         private readonly Decatron.Core.Interfaces.IEntitlements? _entitlements;

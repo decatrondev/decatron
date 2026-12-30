@@ -13,6 +13,7 @@ namespace Decatron.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [Decatron.Core.Interfaces.RequiresModule("module.tts")]
+    [Decatron.Attributes.RequirePermission("overlays")]
     public class TtsController : ControllerBase
     {
         private readonly ITtsService _ttsService;

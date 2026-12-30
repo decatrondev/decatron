@@ -51,6 +51,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpGet("status")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> Status()
         {
             if (!Available) return Ok(new { available = false });
@@ -78,6 +79,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpGet("connect")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public IActionResult Connect()
         {
             if (!Available) return NotFound(new { error = "not_available" });
@@ -105,6 +107,7 @@ namespace Decatron.Controllers
         /// <summary>Conectar con el Client ID y Client Secret de la aplicación propia del streamer (para cuentas de cualquier país).</summary>
         [Authorize]
         [HttpPost("connect-own")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> ConnectOwn([FromBody] ConnectOwnRequest req)
         {
             if (!Available) return NotFound(new { error = "not_available" });
@@ -115,6 +118,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpPost("disconnect")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> Disconnect()
         {
             if (!Available) return NotFound(new { error = "not_available" });

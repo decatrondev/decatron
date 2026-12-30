@@ -19,6 +19,7 @@ namespace Decatron.Controllers
     [Route("api/timer")]
     [ApiController]
     [Decatron.Core.Interfaces.RequiresModule("module.timers")]
+    [Decatron.Attributes.RequirePermission("timers")]
     public class TimerExtensionController : ControllerBase
     {
         private readonly DecatronDbContext _dbContext;
@@ -1179,6 +1180,11 @@ namespace Decatron.Controllers
                     : await _dbContext.TimerStates.FirstOrDefaultAsync(s => s.ChannelName == channelLower);
 
                 if (state == null) return Ok(new { success = false, message = "No timer state found" });
+
+                // El canal viene en la URL, no es el activo: sin esto cualquier cuenta podría parar el timer de otra.
+                var userId = Decatron.Attributes.ActiveChannel.UserId(User);
+                var permissions = HttpContext.RequestServices.GetRequiredService<IPermissionService>();
+                if (userId == null || !await permissions.CanAccessAsync(userId.Value, state.UserId, "timers")) return Forbid();
                 if (state.Status != "running" && state.Status != "auto_paused" && state.Status != "stream_paused") return Ok(new { success = true, message = "Timer was not running" });
 
                 if (state.CurrentSessionId.HasValue)

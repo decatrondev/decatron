@@ -200,7 +200,7 @@ graph LR
 
 **Key pipeline details:**
 - **Dual authentication**: JWT Bearer for dashboard sessions; custom `OAuthBearerHandler` for public API tokens
-- **Active channel**: when a user manages another streamer's channel, `ChannelSwitchController` stores the active channel in the session (`ActiveChannelId`). Controllers resolve it themselves. `ChannelAccessMiddleware` (which would inject a `ChannelOwnerId` claim from that session value) exists in `Decatron.Middleware/` but is **not registered** in `Program.cs`; `RequirePermission` falls back to the authenticated user's own channel when the claim is absent
+- **Active channel**: when a user manages another streamer's channel, `ChannelSwitchController` stores the active channel in the session (`ActiveChannelId`). `ActiveChannel.OwnerId` (`Decatron.Attributes/`) resolves it, and `RequirePermission` checks the level **on that channel**, the same one the controller changes. `ChannelAccessMiddleware` exists in `Decatron.Middleware/` but is **not registered** and is not needed
 - **RequirePermission**: Three-level hierarchy -- `commands` (1) < `moderation` (2) < `control_total` (3) -- mapped to 14 sections (see 5.3)
 - **RequireSystemOwner**: restricts the admin endpoints to system owners (platform admins)
 - **RequireScope / RequireAnyScope**: Validates OAuth2 scopes (25 scopes across read/write/action categories)

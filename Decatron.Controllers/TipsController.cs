@@ -99,6 +99,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpGet("config")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> GetConfig()
         {
             var channelOwnerId = GetChannelOwnerId();
@@ -174,6 +175,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpPost("config")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> SaveConfig([FromBody] SaveTipsConfigRequest request)
         {
             var channelOwnerId = GetChannelOwnerId();
@@ -462,6 +464,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpPost("paypal/disconnect")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> DisconnectPayPal()
         {
             var channelOwnerId = GetChannelOwnerId();
@@ -769,6 +772,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpGet("history")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> GetHistory(
             [FromQuery] int? page = null,
             [FromQuery] int pageSize = 20,
@@ -822,6 +826,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpGet("top-donors")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> GetTopDonors(
             [FromQuery] string? period = null,
             [FromQuery] int limit = 20)
@@ -850,6 +855,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpGet("statistics")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> GetStatistics([FromQuery] string? period = null)
         {
             var channelName = await GetChannelNameAsync();
@@ -896,6 +902,7 @@ namespace Decatron.Controllers
 
         [Authorize]
         [HttpPost("test")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> TestTip([FromBody] TestTipRequest request)
         {
             var channelName = await GetChannelNameAsync();

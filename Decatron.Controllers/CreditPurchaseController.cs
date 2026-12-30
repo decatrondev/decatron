@@ -177,6 +177,7 @@ namespace Decatron.Controllers
 
         /// <summary>Compras del canal con el estado de su comprobante.</summary>
         [HttpGet("purchases")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> Purchases()
         {
             var userId = GetChannelOwnerId();
@@ -199,6 +200,7 @@ namespace Decatron.Controllers
         }
 
         [HttpGet("purchases/{purchaseId:long}/download/{formato}")]
+        [Decatron.Attributes.RequirePermission("settings", "control_total")]
         public async Task<IActionResult> Download(long purchaseId, string formato)
         {
             var userId = GetChannelOwnerId();

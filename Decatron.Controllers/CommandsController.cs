@@ -11,6 +11,7 @@ namespace Decatron.Controllers
     [ApiController]
     [Route("api/commands")]
     [Authorize]
+    [Decatron.Attributes.RequirePermission("commands")]
     public class CommandsController : ControllerBase
     {
         private readonly DecatronDbContext _dbContext;

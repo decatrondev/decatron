@@ -96,7 +96,8 @@ export default function FeaturesHub() {
             description: 'Recibe donaciones de tu comunidad via PayPal',
             icon: <DollarSign className="w-6 h-6 text-ds-accent-text" />,
             route: '/features/tips',
-            module: 'tips'
+            module: 'tips',
+            requiresControlTotal: true
         },
         {
             id: 'gift-tree',
