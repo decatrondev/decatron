@@ -87,7 +87,8 @@
             "t": "ul",
             "items": [
               "Acceso de Control total en el panel: todo el apartado de Discord (vincular, alertas, bienvenida y niveles) pide ese nivel. Sin él verás «Acceso denegado».",
-              "En Discord, poder añadir bots al servidor (permiso Gestionar servidor o ser el dueño)."
+              "En Discord, ser el dueño del servidor o tener permiso de Administrador.",
+              "No hace falta tener Twitch: también se puede vincular desde una cuenta de Kick o de Discord. Los comandos que consultan tu canal de Twitch no funcionarán en ese caso."
             ]
           }
         ]
@@ -100,8 +101,8 @@
             "t": "ol",
             "items": [
               "En el panel entra a Discord (`/discord`) y pulsa «Vincular servidor».",
-              "Discord te pide elegir el servidor y autorizar al bot. Se piden los permisos para identificarte, ver tus servidores, añadir el bot y registrar los comandos.",
-              "Al volver al panel aparece «Servidor vinculado exitosamente» y el servidor entra en la lista de la izquierda."
+              "Discord te pide elegir el servidor y autorizar al bot. Se piden los permisos para identificarte, ver tus servidores, añadir el bot y registrar los comandos. Si el bot ya estaba en el servidor, elígelo igual: solo se completa la vinculación.",
+              "Al volver al panel aparece «Servidor vinculado» con el nombre y el servidor entra en la lista de la izquierda. Si algo falla, el panel muestra el motivo."
             ]
           },
           {
@@ -122,6 +123,10 @@
           {
             "t": "p",
             "x": "El icono de desvincular en la tarjeta del servidor lo quita del panel. El bot sigue dentro del servidor hasta que lo expulses desde Discord."
+          },
+          {
+            "t": "p",
+            "x": "Un servidor puede estar vinculado a varios canales. El primero es el principal y es el único que cambia la bienvenida y los niveles; los secundarios ven esa configuración y gestionan sus propias alertas. Si el principal se desvincula, pasa a serlo el canal vinculado más antiguo."
           }
         ]
       },
@@ -716,7 +721,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Los comandos aparecen al escribir `/` en cualquier canal del servidor. Los que muestran datos de Twitch usan el canal vinculado al servidor; si hay varios canales vinculados, el primero que se vinculó es el predeterminado. Los que tienen la opción `canal` permiten elegir otro con autocompletado."
+            "x": "Los comandos aparecen al escribir `/` en cualquier canal del servidor. Los que muestran datos de Twitch usan el canal vinculado al servidor; si hay varios canales vinculados, el canal principal es el predeterminado. Los que tienen la opción `canal` permiten elegir otro con autocompletado."
           }
         ]
       },

@@ -1,0 +1,24 @@
+{
+  "link": {
+    "done": "Servidor vinculado: {{name}}",
+    "doneSecondary": "Servidor vinculado: {{name}}. Ya tenía un canal principal, así que tu canal entra como secundario.",
+    "dismiss": "Cerrar",
+    "errors": {
+      "expired": "La vinculación caducó o ya se usó. Vuelve a pulsar «Vincular».",
+      "cancelled": "Cancelaste la autorización en Discord. No se vinculó nada.",
+      "no_guild": "Discord no indicó qué servidor elegiste. Vuelve a intentarlo y elige uno de la lista.",
+      "not_admin": "Para vincular un servidor tienes que ser su dueño o administrador en Discord.",
+      "other_user": "Esta vinculación la empezó otra cuenta. Pulsa «Vincular» desde la tuya.",
+      "no_control": "Necesitas control total en este canal para vincular un servidor.",
+      "tenant_unsupported": "Este panel todavía no puede vincular servidores de Discord.",
+      "discord_error": "Discord no respondió como se esperaba. Inténtalo de nuevo en unos minutos.",
+      "unexpected": "No se pudo vincular el servidor. Inténtalo de nuevo."
+    }
+  },
+  "role": {
+    "primary": "Principal",
+    "secondary": "Secundario"
+  },
+  "secondaryNotice": "Tu canal es secundario en este servidor. Puedes ver esta configuración, pero solo la cambia el canal principal: {{channel}}.",
+  "noTwitch": "Esta cuenta no tiene Twitch. Puedes usar bienvenida, niveles y alertas de otros canales; los comandos que consultan tu canal de Twitch no estarán disponibles."
+}

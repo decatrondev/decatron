@@ -68,6 +68,8 @@ export interface DiscordRole {
 }
 
 export interface LinkedGuild {
+  isPrimary?: boolean;
+  primaryChannel?: string | null;
   id: number;
   guildId: string;
   guildName: string;

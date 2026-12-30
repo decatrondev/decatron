@@ -11,6 +11,9 @@ export const useDiscordGuild = () => {
   const [selectedGuild, setSelectedGuild] = useState<LinkedGuild | null>(null);
   const [channels, setChannels] = useState<DiscordChannel[]>([]);
   const [loadingChannels, setLoadingChannels] = useState(false);
+  const [hasTwitch, setHasTwitch] = useState(true);
+  /** Código de error al vincular (textos en discord.json → link.errors). */
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<SaveMessage | null>(null);
 
   const showMsg = useCallback((type: 'success' | 'error', text: string) => {
@@ -30,6 +33,7 @@ export const useDiscordGuild = () => {
       if (guildsRes.data.success) {
         guilds = guildsRes.data.guilds;
         setLinkedGuilds(guilds);
+        setHasTwitch(guildsRes.data.hasTwitch !== false);
       }
       return guilds;
     } catch (err) {
@@ -54,10 +58,28 @@ export const useDiscordGuild = () => {
   }, []);
 
   const startDiscordAuth = useCallback(async () => {
+    setLinkError(null);
     try {
       const res = await api.get('/discord/auth');
       if (res.data.success) window.location.href = res.data.url;
-    } catch (err) { console.error(err); }
+      else setLinkError(res.data.code ?? 'unexpected');
+    } catch (err) {
+      console.error(err);
+      setLinkError((err as { response?: { data?: { code?: string } } }).response?.data?.code ?? 'unexpected');
+    }
+  }, []);
+
+  /** Termina la vinculación al volver de Discord. Devuelve el servidor o null (con linkError puesto). */
+  const completeLink = useCallback(async (code: string): Promise<{ guildName: string; isPrimary: boolean } | null> => {
+    try {
+      const res = await api.post('/discord/link/complete', { code });
+      if (res.data.success) return res.data;
+      setLinkError(res.data.code ?? 'unexpected');
+    } catch (err) {
+      console.error(err);
+      setLinkError('unexpected');
+    }
+    return null;
   }, []);
 
   const unlinkGuild = useCallback(async (guildId: string) => {
@@ -70,7 +92,7 @@ export const useDiscordGuild = () => {
 
   return {
     loading, botStatus, linkedGuilds, selectedGuild, channels, loadingChannels,
-    saveMessage, showMsg,
+    saveMessage, showMsg, hasTwitch, linkError, setLinkError, completeLink,
     loadData, selectGuild, startDiscordAuth, unlinkGuild,
   };
 };

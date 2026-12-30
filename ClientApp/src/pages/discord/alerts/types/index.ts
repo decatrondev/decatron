@@ -1,4 +1,4 @@
-export interface LinkedGuild { id: number; guildId: string; guildName: string; guildIcon: string | null; }
+export interface LinkedGuild { id: number; guildId: string; guildName: string; guildIcon: string | null; isPrimary?: boolean; primaryChannel?: string | null; }
 export interface DiscordChannel { id: string; name: string; }
 export interface LiveAlert {
   id: number; channelName: string; discordChannelId: string; discordChannelName: string;

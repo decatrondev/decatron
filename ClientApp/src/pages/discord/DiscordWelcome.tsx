@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Lock, CheckCircle, XCircle, RotateCcw } from 'lucide-react';
 import { usePermissions } from '../../hooks/usePermissions';
+import SecondaryNotice from '../../components/discord/SecondaryNotice';
 import { useWelcomeConfig } from './welcome-extension/hooks/useWelcomeConfig';
 import { useWelcomePersistence } from './welcome-extension/hooks/useWelcomePersistence';
 import { WELCOME_TABS } from './welcome-extension/constants/defaults';
@@ -119,6 +120,7 @@ export default function DiscordWelcome() {
   return (
     <div className="panel-scale min-h-screen bg-ds-bg p-4 sm:p-6 lg:p-8">
       <div className="max-w-[1920px] mx-auto">
+        <SecondaryNotice guild={selectedGuild} />
         {/* Header */}
         <div className="bg-ds-surface rounded-lg p-6 border border-ds-border mb-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -150,7 +152,7 @@ export default function DiscordWelcome() {
               </button>
               <button
                 onClick={handleSave}
-                disabled={saving || !selectedGuild}
+                disabled={saving || !selectedGuild || selectedGuild.isPrimary === false}
                 className="ds-btn ds-btn--primary"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}

@@ -1,33 +1,43 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   MessageSquare, CheckCircle, XCircle, Unlink, Bell, Loader2, Wifi, WifiOff,
   Settings, Plus, Lock, Users, Sparkles, ArrowRight
 } from 'lucide-react';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useDiscordGuild } from './alerts/hooks/useDiscordGuild';
+import LinkErrorAlert from '../../components/discord/LinkErrorAlert';
 import api from '../../services/api';
 
 export default function DiscordConfig() {
   const navigate = useNavigate();
+  const { t } = useTranslation('discord');
   const { hasMinimumLevel, loading: permissionsLoading } = usePermissions();
   const {
-    loading, botStatus, linkedGuilds, selectedGuild, saveMessage, showMsg,
+    loading, botStatus, linkedGuilds, selectedGuild, saveMessage,
     loadData, selectGuild, startDiscordAuth, unlinkGuild,
+    hasTwitch, linkError, setLinkError, completeLink,
   } = useDiscordGuild();
 
+  // Se guarda el dato y no el texto: al volver de Discord las traducciones aún pueden estar cargando.
+  const [linked, setLinked] = useState<{ guildName: string; isPrimary: boolean } | null>(null);
   const [alertCount, setAlertCount] = useState(0);
   const [welcomeEnabled, setWelcomeEnabled] = useState(false);
 
   useEffect(() => {
-    loadData().then(guilds => {
-      if (guilds.length > 0) selectGuild(guilds[0]);
-    });
     const params = new URLSearchParams(window.location.search);
-    const dp = params.get('discord');
-    if (dp === 'linked') { showMsg('success', 'Servidor vinculado exitosamente'); window.history.replaceState({}, '', '/discord'); }
-    else if (dp === 'error') { showMsg('error', 'Error al vincular con Discord'); window.history.replaceState({}, '', '/discord'); }
-    else if (dp === 'select') { window.history.replaceState({}, '', '/discord'); }
+    const linkCode = params.get('link');
+    if (params.get('discord') === 'error') setLinkError(params.get('reason') ?? 'unexpected');
+    if (linkCode || params.has('discord')) window.history.replaceState({}, '', '/discord');
+
+    (async () => {
+      if (linkCode) {
+        setLinked(await completeLink(linkCode));
+      }
+      const guilds = await loadData();
+      if (guilds.length > 0) selectGuild(guilds[0]);
+    })();
   }, []);
 
   // Load quick stats when guild changes
@@ -79,6 +89,17 @@ export default function DiscordConfig() {
         </div>
       </div>
 
+      {linkError && <LinkErrorAlert code={linkError} onClose={() => setLinkError(null)} />}
+
+      {linked && (
+        <div role="status" className="flex items-start gap-2 px-4 py-3 rounded-lg text-sm font-medium bg-ds-ok/10 text-ds-ok">
+          <CheckCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          {t(linked.isPrimary ? 'link.done' : 'link.doneSecondary', { name: linked.guildName })}
+        </div>
+      )}
+
+      {!hasTwitch && <div className="px-4 py-3 rounded-lg text-sm bg-ds-warn/10 text-ds-text border border-ds-warn/40">{t('noTwitch')}</div>}
+
       {saveMessage && (
         <div className={`flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium ${saveMessage.type === 'success' ? 'bg-ds-ok/10 text-ds-ok ' : 'bg-ds-danger/10 text-ds-danger '}`}>
           {saveMessage.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
@@ -103,7 +124,7 @@ export default function DiscordConfig() {
             <div key={guild.guildId} onClick={() => selectGuild(guild)} className={`bg-ds-surface rounded-lg p-4 cursor-pointer transition-all border-2 ${selectedGuild?.guildId === guild.guildId ? 'border-ds-accent' : 'border-ds-border hover:border-ds-accent'}`}>
               <div className="flex items-center gap-3">
                 {guild.guildIcon ? <img src={guild.guildIcon} alt="" className="w-10 h-10 rounded-full" /> : <div className="w-10 h-10 bg-ds-accent/10 rounded-full flex items-center justify-center text-ds-accent-text font-bold">{guild.guildName.charAt(0)}</div>}
-                <div className="flex-1 min-w-0"><h3 className="font-bold text-ds-text truncate">{guild.guildName}</h3></div>
+                <div className="flex-1 min-w-0"><h3 className="font-bold text-ds-text truncate">{guild.guildName}</h3><p className="text-xs text-ds-soft">{t(guild.isPrimary === false ? 'role.secondary' : 'role.primary')}</p></div>
                 <button onClick={(e) => { e.stopPropagation(); unlinkGuild(guild.guildId); }} className="p-1.5 hover:bg-ds-danger/10 rounded-lg text-ds-danger transition-colors"><Unlink className="w-4 h-4" /></button>
               </div>
             </div>

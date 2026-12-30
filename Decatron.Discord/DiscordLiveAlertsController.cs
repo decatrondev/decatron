@@ -14,6 +14,7 @@ namespace Decatron.Discord;
 [Authorize]
 [RequirePermission("settings", "control_total")]
 [Decatron.Core.Interfaces.RequiresModule("module.discord")]
+[RequireLinkedGuild]
 public class DiscordLiveAlertsController : ControllerBase
 {
     private readonly DecatronDbContext _dbContext;
@@ -130,8 +131,8 @@ public class DiscordLiveAlertsController : ControllerBase
     [HttpPut("{alertId}")]
     public async Task<IActionResult> UpdateAlert(long alertId, [FromBody] UpdateAlertRequest request)
     {
-        var alert = await _dbContext.DiscordLiveAlerts.FindAsync(alertId);
-        if (alert == null) return NotFound(new { success = false });
+        var alert = await FindEditableAlertAsync(alertId);
+        if (alert == null) return NotFound(new { success = false, error = "Alerta no encontrada o de otro canal" });
 
         if (request.DiscordChannelId != null)
         {
@@ -177,8 +178,8 @@ public class DiscordLiveAlertsController : ControllerBase
     [HttpDelete("{alertId}")]
     public async Task<IActionResult> DeleteAlert(long alertId)
     {
-        var alert = await _dbContext.DiscordLiveAlerts.FindAsync(alertId);
-        if (alert == null) return NotFound(new { success = false });
+        var alert = await FindEditableAlertAsync(alertId);
+        if (alert == null) return NotFound(new { success = false, error = "Alerta no encontrada o de otro canal" });
 
         _dbContext.DiscordLiveAlerts.Remove(alert);
         await _dbContext.SaveChangesAsync();
@@ -291,6 +292,19 @@ public class DiscordLiveAlertsController : ControllerBase
     }
 
     // --- Helpers ---
+
+    /// <summary>La alerta solo si es de un servidor vinculado al canal: el principal gestiona todas; los demás, solo las suyas.</summary>
+    private async Task<DiscordLiveAlert?> FindEditableAlertAsync(long alertId)
+    {
+        var alert = await _dbContext.DiscordLiveAlerts.FindAsync(alertId);
+        var owner = await _dbContext.Users.FindAsync(GetChannelOwnerId());
+        if (alert == null || owner == null) return null;
+
+        var channel = owner.Login.ToLower();
+        var config = await _dbContext.DiscordGuildConfigs.AsNoTracking()
+            .FirstOrDefaultAsync(g => g.GuildId == alert.GuildId && g.ChannelName == channel && g.IsActive);
+        return config != null && (config.IsDefault || alert.GuildConfigId == config.Id) ? alert : null;
+    }
 
     private long GetChannelOwnerId()
     {

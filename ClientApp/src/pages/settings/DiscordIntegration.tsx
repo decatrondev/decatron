@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { X, MessageSquare, ExternalLink, Unlink } from 'lucide-react';
+import { MessageSquare, ExternalLink, Unlink } from 'lucide-react';
 import api from '../../services/api';
+import LinkErrorAlert from '../../components/discord/LinkErrorAlert';
 import { Linked } from './parts';
 
 interface LinkedGuild {
@@ -10,28 +11,13 @@ interface LinkedGuild {
     guildIcon: string | null;
 }
 
-interface DiscordGuild {
-    id: string;
-    name: string;
-    icon: string | null;
-}
-
 export default function DiscordIntegration() {
     const [linkedGuilds, setLinkedGuilds] = useState<LinkedGuild[]>([]);
-    const [availableGuilds, setAvailableGuilds] = useState<DiscordGuild[]>([]);
     const [loading, setLoading] = useState(true);
-    const [linking, setLinking] = useState(false);
-    const [showGuildPicker, setShowGuildPicker] = useState(false);
+    const [linkError, setLinkError] = useState<string | null>(null);
 
     useEffect(() => {
         loadLinkedGuilds();
-        // Check if returning from Discord OAuth
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('discord') === 'select') {
-            loadAvailableGuilds();
-            // Clean URL
-            window.history.replaceState({}, '', '/settings');
-        }
     }, []);
 
     const loadLinkedGuilds = async () => {
@@ -48,44 +34,14 @@ export default function DiscordIntegration() {
     };
 
     const startDiscordAuth = async () => {
+        setLinkError(null);
         try {
             const res = await api.get('/discord/auth');
-            if (res.data.success) {
-                window.location.href = res.data.url;
-            }
+            if (res.data.success) window.location.href = res.data.url;
+            else setLinkError(res.data.code ?? 'unexpected');
         } catch (err) {
             console.error('Error starting Discord auth:', err);
-        }
-    };
-
-    const loadAvailableGuilds = async () => {
-        try {
-            const res = await api.get('/discord/guilds');
-            if (res.data.success) {
-                setAvailableGuilds(res.data.guilds);
-                setShowGuildPicker(true);
-            }
-        } catch (err) {
-            console.error('Error loading guilds:', err);
-        }
-    };
-
-    const linkGuild = async (guild: DiscordGuild) => {
-        try {
-            setLinking(true);
-            const res = await api.post('/discord/link', {
-                guildId: guild.id,
-                guildName: guild.name,
-                guildIcon: guild.icon
-            });
-            if (res.data.success) {
-                setShowGuildPicker(false);
-                loadLinkedGuilds();
-            }
-        } catch (err) {
-            console.error('Error linking guild:', err);
-        } finally {
-            setLinking(false);
+            setLinkError((err as { response?: { data?: { code?: string } } }).response?.data?.code ?? 'unexpected');
         }
     };
 
@@ -119,6 +75,8 @@ export default function DiscordIntegration() {
                 </button>
             </div>
 
+            {linkError && <LinkErrorAlert code={linkError} onClose={() => setLinkError(null)} />}
+
             {/* Linked guilds */}
             {linkedGuilds.length > 0 && (
                 <div className="space-y-2 mt-3 pt-3 border-t border-ds-border">
@@ -144,45 +102,6 @@ export default function DiscordIntegration() {
                 </div>
             )}
 
-            {/* Guild picker modal */}
-            {showGuildPicker && (
-                <div className="fixed inset-0 bg-ds-input/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="bg-ds-surface rounded-lg p-6 max-w-md w-full border border-ds-border">
-                        <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-xl font-black text-ds-text">Selecciona un servidor</h3>
-                            <button onClick={() => setShowGuildPicker(false)} className="text-ds-soft hover:text-ds-text">
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-                        <p className="text-sm text-ds-soft mb-4">
-                            Servidores donde eres administrador:
-                        </p>
-                        <div className="space-y-2 max-h-80 overflow-y-auto">
-                            {availableGuilds.length === 0 ? (
-                                <p className="text-center text-ds-soft py-4">No se encontraron servidores</p>
-                            ) : (
-                                availableGuilds.map(guild => (
-                                    <button
-                                        key={guild.id}
-                                        onClick={() => linkGuild(guild)}
-                                        disabled={linking}
-                                        className="ds-btn ds-btn--secondary ds-icon-btn w-full"
-                                    >
-                                        {guild.icon ? (
-                                            <img src={guild.icon} alt="" className="w-10 h-10 rounded-full" />
-                                        ) : (
-                                            <div className="w-10 h-10 bg-ds-raised rounded-full flex items-center justify-center text-ds-accent-text font-bold">
-                                                {guild.name.charAt(0)}
-                                            </div>
-                                        )}
-                                        <span className="font-medium text-ds-text">{guild.name}</span>
-                                    </button>
-                                ))
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

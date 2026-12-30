@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Lock, CheckCircle, XCircle, RotateCcw, Zap } from 'lucide-react';
 import { usePermissions } from '../../hooks/usePermissions';
+import SecondaryNotice from '../../components/discord/SecondaryNotice';
 import { useLevelsConfig } from './levels-extension/hooks/useLevelsConfig';
 import { useLevelsPersistence } from './levels-extension/hooks/useLevelsPersistence';
 import { LEVELS_TABS } from './levels-extension/constants/defaults';
@@ -219,6 +220,7 @@ export default function DiscordLevels() {
   return (
     <div className="panel-scale min-h-screen bg-ds-bg p-4 sm:p-6 lg:p-8">
       <div className="max-w-[1920px] mx-auto">
+        <SecondaryNotice guild={selectedGuild} />
         {/* Header */}
         <div className="bg-ds-surface rounded-lg p-6 border border-ds-border mb-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -243,7 +245,7 @@ export default function DiscordLevels() {
               <button onClick={handleReset} className="ds-btn ds-btn--secondary" title="Restaurar valores por defecto">
                 <RotateCcw className="w-4 h-4" />
               </button>
-              <button onClick={handleSave} disabled={saving || !selectedGuild} className="ds-btn ds-btn--primary">
+              <button onClick={handleSave} disabled={saving || !selectedGuild || selectedGuild.isPrimary === false} className="ds-btn ds-btn--primary">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                 Guardar
               </button>

@@ -14,6 +14,7 @@ namespace Decatron.Discord;
 [Authorize]
 [RequirePermission("settings", "control_total")]
 [Decatron.Core.Interfaces.RequiresModule("module.discord")]
+[RequireLinkedGuild(PrimaryForChanges = true)]
 public class DiscordWelcomeController : ControllerBase
 {
     private readonly DecatronDbContext _dbContext;

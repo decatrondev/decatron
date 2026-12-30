@@ -1,12 +1,16 @@
 using System.Net.Http.Headers;
-using System.Security.Claims;
 using System.Text.Json;
 using Decatron.Attributes;
+using Decatron.Core.Helpers;
+using Decatron.Core.Interfaces;
 using Decatron.Data;
 using Decatron.Discord.Models;
+using Decatron.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -20,6 +24,8 @@ public class DiscordOAuthController : ControllerBase
     private readonly DecatronDbContext _dbContext;
     private readonly ILogger<DiscordOAuthController> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IMemoryCache _cache;
+    private readonly IPermissionService _permissions;
 
     private const string DiscordApiBase = "https://discord.com/api/v10";
 
@@ -27,33 +33,35 @@ public class DiscordOAuthController : ControllerBase
         IOptions<DiscordSettings> settings,
         DecatronDbContext dbContext,
         ILogger<DiscordOAuthController> logger,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        IMemoryCache cache,
+        IPermissionService permissions)
     {
         _settings = settings.Value;
         _dbContext = dbContext;
         _logger = logger;
         _httpClientFactory = httpClientFactory;
+        _cache = cache;
+        _permissions = permissions;
     }
 
     /// <summary>
     /// Returns the Discord OAuth URL for the frontend to redirect to.
+    /// El callback llega por otro dominio (sin cookies del panel): todo lo necesario viaja en el state guardado en memoria.
     /// </summary>
     [HttpGet("auth")]
     [Authorize]
     [RequirePermission("settings", "control_total")]
-    public async Task<IActionResult> GetAuthUrl()
+    [RequireLinkedGuild]
+    public IActionResult GetAuthUrl()
     {
-        var state = Guid.NewGuid().ToString("N");
-        HttpContext.Session.SetString("discord_oauth_state", state);
+        // La aplicación de Discord es la del tenant #1; los demás tienen su propio bot y nunca deben enlazar con este.
+        if ((TenantAmbient.Current ?? 1) != 1)
+            return Ok(new { success = false, code = "tenant_unsupported" });
 
-        // Save channel owner info in session for the callback
-        var channelOwnerId = GetChannelOwnerId();
-        var owner = await _dbContext.Users.FindAsync(channelOwnerId);
-        if (owner != null)
-        {
-            HttpContext.Session.SetString("discord_channel_name", owner.Login.ToLower());
-            HttpContext.Session.SetString("discord_twitch_user_id", owner.TwitchId);
-        }
+        var state = Guid.NewGuid().ToString("N");
+        var origin = LoginReturn.Create($"https://{Request.Host.Value}", "/discord")?.Origin ?? _settings.FrontendUrl;
+        _cache.Set(StateKey(state), new LinkState(DiscordGuildAccess.UserId(User)!.Value, GetChannelOwnerId(), origin), TimeSpan.FromMinutes(15));
 
         var url = $"https://discord.com/api/oauth2/authorize" +
                   $"?client_id={_settings.AppId}" +
@@ -67,165 +75,98 @@ public class DiscordOAuthController : ControllerBase
     }
 
     /// <summary>
-    /// Discord OAuth callback — exchanges code for token, fetches guilds.
+    /// Discord OAuth callback. Comprueba en Discord que quien autorizó administra el servidor y devuelve al panel con un código de un solo uso;
+    /// el enlace no se crea hasta que la misma persona lo confirma con su sesión (<see cref="CompleteLink"/>).
     /// </summary>
     [HttpGet("callback")]
-    public async Task<IActionResult> Callback([FromQuery] string code, [FromQuery] string state)
+    public async Task<IActionResult> Callback([FromQuery] string? code = null, [FromQuery] string? state = null,
+        [FromQuery(Name = "guild_id")] string? guildId = null, [FromQuery] string? error = null)
     {
-        var client = _httpClientFactory.CreateClient();
-        var tokenResponse = await client.PostAsync($"{DiscordApiBase}/oauth2/token", new FormUrlEncodedContent(new Dictionary<string, string>
+        LinkState? link = null;
+        if (!string.IsNullOrEmpty(state) && _cache.TryGetValue(StateKey(state), out link)) _cache.Remove(StateKey(state));
+        if (link == null) return Back(_settings.FrontendUrl, "expired");
+        if (!string.IsNullOrEmpty(error) || string.IsNullOrEmpty(code))
+            return Back(link.Origin, error == "access_denied" ? "cancelled" : "discord_error");
+
+        try
         {
-            ["client_id"] = _settings.AppId,
-            ["client_secret"] = _settings.ClientSecret,
-            ["grant_type"] = "authorization_code",
-            ["code"] = code,
-            ["redirect_uri"] = _settings.RedirectUri
-        }));
-
-        if (!tokenResponse.IsSuccessStatusCode)
-        {
-            _logger.LogError("Discord OAuth token exchange failed: {Status}", tokenResponse.StatusCode);
-            return Redirect("/discord?discord=error");
-        }
-
-        var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
-        var tokenData = JsonSerializer.Deserialize<JsonElement>(tokenJson);
-        var accessToken = tokenData.GetProperty("access_token").GetString();
-
-        HttpContext.Session.SetString("discord_access_token", accessToken!);
-
-        // Auto-link: Discord returns the guild object when bot scope is used
-        var channelName = HttpContext.Session.GetString("discord_channel_name");
-        var twitchUserId = HttpContext.Session.GetString("discord_twitch_user_id");
-
-        if (tokenData.TryGetProperty("guild", out var guildData) &&
-            !string.IsNullOrEmpty(channelName) && !string.IsNullOrEmpty(twitchUserId))
-        {
-            var guildId = guildData.GetProperty("id").GetString()!;
-            var guildName = guildData.GetProperty("name").GetString() ?? "";
-            var guildIcon = guildData.TryGetProperty("icon", out var ic) && ic.ValueKind != JsonValueKind.Null
-                ? $"https://cdn.discordapp.com/icons/{guildId}/{ic.GetString()}.png"
-                : null;
-
-            // Check if already linked
-            var existing = await _dbContext.DiscordGuildConfigs
-                .FirstOrDefaultAsync(g => g.GuildId == guildId && g.ChannelName == channelName);
-
-            if (existing != null)
+            var client = _httpClientFactory.CreateClient();
+            using var tokenResponse = await client.PostAsync($"{DiscordApiBase}/oauth2/token", new FormUrlEncodedContent(new Dictionary<string, string>
             {
-                existing.GuildName = guildName;
-                existing.GuildIcon = guildIcon;
-                existing.IsActive = true;
-                existing.UpdatedAt = DateTime.UtcNow;
-            }
-            else
+                ["client_id"] = _settings.AppId,
+                ["client_secret"] = _settings.ClientSecret,
+                ["grant_type"] = "authorization_code",
+                ["code"] = code,
+                ["redirect_uri"] = _settings.RedirectUri
+            }));
+            if (!tokenResponse.IsSuccessStatusCode)
             {
-                // Check if this is the first link for this guild (make it default)
-                var hasOtherLinks = await _dbContext.DiscordGuildConfigs
-                    .AnyAsync(g => g.GuildId == guildId && g.IsActive);
-
-                _dbContext.DiscordGuildConfigs.Add(new DiscordGuildConfig
-                {
-                    GuildId = guildId,
-                    GuildName = guildName,
-                    GuildIcon = guildIcon,
-                    ChannelName = channelName,
-                    TwitchUserId = twitchUserId,
-                    IsDefault = !hasOtherLinks,
-                    IsActive = true
-                });
+                _logger.LogError("Discord OAuth token exchange failed: {Status}", tokenResponse.StatusCode);
+                return Back(link.Origin, "discord_error");
             }
+            var tokenData = JsonSerializer.Deserialize<JsonElement>(await tokenResponse.Content.ReadAsStringAsync());
 
-            await _dbContext.SaveChangesAsync();
-            _logger.LogInformation("Auto-linked Discord guild {Guild} to channel {Channel}", guildName, channelName);
+            using var guildsRequest = new HttpRequestMessage(HttpMethod.Get, $"{DiscordApiBase}/users/@me/guilds");
+            guildsRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tokenData.GetProperty("access_token").GetString());
+            using var guildsResponse = await client.SendAsync(guildsRequest);
+            if (!guildsResponse.IsSuccessStatusCode)
+            {
+                _logger.LogError("Discord guild list failed: {Status}", guildsResponse.StatusCode);
+                return Back(link.Origin, "discord_error");
+            }
+            var guilds = JsonSerializer.Deserialize<List<DiscordGuildDto>>(await guildsResponse.Content.ReadAsStringAsync()) ?? new();
 
-            return Redirect("/discord?discord=linked");
+            // guild_id viene en la URL y se puede alterar: solo vale si Discord dice que esta persona administra ese servidor.
+            var guild = guilds.FirstOrDefault(g => g.id == guildId);
+            if (guild == null) return Back(link.Origin, "no_guild");
+            if (!DiscordGuildAccess.IsGuildAdmin(guild)) return Back(link.Origin, "not_admin");
+
+            var icon = guild.icon != null ? $"https://cdn.discordapp.com/icons/{guild.id}/{guild.icon}.png" : null;
+            var linkCode = Guid.NewGuid().ToString("N");
+            _cache.Set(PendingKey(linkCode), new PendingGuildLink(link.UserId, link.ChannelOwnerId, guild.id, guild.name, icon), TimeSpan.FromMinutes(10));
+            return Redirect($"{link.Origin}/discord?link={linkCode}");
         }
-
-        // No guild in response — fallback to manual selection
-        return Redirect("/discord?discord=select");
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException)
+        {
+            _logger.LogError(ex, "Error en el callback de vinculación de Discord");
+            return Back(link.Origin, "discord_error");
+        }
     }
 
-    /// <summary>
-    /// Returns the user's Discord guilds where they are admin/owner.
-    /// </summary>
-    [HttpGet("guilds")]
+    /// <summary>Confirma la vinculación con la sesión del panel. Solo vale para la persona que la inició.</summary>
+    [HttpPost("link/complete")]
     [Authorize]
-    [RequirePermission("settings", "control_total")]
-    public async Task<IActionResult> GetGuilds()
+    public async Task<IActionResult> CompleteLink([FromBody] CompleteLinkRequest request)
     {
-        var discordToken = HttpContext.Session.GetString("discord_access_token");
-        if (string.IsNullOrEmpty(discordToken))
+        if (string.IsNullOrEmpty(request?.Code) || !_cache.TryGetValue(PendingKey(request.Code), out PendingGuildLink? pending) || pending == null)
+            return Ok(new { success = false, code = "expired" });
+
+        var userId = DiscordGuildAccess.UserId(User);
+        if (userId != pending.UserId)
         {
-            return Ok(new { success = false, error = "No Discord session. Please authenticate first." });
+            _logger.LogWarning("Vinculación de Discord rechazada: la inició el usuario {Starter} y la confirma {User}", pending.UserId, userId);
+            return Ok(new { success = false, code = "other_user" });
         }
+        _cache.Remove(PendingKey(request.Code));
 
-        var client = _httpClientFactory.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", discordToken);
+        if (!await _permissions.HasPermissionLevelAsync(pending.UserId, pending.ChannelOwnerId, "control_total"))
+            return Ok(new { success = false, code = "no_control" });
 
-        var guildsResponse = await client.GetAsync($"{DiscordApiBase}/users/@me/guilds");
-        if (!guildsResponse.IsSuccessStatusCode)
-        {
-            return Ok(new { success = false, error = "Failed to fetch guilds" });
-        }
+        var owner = await _dbContext.Users.FindAsync(pending.ChannelOwnerId);
+        if (owner == null) return Ok(new { success = false, code = "expired" });
 
-        var guildsJson = await guildsResponse.Content.ReadAsStringAsync();
-        var allGuilds = JsonSerializer.Deserialize<List<DiscordGuildDto>>(guildsJson) ?? new();
-
-        var adminGuilds = allGuilds
-            .Where(g => g.owner || (g.permissions != null && (long.Parse(g.permissions) & 0x8) != 0))
-            .Select(g => new
-            {
-                g.id,
-                g.name,
-                icon = g.icon != null ? $"https://cdn.discordapp.com/icons/{g.id}/{g.icon}.png" : null
-            })
-            .ToList();
-
-        return Ok(new { success = true, guilds = adminGuilds });
-    }
-
-    /// <summary>
-    /// Links a Discord guild to the channel owner's Twitch channel.
-    /// </summary>
-    [HttpPost("link")]
-    [Authorize]
-    [RequirePermission("settings", "control_total")]
-    public async Task<IActionResult> LinkGuild([FromBody] LinkGuildRequest request)
-    {
-        var channelOwnerId = GetChannelOwnerId();
-        var owner = await _dbContext.Users.FindAsync(channelOwnerId);
-        if (owner == null)
-            return Unauthorized(new { success = false, error = "Channel owner not found" });
-
-        var existing = await _dbContext.DiscordGuildConfigs
-            .FirstOrDefaultAsync(g => g.GuildId == request.GuildId && g.ChannelName == owner.Login.ToLower());
-
-        if (existing != null)
-        {
-            existing.GuildName = request.GuildName;
-            existing.GuildIcon = request.GuildIcon;
-            existing.IsActive = true;
-            existing.UpdatedAt = DateTime.UtcNow;
-        }
-        else
-        {
-            _dbContext.DiscordGuildConfigs.Add(new DiscordGuildConfig
-            {
-                GuildId = request.GuildId,
-                GuildName = request.GuildName,
-                GuildIcon = request.GuildIcon,
-                ChannelName = owner.Login.ToLower(),
-                TwitchUserId = owner.TwitchId,
-                IsActive = true
-            });
-        }
-
+        var config = await DiscordGuildAccess.LinkAsync(_dbContext, pending, owner.Login.ToLower(), owner.TwitchId);
         await _dbContext.SaveChangesAsync();
-        _logger.LogInformation("Discord guild {Guild} linked to channel {Channel}", request.GuildName, owner.Login);
+        _logger.LogInformation("Discord guild {Guild} linked to channel {Channel} by user {User} (primary: {Primary})",
+            config.GuildName, config.ChannelName, pending.UserId, config.IsDefault);
 
-        return Ok(new { success = true });
+        return Ok(new { success = true, guildName = config.GuildName, isPrimary = config.IsDefault });
     }
+
+    private RedirectResult Back(string origin, string reason) => Redirect($"{origin}/discord?discord=error&reason={reason}");
+    private static string StateKey(string state) => $"discord_link_state:{state}";
+    private static string PendingKey(string code) => $"discord_link_pending:{code}";
+    private sealed record LinkState(long UserId, long ChannelOwnerId, string Origin);
 
     /// <summary>
     /// Gets the linked Discord guilds for the channel owner.
@@ -233,6 +174,7 @@ public class DiscordOAuthController : ControllerBase
     [HttpGet("linked")]
     [Authorize]
     [RequirePermission("settings", "control_total")]
+    [RequireLinkedGuild]
     public async Task<IActionResult> GetLinkedGuilds()
     {
         var channelOwnerId = GetChannelOwnerId();
@@ -250,11 +192,14 @@ public class DiscordOAuthController : ControllerBase
                 g.GuildIcon,
                 g.LiveAlertsEnabled,
                 g.LiveAlertChannelId,
-                g.CreatedAt
+                g.CreatedAt,
+                IsPrimary = g.IsDefault,
+                PrimaryChannel = _dbContext.DiscordGuildConfigs
+                    .Where(o => o.GuildId == g.GuildId && o.IsActive && o.IsDefault).Select(o => o.ChannelName).FirstOrDefault()
             })
             .ToListAsync();
 
-        return Ok(new { success = true, guilds });
+        return Ok(new { success = true, guilds, hasTwitch = !string.IsNullOrEmpty(owner.TwitchId) });
     }
 
     /// <summary>
@@ -263,6 +208,7 @@ public class DiscordOAuthController : ControllerBase
     [HttpDelete("unlink/{guildId}")]
     [Authorize]
     [RequirePermission("settings", "control_total")]
+    [RequireLinkedGuild]
     public async Task<IActionResult> UnlinkGuild(string guildId)
     {
         var channelOwnerId = GetChannelOwnerId();
@@ -270,15 +216,8 @@ public class DiscordOAuthController : ControllerBase
         if (owner == null)
             return Unauthorized(new { success = false });
 
-        var config = await _dbContext.DiscordGuildConfigs
-            .FirstOrDefaultAsync(g => g.GuildId == guildId && g.ChannelName == owner.Login.ToLower());
-
-        if (config != null)
-        {
-            config.IsActive = false;
-            config.UpdatedAt = DateTime.UtcNow;
+        if (await DiscordGuildAccess.UnlinkAsync(_dbContext, guildId, owner.Login.ToLower()))
             await _dbContext.SaveChangesAsync();
-        }
 
         return Ok(new { success = true });
     }
@@ -289,6 +228,7 @@ public class DiscordOAuthController : ControllerBase
     [HttpGet("channels/{guildId}")]
     [Authorize]
     [RequirePermission("settings", "control_total")]
+    [RequireLinkedGuild]
     public async Task<IActionResult> GetGuildChannels(string guildId)
     {
         try
@@ -322,6 +262,7 @@ public class DiscordOAuthController : ControllerBase
     [HttpPut("config/{guildId}")]
     [Authorize]
     [RequirePermission("settings", "control_total")]
+    [RequireLinkedGuild]
     public async Task<IActionResult> UpdateGuildConfig(string guildId, [FromBody] UpdateGuildConfigRequest request)
     {
         var channelOwnerId = GetChannelOwnerId();
@@ -386,35 +327,12 @@ public class DiscordOAuthController : ControllerBase
     // --- Helpers ---
 
     private long GetChannelOwnerId()
-    {
-        // Priority 1: Active channel from session (after channel switch)
-        var sessionChannelId = HttpContext.Session.GetString("ActiveChannelId");
-        if (!string.IsNullOrEmpty(sessionChannelId) && long.TryParse(sessionChannelId, out var sessionId))
-            return sessionId;
-
-        // Priority 2: ChannelOwnerId from JWT claim
-        var channelOwnerIdClaim = User.FindFirst("ChannelOwnerId")?.Value;
-        if (long.TryParse(channelOwnerIdClaim, out var channelOwnerId))
-            return channelOwnerId;
-
-        // Priority 3: User's own channel
-        return GetUserId();
-    }
-
-    private long GetUserId()
-    {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (long.TryParse(userIdClaim, out var userId))
-            return userId;
-        throw new UnauthorizedAccessException("User not found");
-    }
+        => DiscordGuildAccess.ChannelOwnerId(HttpContext) ?? throw new UnauthorizedAccessException("User not found");
 }
 
-public class LinkGuildRequest
+public class CompleteLinkRequest
 {
-    public string GuildId { get; set; } = string.Empty;
-    public string GuildName { get; set; } = string.Empty;
-    public string? GuildIcon { get; set; }
+    public string? Code { get; set; }
 }
 
 public class UpdateGuildConfigRequest

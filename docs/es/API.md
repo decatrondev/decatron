@@ -507,8 +507,7 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `GET` | `/api/discord/callback` | Público |
 | `GET` | `/api/discord/channels/{guildId}` | JWT + `settings` |
 | `PUT` | `/api/discord/config/{guildId}` | JWT + `settings` |
-| `GET` | `/api/discord/guilds` | JWT + `settings` |
-| `POST` | `/api/discord/link` | JWT + `settings` |
+| `POST` | `/api/discord/link/complete` | JWT |
 | `GET` | `/api/discord/linked` | JWT + `settings` |
 | `GET` | `/api/discord/status` | JWT |
 | `DELETE` | `/api/discord/unlink/{guildId}` | JWT + `settings` |

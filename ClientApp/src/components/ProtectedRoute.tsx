@@ -13,7 +13,7 @@ function parseAuthProvider(token: string | null): string {
 
 // Routes that Discord-only users CAN access
 const DISCORD_ALLOWED_EXACT = ['/dashboard', '/settings'];
-const DISCORD_ALLOWED_PREFIX = ['/me', '/dashboard/docs'];
+const DISCORD_ALLOWED_PREFIX = ['/me', '/dashboard/docs', '/discord'];
 
 function isDiscordAllowed(pathname: string): boolean {
   if (DISCORD_ALLOWED_EXACT.includes(pathname)) return true;

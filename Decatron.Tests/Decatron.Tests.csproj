@@ -18,6 +18,7 @@
     <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.14.0" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="DSharpPlus" Version="4.4.9" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageReference Include="Npgsql" Version="9.0.3" />
@@ -32,6 +33,10 @@
     <Compile Include="../Decatron.Controllers/AuthController.cs" Link="Controllers/AuthController.cs" />
     <Compile Include="../Decatron.Controllers/OAuthController.cs" Link="Controllers/OAuthController.cs" />
     <Compile Include="../Decatron.Controllers/KickAuthController.cs" Link="Controllers/KickAuthController.cs" />
+    <Compile Include="../Decatron.Discord/DiscordClientProvider.cs" Link="Controllers/DiscordClientProvider.cs" />
+    <Compile Include="../Decatron.Discord/DiscordClientRegistry.cs" Link="Controllers/DiscordClientRegistry.cs" />
+    <Compile Include="../Decatron.Discord/DiscordGuildAccess.cs" Link="Controllers/DiscordGuildAccess.cs" />
+    <Compile Include="../Decatron.Discord/DiscordOAuthController.cs" Link="Controllers/DiscordOAuthController.cs" />
     <Compile Include="../Decatron.Discord/DiscordAuthController.cs" Link="Controllers/DiscordAuthController.cs" />
     <Compile Include="../Decatron.Controllers/TournamentCallDonationsController.cs" Link="Controllers/TournamentCallDonationsController.cs" />
     <Compile Include="../Decatron.Controllers/TournamentCallContributionsController.cs" Link="Controllers/TournamentCallContributionsController.cs" />

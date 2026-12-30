@@ -87,7 +87,8 @@
             "t": "ul",
             "items": [
               "Full control access in the dashboard: the whole Discord section (linking, alerts, welcome and levels) needs that level. Without it you will see “Acceso denegado”.",
-              "On Discord, being able to add bots to the server (the Manage Server permission or being the owner)."
+              "On Discord, being the server owner or having the Administrator permission.",
+              "Twitch is not required: you can also link from a Kick or Discord account. Commands that look up your Twitch channel will not work in that case."
             ]
           }
         ]
@@ -100,8 +101,8 @@
             "t": "ol",
             "items": [
               "In the dashboard open Discord (`/discord`) and press “Vincular servidor”.",
-              "Discord asks you to choose the server and authorize the bot. It requests permission to identify you, see your servers, add the bot and register the commands.",
-              "When you return to the dashboard, “Servidor vinculado exitosamente” appears and the server joins the list on the left."
+              "Discord asks you to choose the server and authorize the bot. It requests permission to identify you, see your servers, add the bot and register the commands. If the bot was already in the server, choose it anyway: that just completes the link.",
+              "When you return to the dashboard, “Server linked” appears with its name and the server joins the list on the left. If something fails, the dashboard shows the reason."
             ]
           },
           {
@@ -122,6 +123,10 @@
           {
             "t": "p",
             "x": "The unlink icon on the server card removes it from the dashboard. The bot stays in the server until you remove it from Discord."
+          },
+          {
+            "t": "p",
+            "x": "A server can be linked to several channels. The first one is the primary and is the only one that can change welcome and levels; secondary channels can view those settings and manage their own alerts. If the primary unlinks, the oldest linked channel takes over."
           }
         ]
       },
@@ -716,7 +721,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "The commands appear when you type `/` in any channel of the server. Those that show Twitch data use the channel linked to the server; if several channels are linked, the first one linked is the default. Those with a `canal` option let you choose another with autocomplete."
+            "x": "The commands appear when you type `/` in any channel of the server. Those that show Twitch data use the channel linked to the server; if several channels are linked, the primary channel is the default. Those with a `canal` option let you choose another with autocomplete."
           }
         ]
       },

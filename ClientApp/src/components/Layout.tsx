@@ -119,6 +119,8 @@ export default function Layout() {
                     <hr className="my-2 border-ds-border" />
                     <NavLink to="/dashboard" icon={<Home />} label={t('layout:navigation.dashboard')} active={location.pathname === '/dashboard'} />
                     <NavLink to="/settings" icon={<Settings />} label={t('layout:navigation.settings')} active={location.pathname === '/settings'} />
+                    {/* Sin Twitch (cuenta de Kick o solo de Discord) también se vinculan y configuran servidores */}
+                    {!hasTwitchAccess && planHas('discord') && <NavLink to="/discord" icon={<MessageSquare />} label="Discord" active={location.pathname.startsWith('/discord')} />}
 
                     {/* Mi página (decatron.net/@nombre): grupo propio; solo decatron.net por ahora y solo quien puede editarla (dueño o control total) */}
                     {!isTenantHost() && !isDiscordOnly && hasMinimumLevel('control_total') && (

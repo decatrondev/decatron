@@ -1,0 +1,24 @@
+{
+  "link": {
+    "done": "Server linked: {{name}}",
+    "doneSecondary": "Server linked: {{name}}. It already had a primary channel, so your channel joins as secondary.",
+    "dismiss": "Close",
+    "errors": {
+      "expired": "This link expired or was already used. Press “Vincular” again.",
+      "cancelled": "You cancelled the authorization in Discord. Nothing was linked.",
+      "no_guild": "Discord did not say which server you chose. Try again and pick one from the list.",
+      "not_admin": "To link a server you must be its owner or an administrator in Discord.",
+      "other_user": "This link was started by another account. Press “Vincular” from yours.",
+      "no_control": "You need full control of this channel to link a server.",
+      "tenant_unsupported": "This dashboard cannot link Discord servers yet.",
+      "discord_error": "Discord did not respond as expected. Try again in a few minutes.",
+      "unexpected": "The server could not be linked. Try again."
+    }
+  },
+  "role": {
+    "primary": "Primary",
+    "secondary": "Secondary"
+  },
+  "secondaryNotice": "Your channel is secondary in this server. You can view these settings, but only the primary channel can change them: {{channel}}.",
+  "noTwitch": "This account has no Twitch. You can use welcome, levels and alerts for other channels; commands that look up your Twitch channel will not be available."
+}
