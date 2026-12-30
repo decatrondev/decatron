@@ -62,6 +62,20 @@ namespace Decatron.Core.Models
         public DateTime UpdatedAt { get; set; }
     }
 
+    /// <summary>Puerta del servidor de una serie (game_series_gates): la huella de su clave y la última vez que el servidor dio señales.</summary>
+    public class GameSeriesGate
+    {
+        public long SeriesId { get; set; }
+        public string KeyHash { get; set; } = string.Empty;
+        public string KeyHint { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public DateTime? LastSeenAt { get; set; }
+        public string? ModVersion { get; set; }
+        public string? McVersion { get; set; }
+        public string? Loader { get; set; }
+        public short Online { get; set; }
+    }
+
     /// <summary>Alguien bloqueado por el streamer. SeriesId null = en todas sus series.</summary>
     public class GameSeriesBlock
     {

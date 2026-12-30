@@ -30,6 +30,12 @@ export interface SeriesMember {
     status: MemberStatus; requestedAt: string; decidedAt: string | null;
 }
 
+/** Puerta del servidor: la clave completa solo se ve al crearla. */
+export interface SeriesGate {
+    keyHint: string; createdAt: string; lastSeenAt: string | null; connected: boolean;
+    modVersion: string | null; mcVersion: string | null; loader: string | null; online: number;
+}
+
 export interface SeriesBlock { id: number; seriesId: number | null; login: string; mcName: string | null; note: string; createdAt: string }
 
 export interface SeriesServer {

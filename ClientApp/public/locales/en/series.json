@@ -178,7 +178,37 @@
     "serverDesc": "You provide the server: it can be rented or your own.",
     "address": "Address",
     "addressHint": "You can add it later. Only accepted players and those managing the series see it.",
-    "addressWarn": "The address alone doesn't protect your server: someone who gets it could join with another launcher. Until Decatron's server add-on exists, share it only with people you trust."
+    "addressWarn": "The address alone doesn't protect the server. Install the server gate so only accepted players get in."
+  },
+  "gate": {
+    "title": "Server gate",
+    "desc": "An add-on for your server that only lets accepted players in. If you kick out or block someone, they leave in under a minute.",
+    "connected": "Connected",
+    "connectedInfo": "Minecraft {{mc}} · add-on {{version}} · {{online}} playing now.",
+    "lost": "No signal",
+    "lostInfo": "Last signal: {{when}}. This is normal if your server is off. If it is on, check that it has internet.",
+    "waiting": "Waiting for your server",
+    "waitingInfo": "Install the add-on, add the key and restart the server. This notice updates by itself.",
+    "otherVersion": "Your server runs Minecraft {{server}} and the series says {{series}}. Use the same version in both.",
+    "onlyFabric": "For now the gate only works on Fabric servers. Forge and NeoForge come later.",
+    "step1": "1. Download the add-on",
+    "step1Body": "Pick your server's Minecraft version and put it in the “mods” folder. The server needs Fabric. Players don't install anything.",
+    "noVersion": "There is no add-on for Minecraft {{version}} yet.",
+    "step2": "2. Create the key",
+    "step2Body": "It links your server to this series. It goes in the file {{file}} on your server.",
+    "once": "Save it now: it won't be shown again. Don't share it or show it on stream.",
+    "saveFile": "Download the ready file",
+    "copy": "Copy the key",
+    "copied": "Copied",
+    "current": "Key ending in …{{hint}}, created on {{when}}.",
+    "create": "Create key",
+    "renew": "Create another key",
+    "renewYes": "Yes, change the key",
+    "remove": "Remove the gate",
+    "removeYes": "Yes, remove it",
+    "renewHint": "When you change or remove it, the old one stops working and nobody else can join until you add the new one or take the add-on out.",
+    "step3": "3. Restart the server",
+    "step3Body": "Server operators (ops) always get in. Turn off Minecraft's whitelist if you had it: the gate already does that job."
   },
   "entry": {
     "whoTitle": "Who can join",
@@ -294,7 +324,7 @@
   },
   "guide": {
     "pilotTitle": "Being tested",
-    "pilotBody": "You can already prepare your series. Your community will be able to ask to join once the launcher version with Series is out.",
+    "pilotBody": "Series are being tested and only some channels see them. Your community asks to join from Decatron Launcher.",
     "title": "How to set up your series",
     "description": "Five steps. You can save and continue later.",
     "step1Title": "Create the series",
@@ -316,7 +346,7 @@
     "server1": "Decatron organizes the series; the server is yours.",
     "server2": "Back up the world every day. If someone breaks something, that's how you recover it.",
     "server3": "Use the same Minecraft and modpack version you set here.",
-    "server4": "The address alone doesn't protect the server. Share it only with people you trust until Decatron's add-on exists.",
+    "server4": "The address alone doesn't protect the server. Install the server gate so only accepted players get in.",
     "entryTitle": "About requests",
     "entry1": "Each person needs their own Decatron account and to own Minecraft, with a single Minecraft account per series.",
     "entry2": "Someone rejected or removed can't ask again. You can still accept them later.",
@@ -335,6 +365,13 @@
     "look1": "Thumbnail (1280 × 720): shown in the list of series. Upload it in “General”.",
     "look2": "Banner (1920 × 480): shown at the top of the series page. Make it in “Look” with a background, texts and logos.",
     "look3": "Keep what matters between the two lines in the editor: it is always fully visible there.",
-    "look4": "Only use images that are yours or that you have permission to use."
+    "look4": "Only use images that are yours or that you have permission to use.",
+    "gateTitle": "About the server gate",
+    "gate1": "It is in “Game and server”. It is an add-on that goes only on your server; players don't install anything.",
+    "gate2": "A Minecraft server without mods doesn't accept add-ons: install Fabric first. Back up the world before you do.",
+    "gate3": "Server operators (ops) always get in, even if they are not on the list.",
+    "gate4": "As a draft or ended, only operators get in. With requests closed, accepted players keep playing.",
+    "gate5": "If Decatron doesn't respond, the server uses the last list it received.",
+    "gate6": "Keep online-mode=true on your server. Without it anyone can pretend to be someone else, and the gate lets nobody in."
   }
 }

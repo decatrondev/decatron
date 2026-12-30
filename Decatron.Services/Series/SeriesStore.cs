@@ -211,7 +211,7 @@ namespace Decatron.Services.Series
             return "ok";
         }
 
-        private static SeriesPerson PersonOf(GameSeriesMember m) => new(m.PersonId, m.Platform, m.Login, m.DisplayName, new[] { m.Login }, m.McUuid, m.McName);
+        internal static SeriesPerson PersonOf(GameSeriesMember m) => new(m.PersonId, m.Platform, m.Login, m.DisplayName, new[] { m.Login }, m.McUuid, m.McName);
 
         // ── Bloqueos ──
 

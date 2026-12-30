@@ -4,7 +4,7 @@
 
 The streamer organizes a Minecraft series and decides who plays. They create it in the dashboard (modpack or version, their server address, rules and entry requirement) and their community asks to join from Decatron Launcher. It works the same for Twitch and Kick.
 
-**Status: being tested.** Only pilot channels can see it (see [Configuration](#configuration)). The dashboard is complete; the bot can already take requests, but the launcher screen doesn't exist yet, and neither does the add-on that protects the Minecraft server.
+**Status: being tested.** Only pilot channels can see it (see [Configuration](#configuration)). The dashboard, the launcher and the server gate (Fabric) already work together.
 
 ## How it is built
 
@@ -15,6 +15,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
 | Modpacks | `ModrinthPacks.cs` | Searches Modrinth modpacks and checks the chosen version when saving |
+| Server gate | `SeriesGate.cs` + `SeriesGateController.cs` | The series key and the list of Minecraft accounts that can join |
 | Plan limits | `SeriesTierLimits.cs` | Active series, saved series and players |
 | Controller | `Decatron.Controllers/SeriesController.cs` | Dashboard API and public images |
 | Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Look, Game and server, Who gets in, Requests and Players |
@@ -29,6 +30,7 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 | `game_series` | The series: public code, details, status, dates, version, modpack, address, rules, question and requirement (`entry`, jsonb) |
 | `game_series_members` | One row per person and series: Decatron account, Minecraft account, answer and status |
 | `game_series_blocks` | The streamer's blocks; an empty `series_id` means all their series |
+| `game_series_gates` | Server gate: key hash and last signal (migration `Add_Series_Gate.sql`) |
 
 ## Important rules
 
@@ -75,6 +77,25 @@ Routes under `/api/launcher/series` (`LauncherSeriesController`), with the perso
 - Someone invited by name counts on each platform where the streamer has a channel.
 - The streamer joins their own series without review.
 - Rejection reasons: `not_open`, `rules_required`, `invalid_mc`, `proof_expired`, `proof_failed`, `mojang_down`, `not_eligible`, `full`, `blocked`, `rejected`, `removed`, `mc_taken`.
+
+## Server gate
+
+An add-on for the streamer's Minecraft server. Its code is in `server-gate/` in the Decatron Launcher repository. Today it exists for Fabric on 26.4.1, 1.21.1 and 1.20.1; it doesn't need Fabric API and players don't install anything.
+
+1. The streamer creates the key in “Game and server”. It is shown only once: the database stores its SHA-256. One key per series; creating another cancels the previous one.
+2. The key goes in the server's `config/decatron-gate.properties` (`key`, `language`).
+3. The server calls `POST /api/series-gate/sync` every 20 seconds with `Authorization: Bearer dsg_…` and gets the accepted Minecraft accounts. It sends its Minecraft version, the add-on version and how many are playing. The call goes out from the server: no ports to open.
+
+| Situation | Who gets in |
+|---|---|
+| Series open, or closed to requests | Accepted players who aren't blocked, and operators (ops) |
+| Draft or ended | Operators only |
+| Kicked out or blocked while playing | Leaves on the next round |
+| Decatron doesn't respond | The last saved list applies; without a list, operators only |
+| Key changed or removed (401) | Operators only; those already playing aren't cut off |
+| `online-mode=false` | Nobody: Minecraft doesn't verify who each player is |
+
+The response carries no Decatron names, roles or server address, and the series code only if it is public.
 
 ## Plan limits
 

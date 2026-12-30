@@ -1189,9 +1189,12 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `DELETE` | `/api/series/{id}/banner` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/banner` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/banner/images` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}/gate` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/gate` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/members/{memberId}/{accept,reject,remove}` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/status` | JWT + `moderation` |
+| `POST` | `/api/series-gate/sync` | Clave de la serie (`Bearer dsg_…`) |
 
 ### Settings
 

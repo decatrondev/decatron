@@ -5,6 +5,7 @@ import api from '../../../../services/api';
 import { Card, Field, Select, inputClass } from '../../../../components/overlay-editor/ui';
 import { errorCode, type SeriesEdit } from '../hooks';
 import type { Loader, PackHit, PackVersion } from '../types';
+import GateCard from './GateCard';
 import { Grid2, Notice, muted } from './ui';
 
 const LOADERS: Loader[] = ['vanilla', 'fabric', 'quilt', 'forge', 'neoforge'];
@@ -120,9 +121,11 @@ export default function GameTab({ edit }: { edit: SeriesEdit }) {
                     <Field label={t('game.address')} hint={t('game.addressHint')}>
                         <input className={inputClass} value={s.serverAddress ?? ''} maxLength={260} placeholder="play.miserver.net" spellCheck={false} autoCapitalize="none" onChange={e => edit.set({ serverAddress: e.target.value.trim() || null })} />
                     </Field>
-                    <Notice tone="warn"><p>{t('game.addressWarn')}</p></Notice>
+                    {!edit.gate?.connected && <Notice tone="warn"><p>{t('game.addressWarn')}</p></Notice>}
                 </div>
             </Card>
+
+            <GateCard edit={edit} />
         </div>
     );
 }

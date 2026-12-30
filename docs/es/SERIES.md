@@ -4,7 +4,7 @@
 
 El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie en el panel (modpack o versión, dirección de su servidor, reglas y requisito para entrar) y su comunidad pide entrar desde Decatron Launcher. Sirve igual para Twitch y Kick.
 
-**Estado: en prueba.** Solo la ven los canales de prueba (ver [Configuración](#configuración)). El panel está completo; el bot ya puede recibir solicitudes, pero la pantalla del launcher todavía no existe, y tampoco el complemento que protege el servidor de Minecraft.
+**Estado: en prueba.** Solo la ven los canales de prueba (ver [Configuración](#configuración)). El panel, el launcher y la puerta del servidor (Fabric) ya funcionan juntos.
 
 ## Cómo está hecha
 
@@ -15,6 +15,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | Qué se guarda del diseño, y la función que lo dibuja en el navegador |
 | Servicio | `SeriesService.cs` (singleton) | Puerta de entrada: contexto de la base, dueño, límites del plan e imágenes |
 | Modpacks | `ModrinthPacks.cs` | Busca modpacks en Modrinth y comprueba la versión elegida al guardar |
+| Puerta del servidor | `SeriesGate.cs` + `SeriesGateController.cs` | Clave de la serie y lista de cuentas de Minecraft que pueden entrar |
 | Límites por plan | `SeriesTierLimits.cs` | Series activas, guardadas y jugadores |
 | Controlador | `Decatron.Controllers/SeriesController.cs` | API del panel e imágenes públicas |
 | Panel | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guía, Mis series y Bloqueados; cada serie tiene General, Aspecto, Juego y servidor, Quién entra, Solicitudes y Jugadores |
@@ -29,6 +30,7 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 | `game_series` | La serie: código público, datos, estado, fechas, versión, modpack, dirección, reglas, pregunta y requisito (`entry`, jsonb) |
 | `game_series_members` | Una fila por persona y serie: cuenta de Decatron, cuenta de Minecraft, respuesta y estado |
 | `game_series_blocks` | Bloqueos del streamer; `series_id` vacío = en todas sus series |
+| `game_series_gates` | Puerta del servidor: huella de la clave y última señal (migración `Add_Series_Gate.sql`) |
 
 ## Reglas importantes
 
@@ -39,7 +41,7 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 - Quien ya fue aceptado y pierde su rol sigue en la serie hasta que el streamer lo saque.
 - Un rechazado o expulsado no puede volver a pedir; el streamer sí puede aceptarlo después.
 - Una cuenta de Minecraft solo puede estar una vez en cada serie.
-- **La dirección del servidor** es para los aceptados y quienes manejan la serie. No se aceptan direcciones de red local. La dirección sola no protege el servidor.
+- **La dirección del servidor** es para los aceptados y quienes manejan la serie. No se aceptan direcciones de red local. La dirección sola no protege el servidor: para eso está la puerta.
 - Borrar una serie borra sus solicitudes, jugadores, bloqueos propios e imágenes.
 
 ## Imágenes
@@ -75,6 +77,25 @@ Rutas en `/api/launcher/series` (`LauncherSeriesController`), con la sesión OAu
 - Un invitado por nombre vale en cada plataforma donde el streamer tiene canal.
 - El streamer entra a su propia serie sin revisión.
 - Motivos de rechazo: `not_open`, `rules_required`, `invalid_mc`, `proof_expired`, `proof_failed`, `mojang_down`, `not_eligible`, `full`, `blocked`, `rejected`, `removed`, `mc_taken`.
+
+## Puerta del servidor
+
+Complemento para el servidor de Minecraft del streamer. Su código está en `server-gate/` del repositorio de Decatron Launcher. Hoy existe para Fabric en 26.4.1, 1.21.1 y 1.20.1; no necesita Fabric API y los jugadores no instalan nada.
+
+1. El streamer crea la clave en «Juego y servidor». Se ve una sola vez: la base guarda su SHA-256. Una clave por serie; crear otra anula la anterior.
+2. La clave va en `config/decatron-gate.properties` del servidor (`key`, `language`).
+3. El servidor llama a `POST /api/series-gate/sync` cada 20 segundos con `Authorization: Bearer dsg_…` y recibe las cuentas de Minecraft aceptadas. Manda su versión de Minecraft, la del complemento y cuántos juegan. La llamada sale del servidor: no hay que abrir puertos.
+
+| Situación | Quién entra |
+|---|---|
+| Serie abierta o cerrada a solicitudes | Aceptados sin bloqueo y administradores (ops) |
+| Borrador o terminada | Solo administradores |
+| Expulsado o bloqueado mientras juega | Sale en la siguiente vuelta |
+| Decatron no responde | Vale la última lista guardada; sin lista, solo administradores |
+| Clave cambiada o quitada (401) | Solo administradores; a quien ya juega no se le corta |
+| `online-mode=false` | Nadie: Minecraft no comprueba quién es cada uno |
+
+La respuesta no lleva nombres de Decatron, roles ni la dirección del servidor, y el código de la serie solo si es pública.
 
 ## Límites por plan
 

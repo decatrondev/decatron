@@ -1,0 +1,53 @@
+using System;
+using System.Threading.Tasks;
+using Decatron.Data;
+using Decatron.Services.Accounts;
+using Decatron.Services.Series;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Decatron.Controllers
+{
+    /// <summary>
+    /// Lo que pide la puerta del servidor (complemento «Decatron Gate») con la clave de la serie. Solo devuelve cuentas de Minecraft:
+    /// ni nombres de Decatron, ni roles, ni la dirección del servidor.
+    /// </summary>
+    [ApiController]
+    [AllowAnonymous]
+    [EnableRateLimiting("series-gate")]
+    [Route("api/series-gate")]
+    public class SeriesGateController : ControllerBase
+    {
+        private readonly DecatronDbContext _db;
+        private readonly SeriesService _series;
+        private readonly AccountChannelResolver _accounts;
+
+        public SeriesGateController(DecatronDbContext db, SeriesService series, AccountChannelResolver accounts) { _db = db; _series = series; _accounts = accounts; }
+
+        [HttpPost("sync")]
+        [RequestSizeLimit(4 * 1024)]
+        public async Task<IActionResult> Sync([FromBody] SeriesGateReport body)
+        {
+            var key = SeriesGate.ReadKey(Request.Headers.Authorization);
+            var s = key == null ? null : await SeriesGate.FindSeriesAsync(_db, key);
+            if (s == null) return Unauthorized(new { success = false, error = "invalid_key" });
+            var owner = await _accounts.ResolveByUserIdAsync(s.ChannelOwnerId);
+            if (owner == null || !_series.IsAvailable(owner.Principal.Login)) return Unauthorized(new { success = false, error = "not_available" });
+
+            var players = await SeriesGate.PlayersAsync(_db, s);
+            await SeriesGate.SeenAsync(_db, s.Id, body, DateTime.UtcNow);
+            Response.Headers.CacheControl = "no-store";
+            return Ok(new
+            {
+                success = true,
+                series = s.Name,
+                active = SeriesRules.IsActive(s.Status),
+                // El código de una serie «solo con enlace» no se le muestra a quien rebota en la puerta
+                code = s.Visibility == "public" ? s.Code : null,
+                pollSeconds = SeriesGate.PollSeconds,
+                players,
+            });
+        }
+    }
+}

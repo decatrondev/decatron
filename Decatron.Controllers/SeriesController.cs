@@ -114,6 +114,11 @@ namespace Decatron.Controllers
             m.Id, m.Platform, m.Login, m.DisplayName, m.McName, m.Answer, m.NeedsCheck, m.Status, requestedAt = Utc(m.RequestedAt), decidedAt = Utc(m.DecidedAt),
         };
 
+        private static object? GateDto(GameSeriesGate? g, DateTime now) => g == null ? null : new
+        {
+            g.KeyHint, createdAt = Utc(g.CreatedAt), lastSeenAt = Utc(g.LastSeenAt), connected = SeriesGate.IsConnected(g, now), g.ModVersion, g.McVersion, g.Loader, g.Online,
+        };
+
         // ── Lectura ──
 
         /// <summary>¿Se muestran las series en este canal? (tarjeta de Funciones)</summary>
@@ -146,7 +151,7 @@ namespace Decatron.Controllers
 
         [HttpGet("{id:long}")]
         public Task<IActionResult> Get(long id) => WithSeries(id, async (_, c, s) =>
-            Ok(new { success = true, series = DetailDto(s), members = (await SeriesStore.MembersAsync(c.Db, s.Id)).Select(MemberDto) }));
+            Ok(new { success = true, series = DetailDto(s), members = (await SeriesStore.MembersAsync(c.Db, s.Id)).Select(MemberDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
 
         // ── Serie ──
 
@@ -345,6 +350,23 @@ namespace Decatron.Controllers
             try { System.IO.File.Delete(Path.Combine(AssetsPath, id.ToString(), name)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _logger.LogWarning(ex, "[Series] No se pudo borrar la imagen de la serie {Id}", id); }
         }
+
+        // ── Puerta del servidor ──
+
+        /// <summary>Clave nueva para el complemento del servidor. Es la única vez que se ve completa.</summary>
+        [HttpPost("{id:long}/gate")]
+        public Task<IActionResult> RenewGate(long id) => WithSeries(id, async (_, c, s) =>
+        {
+            var (key, gate) = await SeriesGate.RenewAsync(c.Db, s.Id, c.Now);
+            return Ok(new { success = true, key, gate = GateDto(gate, c.Now) });
+        });
+
+        [HttpDelete("{id:long}/gate")]
+        public Task<IActionResult> RemoveGate(long id) => WithSeries(id, async (_, c, s) =>
+        {
+            await SeriesGate.RemoveAsync(c.Db, s.Id);
+            return Result("ok");
+        });
 
         // ── Modpacks de Modrinth ──
 

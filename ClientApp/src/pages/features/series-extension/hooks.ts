@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../../services/api';
 import { renderBanner } from './banner';
-import type { SeriesDetail, SeriesMember, SeriesServer, SeriesStatus } from './types';
+import type { SeriesDetail, SeriesGate, SeriesMember, SeriesServer, SeriesStatus } from './types';
 
 type ApiError = { response?: { status?: number; data?: { error?: string } } };
 export const errorCode = (e: unknown): string => (e as ApiError)?.response?.data?.error ?? 'failed';
@@ -35,24 +35,25 @@ export function useSeriesDetail(id: number | null) {
     const [draft, setDraft] = useState<SeriesDetail | null>(null);
     const [saved, setSaved] = useState('');
     const [members, setMembers] = useState<SeriesMember[]>([]);
+    const [gate, setGate] = useState<SeriesGate | null>(null);
     const [failed, setFailed] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
 
     const accept = useCallback((s: SeriesDetail) => { setDraft(s); setSaved(JSON.stringify(s)); }, []);
 
     useEffect(() => {
-        setDraft(null); setMembers([]); setFailed(null);
+        setDraft(null); setMembers([]); setGate(null); setFailed(null);
         if (id == null) return;
         let alive = true;
         api.get(`/series/${id}`)
-            .then(({ data }) => { if (alive) { accept(data.series); setMembers(data.members ?? []); } })
+            .then(({ data }) => { if (alive) { accept(data.series); setMembers(data.members ?? []); setGate(data.gate ?? null); } })
             .catch(e => { if (alive) setFailed(errorCode(e)); });
         return () => { alive = false; };
     }, [id, accept]);
 
     const refreshMembers = useCallback(async () => {
         if (id == null) return;
-        try { const { data } = await api.get(`/series/${id}`); setMembers(data.members ?? []); } catch { /* se reintenta en la próxima vuelta */ }
+        try { const { data } = await api.get(`/series/${id}`); setMembers(data.members ?? []); setGate(data.gate ?? null); } catch { /* se reintenta en la próxima vuelta */ }
     }, [id]);
     useEffect(() => {
         if (id == null) return;
@@ -108,7 +109,7 @@ export function useSeriesDetail(id: number | null) {
     }, [id, setSavedPart]);
 
     const dirty = draft != null && JSON.stringify(draft) !== saved;
-    return { draft, set, setSavedPart, dirty, saving, save, move, members, refreshMembers, failed };
+    return { draft, set, setSavedPart, dirty, saving, save, move, members, refreshMembers, gate, setGate, failed };
 }
 
 export type SeriesEdit = ReturnType<typeof useSeriesDetail>;

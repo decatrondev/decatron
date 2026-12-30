@@ -435,6 +435,15 @@ try
             });
         });
 
+        // Puerta del servidor de las series: cada servidor pide la lista 3 veces por minuto; varios pueden salir por la misma IP de un hosting.
+        options.AddPolicy("series-gate", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "anon", _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 240,
+                QueueLimit = 0,
+            }));
+
         // Ranking público de watchtime: lectura anónima con buscador; holgado para una persona, freno para un script.
         options.AddPolicy("watchtime-public", context =>
         {

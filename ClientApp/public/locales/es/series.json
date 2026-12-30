@@ -178,7 +178,37 @@
     "serverDesc": "El servidor lo pones tú: puede ser contratado o propio.",
     "address": "Dirección",
     "addressHint": "Puedes ponerla después. Solo la ven los aceptados y quienes manejan la serie.",
-    "addressWarn": "La dirección sola no protege tu servidor: alguien que la consiga podría entrar con otro launcher. Mientras no exista el complemento de Decatron para el servidor, compártela solo con gente de confianza."
+    "addressWarn": "La dirección sola no protege el servidor. Instala la puerta del servidor para que entren solo los aceptados."
+  },
+  "gate": {
+    "title": "Puerta del servidor",
+    "desc": "Un complemento para tu servidor que solo deja entrar a los jugadores aceptados. Si expulsas o bloqueas a alguien, sale en menos de un minuto.",
+    "connected": "Conectada",
+    "connectedInfo": "Minecraft {{mc}} · complemento {{version}} · {{online}} jugando ahora.",
+    "lost": "Sin señal",
+    "lostInfo": "Última señal: {{when}}. Es normal si tu servidor está apagado. Si está encendido, revisa que tenga internet.",
+    "waiting": "Esperando a tu servidor",
+    "waitingInfo": "Instala el complemento, pon la clave y reinicia el servidor. Este aviso cambia solo.",
+    "otherVersion": "Tu servidor usa Minecraft {{server}} y la serie dice {{series}}. Pon la misma versión en los dos.",
+    "onlyFabric": "Por ahora la puerta solo funciona en servidores con Fabric. Forge y NeoForge vienen después.",
+    "step1": "1. Descarga el complemento",
+    "step1Body": "Elige la versión de Minecraft de tu servidor y ponlo en la carpeta «mods». El servidor necesita Fabric. Los jugadores no instalan nada.",
+    "noVersion": "Todavía no hay complemento para Minecraft {{version}}.",
+    "step2": "2. Crea la clave",
+    "step2Body": "Une tu servidor con esta serie. Va en el archivo {{file}} de tu servidor.",
+    "once": "Guárdala ahora: no se vuelve a mostrar. No la compartas ni la muestres en directo.",
+    "saveFile": "Descargar el archivo listo",
+    "copy": "Copiar la clave",
+    "copied": "Copiada",
+    "current": "Clave que termina en …{{hint}}, creada el {{when}}.",
+    "create": "Crear clave",
+    "renew": "Crear otra clave",
+    "renewYes": "Sí, cambiar la clave",
+    "remove": "Quitar la puerta",
+    "removeYes": "Sí, quitarla",
+    "renewHint": "Al cambiarla o quitarla, la anterior deja de servir y no entra nadie más hasta que pongas la nueva o saques el complemento.",
+    "step3": "3. Reinicia el servidor",
+    "step3Body": "Los administradores del servidor (ops) entran siempre. Apaga la lista blanca de Minecraft si la tenías: la puerta ya hace ese trabajo."
   },
   "entry": {
     "whoTitle": "Quién puede entrar",
@@ -294,7 +324,7 @@
   },
   "guide": {
     "pilotTitle": "En prueba",
-    "pilotBody": "Ya puedes preparar tu serie. Tu comunidad podrá pedir entrar cuando salga la versión del launcher con Series.",
+    "pilotBody": "Las series están en prueba y solo las ven algunos canales. Tu comunidad pide entrar desde Decatron Launcher.",
     "title": "Cómo armar tu serie",
     "description": "Cinco pasos. Puedes guardar y seguir después.",
     "step1Title": "Crea la serie",
@@ -316,7 +346,7 @@
     "server1": "Decatron organiza la serie; el servidor es tuyo.",
     "server2": "Haz copias del mundo cada día. Si alguien rompe algo, es la forma de recuperarlo.",
     "server3": "Usa la misma versión de Minecraft y del modpack que pusiste aquí.",
-    "server4": "La dirección sola no protege el servidor. Compártela solo con gente de confianza hasta que exista el complemento de Decatron.",
+    "server4": "La dirección sola no protege el servidor. Instala la puerta del servidor para que entren solo los aceptados.",
     "entryTitle": "Sobre las solicitudes",
     "entry1": "Cada persona necesita su cuenta de Decatron y Minecraft comprado, con una sola cuenta de Minecraft por serie.",
     "entry2": "Un rechazado o expulsado no puede volver a pedir. Tú sí puedes aceptarlo después.",
@@ -335,6 +365,13 @@
     "look1": "Miniatura (1280 × 720): sale en la lista de series. Se sube en «General».",
     "look2": "Banner (1920 × 480): sale arriba, en la ficha. Se hace en «Aspecto» con fondo, textos y logos.",
     "look3": "Deja lo importante entre las dos líneas del editor: ahí se ve siempre completo.",
-    "look4": "Usa solo imágenes tuyas o que tengas permiso de usar."
+    "look4": "Usa solo imágenes tuyas o que tengas permiso de usar.",
+    "gateTitle": "Sobre la puerta del servidor",
+    "gate1": "Está en «Juego y servidor». Es un complemento que va solo en tu servidor; los jugadores no instalan nada.",
+    "gate2": "Un servidor de Minecraft sin mods no acepta complementos: instala Fabric antes. Haz una copia del mundo primero.",
+    "gate3": "Los administradores del servidor (ops) entran siempre, aunque no estén en la lista.",
+    "gate4": "En borrador o terminada, solo entran los administradores. Con las solicitudes cerradas, los aceptados siguen jugando.",
+    "gate5": "Si Decatron no responde, el servidor usa la última lista que recibió.",
+    "gate6": "Deja online-mode=true en tu servidor. Sin eso, cualquiera puede hacerse pasar por otro y la puerta no deja entrar a nadie."
   }
 }

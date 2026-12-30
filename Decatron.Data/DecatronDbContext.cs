@@ -286,6 +286,7 @@ namespace Decatron.Data
         public DbSet<GameSeries> GameSeries { get; set; }
         public DbSet<GameSeriesMember> GameSeriesMembers { get; set; }
         public DbSet<GameSeriesBlock> GameSeriesBlocks { get; set; }
+        public DbSet<GameSeriesGate> GameSeriesGates { get; set; }
         public DbSet<TwitchLeadModeratorSeen> TwitchLeadModeratorsSeen { get; set; }
         public DbSet<ViewerRoleChannel> ViewerRoleChannels { get; set; }
         public DbSet<ViewerRoleEntry> ViewerRoles { get; set; }
@@ -2269,6 +2270,21 @@ namespace Decatron.Data
                 entity.Property(e => e.Note).HasMaxLength(200).HasColumnName("note");
                 entity.Property(e => e.CreatedBy).HasColumnName("created_by");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<GameSeriesGate>(entity =>
+            {
+                entity.ToTable("game_series_gates");
+                entity.HasKey(e => e.SeriesId);
+                entity.Property(e => e.SeriesId).HasColumnName("series_id").ValueGeneratedNever();
+                entity.Property(e => e.KeyHash).HasMaxLength(64).HasColumnName("key_hash");
+                entity.Property(e => e.KeyHint).HasMaxLength(4).HasColumnName("key_hint");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.LastSeenAt).HasColumnName("last_seen_at");
+                entity.Property(e => e.ModVersion).HasMaxLength(20).HasColumnName("mod_version");
+                entity.Property(e => e.McVersion).HasMaxLength(20).HasColumnName("mc_version");
+                entity.Property(e => e.Loader).HasMaxLength(10).HasColumnName("loader");
+                entity.Property(e => e.Online).HasColumnName("online");
             });
 
             // Cola de jugadores (Add_PlayerQueue.sql)

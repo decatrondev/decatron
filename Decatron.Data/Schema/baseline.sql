@@ -4020,6 +4020,24 @@ CREATE TABLE public.game_series_blocks (
 
 
 --
+-- Name: game_series_gates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.game_series_gates (
+    series_id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    key_hash character varying(64) NOT NULL,
+    key_hint character varying(4) NOT NULL,
+    created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    last_seen_at timestamp without time zone,
+    mod_version character varying(20),
+    mc_version character varying(20),
+    loader character varying(10),
+    online smallint DEFAULT 0 NOT NULL
+);
+
+
+--
 -- Name: game_series_blocks_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -18381,6 +18399,14 @@ ALTER TABLE ONLY public.game_series
 
 
 --
+-- Name: game_series_gates game_series_gates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_gates
+    ADD CONSTRAINT game_series_gates_pkey PRIMARY KEY (series_id);
+
+
+--
 -- Name: global_emote_managers uq_global_emote_managers; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -22872,6 +22898,13 @@ CREATE UNIQUE INDEX ux_game_series_code ON public.game_series USING btree (tenan
 
 
 --
+-- Name: ux_game_series_gates_key; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_game_series_gates_key ON public.game_series_gates USING btree (tenant_id, key_hash);
+
+
+--
 -- Name: ux_game_series_members_mc; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -24727,6 +24760,22 @@ ALTER TABLE ONLY public.game_series_members
 
 ALTER TABLE ONLY public.game_series
     ADD CONSTRAINT game_series_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: game_series_gates game_series_gates_series_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_gates
+    ADD CONSTRAINT game_series_gates_series_id_fkey FOREIGN KEY (series_id) REFERENCES public.game_series(id) ON DELETE CASCADE;
+
+
+--
+-- Name: game_series_gates game_series_gates_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.game_series_gates
+    ADD CONSTRAINT game_series_gates_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --
@@ -27196,6 +27245,13 @@ ALTER TABLE public.game_series_blocks ENABLE ROW LEVEL SECURITY;
 
 
 --
+-- Name: game_series_gates; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.game_series_gates ENABLE ROW LEVEL SECURITY;
+
+
+--
 -- Name: game_series_members; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28430,6 +28486,13 @@ CREATE POLICY tenant_isolation ON public.game_series USING ((tenant_id = ( SELEC
 --
 
 CREATE POLICY tenant_isolation ON public.game_series_blocks USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: game_series_gates tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.game_series_gates USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
