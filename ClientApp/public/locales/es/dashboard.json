@@ -5,6 +5,12 @@
     "subtitle": "Bienvenido a tu panel de control de Decatron",
     "subtitleTenant": "Bienvenido a tu panel de control de {{name}}"
   },
+  "twitchLogin": {
+    "title": "Vuelve a entrar con Twitch",
+    "owner": "Twitch ya no acepta el permiso de tu canal. Suele pasar al cambiar la contraseña o al desconectar la aplicación. Hasta que vuelvas a entrar, algunas funciones no van a funcionar, como los puntos del canal o cambiar el título. No se borra nada de tu configuración.",
+    "other": "Twitch ya no acepta el permiso de este canal y algunas funciones no van a funcionar. Pídele al dueño del canal que vuelva a entrar a Decatron con Twitch.",
+    "login": "Entrar con Twitch"
+  },
   "botMod": {
     "title": "Falta un paso: dale moderador al bot",
     "alertTitle": "El bot no es moderador en tu canal",

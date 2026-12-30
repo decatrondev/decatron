@@ -134,6 +134,7 @@ Las suscripciones se aseguran por usuario al iniciar sesión y de nuevo para tod
 | Tipo de suscripción | Evento |
 |---------------------|--------|
 | `channel.chat.message` | Mensajes del chat |
+| `channel.chat.message_delete`, `channel.chat.clear_user_messages`, `channel.chat.clear` | Mensajes borrados, personas expulsadas y chat limpiado: el overlay de chat los quita |
 | `channel.channel_points_custom_reward_redemption.add` | Canjes de puntos del canal |
 | `channel.follow` | Nuevos seguidores |
 | `channel.cheer` | Bits |

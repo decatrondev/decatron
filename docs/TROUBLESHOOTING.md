@@ -220,7 +220,7 @@ grep -i "token\|refresh\|auth" /var/www/html/decatron/Decatron/decatron/logs/dec
 sudo -u postgres psql -d decatron_prod -c "SELECT bot_username, token_expiration, is_active FROM bot_tokens;"
 ```
 
-If the tokens are expired and the refresh fails, the bot account must authorize again.
+If Twitch answers that the permission is no longer valid, a single warning is logged and it is not retried until it changes. Chat is read through EventSub and written with the App Access Token, so the bot keeps working: what goes off is the backup IRC connection. When the rejected permission belongs to a streamer, their dashboard home asks them to log in with Twitch again.
 
 **2. Wrong Twitch credentials**
 

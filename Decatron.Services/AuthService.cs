@@ -455,6 +455,7 @@ namespace Decatron.Services
                 if (!response.IsSuccessStatusCode)
                 {
                     var errorBody = await response.Content.ReadAsStringAsync();
+                    if (Core.Helpers.RejectedRefreshTokens.IsRejection((int)response.StatusCode, errorBody)) throw new Core.Helpers.TwitchRefreshRejectedException();
                     _logger.LogError("Failed to refresh token: {StatusCode} — {Error}", response.StatusCode, errorBody);
                     throw new Exception($"Failed to refresh token: {response.StatusCode} — {errorBody}");
                 }
@@ -465,7 +466,7 @@ namespace Decatron.Services
                 _logger.LogInformation("Token refreshed successfully");
                 return tokenResponse;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not Core.Helpers.TwitchRefreshRejectedException)
             {
                 _logger.LogError(ex, "Error refreshing token");
                 throw;

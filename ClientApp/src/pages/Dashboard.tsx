@@ -22,6 +22,7 @@ import {
 import api from '../services/api';
 import { usePlanModules } from '../contexts/PlanModulesContext';
 import { BotModNotice } from '../components/dashboard/BotModNotice';
+import { TwitchLoginNotice } from '../components/dashboard/TwitchLoginNotice';
 import { WatchtimeNotice } from '../components/dashboard/WatchtimeNotice';
 
 function parseJwt(token: string | null): Record<string, string> {
@@ -251,6 +252,7 @@ export default function Dashboard() {
                     </p>
                 </div>
 
+                <TwitchLoginNotice />
                 <WatchtimeNotice />
 
                 {/* Dar mod al bot: con un botón si Twitch confirma que falta; si no se puede comprobar, el aviso con el comando */}

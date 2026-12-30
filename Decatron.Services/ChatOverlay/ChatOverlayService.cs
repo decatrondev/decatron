@@ -305,8 +305,29 @@ namespace Decatron.Services.ChatOverlay
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // BORRADOS (IRC: CLEARMSG / CLEARCHAT)
+        // BORRADOS (EventSub; el IRC de respaldo, si está conectado, avisa lo mismo y repetirlo no cambia nada)
         // ═══════════════════════════════════════════════════════════════
+
+        public static bool IsRemoval(string eventType) => eventType is "channel.chat.message_delete" or "channel.chat.clear_user_messages" or "channel.chat.clear";
+
+        /// <summary>Lo que recibe el overlay para un borrado: un mensaje, todo lo de una persona (ban o timeout) o el chat entero. null = aviso incompleto.</summary>
+        public static (string Channel, string Method, object Payload)? ReadRemoval(string eventType, JObject? e)
+        {
+            var channel = e?.Value<string>("broadcaster_user_login")?.ToLowerInvariant();
+            if (string.IsNullOrEmpty(channel)) return null;
+            var messageId = e!.Value<string>("message_id");
+            var login = e.Value<string>("target_user_login")?.ToLowerInvariant();
+            return eventType switch
+            {
+                "channel.chat.message_delete" when !string.IsNullOrEmpty(messageId) => (channel, "ChatMessageDeleted", new { id = messageId }),
+                "channel.chat.clear_user_messages" when !string.IsNullOrEmpty(login) => (channel, "ChatUserCleared", new { login, channel }),
+                "channel.chat.clear" => (channel, "ChatCleared", new { channel }),
+                _ => null,
+            };
+        }
+
+        public Task PublishRemovalAsync(string eventType, JObject? e) =>
+            ReadRemoval(eventType, e) is { } r ? SendToTwitchChannelAsync(r.Channel, r.Method, r.Payload) : Task.CompletedTask;
 
         public Task PublishDeletedAsync(string twitchChannel, string messageId) =>
             SendToTwitchChannelAsync(twitchChannel, "ChatMessageDeleted", new { id = messageId });

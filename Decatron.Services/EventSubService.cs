@@ -530,7 +530,24 @@ namespace Decatron.Services
         /// canal (filtro user_id de Twitch) y usa el conduit si hay; si no, webhook, igual que EventSubBackgroundService.
         /// Devuelve los tipos que no se pudieron crear (por ejemplo, el streamer no dio el permiso).
         /// </summary>
-        public async Task<(bool Ok, List<string> Missing, string? Error)> EnsureViewerRoleEventsAsync(string broadcasterUserId)
+        public Task<(bool Ok, List<string> Missing, string? Error)> EnsureViewerRoleEventsAsync(string broadcasterUserId) =>
+            EnsureTypesAsync(broadcasterUserId, ViewerRoleEventTypes, null, null, null);
+
+        /// <summary>Borrados del chat (mensaje, persona expulsada o chat limpiado): el overlay de chat quita lo que Twitch quita.</summary>
+        public static readonly string[] ChatRemovalEventTypes = { "channel.chat.message_delete", "channel.chat.clear_user_messages", "channel.chat.clear" };
+
+        /// <summary>Crea los avisos de borrados que falten. Piden el mismo permiso que <c>channel.chat.message</c>: si ese existe, estos también se pueden crear.</summary>
+        public async Task<EventSubSubscriptionResult> EnsureChatRemovalEventsAsync(string broadcasterUserId, EventSubTransportMode? transportMode = null, string? conduitId = null)
+        {
+            string? botUserId;
+            try { botUserId = await GetBotUserIdAsync(await GetBotAppAccessTokenAsync()); }
+            catch (Exception ex) { return new EventSubSubscriptionResult { Success = false, Message = ex.Message }; }
+            var r = await EnsureTypesAsync(broadcasterUserId, ChatRemovalEventTypes, botUserId, transportMode, conduitId);
+            return new EventSubSubscriptionResult { Success = r.Ok, Message = r.Ok ? "ok" : $"{r.Error}: {string.Join(",", r.Missing)}" };
+        }
+
+        /// <param name="chatUserId">El bot, para los tipos de chat (su condición lleva también user_id); null para los demás.</param>
+        private async Task<(bool Ok, List<string> Missing, string? Error)> EnsureTypesAsync(string broadcasterUserId, string[] types, string? chatUserId, EventSubTransportMode? transportMode, string? conduitId)
         {
             var missing = new List<string>();
             try
@@ -549,27 +566,27 @@ namespace Decatron.Services
                     using var response = await _httpClient.SendAsync(request);
                     var body = await response.Content.ReadAsStringAsync();
                     if (!response.IsSuccessStatusCode)
-                        return (false, new List<string>(ViewerRoleEventTypes), $"list {(int)response.StatusCode}");
+                        return (false, new List<string>(types), $"list {(int)response.StatusCode}");
                     var json = JsonSerializer.Deserialize<JsonElement>(body);
                     foreach (var s in json.GetProperty("data").EnumerateArray())
                     {
                         var status = s.GetProperty("status").GetString();
                         if (status != "enabled" && status != "webhook_callback_verification_pending") continue;
                         var cond = s.GetProperty("condition");
-                        if (cond.TryGetProperty("broadcaster_user_id", out var b) && b.GetString() == broadcasterUserId)
+                        if (cond.TryGetProperty("broadcaster_user_id", out var b) && b.GetString() == broadcasterUserId
+                            && (chatUserId == null || (cond.TryGetProperty("user_id", out var cu) && cu.GetString() == chatUserId)))
                             existing.Add(s.GetProperty("type").GetString() ?? "");
                     }
                     cursor = json.TryGetProperty("pagination", out var p) && p.TryGetProperty("cursor", out var c) ? c.GetString() : null;
                     if (string.IsNullOrEmpty(cursor)) break;
                 }
 
-                var toCreate = ViewerRoleEventTypes.Where(t => !existing.Contains(t)).ToList();
+                var toCreate = types.Where(t => !existing.Contains(t)).ToList();
                 if (toCreate.Count == 0) return (true, missing, null);
 
-                var mode = EventSubTransportMode.Webhook;
-                string? conduitId = null;
-                var conduits = await GetConduitsAsync();
-                if (conduits.Success && !string.IsNullOrEmpty(conduits.ResponseBody))
+                var mode = transportMode ?? EventSubTransportMode.Webhook;
+                var conduits = transportMode == null ? await GetConduitsAsync() : null;
+                if (conduits is { Success: true } && !string.IsNullOrEmpty(conduits.ResponseBody))
                 {
                     var data = JsonSerializer.Deserialize<JsonElement>(conduits.ResponseBody).GetProperty("data");
                     if (data.GetArrayLength() > 0) { conduitId = data[0].GetProperty("id").GetString(); mode = EventSubTransportMode.Conduit; }
@@ -577,15 +594,16 @@ namespace Decatron.Services
 
                 foreach (var type in toCreate)
                 {
-                    var r = await CreateSubscriptionAsync(type, "1", new { broadcaster_user_id = broadcasterUserId }, mode, conduitId);
+                    object condition = chatUserId == null ? new { broadcaster_user_id = broadcasterUserId } : new { broadcaster_user_id = broadcasterUserId, user_id = chatUserId };
+                    var r = await CreateSubscriptionAsync(type, "1", condition, mode, conduitId);
                     if (!r.Success) missing.Add(type);
                 }
                 return (missing.Count == 0, missing, missing.Count == 0 ? null : "create");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error asegurando los avisos de roles para broadcaster {Broadcaster}", broadcasterUserId);
-                return (false, new List<string>(ViewerRoleEventTypes), "exception");
+                _logger.LogError(ex, "Error asegurando avisos ({Types}) para broadcaster {Broadcaster}", string.Join(",", types), broadcasterUserId);
+                return (false, new List<string>(types), "exception");
             }
         }
 

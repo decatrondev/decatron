@@ -5,6 +5,12 @@
     "subtitle": "Welcome to your Decatron control panel",
     "subtitleTenant": "Welcome to your {{name}} control panel"
   },
+  "twitchLogin": {
+    "title": "Log in with Twitch again",
+    "owner": "Twitch no longer accepts your channel's permission. This usually happens after changing your password or disconnecting the app. Until you log in again, some features won't work, such as channel points or changing the title. None of your settings are deleted.",
+    "other": "Twitch no longer accepts this channel's permission and some features won't work. Ask the channel owner to log in to Decatron with Twitch again.",
+    "login": "Log in with Twitch"
+  },
   "botMod": {
     "title": "One step left: make the bot a moderator",
     "alertTitle": "The bot is not a moderator in your channel",

@@ -144,6 +144,17 @@ namespace Decatron.Services
                                 errorCount++;
                             }
 
+                            // Borrados del chat para el overlay. Mismo permiso que el chat: si ese falló, estos también fallarían.
+                            if (result.Success)
+                            {
+                                var removals = await eventSubService.EnsureChatRemovalEventsAsync(user.TwitchId, transportMode, conduitId);
+                                if (!removals.Success)
+                                {
+                                    _logger.LogError($"❌ {user.Login}: Error al registrar los borrados del chat - {removals.Message}");
+                                    errorCount++;
+                                }
+                            }
+
                             // Suscribir a channel.channel_points_custom_reward_redemption.add
                             var channelPointsResult = await eventSubService.EnsureChannelPointsSubscriptionAsync(user.TwitchId, transportMode, conduitId);
 

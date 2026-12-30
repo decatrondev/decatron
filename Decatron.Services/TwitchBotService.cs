@@ -83,7 +83,7 @@ namespace Decatron.Services
                 if (botToken != null && !string.IsNullOrEmpty(botToken.ChatToken))
                 {
                     var token = botToken.ChatToken;
-                    _logger.LogInformation($"Token del bot obtenido desde BD: {token.Substring(0, Math.Min(10, token.Length))}...");
+                    _logger.LogInformation($"Token del bot obtenido desde BD");
                     return token.StartsWith("oauth:") ? token : "oauth:" + token;
                 }
 
@@ -194,6 +194,7 @@ namespace Decatron.Services
 
                                 _logger.LogInformation($"✅ Token del bot {botToken.BotUsername} refrescado exitosamente");
                             }
+                            catch (Core.Helpers.TwitchRefreshRejectedException) { /* ya avisado */ }
                             catch (Exception ex)
                             {
                                 _logger.LogError(ex, $"❌ ERROR refrescando token del bot {botToken.BotUsername}");
@@ -236,6 +237,7 @@ namespace Decatron.Services
 
                                     _logger.LogInformation($"✅ Token del usuario {user.Login} refrescado exitosamente");
                                 }
+                                catch (Core.Helpers.TwitchRefreshRejectedException) { /* ya avisado */ }
                                 catch (Exception ex)
                                 {
                                     _logger.LogError(ex, $"❌ ERROR refrescando token del usuario {user.Login}");

@@ -171,6 +171,10 @@ namespace Decatron.Services
             {
                 await ManejarEventoChat(datosEvento);
             }
+            else if (Decatron.Services.ChatOverlay.ChatOverlayService.IsRemoval(tipoEvento))
+            {
+                await _chatOverlay.PublishRemovalAsync(tipoEvento, datosEvento);
+            }
             else if (tipoEvento == "channel.channel_points_custom_reward_redemption.add")
             {
                 await ManejarEventoCanje(datosEvento);

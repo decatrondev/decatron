@@ -242,6 +242,12 @@ namespace Decatron.Services
 
             client.ChannelChatMessage += (_, e) =>
                 DespacharEvento(shardId, "channel.chat.message", BuildChatMessageJObject(e.Payload.Event));
+            client.ChannelChatMessageDelete += (_, e) =>
+                DespacharEvento(shardId, "channel.chat.message_delete", BuildChatMessageDeleteJObject(e.Payload.Event));
+            client.ChannelChatClearUserMessages += (_, e) =>
+                DespacharEvento(shardId, "channel.chat.clear_user_messages", BuildChatClearUserMessagesJObject(e.Payload.Event));
+            client.ChannelChatClear += (_, e) =>
+                DespacharEvento(shardId, "channel.chat.clear", BuildChatClearJObject(e.Payload.Event));
             client.ChannelFollow += (_, e) =>
                 DespacharEvento(shardId, "channel.follow", BuildFollowJObject(e.Payload.Event));
             client.ChannelPointsCustomRewardRedemptionAdd += (_, e) =>
@@ -715,6 +721,27 @@ namespace Decatron.Services
             ["broadcaster_user_login"] = e.BroadcasterUserLogin,
             ["user_id"] = e.UserId,
             ["user_login"] = e.UserLogin
+        };
+
+        internal static JObject BuildChatMessageDeleteJObject(ChannelChatMessageDelete e) => new()
+        {
+            ["broadcaster_user_id"] = e.BroadcasterUserId,
+            ["broadcaster_user_login"] = e.BroadcasterUserLogin,
+            ["target_user_login"] = e.TargetUserLogin,
+            ["message_id"] = e.MessageId
+        };
+
+        internal static JObject BuildChatClearUserMessagesJObject(ChannelChatClearUserMessages e) => new()
+        {
+            ["broadcaster_user_id"] = e.BroadcasterUserId,
+            ["broadcaster_user_login"] = e.BroadcasterUserLogin,
+            ["target_user_login"] = e.TargetUserLogin
+        };
+
+        internal static JObject BuildChatClearJObject(ChannelChatClear e) => new()
+        {
+            ["broadcaster_user_id"] = e.BroadcasterUserId,
+            ["broadcaster_user_login"] = e.BroadcasterUserLogin
         };
 
         internal static JObject BuildModeratorJObject(ChannelModerator e) => new()

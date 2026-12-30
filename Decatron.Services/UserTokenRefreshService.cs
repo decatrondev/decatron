@@ -1,3 +1,4 @@
+using Decatron.Core.Helpers;
 using Decatron.Core.Interfaces;
 using Decatron.Core.Models;
 using Microsoft.Extensions.Logging;
@@ -38,6 +39,9 @@ namespace Decatron.Services
                 throw new InvalidOperationException($"User {user.Login} has no refresh token");
             }
 
+            var key = RejectedRefreshTokens.UserKey(user.Id);
+            if (RejectedRefreshTokens.Contains(key, user.RefreshToken)) throw new TwitchRefreshRejectedException();
+
             try
             {
                 _logger.LogInformation($"Refreshing token for user: {user.Login}");
@@ -56,6 +60,13 @@ namespace Decatron.Services
 
                 _logger.LogInformation($"Successfully refreshed token for user: {user.Login}. New expiration: {user.TokenExpiration}");
                 return user;
+            }
+            catch (TwitchRefreshRejectedException)
+            {
+                // No se reintenta hasta que vuelva a entrar: el panel se lo avisa (TwitchLoginController)
+                RejectedRefreshTokens.Add(key, user.RefreshToken);
+                _logger.LogWarning("Twitch rechazó el permiso de {Login} (id {UserId}): tiene que volver a entrar con Twitch", user.Login, user.Id);
+                throw;
             }
             catch (Exception ex)
             {
@@ -88,6 +99,7 @@ namespace Decatron.Services
                     {
                         await RefreshUserTokenAsync(user);
                     }
+                    catch (TwitchRefreshRejectedException) { /* ya avisado */ }
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, $"Failed to refresh token for user: {user.Login}");

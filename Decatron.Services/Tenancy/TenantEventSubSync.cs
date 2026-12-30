@@ -70,6 +70,7 @@ public sealed class TenantEventSubSync
                 var steps = new List<(string Name, Func<Task<EventSubSubscriptionResult>> Run)>
                 {
                     ("chat", () => svc.EnsureSubscriptionAsync(id, mode, conduit)),
+                    ("chat_removals", () => svc.EnsureChatRemovalEventsAsync(id, mode, conduit)),
                     ("redemption", () => svc.EnsureChannelPointsSubscriptionAsync(id, mode, conduit)),
                     ("follow", () => svc.EnsureFollowsSubscriptionAsync(id, mode, conduit)),
                     ("cheer", () => svc.EnsureCheerSubscriptionAsync(id, mode, conduit)),

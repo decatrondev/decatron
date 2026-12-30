@@ -134,6 +134,7 @@ Subscriptions are ensured per user at login and again for all active users when 
 | Subscription Type | Event |
 |-------------------|-------|
 | `channel.chat.message` | Chat messages |
+| `channel.chat.message_delete`, `channel.chat.clear_user_messages`, `channel.chat.clear` | Deleted messages, banned or timed out users and cleared chat: the chat overlay removes them |
 | `channel.channel_points_custom_reward_redemption.add` | Channel Points redemptions |
 | `channel.follow` | New followers |
 | `channel.cheer` | Bits/cheers |

@@ -179,6 +179,9 @@ public sealed class TenantEventSubHub : IHostedService
 
         Task D(string type, JObject obj) => Dispatch(tenantId, run, type, obj);
         client.ChannelChatMessage += (_, e) => D("channel.chat.message", EventSubWebSocketService.BuildChatMessageJObject(e.Payload.Event));
+        client.ChannelChatMessageDelete += (_, e) => D("channel.chat.message_delete", EventSubWebSocketService.BuildChatMessageDeleteJObject(e.Payload.Event));
+        client.ChannelChatClearUserMessages += (_, e) => D("channel.chat.clear_user_messages", EventSubWebSocketService.BuildChatClearUserMessagesJObject(e.Payload.Event));
+        client.ChannelChatClear += (_, e) => D("channel.chat.clear", EventSubWebSocketService.BuildChatClearJObject(e.Payload.Event));
         client.ChannelFollow += (_, e) => D("channel.follow", EventSubWebSocketService.BuildFollowJObject(e.Payload.Event));
         client.ChannelPointsCustomRewardRedemptionAdd += (_, e) => D("channel.channel_points_custom_reward_redemption.add", EventSubWebSocketService.BuildRedemptionJObject(e.Payload.Event));
         client.ChannelCheer += (_, e) => D("channel.cheer", EventSubWebSocketService.BuildCheerJObject(e.Payload.Event));

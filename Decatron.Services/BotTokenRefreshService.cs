@@ -46,6 +46,9 @@ namespace Decatron.Services
                 throw new InvalidOperationException($"Bot token for {botToken.BotUsername} has no refresh token");
             }
 
+            var key = Core.Helpers.RejectedRefreshTokens.BotKey(botToken.Id);
+            if (Core.Helpers.RejectedRefreshTokens.Contains(key, botToken.RefreshToken)) throw new Core.Helpers.TwitchRefreshRejectedException();
+
             try
             {
                 _logger.LogInformation("Refreshing token for bot: {BotUsername}, expires: {TokenExpiration}", botToken.BotUsername, botToken.TokenExpiration);
@@ -65,6 +68,13 @@ namespace Decatron.Services
                 if (!response.IsSuccessStatusCode)
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
+                    if (Core.Helpers.RejectedRefreshTokens.IsRejection((int)response.StatusCode, errorContent))
+                    {
+                        // El chat se lee y se escribe con el App Access Token; esto solo apaga el IRC de respaldo
+                        Core.Helpers.RejectedRefreshTokens.Add(key, botToken.RefreshToken);
+                        _logger.LogWarning("Twitch rechazó el permiso de chat (IRC) de {BotUsername}: no se reintenta hasta que se cambie", botToken.BotUsername);
+                        throw new Core.Helpers.TwitchRefreshRejectedException();
+                    }
                     _logger.LogError("Failed to refresh bot token for {BotUsername}: {StatusCode} - {ErrorContent}", botToken.BotUsername, response.StatusCode, errorContent);
                     throw new Exception($"Failed to refresh bot token: {response.StatusCode}");
                 }
@@ -84,7 +94,7 @@ namespace Decatron.Services
                 _logger.LogInformation("Successfully refreshed token for bot: {BotUsername}, new expiration: {TokenExpiration}", botToken.BotUsername, botToken.TokenExpiration);
                 return botToken;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not Core.Helpers.TwitchRefreshRejectedException)
             {
                 _logger.LogError(ex, "Error refreshing token for bot: {BotUsername}", botToken.BotUsername);
                 throw;
@@ -135,6 +145,7 @@ namespace Decatron.Services
                         {
                             await RefreshBotTokenAsync(botToken);
                         }
+                        catch (Core.Helpers.TwitchRefreshRejectedException) { /* ya avisado */ }
                         catch (Exception ex)
                         {
                             _logger.LogError(ex, "Failed to refresh ChatToken for bot: {BotUsername}", botToken.BotUsername);
@@ -244,6 +255,7 @@ namespace Decatron.Services
                     {
                         await RefreshBotTokenAsync(botToken);
                     }
+                    catch (Core.Helpers.TwitchRefreshRejectedException) { /* ya avisado */ }
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Failed to refresh ChatToken for bot: {BotUsername}", botToken.BotUsername);

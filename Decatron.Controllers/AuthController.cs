@@ -510,6 +510,7 @@ namespace Decatron.Controllers
                             var tasks = new Dictionary<string, Task<EventSubSubscriptionResult>>
                             {
                                 ["Chat"] = eventSubService.EnsureSubscriptionAsync(twitchId, transportMode, conduitId),
+                                ["Chat removals"] = eventSubService.EnsureChatRemovalEventsAsync(twitchId, transportMode, conduitId),
                                 ["Channel Points"] = eventSubService.EnsureChannelPointsSubscriptionAsync(twitchId, transportMode, conduitId),
                                 ["Follows"] = eventSubService.EnsureFollowsSubscriptionAsync(twitchId, transportMode, conduitId),
                                 ["Bits"] = eventSubService.EnsureCheerSubscriptionAsync(twitchId, transportMode, conduitId),
@@ -537,7 +538,7 @@ namespace Decatron.Controllers
                                 }
                             }
 
-                            logger.LogInformation($"✅ {userLogin}: EventSub completado (8 eventos en paralelo)");
+                            logger.LogInformation($"✅ {userLogin}: EventSub completado ({tasks.Count} grupos en paralelo)");
                         }
                         catch (Exception ex)
                         {

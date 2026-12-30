@@ -220,7 +220,7 @@ grep -i "token\|refresh\|auth" /var/www/html/decatron/Decatron/decatron/logs/dec
 sudo -u postgres psql -d decatron_prod -c "SELECT bot_username, token_expiration, is_active FROM bot_tokens;"
 ```
 
-Si los tokens están vencidos y la renovación falla, la cuenta del bot debe autorizar de nuevo.
+Si Twitch responde que el permiso ya no vale, se anota un solo aviso («Twitch rechazó el permiso…») y no se reintenta hasta que cambie. El chat se lee por EventSub y se escribe con el App Access Token, así que el bot sigue funcionando: lo que se apaga es la conexión IRC de respaldo. Cuando el permiso rechazado es el de un streamer, el inicio de su panel le pide volver a entrar con Twitch.
 
 **2. Credenciales de Twitch incorrectas**
 

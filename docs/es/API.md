@@ -1392,6 +1392,12 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `POST` | `/api/public/sound-library/takedown/confirm` | Público |
 | `GET` | `/api/public/sound-library/takedown/sounds` | Público |
 
+### Twitch Login
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/twitch-login/status` | JWT |
+
 ### Twitch Extension
 
 | Método | Ruta | Acceso |
