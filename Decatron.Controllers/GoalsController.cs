@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Decatron.Data;
 using Decatron.Services;
 using Decatron.Attributes;
 using System;
@@ -17,11 +18,14 @@ namespace Decatron.Controllers
     {
         private readonly GoalsService _goalsService;
         private readonly ILogger<GoalsController> _logger;
+        private readonly DecatronDbContext _db;
 
         public GoalsController(
             GoalsService goalsService,
-            ILogger<GoalsController> logger)
+            ILogger<GoalsController> logger,
+            DecatronDbContext db)
         {
+            _db = db;
             _goalsService = goalsService;
             _logger = logger;
         }
@@ -36,9 +40,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var userId = GetUserId();
+                var (userId, _) = await GetChannelAsync();
                 if (userId == 0)
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var config = await _goalsService.GetConfig(userId);
 
@@ -83,11 +87,10 @@ namespace Decatron.Controllers
         {
             try
             {
-                var userId = GetUserId();
-                var channelName = GetChannelName();
+                var (userId, channelName) = await GetChannelAsync();
 
                 if (userId == 0 || string.IsNullOrEmpty(channelName))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var savedConfig = await _goalsService.SaveConfig(userId, channelName, configData);
 
@@ -136,9 +139,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var userId = GetUserId();
+                var (userId, _) = await GetChannelAsync();
                 if (userId == 0)
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var success = await _goalsService.UpdateProgress(
                     userId,
@@ -166,9 +169,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var userId = GetUserId();
+                var (userId, _) = await GetChannelAsync();
                 if (userId == 0)
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var success = await _goalsService.SetProgress(userId, goalId, request.Value, GetUserName());
 
@@ -190,9 +193,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var userId = GetUserId();
+                var (userId, _) = await GetChannelAsync();
                 if (userId == 0)
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var success = await _goalsService.ResetGoal(userId, goalId, GetUserName());
 
@@ -218,9 +221,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var userId = GetUserId();
+                var (userId, _) = await GetChannelAsync();
                 if (userId == 0)
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var history = await _goalsService.GetHistory(userId, limit);
 
@@ -237,17 +240,11 @@ namespace Decatron.Controllers
         // HELPERS
         // ========================================================================
 
-        private long GetUserId()
+        /// <summary>Id y nombre de Twitch del canal que se está administrando; 0 si no tiene Twitch.</summary>
+        private async Task<(long UserId, string? ChannelName)> GetChannelAsync()
         {
-            var twitchIdClaim = User.FindFirst("TwitchId")?.Value;
-            if (long.TryParse(twitchIdClaim, out var userId))
-                return userId;
-            return 0;
-        }
-
-        private string? GetChannelName()
-        {
-            return User.FindFirst("Login")?.Value;
+            var channel = await ActiveTwitchChannel.ResolveAsync(_db, HttpContext);
+            return long.TryParse(channel?.TwitchId, out var id) ? (id, channel?.Login) : (0, null);
         }
 
         private string? GetUserName()

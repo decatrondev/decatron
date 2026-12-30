@@ -35,12 +35,7 @@ public class ActiveChannelPermissionTests
         await using var db = new DecatronDbContext(new DbContextOptionsBuilder<DecatronDbContext>().UseNpgsql(c).Options);
         await db.Database.UseTransactionAsync(tx);
 
-        User New(string login) => new()
-        {
-            Login = login, TwitchId = "t" + login, DisplayName = login, Email = "", ProfileImageUrl = "", OfflineImageUrl = "", BroadcasterType = "", Description = "",
-            AccessToken = "", RefreshToken = "", UniqueId = Guid.NewGuid().ToString("N"), IsActive = true, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
-        };
-        var helper = New("acp_helper"); var streamer = New("acp_streamer");
+        var helper = NewUser("acp_helper", "acp1"); var streamer = NewUser("acp_streamer", "acp2");
         db.Users.AddRange(helper, streamer);
         await db.SaveChangesAsync();
         var grant = new UserChannelPermissions { ChannelOwnerId = streamer.Id, GrantedUserId = helper.Id, GrantedBy = streamer.Id, AccessLevel = "commands", IsActive = true, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow };
@@ -64,6 +59,40 @@ public class ActiveChannelPermissionTests
         grant.IsActive = false; await db.SaveChangesAsync();
         Assert.IsType<ForbidResult>(await Try(streamer.Id, "commands"));
     }
+
+    [Fact(DisplayName = "Sorteos y Metas: trabajan sobre el Twitch del canal que se administra")]
+    public async Task TwitchChannelFollowsTheActiveChannel()
+    {
+        if (string.IsNullOrWhiteSpace(Conn)) return;
+        await using var c = TenantNpgsql.Create(Conn!, 1);
+        await c.OpenAsync();
+        if (c.Database != "decatron_schema") throw new InvalidOperationException("Base inesperada: solo decatron_schema");
+        await using var tx = await c.BeginTransactionAsync();
+        await using var db = new DecatronDbContext(new DbContextOptionsBuilder<DecatronDbContext>().UseNpgsql(c).Options);
+        await db.Database.UseTransactionAsync(tx);
+
+        var helper = NewUser("act_helper", "act1"); var streamer = NewUser("act_streamer", "act2"); var kick = NewUser("act_kick", null); var lone = NewUser("act_lone", null);
+        db.Users.AddRange(helper, streamer, kick, lone);
+        await db.SaveChangesAsync();
+        var account = new Account();
+        db.Add(account);
+        await db.SaveChangesAsync();
+        streamer.AccountId = account.Id; kick.AccountId = account.Id;
+        await db.SaveChangesAsync();
+
+        async Task<string?> For(User user, User? active) => (await ActiveTwitchChannel.ResolveAsync(db, Http(null, user.Id, active?.Id)))?.TwitchId;
+        Assert.Equal("act1", await For(helper, null));
+        Assert.Equal("act2", await For(helper, streamer));   // antes devolvía act1: se editaba el canal propio
+        Assert.Equal("act2", await For(streamer, kick));     // Kick propio: el Twitch de la misma cuenta
+        Assert.Null(await For(helper, kick));                // acceso solo al Kick: no abre el Twitch
+        Assert.Null(await For(lone, null));
+    }
+
+    private static User NewUser(string login, string? twitch) => new()
+    {
+        Login = login, TwitchId = twitch!, DisplayName = login, Email = "", ProfileImageUrl = "", OfflineImageUrl = "", BroadcasterType = "", Description = "",
+        AccessToken = "", RefreshToken = "", UniqueId = Guid.NewGuid().ToString("N"), IsActive = true, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
+    };
 
     [Fact(DisplayName = "Permisos: en la clase no bloquea las acciones públicas y sin sesión responde 401")]
     public async Task AnonymousActionsStayPublic()
@@ -103,6 +132,14 @@ public class ActiveChannelPermissionTests
 
     private static async Task<IActionResult?> Run(IPermissionService? permissions, long? user, long? active, RequirePermissionAttribute filter, params object[] metadata)
     {
+        var http = Http(permissions, user, active);
+        var context = new AuthorizationFilterContext(new ActionContext(http, new RouteData(), new ActionDescriptor { EndpointMetadata = metadata.ToList() }), new List<IFilterMetadata>());
+        await filter.OnAuthorizationAsync(context);
+        return context.Result;
+    }
+
+    private static DefaultHttpContext Http(IPermissionService? permissions, long? user, long? active)
+    {
         var services = new ServiceCollection();
         if (permissions != null) services.AddSingleton(permissions);
         var http = new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
@@ -110,9 +147,7 @@ public class ActiveChannelPermissionTests
         var session = new MemorySession();
         if (active != null) session.SetString("ActiveChannelId", active.Value.ToString());
         http.Features.Set<ISessionFeature>(new SessionFeature { Session = session });
-        var context = new AuthorizationFilterContext(new ActionContext(http, new RouteData(), new ActionDescriptor { EndpointMetadata = metadata.ToList() }), new List<IFilterMetadata>());
-        await filter.OnAuthorizationAsync(context);
-        return context.Result;
+        return http;
     }
 
     private sealed class SessionFeature : ISessionFeature { public ISession Session { get; set; } = null!; }

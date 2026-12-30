@@ -31,6 +31,7 @@
     <Using Include="Microsoft.Extensions.DependencyInjection" />
     <Using Include="Microsoft.Extensions.Configuration" />
     <Compile Include="../Decatron.Attributes/ActiveChannel.cs" Link="Controllers/ActiveChannel.cs" />
+    <Compile Include="../Decatron.Attributes/ActiveTwitchChannel.cs" Link="Controllers/ActiveTwitchChannel.cs" />
     <Compile Include="../Decatron.Attributes/RequirePermissionAttribute.cs" Link="Controllers/RequirePermissionAttribute.cs" />
     <Compile Include="../Decatron.Controllers/AuthController.cs" Link="Controllers/AuthController.cs" />
     <Compile Include="../Decatron.Controllers/OAuthController.cs" Link="Controllers/OAuthController.cs" />

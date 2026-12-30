@@ -339,10 +339,10 @@ The endpoints below are the rest of the routes of the backend, generated from th
 |---|---|---|
 | `GET` | `/api/chat-overlay/config` | JWT + `moderation` |
 | `PUT` | `/api/chat-overlay/config` | JWT + `moderation` |
-| `GET` | `/api/chat-overlay/config/overlay/{channel}` | JWT |
+| `GET` | `/api/chat-overlay/config/overlay/{channel}` | Public |
 | `GET` | `/api/chat-overlay/emotes` | JWT + `moderation` |
 | `POST` | `/api/chat-overlay/emotes/refresh` | JWT + `moderation` |
-| `GET` | `/api/chat-overlay/resolve/{channel}` | JWT |
+| `GET` | `/api/chat-overlay/resolve/{channel}` | Public |
 | `GET` | `/api/chat-overlay/status` | JWT + `moderation` |
 | `POST` | `/api/chat-overlay/test` | JWT + `moderation` |
 
@@ -366,7 +366,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/coins/balance` | JWT |
 | `POST` | `/api/coins/billing-preview` | JWT |
 | `POST` | `/api/coins/buy` | JWT |
-| `GET` | `/api/coins/culqi-public-key` | JWT |
+| `GET` | `/api/coins/culqi-public-key` | Public |
 | `GET` | `/api/coins/history` | JWT |
 | `GET` | `/api/coins/my-invoices` | JWT |
 | `GET` | `/api/coins/my-invoices/{purchaseId}/download/{formato}` | JWT |
@@ -381,9 +381,9 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/commands/default` | JWT |
-| `GET` | `/api/commands/{commandName}/status` | JWT |
-| `POST` | `/api/commands/{commandName}/toggle` | JWT |
+| `GET` | `/api/commands/default` | JWT + `commands` |
+| `GET` | `/api/commands/{commandName}/status` | JWT + `commands` |
+| `POST` | `/api/commands/{commandName}/toggle` | JWT + `commands` |
 
 ### Credit Purchase
 
@@ -392,18 +392,18 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/tts-credits/billing-preview` | JWT |
 | `POST` | `/api/tts-credits/buy` | JWT |
 | `GET` | `/api/tts-credits/packages` | JWT |
-| `GET` | `/api/tts-credits/purchases` | JWT |
-| `GET` | `/api/tts-credits/purchases/{purchaseId}/download/{formato}` | JWT |
+| `GET` | `/api/tts-credits/purchases` | JWT + `settings` |
+| `GET` | `/api/tts-credits/purchases/{purchaseId}/download/{formato}` | JWT + `settings` |
 
 ### Custom Commands
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/CustomCommands` | JWT |
-| `POST` | `/api/CustomCommands` | JWT |
-| `DELETE` | `/api/CustomCommands/{id}` | JWT |
-| `GET` | `/api/CustomCommands/{id}` | JWT |
-| `PUT` | `/api/CustomCommands/{id}` | JWT |
+| `GET` | `/api/CustomCommands` | JWT + `commands` |
+| `POST` | `/api/CustomCommands` | JWT + `commands` |
+| `DELETE` | `/api/CustomCommands/{id}` | JWT + `commands` |
+| `GET` | `/api/CustomCommands/{id}` | JWT + `commands` |
+| `PUT` | `/api/CustomCommands/{id}` | JWT + `commands` |
 
 ### Decatron AI
 
@@ -534,10 +534,12 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/EventAlerts/config` | JWT |
-| `POST` | `/api/EventAlerts/config` | JWT |
-| `GET` | `/api/EventAlerts/config/overlay/{channelName}` | JWT |
-| `POST` | `/api/EventAlerts/test` | JWT |
+| `GET` | `/api/EventAlerts/config` | JWT + `overlays` |
+| `POST` | `/api/EventAlerts/config` | JWT + `overlays` |
+| `GET` | `/api/EventAlerts/config/overlay/{channelName}` | Public |
+| `GET` | `/api/EventAlerts/resolve/{channel}` | Public |
+| `GET` | `/api/EventAlerts/status` | JWT + `overlays` |
+| `POST` | `/api/EventAlerts/test` | JWT + `overlays` |
 
 ### Fish Voice Requests
 
@@ -550,20 +552,20 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/tts/fish-voices` | JWT |
-| `POST` | `/api/tts/fish-voices/mine` | JWT |
-| `DELETE` | `/api/tts/fish-voices/mine/{id}` | JWT |
-| `GET` | `/api/tts/fish-voices/search` | JWT |
+| `GET` | `/api/tts/fish-voices` | JWT + `overlays` |
+| `POST` | `/api/tts/fish-voices/mine` | JWT + `overlays` |
+| `DELETE` | `/api/tts/fish-voices/mine/{id}` | JWT + `overlays` |
+| `GET` | `/api/tts/fish-voices/search` | JWT + `overlays` |
 
 ### Followers
 
 | Method | Route | Access |
 |---|---|---|
 | `GET` | `/api/Followers` | JWT |
+| `GET` | `/api/Followers/lookup` | JWT |
 | `GET` | `/api/Followers/stats` | JWT |
 | `POST` | `/api/Followers/sync` | JWT |
 | `POST` | `/api/Followers/{userId}/block` | JWT |
-| `GET` | `/api/Followers/lookup` | JWT |
 | `GET` | `/api/Followers/{userId}/history` | JWT |
 | `POST` | `/api/Followers/{userId}/unblock` | JWT |
 
@@ -700,9 +702,9 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/game-overlays` | JWT + `overlays` |
 | `POST` | `/api/game-overlays` | JWT + `overlays` |
 | `POST` | `/api/game-overlays/force-game` | JWT + `overlays` |
-| `GET` | `/api/game-overlays/overlay/{channel}` | JWT |
-| `GET` | `/api/game-overlays/preview-public` | JWT |
-| `GET` | `/api/game-overlays/promos` | JWT |
+| `GET` | `/api/game-overlays/overlay/{channel}` | Public |
+| `GET` | `/api/game-overlays/preview-public` | Public |
+| `GET` | `/api/game-overlays/promos` | Public |
 | `DELETE` | `/api/game-overlays/{slug}` | JWT + `overlays` |
 | `GET` | `/api/game-overlays/{slug}` | JWT + `overlays` |
 | `PUT` | `/api/game-overlays/{slug}` | JWT + `overlays` |
@@ -752,8 +754,8 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `DELETE` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | JWT |
 | `GET` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | Public |
 | `PUT` | `/api/gift-tree/public/{channel}/gifts/{id}/drawing` | JWT |
-| `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/paypal-capture` | JWT |
 | `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/payment-failed` | JWT |
+| `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/paypal-capture` | JWT |
 | `POST` | `/api/gift-tree/public/{channel}/gifts/{id}/report` | JWT |
 
 ### Gift Tree Share Page
@@ -771,24 +773,29 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/Giveaway/cancel` | JWT + `giveaways` |
 | `GET` | `/api/Giveaway/config` | JWT + `giveaways` |
 | `POST` | `/api/Giveaway/config` | JWT + `giveaways` |
+| `DELETE` | `/api/Giveaway/debug/clear-participants` | JWT + `giveaways` |
+| `POST` | `/api/Giveaway/debug/generate-participants` | JWT + `giveaways` |
 | `POST` | `/api/Giveaway/disqualify` | JWT + `giveaways` |
 | `POST` | `/api/Giveaway/end` | JWT + `giveaways` |
 | `GET` | `/api/Giveaway/export` | JWT + `giveaways` |
 | `GET` | `/api/Giveaway/history` | JWT + `giveaways` |
 | `DELETE` | `/api/Giveaway/history/{id}` | JWT + `giveaways` |
+| `POST` | `/api/Giveaway/overlay/simulate` | JWT + `giveaways` |
+| `GET` | `/api/Giveaway/overlay/status` | JWT + `giveaways` |
 | `GET` | `/api/Giveaway/participants` | JWT + `giveaways` |
 | `GET` | `/api/Giveaway/participants/detail` | JWT + `giveaways` |
-| `POST` | `/api/Giveaway/participants/{choose|reroll|remove|add|open|close|finish}` | JWT + `giveaways` |
-| `GET` | `/api/Giveaway/rejections` | JWT + `giveaways` |
+| `POST` | `/api/Giveaway/participants/{verb}` | JWT + `giveaways` |
 | `GET` | `/api/Giveaway/platforms` | JWT + `giveaways` |
-| `GET` | `/api/Giveaway/overlay/status` | JWT + `giveaways` |
-| `POST` | `/api/Giveaway/overlay/simulate` | JWT + `giveaways` |
-| `POST` | `/api/Giveaway/debug/generate-participants` | JWT + `giveaways` |
-| `DELETE` | `/api/Giveaway/debug/clear-participants` | JWT + `giveaways` |
-| `GET` | `/api/giveaway-overlay/{alias}` | Public (OBS overlay: state snapshot) |
+| `GET` | `/api/Giveaway/rejections` | JWT + `giveaways` |
 | `POST` | `/api/Giveaway/reroll` | JWT + `giveaways` |
 | `POST` | `/api/Giveaway/start` | JWT + `giveaways` |
 | `GET` | `/api/Giveaway/statistics` | JWT + `giveaways` |
+
+### Giveaway Overlay
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/giveaway-overlay/{alias}` | Public |
 
 ### Global Emotes
 
@@ -823,6 +830,8 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
+| `POST` | `/api/auth/kick/events-retry` | JWT |
+| `GET` | `/api/auth/kick/events-status` | JWT |
 | `POST` | `/api/auth/kick/link-start` | JWT |
 | `GET` | `/api/auth/kick/login` | Public |
 | `POST` | `/api/auth/kick/subscribe-rewards` | JWT |
@@ -840,17 +849,17 @@ The endpoints below are the rest of the routes of the backend, generated from th
 |---|---|---|
 | `GET` | `/api/Language` | JWT |
 | `PUT` | `/api/Language` | JWT |
-| `GET` | `/api/Language/supported` | JWT |
+| `GET` | `/api/Language/supported` | Public |
 
 ### Launcher Series
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/launcher/series` | OAuth scope `action:series` |
-| `POST` | `/api/launcher/series/minecraft-proof` | OAuth scope `action:series` |
-| `GET` | `/api/launcher/series/{code}` | OAuth scope `action:series` |
-| `POST` | `/api/launcher/series/{code}/join` | OAuth scope `action:series` |
-| `POST` | `/api/launcher/series/{code}/leave` | OAuth scope `action:series` |
+| `GET` | `/api/launcher/series` | JWT |
+| `POST` | `/api/launcher/series/minecraft-proof` | JWT |
+| `GET` | `/api/launcher/series/{code}` | JWT |
+| `POST` | `/api/launcher/series/{code}/join` | JWT |
+| `POST` | `/api/launcher/series/{code}/leave` | JWT |
 
 ### Live Overlays
 
@@ -858,7 +867,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 |---|---|---|
 | `GET` | `/api/live-overlays` | JWT + `overlays` |
 | `POST` | `/api/live-overlays` | JWT + `overlays` |
-| `GET` | `/api/live-overlays/overlay/{channel}` | JWT |
+| `GET` | `/api/live-overlays/overlay/{channel}` | Public |
 | `DELETE` | `/api/live-overlays/{slug}` | JWT + `overlays` |
 | `PUT` | `/api/live-overlays/{slug}` | JWT + `overlays` |
 
@@ -896,12 +905,12 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | Method | Route | Access |
 |---|---|---|
 | `GET` | `/api/tips/mercadopago/callback` | Public |
-| `GET` | `/api/tips/mercadopago/connect` | JWT |
-| `POST` | `/api/tips/mercadopago/connect-own` | JWT |
+| `GET` | `/api/tips/mercadopago/connect` | JWT + `settings` |
+| `POST` | `/api/tips/mercadopago/connect-own` | JWT + `settings` |
 | `POST` | `/api/tips/mercadopago/create` | Public |
-| `POST` | `/api/tips/mercadopago/disconnect` | JWT |
+| `POST` | `/api/tips/mercadopago/disconnect` | JWT + `settings` |
 | `GET` | `/api/tips/mercadopago/payment/{reference}` | Public |
-| `GET` | `/api/tips/mercadopago/status` | JWT |
+| `GET` | `/api/tips/mercadopago/status` | JWT + `settings` |
 | `POST` | `/api/tips/mercadopago/webhook` | Public |
 
 ### Micro Commands
@@ -971,14 +980,20 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/nowplaying/admin/spotify-cupos` | JWT |
 | `GET` | `/api/nowplaying/config` | JWT + `overlays` |
 | `POST` | `/api/nowplaying/config` | JWT + `overlays` |
-| `GET` | `/api/nowplaying/config/overlay/{channelName}` | JWT |
+| `GET` | `/api/nowplaying/config/overlay/{channelName}` | Public |
 | `POST` | `/api/nowplaying/connect/lastfm` | JWT + `overlays` |
 | `POST` | `/api/nowplaying/disconnect` | JWT + `overlays` |
-| `GET` | `/api/nowplaying/now/{channelName}` | JWT |
+| `GET` | `/api/nowplaying/now/{channelName}` | Public |
 | `POST` | `/api/nowplaying/request-spotify-cupo` | JWT + `overlays` |
-| `GET` | `/api/nowplaying/spotify-cupos` | JWT |
+| `GET` | `/api/nowplaying/spotify-cupos` | Public |
 | `POST` | `/api/nowplaying/test` | JWT + `overlays` |
 | `POST` | `/api/nowplaying/validate/lastfm` | JWT + `overlays` |
+
+### Personal Page Share Page
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/@{handle}` | Public |
 
 ### Pets
 
@@ -987,9 +1002,9 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/pets/catalog` | JWT |
 | `GET` | `/api/pets/config` | JWT + `overlays` |
 | `POST` | `/api/pets/config` | JWT + `overlays` |
-| `GET` | `/api/pets/models/{id}/file` | JWT |
+| `GET` | `/api/pets/models/{id}/file` | Public |
 | `GET` | `/api/pets/models/{id}/sign` | JWT |
-| `GET` | `/api/pets/overlay/{channel}` | JWT |
+| `GET` | `/api/pets/overlay/{channel}` | Public |
 | `POST` | `/api/pets/test` | JWT + `overlays` |
 
 ### Platform Modules
@@ -1081,36 +1096,48 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/promo/emergency/{alias}` | Public |
 | `GET` | `/api/promo/next/{alias}` | Public |
 | `GET` | `/api/promo/resolve/{alias}` | Public |
-| `GET` | `/r/{code}` | Public |
+
+### Promo Own Templates
+
+| Method | Route | Access |
+|---|---|---|
+| `DELETE` | `/api/promo-panel/own-template/{id}` | JWT + `overlays` |
+| `PUT` | `/api/promo-panel/own-template/{id}` | JWT + `overlays` |
 
 ### Promo Panel
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/promo-panel/catalog` | JWT + `overlays` |
 | `GET` | `/api/promo-panel/audience` | JWT + `overlays` |
-| `GET` | `/api/promo-panel/stats` | JWT + `overlays` |
-| `PUT` | `/api/promo-panel/settings` | JWT + `overlays` |
-| `PUT` | `/api/promo-panel/piece/{id}` | JWT + `overlays` |
-| `PUT` | `/api/promo-panel/zone/{key}` | JWT + `overlays` |
-| `DELETE` | `/api/promo-panel/zone/{key}` | JWT + `overlays` |
-| `PUT` | `/api/promo-panel/card/{id}` | JWT + `overlays` |
 | `DELETE` | `/api/promo-panel/card/{id}` | JWT + `overlays` |
-| `POST` | `/api/promo-panel/card/{id}/image` | JWT + `overlays` |
+| `PUT` | `/api/promo-panel/card/{id}` | JWT + `overlays` |
 | `DELETE` | `/api/promo-panel/card/{id}/image` | JWT + `overlays` |
-| `PUT` | `/api/promo-panel/own-template/{id}` | JWT + `overlays` |
-| `DELETE` | `/api/promo-panel/own-template/{id}` | JWT + `overlays` |
+| `POST` | `/api/promo-panel/card/{id}/image` | JWT + `overlays` |
+| `GET` | `/api/promo-panel/catalog` | JWT + `overlays` |
+| `PUT` | `/api/promo-panel/commands` | JWT + `overlays` |
+| `PUT` | `/api/promo-panel/piece/{pieceId}` | JWT + `overlays` |
+| `PUT` | `/api/promo-panel/settings` | JWT + `overlays` |
 | `POST` | `/api/promo-panel/show/{pieceId}` | JWT + `overlays` |
-| `PUT` | `/api/promo-panel/template/{id}` | JWT + `overlays` |
+| `GET` | `/api/promo-panel/stats` | JWT + `overlays` |
 | `GET` | `/api/promo-panel/status` | JWT + `overlays` |
+| `PUT` | `/api/promo-panel/template/{templateId}` | JWT + `overlays` |
+| `PUT` | `/api/promo-panel/variables` | JWT + `overlays` |
+| `DELETE` | `/api/promo-panel/zone/{key}` | JWT + `overlays` |
+| `PUT` | `/api/promo-panel/zone/{key}` | JWT + `overlays` |
+
+### Promo Redirect
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/r/{code}` | Public |
 
 ### Public Commands
 
 | Method | Route | Access |
 |---|---|---|
 | `GET` | `/api/public/commands/{channel}` | Public |
-| `GET` | `/api/publiccommands/config` | JWT |
-| `POST` | `/api/publiccommands/config` | JWT |
+| `GET` | `/api/publiccommands/config` | JWT + `commands` |
+| `POST` | `/api/publiccommands/config` | JWT + `commands` |
 
 ### Public Emotes
 
@@ -1121,6 +1148,24 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `DELETE` | `/api/public/emotes/{channel}/mine/{id}` | JWT |
 | `POST` | `/api/public/emotes/{channel}/upload` | JWT |
 | `POST` | `/api/public/emotes/{channel}/{id}/report` | JWT |
+
+### Public Sounds
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/public/sound-overlays/{alias}/board` | Public |
+| `GET` | `/api/public/sound-overlays/{alias}/last` | Public |
+| `GET` | `/api/public/sound-overlays/{alias}/rank` | Public |
+| `GET` | `/api/public/sounds/{channel}` | Public |
+| `GET` | `/api/public/sounds/{channel}/ranking` | Public |
+| `GET` | `/sonidos/{channel}` | Public |
+| `GET` | `/sounds/{channel}` | Public |
+
+### Public Watchtime
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/public/watchtime/{channel}` | Public |
 
 ### Raffle
 
@@ -1155,20 +1200,20 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/ruleta/config` | JWT |
-| `POST` | `/api/ruleta/config` | JWT |
+| `GET` | `/api/ruleta/config` | JWT + `moderation` |
+| `POST` | `/api/ruleta/config` | JWT + `moderation` |
 
 ### Scripts
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/Scripts` | JWT |
-| `POST` | `/api/Scripts` | JWT |
-| `POST` | `/api/Scripts/preview` | JWT |
-| `POST` | `/api/Scripts/validate` | JWT |
-| `DELETE` | `/api/Scripts/{id}` | JWT |
-| `GET` | `/api/Scripts/{id}` | JWT |
-| `PUT` | `/api/Scripts/{id}` | JWT |
+| `GET` | `/api/Scripts` | JWT + `commands` |
+| `POST` | `/api/Scripts` | JWT + `commands` |
+| `POST` | `/api/Scripts/preview` | JWT + `commands` |
+| `POST` | `/api/Scripts/validate` | JWT + `commands` |
+| `DELETE` | `/api/Scripts/{id}` | JWT + `commands` |
+| `GET` | `/api/Scripts/{id}` | JWT + `commands` |
+| `PUT` | `/api/Scripts/{id}` | JWT + `commands` |
 
 ### Series
 
@@ -1186,14 +1231,17 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/series/{id}` | JWT + `moderation` |
 | `PUT` | `/api/series/{id}` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/banner` | JWT + `moderation` |
-| `POST` | `/api/series/{id}/banner` | JWT + `moderation` |
-| `POST` | `/api/series/{id}/banner/images` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/gate` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/gate` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
-| `POST` | `/api/series/{id}/members/{memberId}/{accept,reject,remove}` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/members/{memberId}/{decision:regex(^(accept|reject|remove)$)}` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/status` | JWT + `moderation` |
-| `POST` | `/api/series-gate/sync` | Series key (`Bearer dsg_…`) |
+
+### Series Gate
+
+| Method | Route | Access |
+|---|---|---|
+| `POST` | `/api/series-gate/sync` | Public |
 
 ### Settings
 
@@ -1212,24 +1260,24 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/Shoutout/config` | JWT |
-| `POST` | `/api/Shoutout/config` | JWT |
-| `GET` | `/api/Shoutout/config/overlay/{channel}` | JWT |
-| `GET` | `/api/Shoutout/history` | JWT |
-| `GET` | `/api/Shoutout/native-status` | JWT |
-| `POST` | `/api/Shoutout/test` | JWT |
+| `GET` | `/api/Shoutout/config` | JWT + `overlays` |
+| `POST` | `/api/Shoutout/config` | JWT + `overlays` |
+| `GET` | `/api/Shoutout/config/overlay/{channel}` | Public |
+| `GET` | `/api/Shoutout/history` | JWT + `overlays` |
+| `GET` | `/api/Shoutout/native-status` | JWT + `overlays` |
+| `POST` | `/api/Shoutout/test` | JWT + `overlays` |
 
 ### Song Request
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/public/song-request/{channel}` | JWT |
-| `GET` | `/api/public/song-request/{channel}/guide` | JWT |
-| `GET` | `/api/public/song-request/{channel}/history` | JWT |
-| `GET` | `/api/public/song-request/{channel}/overlay` | JWT |
-| `GET` | `/api/public/song-request/{channel}/playlists` | JWT |
-| `GET` | `/api/public/song-request/{channel}/playlists/{code}` | JWT |
-| `POST` | `/api/public/song-request/{channel}/playlists/{code}/listen` | JWT |
+| `GET` | `/api/public/song-request/{channel}` | Public |
+| `GET` | `/api/public/song-request/{channel}/guide` | Public |
+| `GET` | `/api/public/song-request/{channel}/history` | Public |
+| `GET` | `/api/public/song-request/{channel}/overlay` | Public |
+| `GET` | `/api/public/song-request/{channel}/playlists` | Public |
+| `GET` | `/api/public/song-request/{channel}/playlists/{code}` | Public |
+| `POST` | `/api/public/song-request/{channel}/playlists/{code}/listen` | Public |
 | `PUT` | `/api/song-request/active-playlist` | JWT + `overlays` |
 | `GET` | `/api/song-request/bans` | JWT + `overlays` |
 | `POST` | `/api/song-request/bans` | JWT + `overlays` |
@@ -1291,34 +1339,22 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `POST` | `/api/SoundAlerts/assign-media-file` | JWT |
-| `POST` | `/api/SoundAlerts/assign-system-file` | JWT |
-| `GET` | `/api/SoundAlerts/channel-points-rewards` | JWT |
-| `GET` | `/api/SoundAlerts/config` | JWT |
-| `POST` | `/api/SoundAlerts/config` | JWT |
-| `GET` | `/api/SoundAlerts/config/overlay/{channel}` | JWT |
-| `DELETE` | `/api/SoundAlerts/file/{rewardId}` | JWT |
-| `PATCH` | `/api/SoundAlerts/file/{rewardId}/edit` | JWT |
-| `PATCH` | `/api/SoundAlerts/file/{rewardId}/toggle` | JWT |
-| `PATCH` | `/api/SoundAlerts/file/{rewardId}/volume` | JWT |
-| `GET` | `/api/SoundAlerts/files` | JWT |
-| `GET` | `/api/SoundAlerts/resolve/{channel}` | JWT |
-| `GET` | `/api/SoundAlerts/status` | JWT |
-| `GET` | `/api/SoundAlerts/system-files` | JWT |
-| `POST` | `/api/SoundAlerts/test` | JWT |
-| `POST` | `/api/SoundAlerts/upload` | JWT |
-
-### Public Sounds
-
-| Method | Route | Access |
-|---|---|---|
-| `GET` | `/api/public/sound-overlays/{alias}/board` | Public |
-| `GET` | `/api/public/sound-overlays/{alias}/last` | Public |
-| `GET` | `/api/public/sound-overlays/{alias}/rank` | Public |
-| `GET` | `/api/public/sounds/{channel}` | Public |
-| `GET` | `/api/public/sounds/{channel}/ranking` | Public |
-| `GET` | `/sonidos/{channel}` | Public |
-| `GET` | `/sounds/{channel}` | Public |
+| `POST` | `/api/SoundAlerts/assign-media-file` | JWT + `overlays` |
+| `POST` | `/api/SoundAlerts/assign-system-file` | JWT + `overlays` |
+| `GET` | `/api/SoundAlerts/channel-points-rewards` | JWT + `overlays` |
+| `GET` | `/api/SoundAlerts/config` | JWT + `overlays` |
+| `POST` | `/api/SoundAlerts/config` | JWT + `overlays` |
+| `GET` | `/api/SoundAlerts/config/overlay/{channel}` | Public |
+| `DELETE` | `/api/SoundAlerts/file/{rewardId}` | JWT + `overlays` |
+| `PATCH` | `/api/SoundAlerts/file/{rewardId}/edit` | JWT + `overlays` |
+| `PATCH` | `/api/SoundAlerts/file/{rewardId}/toggle` | JWT + `overlays` |
+| `PATCH` | `/api/SoundAlerts/file/{rewardId}/volume` | JWT + `overlays` |
+| `GET` | `/api/SoundAlerts/files` | JWT + `overlays` |
+| `GET` | `/api/SoundAlerts/resolve/{channel}` | Public |
+| `GET` | `/api/SoundAlerts/status` | JWT + `overlays` |
+| `GET` | `/api/SoundAlerts/system-files` | JWT + `overlays` |
+| `POST` | `/api/SoundAlerts/test` | JWT + `overlays` |
+| `POST` | `/api/SoundAlerts/upload` | JWT + `overlays` |
 
 ### Sound Board
 
@@ -1361,7 +1397,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/sound-library/sounds/{id}/favorite` | JWT + `moderation` |
 | `GET` | `/api/sound-library/stats` | JWT + `moderation` |
 | `GET` | `/api/sound-library/stats/authored` | JWT + `moderation` |
-| `GET` | `/api/sound-library/stats/income` | JWT + `moderation` (`control_total`) |
+| `GET` | `/api/sound-library/stats/income` | JWT + `moderation` |
 | `GET` | `/api/sound-library/stats/people` | JWT + `moderation` |
 
 ### Sound Library
@@ -1394,28 +1430,13 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/public/sound-library/takedown/confirm` | Public |
 | `GET` | `/api/public/sound-library/takedown/sounds` | Public |
 
-### Twitch Login
-
-| Method | Route | Access |
-|---|---|---|
-| `GET` | `/api/twitch-login/status` | JWT |
-
-### Twitch Extension
-
-| Method | Route | Access |
-|---|---|---|
-| `GET` | `/api/twitch-extension/board` | Twitch extension token |
-| `POST` | `/api/twitch-extension/sounds/bits/play` | Twitch extension token |
-| `POST` | `/api/twitch-extension/sounds/{buttonId}/bits/check` | Twitch extension token |
-| `POST` | `/api/twitch-extension/sounds/{buttonId}/play` | Twitch extension token |
-
 ### Speak Chat
 
 | Method | Route | Access |
 |---|---|---|
 | `GET` | `/api/speakchat/config` | JWT + `overlays` |
 | `POST` | `/api/speakchat/config` | JWT + `overlays` |
-| `GET` | `/api/speakchat/config/overlay/{channelName}` | JWT |
+| `GET` | `/api/speakchat/config/overlay/{channelName}` | Public |
 | `POST` | `/api/speakchat/estimate` | JWT + `overlays` |
 | `GET` | `/api/speakchat/fallbacks` | JWT + `overlays` |
 | `GET` | `/api/speakchat/history` | JWT + `overlays` |
@@ -1487,7 +1508,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/tcg/dex` | JWT |
 | `GET` | `/api/tcg/filters` | JWT |
 | `GET` | `/api/tcg/free-packs` | JWT |
-| `GET` | `/api/tcg/images/{cardId}/{level}` | JWT |
+| `GET` | `/api/tcg/images/{cardId}/{level}` | Public |
 | `GET` | `/api/tcg/packs` | JWT |
 | `GET` | `/api/tcg/sobres` | JWT |
 | `POST` | `/api/tcg/sobres/{id}/buy` | JWT |
@@ -1499,57 +1520,57 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `POST` | `/api/timer/backup` | JWT |
-| `GET` | `/api/timer/backup/by-session/{sessionId}` | JWT |
-| `GET` | `/api/timer/backup/list` | JWT |
-| `POST` | `/api/timer/backup/restore-session` | JWT |
-| `POST` | `/api/timer/backup/restore/{id}` | JWT |
+| `POST` | `/api/timer/backup` | JWT + `timers` |
+| `GET` | `/api/timer/backup/by-session/{sessionId}` | JWT + `timers` |
+| `GET` | `/api/timer/backup/list` | JWT + `timers` |
+| `POST` | `/api/timer/backup/restore-session` | JWT + `timers` |
+| `POST` | `/api/timer/backup/restore/{id}` | JWT + `timers` |
 
 ### Timer Extension
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/timer/config` | JWT |
-| `POST` | `/api/timer/config` | JWT |
-| `GET` | `/api/timer/config/overlay/{channel}` | JWT |
-| `POST` | `/api/timer/config/reset` | JWT |
-| `POST` | `/api/timer/control` | JWT |
-| `POST` | `/api/timer/happy-hour/manual-activate` | JWT |
-| `POST` | `/api/timer/happy-hour/manual-deactivate` | JWT |
-| `GET` | `/api/timer/happy-hour/manual-status` | JWT |
-| `GET` | `/api/timer/happyhour` | JWT |
-| `POST` | `/api/timer/happyhour` | JWT |
-| `DELETE` | `/api/timer/happyhour/{id}` | JWT |
-| `PUT` | `/api/timer/happyhour/{id}` | JWT |
-| `POST` | `/api/timer/overlay/{channel}/complete` | JWT |
-| `GET` | `/api/timer/overlay/{channel}/stats` | JWT |
-| `GET` | `/api/timer/promo-card` | JWT |
-| `GET` | `/api/timer/schedules` | JWT |
-| `POST` | `/api/timer/schedules` | JWT |
-| `DELETE` | `/api/timer/schedules/{id}` | JWT |
-| `PUT` | `/api/timer/schedules/{id}` | JWT |
-| `GET` | `/api/timer/sessions` | JWT |
-| `GET` | `/api/timer/sessions/{id}/logs` | JWT |
-| `GET` | `/api/timer/state/current` | JWT |
-| `GET` | `/api/timer/state/{channel}` | JWT |
-| `GET` | `/api/timer/templates` | JWT |
-| `POST` | `/api/timer/templates` | JWT |
-| `DELETE` | `/api/timer/templates/{id}` | JWT |
-| `PUT` | `/api/timer/templates/{id}` | JWT |
-| `POST` | `/api/timer/templates/{id}/apply` | JWT |
-| `POST` | `/api/timer/test/event` | JWT |
+| `GET` | `/api/timer/config` | JWT + `timers` |
+| `POST` | `/api/timer/config` | JWT + `timers` |
+| `GET` | `/api/timer/config/overlay/{channel}` | Public |
+| `POST` | `/api/timer/config/reset` | JWT + `timers` |
+| `POST` | `/api/timer/control` | JWT + `timers` |
+| `POST` | `/api/timer/happy-hour/manual-activate` | JWT + `timers` |
+| `POST` | `/api/timer/happy-hour/manual-deactivate` | JWT + `timers` |
+| `GET` | `/api/timer/happy-hour/manual-status` | JWT + `timers` |
+| `GET` | `/api/timer/happyhour` | JWT + `timers` |
+| `POST` | `/api/timer/happyhour` | JWT + `timers` |
+| `DELETE` | `/api/timer/happyhour/{id}` | JWT + `timers` |
+| `PUT` | `/api/timer/happyhour/{id}` | JWT + `timers` |
+| `POST` | `/api/timer/overlay/{channel}/complete` | JWT + `timers` |
+| `GET` | `/api/timer/overlay/{channel}/stats` | Public |
+| `GET` | `/api/timer/promo-card` | JWT + `timers` |
+| `GET` | `/api/timer/schedules` | JWT + `timers` |
+| `POST` | `/api/timer/schedules` | JWT + `timers` |
+| `DELETE` | `/api/timer/schedules/{id}` | JWT + `timers` |
+| `PUT` | `/api/timer/schedules/{id}` | JWT + `timers` |
+| `GET` | `/api/timer/sessions` | JWT + `timers` |
+| `GET` | `/api/timer/sessions/{id}/logs` | JWT + `timers` |
+| `GET` | `/api/timer/state/current` | JWT + `timers` |
+| `GET` | `/api/timer/state/{channel}` | Public |
+| `GET` | `/api/timer/templates` | JWT + `timers` |
+| `POST` | `/api/timer/templates` | JWT + `timers` |
+| `DELETE` | `/api/timer/templates/{id}` | JWT + `timers` |
+| `PUT` | `/api/timer/templates/{id}` | JWT + `timers` |
+| `POST` | `/api/timer/templates/{id}/apply` | JWT + `timers` |
+| `POST` | `/api/timer/test/event` | JWT + `timers` |
 
 ### Timer Media
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/timer/media` | JWT |
-| `GET` | `/api/timer/media/categories` | JWT |
-| `GET` | `/api/timer/media/download-zip` | JWT |
-| `POST` | `/api/timer/media/upload` | JWT |
-| `DELETE` | `/api/timer/media/{id}` | JWT |
-| `PUT` | `/api/timer/media/{id}/move` | JWT |
-| `PUT` | `/api/timer/media/{id}/rename` | JWT |
+| `GET` | `/api/timer/media` | JWT + `timers` |
+| `GET` | `/api/timer/media/categories` | JWT + `timers` |
+| `GET` | `/api/timer/media/download-zip` | JWT + `timers` |
+| `POST` | `/api/timer/media/upload` | JWT + `timers` |
+| `DELETE` | `/api/timer/media/{id}` | JWT + `timers` |
+| `PUT` | `/api/timer/media/{id}/move` | JWT + `timers` |
+| `PUT` | `/api/timer/media/{id}/rename` | JWT + `timers` |
 
 ### Timers
 
@@ -1566,20 +1587,20 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/Tips/config` | JWT |
-| `POST` | `/api/Tips/config` | JWT |
-| `GET` | `/api/Tips/history` | JWT |
+| `GET` | `/api/Tips/config` | JWT + `settings` |
+| `POST` | `/api/Tips/config` | JWT + `settings` |
+| `GET` | `/api/Tips/history` | JWT + `settings` |
 | `GET` | `/api/Tips/page/{channelName}` | Public |
 | `GET` | `/api/Tips/paypal/callback` | Public |
 | `POST` | `/api/Tips/paypal/capture-order` | Public |
 | `GET` | `/api/Tips/paypal/connect` | JWT |
 | `POST` | `/api/Tips/paypal/create-order` | Public |
-| `POST` | `/api/Tips/paypal/disconnect` | JWT |
+| `POST` | `/api/Tips/paypal/disconnect` | JWT + `settings` |
 | `GET` | `/api/Tips/paypal/resolve-token` | JWT |
 | `POST` | `/api/Tips/paypal/webhook` | Public |
-| `GET` | `/api/Tips/statistics` | JWT |
-| `POST` | `/api/Tips/test` | JWT |
-| `GET` | `/api/Tips/top-donors` | JWT |
+| `GET` | `/api/Tips/statistics` | JWT + `settings` |
+| `POST` | `/api/Tips/test` | JWT + `settings` |
+| `GET` | `/api/Tips/top-donors` | JWT + `settings` |
 
 ### Title Command
 
@@ -1617,6 +1638,8 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `PUT` | `/api/admin/tournament/editions/{editionId}/appearance` | JWT |
 | `DELETE` | `/api/admin/tournament/editions/{editionId}/appearance/{kind}` | JWT |
 | `POST` | `/api/admin/tournament/editions/{editionId}/appearance/{kind}` | JWT |
+| `GET` | `/api/admin/tournament/editions/{editionId}/details` | JWT |
+| `PUT` | `/api/admin/tournament/editions/{editionId}/details` | JWT |
 | `GET` | `/api/public/tournament/assets/{editionId}/{file}` | Public |
 
 ### Tournament Blue Shell Admin
@@ -1637,6 +1660,14 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/admin/tournament/editions/{editionId}/blueshell/triggers` | JWT |
 | `DELETE` | `/api/admin/tournament/editions/{editionId}/blueshell/triggers/{id}` | JWT |
 | `PUT` | `/api/admin/tournament/editions/{editionId}/blueshell/triggers/{id}` | JWT |
+
+### Tournament Call Applications
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/me/convocatorias/fortnite-streamers` | JWT |
+| `PUT` | `/api/me/convocatorias/fortnite-streamers` | JWT |
+| `POST` | `/api/me/convocatorias/fortnite-streamers/{kind}/withdraw` | JWT |
 
 ### Tournament Dashboard Admin
 
@@ -1745,6 +1776,13 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/admin/tournament/editions/{editionId}/rules` | JWT |
 | `PUT` | `/api/admin/tournament/editions/{editionId}/rules` | JWT |
 
+### Tournament Share Page
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/convocatorias/fortnite-streamers` | Public |
+| `GET` | `/torneos/{channel}/{slug}` | Public |
+
 ### Tournament Sponsor Admin
 
 | Method | Route | Access |
@@ -1781,15 +1819,15 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `POST` | `/api/Tts/generate` | JWT |
+| `POST` | `/api/Tts/generate` | JWT + `overlays` |
 
 ### Tts Credits
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/tts-credits/balance` | JWT |
-| `GET` | `/api/tts-credits/history` | JWT |
-| `GET` | `/api/tts-credits/summary` | JWT |
+| `GET` | `/api/tts-credits/balance` | JWT + `overlays` |
+| `GET` | `/api/tts-credits/history` | JWT + `overlays` |
+| `GET` | `/api/tts-credits/summary` | JWT + `overlays` |
 
 ### Tts Voices
 
@@ -1799,6 +1837,21 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/tts/standard-voices` | JWT |
 | `GET` | `/api/tts/voice-sample` | JWT |
 | `GET` | `/api/tts/voices` | JWT |
+
+### Twitch Extension
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/twitch-extension/board` | Public |
+| `POST` | `/api/twitch-extension/sounds/bits/play` | Public |
+| `POST` | `/api/twitch-extension/sounds/{buttonId}/bits/check` | Public |
+| `POST` | `/api/twitch-extension/sounds/{buttonId}/play` | Public |
+
+### Twitch Login
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/twitch-login/status` | JWT |
 
 ### Twitch OAuth Proxy
 
@@ -1810,11 +1863,6 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `POST` | `/api/twitch/eventsub/subscribe/channel-points` | JWT + `settings` |
-| `POST` | `/api/twitch/eventsub/subscribe/chat` | JWT + `settings` |
-| `POST` | `/api/twitch/eventsub/subscribe/follow` | JWT + `settings` |
-| `GET` | `/api/twitch/eventsub/subscriptions` | JWT + `settings` |
-| `DELETE` | `/api/twitch/eventsub/subscriptions/{subscriptionId}` | JWT + `settings` |
 | `POST` | `/api/twitch/webhook` | Public |
 
 ### User Permissions
@@ -1836,13 +1884,12 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
-| `GET` | `/api/public/watchtime/{channel}` | Public |
-| `GET` | `/api/watchtime/config` | JWT |
-| `POST` | `/api/watchtime/adjust` | JWT |
-| `GET` | `/api/watchtime/adjustments` | JWT |
-| `POST` | `/api/watchtime/config` | JWT |
-| `GET` | `/api/watchtime/ranking` | JWT |
-| `GET` | `/api/watchtime/status` | JWT |
+| `POST` | `/api/watchtime/adjust` | JWT + `commands` |
+| `GET` | `/api/watchtime/adjustments` | JWT + `commands` |
+| `GET` | `/api/watchtime/config` | JWT + `commands` |
+| `POST` | `/api/watchtime/config` | JWT + `commands` |
+| `GET` | `/api/watchtime/ranking` | JWT + `commands` |
+| `GET` | `/api/watchtime/status` | JWT + `commands` |
 
 ### Wheel
 
@@ -1851,7 +1898,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/wheel/deliveries` | JWT + `overlays` |
 | `PUT` | `/api/wheel/deliveries/{deliveryId}` | JWT + `overlays` |
 | `GET` | `/api/wheel/limits` | JWT + `overlays` |
-| `GET` | `/api/wheel/overlay` | JWT |
+| `GET` | `/api/wheel/overlay` | Public |
 | `GET` | `/api/wheel/plans` | JWT + `overlays` |
 | `GET` | `/api/wheel/sound-alerts` | JWT + `overlays` |
 | `GET` | `/api/wheel/wallets` | JWT + `overlays` |
@@ -1882,6 +1929,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/wheel/wheels/{id}/spins` | JWT + `overlays` |
 | `GET` | `/api/wheel/wheels/{id}/spins/export` | JWT + `overlays` |
 | `POST` | `/api/wheel/wheels/{id}/test-spin` | JWT + `overlays` |
+
 <!-- END GENERATED ENDPOINTS -->
 
 ---

@@ -149,7 +149,7 @@ namespace Decatron.Controllers
         /// Registra una suscripción EventSub para channel.chat.message
         /// </summary>
         [HttpPost("eventsub/subscribe/chat")]
-        [RequirePermission("settings", "control_total")]
+        [RequireSystemOwner]
         public async Task<IActionResult> SubscribeToChatMessages([FromBody] EventSubSubscribeRequest request)
         {
             try
@@ -191,7 +191,7 @@ namespace Decatron.Controllers
         /// Registra una suscripción EventSub para channel.channel_points_custom_reward_redemption.add
         /// </summary>
         [HttpPost("eventsub/subscribe/channel-points")]
-        [RequirePermission("settings", "control_total")]
+        [RequireSystemOwner]
         public async Task<IActionResult> SubscribeToChannelPoints([FromBody] EventSubSubscribeRequest request)
         {
             try
@@ -233,7 +233,7 @@ namespace Decatron.Controllers
         /// Registra una suscripción EventSub para channel.follow
         /// </summary>
         [HttpPost("eventsub/subscribe/follow")]
-        [RequirePermission("settings", "control_total")]
+        [RequireSystemOwner]
         public async Task<IActionResult> SubscribeToFollows([FromBody] EventSubSubscribeFollowRequest request)
         {
             try
@@ -280,7 +280,7 @@ namespace Decatron.Controllers
         /// Lista todas las suscripciones EventSub activas
         /// </summary>
         [HttpGet("eventsub/subscriptions")]
-        [RequirePermission("settings", "control_total")]
+        [RequireSystemOwner]
         public async Task<IActionResult> ListSubscriptions()
         {
             try
@@ -315,7 +315,7 @@ namespace Decatron.Controllers
         /// Elimina una suscripción EventSub por ID
         /// </summary>
         [HttpDelete("eventsub/subscriptions/{subscriptionId}")]
-        [RequirePermission("settings", "control_total")]
+        [RequireSystemOwner]
         public async Task<IActionResult> DeleteSubscription(string subscriptionId)
         {
             try

@@ -49,9 +49,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var config = await _giveawayService.GetConfig(twitchId);
 
@@ -82,9 +82,9 @@ namespace Decatron.Controllers
 
                 _logger.LogInformation($"Config received: Name={input?.Name}, Prize={input?.PrizeName}");
 
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 if (input == null)
                 {
@@ -146,9 +146,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 if (input == null)
                     return BadRequest(new { success = false, message = "Config requerida" });
@@ -227,9 +227,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var session = await _giveawayService.EndGiveaway(twitchId);
 
@@ -268,9 +268,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var session = await _giveawayService.CancelGiveaway(twitchId, request.Reason);
 
@@ -293,9 +293,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var winner = await _giveawayService.RerollWinner(twitchId, request.Position);
 
@@ -318,9 +318,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 await _giveawayService.DisqualifyWinner(twitchId, request.Username, request.Reason);
 
@@ -347,9 +347,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var session = await _giveawayService.GetActiveSession(twitchId);
 
@@ -445,9 +445,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var session = await _giveawayService.GetActiveSession(twitchId);
                 if (session == null)
@@ -475,8 +475,8 @@ namespace Decatron.Controllers
         [RequirePermission("giveaways")]
         public async Task<IActionResult> GetParticipantsDetail()
         {
-            var twitchId = User.FindFirst("TwitchId")?.Value;
-            if (string.IsNullOrEmpty(twitchId)) return Unauthorized(new { success = false, message = "No autenticado" });
+            var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
+            if (string.IsNullOrEmpty(twitchId)) return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
             try
             {
                 var detail = await _giveawayService.GetParticipantsDetailAsync(twitchId);
@@ -497,8 +497,8 @@ namespace Decatron.Controllers
         [RequirePermission("giveaways")]
         public async Task<IActionResult> ParticipantAction(string verb, [FromBody] ParticipantActionRequest? request)
         {
-            var twitchId = User.FindFirst("TwitchId")?.Value;
-            if (string.IsNullOrEmpty(twitchId)) return Unauthorized(new { success = false, message = "No autenticado" });
+            var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
+            if (string.IsNullOrEmpty(twitchId)) return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
             var user = request?.Username?.Trim().TrimStart('@');
             try
             {
@@ -589,9 +589,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var rejections = await _giveawayService.GetRecentRejections(twitchId);
                 return Ok(new { success = true, rejections });
@@ -613,9 +613,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var row = await _context.Users.AsNoTracking().Where(u => u.TwitchId == twitchId).Select(u => new { u.Id }).FirstOrDefaultAsync();
                 var account = row == null ? null : await accounts.ResolveByUserIdAsync(row.Id);
@@ -642,9 +642,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var key = await overlay.OverlayKeyAsync(twitchId);
                 if (key == null) return NotFound(new { success = false, message = "Canal no encontrado" });
@@ -670,9 +670,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var error = await overlay.StartSimulationAsync(twitchId);
                 if (error != null) return Conflict(new { success = false, code = error });
@@ -695,9 +695,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var generated = await _giveawayService.GenerateTestParticipants(twitchId, input.Count,
                     input.VipPercentage, input.ModPercentage, input.SubPercentage, input.FollowerPercentage,
@@ -721,9 +721,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var deleted = await _giveawayService.ClearTestParticipants(twitchId);
                 return Ok(new { success = true, deleted });
@@ -749,9 +749,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var sessions = await _giveawayService.GetHistory(twitchId, limit);
 
@@ -826,9 +826,9 @@ namespace Decatron.Controllers
         {
             try
             {
-                var twitchId = User.FindFirst("TwitchId")?.Value;
+                var twitchId = (await ActiveTwitchChannel.ResolveAsync(_context, HttpContext))?.TwitchId;
                 if (string.IsNullOrEmpty(twitchId))
-                    return Unauthorized(new { success = false, message = "No autenticado" });
+                    return BadRequest(new { success = false, code = "no_twitch", message = "Este canal no tiene Twitch conectado" });
 
                 var statistics = await _giveawayService.GetStatistics(twitchId);
 
