@@ -27,13 +27,24 @@ function PlatformMark({ platform, className }: { platform: Platform; className: 
 
 const errorOf = (err: unknown) => (err as { response?: { data?: { code?: string; detail?: string } } }).response?.data ?? {};
 
-/** «Mis cuentas» (/me/account): las tres plataformas de la persona. Nada se une sin que vea antes qué se va a juntar. */
+interface Identity { isOwner: boolean; owner: { login: string; displayName: string | null; profileImageUrl: string | null }; platforms: { twitch: { login: string } | null; kick: { username: string | null } | null; discord: boolean } }
+
+/** Cuentas de la persona cuyo canal se está administrando: solo para verlas. */
+const readOnly = ({ owner, platforms: p }: Identity): Connection[] => {
+    const one = (platform: Platform, connected: boolean, name?: string | null, avatar?: string | null): Connection => ({ platform, connected, name: name ?? null, avatar: avatar ?? null, isCurrent: false, canDisconnect: false, paidTier: null });
+    return [one('twitch', !!p.twitch, p.twitch?.login, owner.profileImageUrl), one('kick', !!p.kick, p.kick?.username), one('discord', p.discord)];
+};
+
+/** «Mis cuentas» (/me/account): las tres plataformas de la persona. Nada se une sin que vea antes qué se va a juntar.
+ *  Con el canal de otra persona elegido en el selector muestra las de esa persona, sin botones: unir cuentas solo puede hacerlo su dueño. */
 export default function MeAccount() {
     const brand = useTenantName() ?? 'Decatron';
     const { t, i18n } = useTranslation('settings');
     const [items, setItems] = useState<Connection[] | null>(null);
     const [canConnect, setCanConnect] = useState(true);
     const [failed, setFailed] = useState(false);
+    const [other, setOther] = useState<string | null>(null);
+    const [denied, setDenied] = useState(false);
     const [code] = useState(() => new URLSearchParams(window.location.search).get('connect'));
     const [preview, setPreview] = useState<Preview | null>(null);
     const [leaving, setLeaving] = useState<Connection | null>(null);
@@ -50,7 +61,12 @@ export default function MeAccount() {
 
     const load = useCallback(() => {
         setFailed(false);
-        api.get('/me/connections').then((r) => { setItems(r.data.connections); setCanConnect(r.data.canConnect); }).catch(() => setFailed(true));
+        api.get<Identity>('/settings/channel-identity').then(async ({ data }) => {
+            if (!data.isOwner) { setOther(data.owner.displayName || data.owner.login); setItems(readOnly(data)); return; }
+            const r = await api.get('/me/connections');
+            setItems(r.data.connections);
+            setCanConnect(r.data.canConnect);
+        }).catch((err) => { if (err?.response?.status === 403) setDenied(true); else setFailed(true); });
     }, []);
 
     useEffect(() => {
@@ -100,8 +116,8 @@ export default function MeAccount() {
         <div className="font-onest max-w-[1400px] 4xl:max-w-[1900px] 5xl:max-w-[2500px] mx-auto space-y-6 4xl:space-y-8">
             <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl 4xl:text-4xl font-black text-ds-text">{t('connections.title')}</h1>
-                    <p className="text-ds-soft mt-2 4xl:text-lg max-w-3xl">{t('connections.description', { brand })}</p>
+                    <h1 className="text-3xl 4xl:text-4xl font-black text-ds-text">{other ? t('connections.viewing.title', { name: other }) : t('connections.title')}</h1>
+                    <p className="text-ds-soft mt-2 4xl:text-lg max-w-3xl">{other ? t('connections.viewing.description', { name: other }) : t('connections.description', { brand })}</p>
                 </div>
                 {items && <p className="text-sm 4xl:text-base font-bold text-ds-text whitespace-nowrap">{t('connections.count', { count: linked, total: items.length })}</p>}
             </header>
@@ -119,7 +135,8 @@ export default function MeAccount() {
                     <Button variant="secondary" size="sm" onClick={load}>{t('connections.retry')}</Button>
                 </div>
             )}
-            {!items && !failed && <p className="text-ds-soft">{t('connections.loading')}</p>}
+            {denied && <div className="rounded-lg border border-ds-border bg-ds-surface px-5 py-4 text-ds-soft">{t('connections.viewing.denied')}</div>}
+            {!items && !failed && !denied && <p className="text-ds-soft">{t('connections.loading')}</p>}
 
             {items && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 4xl:gap-6">
@@ -134,23 +151,23 @@ export default function MeAccount() {
                             <div className="flex flex-col items-center text-center py-8 4xl:py-10 flex-1">
                                 <Avatar connection={c} />
                                 {c.connected ? <>
-                                    <p className="mt-4 text-xl 4xl:text-2xl font-black text-ds-text break-all">{c.name}</p>
-                                    <p className="mt-1 text-sm 4xl:text-base text-ds-soft min-h-[1.5em]">{c.isCurrent ? t('connections.current') : !c.canDisconnect ? '' : t('connections.canSignIn')}</p>
-                                    {!c.canDisconnect && <p className="mt-2 text-sm 4xl:text-base text-ds-soft">{t('connections.onlyOne')}</p>}
-                                </> : <>
+                                    <p className="mt-4 text-xl 4xl:text-2xl font-black text-ds-text break-all">{c.name ?? PLATFORM_NAMES[c.platform]}</p>
+                                    {!other && <p className="mt-1 text-sm 4xl:text-base text-ds-soft min-h-[1.5em]">{c.isCurrent ? t('connections.current') : !c.canDisconnect ? '' : t('connections.canSignIn')}</p>}
+                                    {!other && !c.canDisconnect && <p className="mt-2 text-sm 4xl:text-base text-ds-soft">{t('connections.onlyOne')}</p>}
+                                </> : other ? <p className="mt-4 4xl:text-lg text-ds-soft">{t('connections.viewing.missing', { name: other, platform: PLATFORM_NAMES[c.platform] })}</p> : <>
                                     <p className="mt-4 4xl:text-lg text-ds-text">{t(`connections.why.${c.platform}`)}</p>
                                     <p className="mt-2 text-sm 4xl:text-base text-ds-soft">{t('connections.already', { platform: PLATFORM_NAMES[c.platform] })}</p>
                                 </>}
                             </div>
-                            {!c.connected && canConnect && <Button block size="lg" disabled={busy} icon={<Link2 className="w-4 h-4" />} onClick={() => start(c.platform)}>{t('connections.connectTo', { platform: PLATFORM_NAMES[c.platform] })}</Button>}
+                            {!other && !c.connected && canConnect && <Button block size="lg" disabled={busy} icon={<Link2 className="w-4 h-4" />} onClick={() => start(c.platform)}>{t('connections.connectTo', { platform: PLATFORM_NAMES[c.platform] })}</Button>}
                             {c.connected && c.canDisconnect && <Button block variant="secondary" disabled={busy} onClick={() => setLeaving(c)}>{t('connections.disconnect')}</Button>}
                         </section>
                     ))}
                 </div>
             )}
-            {items?.some((c) => c.platform === 'kick' && c.connected) && <KickEventsNotice />}
+            {!other && items?.some((c) => c.platform === 'kick' && c.connected) && <KickEventsNotice />}
 
-            {items && (
+            {items && !other && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 4xl:gap-6">
                     <Info icon={<Coins className="w-5 h-5" />} title={t('connections.shared.title')} lines={t('connections.shared.items', { returnObjects: true }) as string[]}
                         extra={coins !== null ? t('connections.shared.coins', { coins: n(coins) }) : undefined} />

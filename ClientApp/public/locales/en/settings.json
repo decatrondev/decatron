@@ -271,6 +271,12 @@
         "Alerts and overlays",
         "People with access to the channel"
       ]
+    },
+    "viewing": {
+      "title": "{{name}}'s accounts",
+      "description": "You are managing {{name}}'s channel: you can see their accounts, but only {{name}} can connect or disconnect them from their own session. To see yours, pick your channel in the selector above.",
+      "missing": "{{name}} has no {{platform}} connected to this account.",
+      "denied": "Your access level on this channel does not allow seeing its owner's accounts. To see yours, pick your channel in the selector above."
     }
   }
 }

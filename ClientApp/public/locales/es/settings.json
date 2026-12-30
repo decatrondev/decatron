@@ -271,6 +271,12 @@
         "Alertas y overlays",
         "Personas con acceso al canal"
       ]
+    },
+    "viewing": {
+      "title": "Cuentas de {{name}}",
+      "description": "Estás administrando el canal de {{name}}: puedes ver sus cuentas, pero solo {{name}} puede conectarlas o desconectarlas entrando con su sesión. Para ver las tuyas, elige tu canal en el selector de arriba.",
+      "missing": "{{name}} no tiene {{platform}} conectado a esta cuenta.",
+      "denied": "Tu nivel de acceso a este canal no permite ver las cuentas de su dueño. Para ver las tuyas, elige tu canal en el selector de arriba."
     }
   }
 }
