@@ -1,6 +1,6 @@
 import { Lock } from 'lucide-react';
 import { Tabs } from '../components/ds';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePermissions } from '../hooks/usePermissions';
 import { useSettingsData } from './settings/useSettingsData';
@@ -24,6 +24,9 @@ export default function Settings() {
     // --- VALIDACIÓN DE PERMISOS ---
     const { hasMinimumLevel, loading: permissionsLoading } = usePermissions();
     const navigate = useNavigate();
+
+    // La vuelta de conectar una cuenta (?connect= o ?connect_error=) se atiende en su propia vista.
+    if (/[?&]connect(_error)?=/.test(window.location.search)) return <Navigate to={`/me/account${window.location.search}`} replace />;
 
     // Verificar permisos de acceso a Settings
     if (permissionsLoading) {

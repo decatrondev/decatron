@@ -205,7 +205,6 @@
     "retry": "Retry",
     "close": "Close",
     "cancel": "Cancel",
-    "connect": "Connect",
     "disconnect": "Disconnect",
     "current": "Current session",
     "onlyOne": "This is your only way to sign in. Connect another one to be able to remove it.",
@@ -248,6 +247,30 @@
       "not_available": "This account cannot connect other platforms.",
       "account_other_tenant": "That channel is already used in another project.",
       "channel_quota_reached": "There are no free channels left on this plan."
+    },
+    "count": "{{count}} of {{total}} connected",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "canSignIn": "You can sign in with it",
+    "connectTo": "Connect {{platform}}",
+    "manage": "Manage my accounts",
+    "already": "Have you ever signed in with that {{platform}}? Connect it and whatever it has is joined here.",
+    "shared": {
+      "title": "Shared by all of them",
+      "coins": "You have {{coins}} DecaCoins",
+      "items": [
+        "DecaCoins and cards",
+        "The highest plan you have",
+        "Game accounts and tournaments"
+      ]
+    },
+    "own": {
+      "title": "Each channel keeps its own",
+      "items": [
+        "Commands and timers",
+        "Alerts and overlays",
+        "People with access to the channel"
+      ]
     }
   }
 }

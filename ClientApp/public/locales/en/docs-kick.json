@@ -77,8 +77,8 @@
           {
             "t": "ol",
             "items": [
-              "Sign in and go to Settings → My account → My accounts.",
-              "On the Kick row press \"Connect\" and authorize on Kick.",
+              "Sign in and go to \"My accounts\" in the side menu.",
+              "On the Kick card press \"Connect Kick\" and authorize on Kick.",
               "When you come back, check what will be joined and press \"Connect\"."
             ]
           },
@@ -121,7 +121,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "In Settings → My account → My accounts, press \"Disconnect\" on the Kick row. The channel still exists with its settings, but as a separate account. DecaCoins, cards and game accounts stay in the account you disconnect from."
+            "x": "In \"My accounts\" press \"Disconnect\" on the Kick card. The channel still exists with its settings, but as a separate account. DecaCoins, cards and game accounts stay in the account you disconnect from."
           }
         ]
       },

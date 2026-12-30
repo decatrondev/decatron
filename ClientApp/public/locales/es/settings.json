@@ -205,7 +205,6 @@
     "retry": "Reintentar",
     "close": "Cerrar",
     "cancel": "Cancelar",
-    "connect": "Conectar",
     "disconnect": "Desconectar",
     "current": "Sesión actual",
     "onlyOne": "Es tu única forma de entrar. Conecta otra para poder quitarla.",
@@ -248,6 +247,30 @@
       "not_available": "Esta cuenta no admite conectar otras plataformas.",
       "account_other_tenant": "Ese canal ya se usa en otro proyecto.",
       "channel_quota_reached": "No quedan canales libres en este plan."
+    },
+    "count": "{{count}} de {{total}} conectadas",
+    "connected": "Conectada",
+    "notConnected": "Sin conectar",
+    "canSignIn": "Puedes entrar con ella",
+    "connectTo": "Conectar {{platform}}",
+    "manage": "Administrar mis cuentas",
+    "already": "¿Ya entraste alguna vez con ese {{platform}}? Conéctalo y lo que tenga se junta aquí.",
+    "shared": {
+      "title": "Se comparte entre todas",
+      "coins": "Tienes {{coins}} DecaCoins",
+      "items": [
+        "DecaCoins y cartas",
+        "El plan más alto que tengas",
+        "Cuentas de juego y torneos"
+      ]
+    },
+    "own": {
+      "title": "Cada canal conserva lo suyo",
+      "items": [
+        "Comandos y timers",
+        "Alertas y overlays",
+        "Personas con acceso al canal"
+      ]
     }
   }
 }

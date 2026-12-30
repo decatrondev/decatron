@@ -10,10 +10,10 @@ import ConnectionsGroup from './ConnectionsGroup';
 export default function AccountTab({ s }: { s: SettingsCtx }) {
     const { t } = useTranslation(['settings', 'common']);
     const tenantName = useTenantName();
-    const { userInfo, accountTier, identity, addToast, viewerIsOwner, twitchLinked, discordLinked, kickLinked } = s;
+    const { userInfo, accountTier, identity, viewerIsOwner, twitchLinked, discordLinked, kickLinked } = s;
     return (
         <div className="space-y-6 4xl:space-y-8">
-            {viewerIsOwner ? <ConnectionsGroup brand={tenantName ?? 'Decatron'} addToast={addToast} /> : (
+            {viewerIsOwner ? <ConnectionsGroup brand={tenantName ?? 'Decatron'} twitch={twitchLinked} kick={kickLinked} discord={discordLinked} /> : (
                 <SettingsGroup title={t('settings:sections.platforms.title')} description={t('settings:sections.platforms.description', { brand: tenantName ?? 'Decatron' })}>
                     <ReadOnlyNotice text={t('settings:header.readOnly', { login: identity?.owner.login ?? userInfo.login })} />
                     <SettingsRow title="Twitch" description={twitchLinked ? <Linked>Vinculado{identity?.platforms.twitch?.login ? ` (${identity.platforms.twitch.login})` : ''}</Linked> : 'No vinculado'} />

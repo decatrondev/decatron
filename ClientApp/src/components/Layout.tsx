@@ -1,4 +1,4 @@
-import { Home, Zap, Target, Settings, LogOut, Menu, Clock, Book, Shield, Cpu, BarChart3, MessageSquare, User, Coins, Tv2, AtSign } from 'lucide-react';
+import { Link2, Home, Zap, Target, Settings, LogOut, Menu, Clock, Book, Shield, Cpu, BarChart3, MessageSquare, User, Coins, Tv2, AtSign } from 'lucide-react';
 import decatronLockup from '../assets/decatron-lockup.webp';
 import { BrandMark } from '../brand/BrandMark';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
@@ -112,7 +112,8 @@ export default function Layout() {
                     </Link>
 
                     {/* Mi Perfil — Single button, hub page */}
-                    <NavLink to="/me" icon={<User />} label="Mi Perfil" active={location.pathname === '/me' || location.pathname.startsWith('/me/') && !location.pathname.startsWith('/me/spirits')} />
+                    <NavLink to="/me" icon={<User />} label="Mi Perfil" active={location.pathname === '/me' || location.pathname.startsWith('/me/') && !location.pathname.startsWith('/me/spirits') && location.pathname !== '/me/account'} />
+                    <NavLink to="/me/account" icon={<Link2 />} label={t('layout:navigation.myAccounts')} active={location.pathname === '/me/account'} />
                     {planHas('spirits') && <NavLink to="/me/spirits" icon={<Zap className="text-ds-accent-text" />} label="Fortnite Spirits" active={location.pathname === '/me/spirits'} />}
 
                     {/* Dashboard & Settings */}

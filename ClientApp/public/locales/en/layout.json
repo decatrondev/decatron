@@ -49,7 +49,8 @@
     "logout": "Logout",
     "credits": "Credits",
     "multiview": "Multi-view",
-    "personalPage": "My page"
+    "personalPage": "My page",
+    "myAccounts": "My accounts"
   },
   "comingSoon": "Coming Soon",
   "tokenExpiration": {

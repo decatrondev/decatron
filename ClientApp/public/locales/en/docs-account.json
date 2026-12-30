@@ -114,7 +114,7 @@
             "rows": [
               [
                 "My account",
-                "Your Twitch, Kick and Discord accounts (connect and disconnect), your plan and the interface language."
+                "A summary of your Twitch, Kick and Discord accounts (managed in \"My accounts\"), your plan and the interface language."
               ],
               [
                 "Channel and bot",
@@ -230,7 +230,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Go to Settings → My account → My accounts. You will see Twitch, Kick and Discord, and you can connect the missing ones in any order, whichever you signed in with."
+            "x": "Go to \"My accounts\" in the side menu (`/me/account`). You will see Twitch, Kick and Discord, and you can connect the missing ones in any order, whichever you signed in with."
           },
           {
             "t": "ol",

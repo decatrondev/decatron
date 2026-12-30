@@ -114,7 +114,7 @@
             "rows": [
               [
                 "Mi cuenta",
-                "Tus cuentas de Twitch, Kick y Discord (conectar y desconectar), tu plan y el idioma de la interfaz."
+                "El resumen de tus cuentas de Twitch, Kick y Discord (se administran en «Mis cuentas»), tu plan y el idioma de la interfaz."
               ],
               [
                 "Canal y bot",
@@ -230,7 +230,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "Entra a Ajustes → Mi cuenta → Mis cuentas. Verás Twitch, Kick y Discord, y puedes conectar la que te falte en cualquier orden, entres con la que entres."
+            "x": "Entra a «Mis cuentas» en el menú lateral (`/me/account`). Verás Twitch, Kick y Discord, y puedes conectar la que te falte en cualquier orden, entres con la que entres."
           },
           {
             "t": "ol",

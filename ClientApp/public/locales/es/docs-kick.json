@@ -77,8 +77,8 @@
           {
             "t": "ol",
             "items": [
-              "Inicia sesión y entra a Ajustes → Mi cuenta → Mis cuentas.",
-              "En la fila de Kick pulsa «Conectar» y autoriza en Kick.",
+              "Inicia sesión y entra a «Mis cuentas» en el menú lateral.",
+              "En la tarjeta de Kick pulsa «Conectar Kick» y autoriza en Kick.",
               "Al volver, revisa qué se va a juntar y pulsa «Conectar»."
             ]
           },
@@ -121,7 +121,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "En Ajustes → Mi cuenta → Mis cuentas, pulsa «Desconectar» en la fila de Kick. El canal sigue existiendo con su configuración, pero como una cuenta aparte. Las DecaCoins, las cartas y las cuentas de juego se quedan en la cuenta desde la que desconectas."
+            "x": "En «Mis cuentas» pulsa «Desconectar» en la tarjeta de Kick. El canal sigue existiendo con su configuración, pero como una cuenta aparte. Las DecaCoins, las cartas y las cuentas de juego se quedan en la cuenta desde la que desconectas."
           }
         ]
       },
