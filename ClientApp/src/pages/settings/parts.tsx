@@ -153,4 +153,3 @@ export function TierPill({ tier }: { tier: AccountTier }) {
 }
 // Botones de acción de las filas de plataforma (vincular / desvincular).
 export const linkButton = 'ds-btn ds-btn--secondary';
-export const unlinkButton = 'ds-btn ds-btn--danger';

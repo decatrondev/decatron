@@ -50,43 +50,6 @@ export function useSettingsData() {
     const discordUsername = jwtClaims.DiscordId ? (jwtClaims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || '') : '';
     const discordAvatar = jwtClaims.ProfileImage || '';
 
-    // Handle link callback (Twitch, Discord o Kick vinculados)
-    useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const linked = params.get('linked');
-        const code = params.get('code');
-        const linkError = params.get('error');
-
-        if (linked === 'kick' || linked === 'twitch-account') {
-            // Ninguno de los dos fusiona filas — la sesion actual no cambia, no
-            // hace falta canjear un token nuevo.
-            addToast(`${linked === 'kick' ? 'Kick' : 'Twitch'} vinculado exitosamente`, 'success');
-            window.history.replaceState({}, '', '/settings');
-            loadAccountChannels();
-            return;
-        }
-
-        if (linkError === 'kick_already_linked' || linkError === 'twitch_already_linked') {
-            addToast(`Ese canal de ${linkError.startsWith('kick') ? 'Kick' : 'Twitch'} ya está vinculado a otra cuenta`, 'error');
-            window.history.replaceState({}, '', '/settings');
-            return;
-        }
-
-        if (linked && code) {
-            api.post(linked === 'discord' ? '/auth/discord/exchange' : '/auth/exchange', { code })
-                .then((res) => {
-                    localStorage.setItem('token', res.data.token);
-                    addToast(`${linked === 'discord' ? 'Discord' : 'Twitch'} vinculado exitosamente`, 'success');
-                    window.history.replaceState({}, '', '/settings');
-                    window.location.reload();
-                })
-                .catch(() => {
-                    addToast('Cuenta vinculada. Cierra sesion y vuelve a entrar.', 'success');
-                    window.history.replaceState({}, '', '/settings');
-                });
-        }
-    }, []);
-
     // Canales vinculados a la misma cuenta (Twitch/Kick) — separado del JWT,
     // que solo describe la sesion actual.
     const [linkedKick, setLinkedKick] = useState<{ id: number; kickUsername: string | null } | null>(null);

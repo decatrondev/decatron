@@ -77,19 +77,19 @@
           {
             "t": "ol",
             "items": [
-              "Inicia sesión con Twitch y entra a Ajustes → Cuenta.",
-              "En la fila de Kick pulsa «Vincular Kick» y autoriza en Kick.",
-              "Al volver, la fila muestra «Vinculado» con tu usuario de Kick."
+              "Inicia sesión y entra a Ajustes → Mi cuenta → Mis cuentas.",
+              "En la fila de Kick pulsa «Conectar» y autoriza en Kick.",
+              "Al volver, revisa qué se va a juntar y pulsa «Conectar»."
             ]
           },
           {
             "t": "p",
-            "x": "Lo mismo funciona al revés: si entraste con Kick, puedes vincular tu canal de Twitch desde la misma pantalla."
+            "x": "Funciona en cualquier orden: también puedes entrar con Kick y conectar Twitch o Discord."
           },
           {
             "t": "note",
             "kind": "warning",
-            "x": "Un canal de Kick solo puede estar vinculado a una cuenta. Si ya pertenece a otra, la vinculación se rechaza con el aviso «kick_already_linked»."
+            "x": "Si ese canal de Kick ya está unido a otro Twitch o Discord, no se puede conectar: entra con él y desconéctalo allí primero."
           }
         ]
       },
@@ -104,6 +104,7 @@
           {
             "t": "ul",
             "items": [
+              "Las DecaCoins (se suman), el plan más alto, las cartas y las cuentas de juego.",
               "La colección de Fortnite Spirits (una sola).",
               "Los overlays: un solo enlace por módulo. La configuración se guarda en el canal principal de la cuenta (el de Twitch si existe) y el chat en pantalla reúne ambas plataformas."
             ]
@@ -120,7 +121,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "En Ajustes → Cuenta, el botón «Desvincular» de cada canal avisa: «El canal sigue existiendo, solo deja de estar agrupado con esta cuenta». Funciona igual desde una sesión de Twitch (para Kick) y desde una de Kick (para Twitch)."
+            "x": "En Ajustes → Mi cuenta → Mis cuentas, pulsa «Desconectar» en la fila de Kick. El canal sigue existiendo con su configuración, pero como una cuenta aparte. Las DecaCoins, las cartas y las cuentas de juego se quedan en la cuenta desde la que desconectas."
           }
         ]
       },

@@ -3,14 +3,13 @@ using Decatron.Core.Interfaces;
 using Decatron.Core.Models;
 using Decatron.Core.Settings;
 using Decatron.Data;
+using Decatron.Services.Accounts;
 using Decatron.Services.Platforms.Kick;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -19,19 +18,8 @@ using System.Text.Json;
 namespace Decatron.Controllers
 {
     /// <summary>
-    /// Login con Kick — endpoint minimo, ver .dev/plans/UNIFICACION_MULTIPLATAFORMA_PLAN.md
-    /// seccion 8.5 (6 ago 2026).
-    ///
-    /// Cada login de Kick crea (o reutiliza) su propia fila en "users" — su propio
-    /// "canal" — con el mismo patron que ya usa Discord para colgar una identidad
-    /// nueva de una fila (kick_id, kick_username, etc.), pero SIN vincularse a una
-    /// fila de Twitch existente: por la decision de "config por canal", un mismo
-    /// streamer con Twitch y Kick administra cada uno por separado. Vincular ambos
-    /// bajo una sola cuenta (para compartir DecaCoins/facturacion) es el trabajo de
-    /// "accounts" del plan, todavia sin hacer.
-    ///
-    /// Reusa el mismo /api/auth/exchange generico de AuthController.cs para
-    /// entregar el JWT final — no hace falta un endpoint de exchange propio.
+    /// Inicio de sesión con Kick. Cada canal de Kick es su propia fila en "users" (KickAccounts), con su propia configuración. El JWT se entrega
+    /// con el /api/auth/exchange genérico de AuthController.
     /// </summary>
     [Route("api/auth/kick")]
     [ApiController]
@@ -48,7 +36,8 @@ namespace Decatron.Controllers
         private readonly IMemoryCache _memoryCache;
         private readonly KickOAuthClient _kickOAuthClient;
         private readonly IKickEventSubService _kickEventSubService;
-        private readonly Decatron.Services.Accounts.AccountChannelResolver _accounts;
+        private readonly AccountChannelResolver _accounts;
+        private readonly KickAccounts _kickAccounts;
         private readonly Decatron.Services.Platforms.Kick.KickEventSubscriptionStatus _eventStatus;
         private readonly ILogger<KickAuthController> _logger;
 
@@ -61,11 +50,13 @@ namespace Decatron.Controllers
             IMemoryCache memoryCache,
             KickOAuthClient kickOAuthClient,
             IKickEventSubService kickEventSubService,
-            Decatron.Services.Accounts.AccountChannelResolver accounts,
+            AccountChannelResolver accounts,
+            KickAccounts kickAccounts,
             Decatron.Services.Platforms.Kick.KickEventSubscriptionStatus eventStatus,
             ILogger<KickAuthController> logger)
         {
             _accounts = accounts;
+            _kickAccounts = kickAccounts;
             _eventStatus = eventStatus;
             _db = db;
             _kickSettings = kickSettings.Value;
@@ -88,43 +79,27 @@ namespace Decatron.Controllers
         }
 
         /// <summary>
-        /// Vincula un canal de Kick a la cuenta del usuario ya logueado (Twitch u
-        /// otro), en vez de crear un canal nuevo sin relacion. Misma mecanica que
-        /// AuthController.LinkTwitchStart, pero via cookie en vez de un state
-        /// firmado: acá ya hay cookies de por medio para el PKCE, sumar una mas
-        /// para "a que cuenta se linkea" es mas simple que mezclarlo en el state.
+        /// POST /api/auth/kick/link-start: empieza a conectar Kick a la cuenta con sesión iniciada. A quién pertenece el intento lo guarda el
+        /// servidor junto al state (nunca una cookie, que cualquiera puede cambiar) y la unión se confirma en el panel (AccountConnectionsController).
         /// </summary>
         [Authorize]
         [HttpPost("link-start")]
         public IActionResult LinkStart()
         {
-            if (string.IsNullOrEmpty(_kickSettings.ClientId))
-                return BadRequest(new { error = "Kick no esta configurado" });
-
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized();
-
-            Response.Cookies.Append("kick_link_user_id", userId, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.None,
-                Path = "/",
-                Domain = ".decatron.net",
-                Expires = DateTimeOffset.UtcNow.AddMinutes(5)
-            });
-
-            return Ok(new { url = BuildAuthorizeUrl() });
+            if (!long.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId)) return Unauthorized();
+            if (string.IsNullOrEmpty(_kickSettings.ClientId) || (TenantAmbient.Current ?? 1) != 1) return BadRequest(new { code = "not_available" });
+            return Ok(new { url = BuildAuthorizeUrl(connectUserId: userId) });
         }
 
-        private string BuildAuthorizeUrl(LoginReturn? loginReturn = null)
+        private string BuildAuthorizeUrl(LoginReturn? loginReturn = null, long? connectUserId = null)
         {
             var codeVerifier = GenerateCodeVerifier();
             var codeChallenge = GenerateCodeChallenge(codeVerifier);
             var state = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
             if (loginReturn is not null)
                 _memoryCache.Set($"kick_auth_return:{state}", loginReturn, TimeSpan.FromMinutes(5));
+            if (connectUserId != null)
+                _memoryCache.Set($"kick_connect:{state}", connectUserId.Value, TimeSpan.FromMinutes(5));
 
             // Domain con punto inicial: el /login (o /link-start) se pide desde
             // decatron.net (o twitch.decatron.net), pero Kick redirige el callback
@@ -163,25 +138,29 @@ namespace Decatron.Controllers
             _memoryCache.TryGetValue($"kick_auth_return:{state}", out LoginReturn? loginReturn);
             var frontendUrl = loginReturn?.Origin ?? _twitchSettings.FrontendUrl;
             var returnQuery = loginReturn?.Query ?? "";
+            // Quien está conectando una cuenta vuelve a Ajustes, no al inicio de sesión.
+            long? connectUserId = !string.IsNullOrEmpty(state) && _memoryCache.TryGetValue($"kick_connect:{state}", out long started) ? started : null;
+            IActionResult Fail(string loginError, string connectError) => Redirect(connectUserId != null
+                ? ConnectFlow.ErrorUrl(frontendUrl, connectError) : $"{frontendUrl}/login?error={Uri.EscapeDataString(loginError)}&provider=kick{returnQuery}");
             if (!string.IsNullOrEmpty(error))
             {
                 _logger.LogWarning("[Kick OAuth] Error de Kick: {Error}", error);
-                return Redirect($"{frontendUrl}/login?error={Uri.EscapeDataString(error)}&provider=kick{returnQuery}");
+                return Fail(error, "cancelled");
             }
 
             if (string.IsNullOrEmpty(code))
-                return Redirect($"{frontendUrl}/login?error=no_code&provider=kick{returnQuery}");
+                return Fail("no_code", "failed");
 
             if (!Request.Cookies.TryGetValue("kick_oauth_state", out var savedState) || state != savedState)
             {
                 _logger.LogWarning("[Kick OAuth] State invalido o cookie ausente");
-                return Redirect($"{frontendUrl}/login?error=invalid_state&provider=kick{returnQuery}");
+                return Fail("invalid_state", "expired");
             }
 
             if (!Request.Cookies.TryGetValue("kick_pkce_verifier", out var codeVerifier) || string.IsNullOrEmpty(codeVerifier))
             {
                 _logger.LogWarning("[Kick OAuth] Falta el verifier de PKCE (cookie expirada?)");
-                return Redirect($"{frontendUrl}/login?error=session_expired&provider=kick{returnQuery}");
+                return Fail("session_expired", "expired");
             }
 
             // Delete necesita el mismo Domain/Path con el que se creo la cookie, si
@@ -194,13 +173,7 @@ namespace Decatron.Controllers
             Response.Cookies.Delete("kick_pkce_verifier", deleteCookieOptions);
             Response.Cookies.Delete("kick_oauth_state", deleteCookieOptions);
 
-            long? linkToUserId = null;
-            if (Request.Cookies.TryGetValue("kick_link_user_id", out var linkUserIdRaw))
-            {
-                Response.Cookies.Delete("kick_link_user_id", deleteCookieOptions);
-                if (long.TryParse(linkUserIdRaw, out var parsedLinkUserId))
-                    linkToUserId = parsedLinkUserId;
-            }
+            _memoryCache.Remove($"kick_connect:{state}");
 
             try
             {
@@ -217,7 +190,7 @@ namespace Decatron.Controllers
                 catch (KickTokenException ex)
                 {
                     _logger.LogError(ex, "[Kick OAuth] Intercambio de token fallo");
-                    return Redirect($"{frontendUrl}/login?error=token_exchange_failed&provider=kick{returnQuery}");
+                    return Fail("token_exchange_failed", "failed");
                 }
 
                 var userRequest = new HttpRequestMessage(HttpMethod.Get, KickApiUrl);
@@ -228,140 +201,25 @@ namespace Decatron.Controllers
                 if (!userResponse.IsSuccessStatusCode)
                 {
                     _logger.LogError("[Kick OAuth] No se pudo obtener el perfil: {Content}", userContent);
-                    return Redirect($"{frontendUrl}/login?error=user_info_failed&provider=kick{returnQuery}");
+                    return Fail("user_info_failed", "failed");
                 }
 
                 var kickUser = JsonSerializer.Deserialize<KickUserResponse>(userContent)?.Data?.FirstOrDefault();
                 if (kickUser == null || kickUser.UserId == 0)
-                    return Redirect($"{frontendUrl}/login?error=invalid_user_data&provider=kick{returnQuery}");
+                    return Fail("invalid_user_data", "failed");
 
                 var kickId = kickUser.UserId.ToString();
-                var user = await _db.Users.FirstOrDefaultAsync(u => u.KickId == kickId);
-                var isNewUser = user == null;
-
-                // Modo vinculacion: si este canal de Kick ya comparte cuenta con OTRA
-                // fila (un vinculo real, no la cuenta propia por defecto que trae
-                // desde que se creo), no se puede robar silenciosamente. Bug real
-                // encontrado el 6 ago 2026: comparar solo "AccountId != linkingAccount"
-                // rechazaba CUALQUIER vinculacion, porque toda fila ya tiene su propia
-                // cuenta desde el backfill — eso no es "ya vinculada a alguien mas".
-                if (linkToUserId.HasValue && user != null)
+                var identity = new ExternalIdentity("kick", kickId, kickUser.Name ?? $"kick_{kickId}", kickUser.ProfilePicture, kickUser.Email,
+                    tokenData.AccessToken ?? "", tokenData.RefreshToken, tokenData.ExpiresIn);
+                if (connectUserId != null)
                 {
-                    var linkingAccount = await _db.Users.Where(u => u.Id == linkToUserId.Value).Select(u => u.AccountId).FirstOrDefaultAsync();
-
-                    if (user.AccountId != linkingAccount)
-                    {
-                        var otherMembers = user.AccountId != null
-                            ? await _db.Users.CountAsync(u => u.AccountId == user.AccountId && u.Id != user.Id)
-                            : 0;
-
-                        if (otherMembers > 0)
-                        {
-                            _logger.LogWarning("[Kick OAuth] Intento de vincular un canal de Kick que ya pertenece a otra cuenta");
-                            return Redirect($"{_twitchSettings.FrontendUrl}/settings?error=kick_already_linked");
-                        }
-
-                        // Sin conflicto: esta fila solo tenia su cuenta solitaria por
-                        // defecto — se une a la cuenta de quien inicio la vinculacion.
-                        user.AccountId = linkingAccount;
-                    }
+                    // No se crea ni se une nada aquí: lo confirma desde el panel quien lo empezó.
+                    return Redirect(ConnectFlow.ReadyUrl(frontendUrl, ConnectFlow.Save(_memoryCache, connectUserId.Value, identity)));
                 }
 
-                if (user == null)
-                {
-                    // Cuenta: si es un login nuevo suelto, cuenta propia. Si es una
-                    // vinculacion, se cuelga de la cuenta del usuario que ya esta
-                    // logueado — asi ambos canales quedan bajo la misma persona sin
-                    // fusionar las filas (cada canal sigue con su propia config).
-                    long accountId;
-                    if (linkToUserId.HasValue)
-                    {
-                        var existingUser = await _db.Users.FirstOrDefaultAsync(u => u.Id == linkToUserId.Value);
-                        if (existingUser == null)
-                            return Redirect($"{_twitchSettings.FrontendUrl}/settings?error=link_user_not_found");
+                var user = await _kickAccounts.SignInAsync(identity);
 
-                        if (existingUser.AccountId == null)
-                        {
-                            var newAccountForExisting = new Account { CreatedAt = DateTime.UtcNow };
-                            _db.Accounts.Add(newAccountForExisting);
-                            await _db.SaveChangesAsync();
-                            existingUser.AccountId = newAccountForExisting.Id;
-                        }
-                        accountId = existingUser.AccountId.Value;
-                    }
-                    else
-                    {
-                        var newAccount = new Account { CreatedAt = DateTime.UtcNow };
-                        _db.Accounts.Add(newAccount);
-                        await _db.SaveChangesAsync();
-                        accountId = newAccount.Id;
-                    }
-
-                    user = new User
-                    {
-                        AccountId = accountId,
-                        // NULL, no "": IX_users_twitch_id es un indice unico sobre toda la
-                        // tabla. Postgres permite muchos NULL ahi (no son iguales entre si),
-                        // pero "" es un valor real y choca con cualquier otra fila que
-                        // tambien use "" — encontrado el 6 ago 2026 al probar este login
-                        // contra el usuario solo-Discord que ya tenia twitch_id = "".
-                        TwitchId = null!,
-                        Login = $"kick_{kickId}",
-                        DisplayName = kickUser.Name ?? $"kick_{kickId}",
-                        Email = kickUser.Email ?? "",
-                        ProfileImageUrl = kickUser.ProfilePicture ?? "",
-                        OfflineImageUrl = "",
-                        BroadcasterType = "",
-                        ViewCount = 0,
-                        Description = "",
-                        AccessToken = "",
-                        RefreshToken = "",
-                        TokenExpiration = DateTime.UtcNow,
-                        CreatedAt = DateTime.UtcNow,
-                        UpdatedAt = DateTime.UtcNow,
-                        IsActive = true,
-                        UniqueId = UniqueIdGenerator.Generate(),
-                        AuthProvider = "kick",
-                        KickId = kickId,
-                    };
-                    _db.Users.Add(user);
-                }
-
-                user.KickUsername = kickUser.Name;
-                user.KickProfilePic = kickUser.ProfilePicture;
-                user.KickAccessToken = tokenData?.AccessToken;
-                user.KickRefreshToken = tokenData?.RefreshToken;
-                user.KickTokenExpiration = DateTime.UtcNow.AddSeconds(tokenData?.ExpiresIn ?? 3600);
-                user.UpdatedAt = DateTime.UtcNow;
-
-                await _db.SaveChangesAsync();
-
-                // Sin esto, Kick nunca nos manda el chat — cada login/relogin
-                // reconfirma la suscripcion, mismo criterio que ya usa el login de
-                // Twitch con EventSub. No bloquea el redirect si falla.
-                // Lo mismo para los canjes de recompensas de puntos: sin esta suscripcion las
-                // Sound Alerts de Kick nunca se enteran de un canje (antes solo se podia pedir a
-                // mano con POST /api/auth/kick/subscribe-rewards).
-                if (!string.IsNullOrEmpty(tokenData?.AccessToken))
-                {
-                    _ = _kickEventSubService.SubscribeAsync(kickId, tokenData.AccessToken, "chat.message.sent");
-                    _ = _kickEventSubService.SubscribeAsync(kickId, tokenData.AccessToken, "channel.reward.redemption.updated");
-                    _ = _kickEventSubService.EnsureSubscriptionsAsync(kickId, tokenData.AccessToken, Decatron.Core.Helpers.KickEventTranslator.AlertEvents);
-                }
-
-                if (isNewUser && !linkToUserId.HasValue)
-                {
-                    await AssignFreeTier(user.Id);
-                    _logger.LogInformation("[Kick OAuth] Nuevo usuario de Kick creado: {Username} (Id: {Id})", user.KickUsername, user.Id);
-                }
-
-                if (linkToUserId.HasValue)
-                {
-                    _logger.LogInformation("[Kick OAuth] Canal de Kick {Username} vinculado a la cuenta {AccountId}", user.KickUsername, user.AccountId);
-                    return Redirect($"{_twitchSettings.FrontendUrl}/settings?linked=kick");
-                }
-
-                var jwt = GenerateJwtToken(user);
+                var jwt = SessionTokens.Create(user, _jwtSettings);
                 var exchangeCode = Guid.NewGuid().ToString("N");
                 _memoryCache.Set($"auth_exchange:{exchangeCode}", jwt, TimeSpan.FromSeconds(60));
 
@@ -370,43 +228,8 @@ namespace Decatron.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[Kick OAuth] Excepcion en el callback");
-                return Redirect($"{frontendUrl}/login?error=server_exception&provider=kick{returnQuery}");
+                return Fail("server_exception", "failed");
             }
-        }
-
-        /// <summary>
-        /// Desvincula el canal de Kick de la cuenta actual — le da su propia cuenta
-        /// nueva en vez de borrar la fila (el canal y su config siguen existiendo,
-        /// solo deja de estar agrupado con los demas canales de la persona).
-        /// </summary>
-        [Authorize]
-        [HttpPost("unlink")]
-        public async Task<IActionResult> Unlink()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!long.TryParse(userIdClaim, out var userId))
-                return Unauthorized();
-
-            var currentUser = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
-            if (currentUser?.AccountId == null)
-                return BadRequest(new { error = "Cuenta no encontrada" });
-
-            var linkedKickUser = await _db.Users
-                .FirstOrDefaultAsync(u => u.AccountId == currentUser.AccountId && u.AuthProvider == "kick" && u.Id != userId);
-
-            if (linkedKickUser == null)
-                return BadRequest(new { error = "No hay ningun canal de Kick vinculado" });
-
-            var freshAccount = new Account { CreatedAt = DateTime.UtcNow };
-            _db.Accounts.Add(freshAccount);
-            await _db.SaveChangesAsync();
-
-            linkedKickUser.AccountId = freshAccount.Id;
-            linkedKickUser.UpdatedAt = DateTime.UtcNow;
-            await _db.SaveChangesAsync();
-
-            _logger.LogInformation("[Kick OAuth] Canal de Kick {Username} desvinculado de la cuenta {AccountId}", linkedKickUser.KickUsername, currentUser.AccountId);
-            return Ok(new { success = true });
         }
 
         /// <summary>
@@ -491,62 +314,6 @@ namespace Decatron.Controllers
             var st = _eventStatus.Get(kickId);
             var state = st == null ? "unknown" : st.Ok ? "ok" : "problem";
             return new { linked = true, state, missing = st?.Missing.Count ?? 0 };
-        }
-
-        private async Task AssignFreeTier(long userId)
-        {
-            try
-            {
-                var conn = _db.Database.GetDbConnection();
-                if (conn.State != System.Data.ConnectionState.Open)
-                    await conn.OpenAsync();
-
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = @"
-                    INSERT INTO user_subscription_tiers (user_id, tier, tier_started_at, source, notes)
-                    VALUES (@userId, 'free', NOW(), 'auto_register', 'Asignado automáticamente al registrarse via Kick')
-                    ON CONFLICT DO NOTHING";
-                var param = cmd.CreateParameter();
-                param.ParameterName = "@userId";
-                param.Value = userId;
-                cmd.Parameters.Add(param);
-                await cmd.ExecuteNonQueryAsync();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[Kick OAuth] Error asignando tier gratuito a {UserId}", userId);
-            }
-        }
-
-        private string GenerateJwtToken(User user)
-        {
-            var now = DateTime.UtcNow;
-            var expires = now.AddMinutes(_jwtSettings.ExpiryMinutes);
-
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new(ClaimTypes.Name, user.KickUsername ?? user.Login),
-                new(ClaimTypes.GivenName, user.DisplayName ?? user.KickUsername ?? user.Login),
-                new("AuthProvider", user.AuthProvider),
-                new("TwitchId", user.TwitchId ?? ""),
-                new("KickId", user.KickId ?? ""),
-                new("DiscordId", user.DiscordId ?? ""),
-                new("ProfileImage", user.KickProfilePic ?? user.ProfileImageUrl ?? ""),
-                new("Email", user.Email ?? "")
-            };
-
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));
-            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-            var token = new JwtSecurityToken(
-                claims: claims,
-                notBefore: now,
-                expires: expires,
-                signingCredentials: creds
-            );
-
-            return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
         private static string GenerateCodeVerifier()

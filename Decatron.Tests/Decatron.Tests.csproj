@@ -33,6 +33,8 @@
     <Compile Include="../Decatron.Attributes/ActiveChannel.cs" Link="Controllers/ActiveChannel.cs" />
     <Compile Include="../Decatron.Attributes/ActiveTwitchChannel.cs" Link="Controllers/ActiveTwitchChannel.cs" />
     <Compile Include="../Decatron.Attributes/RequirePermissionAttribute.cs" Link="Controllers/RequirePermissionAttribute.cs" />
+    <Compile Include="../Decatron.Controllers/SessionTokens.cs" Link="Controllers/SessionTokens.cs" />
+    <Compile Include="../Decatron.Controllers/AccountConnectionsController.cs" Link="Controllers/AccountConnectionsController.cs" />
     <Compile Include="../Decatron.Controllers/AuthController.cs" Link="Controllers/AuthController.cs" />
     <Compile Include="../Decatron.Controllers/OAuthController.cs" Link="Controllers/OAuthController.cs" />
     <Compile Include="../Decatron.Controllers/KickAuthController.cs" Link="Controllers/KickAuthController.cs" />

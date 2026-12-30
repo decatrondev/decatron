@@ -114,7 +114,7 @@
             "rows": [
               [
                 "Mi cuenta",
-                "Las plataformas vinculadas (vincular y desvincular), tu plan y el idioma de la interfaz."
+                "Tus cuentas de Twitch, Kick y Discord (conectar y desconectar), tu plan y el idioma de la interfaz."
               ],
               [
                 "Canal y bot",
@@ -226,41 +226,53 @@
       },
       {
         "id": "vincular",
-        "title": "Vincular y desvincular",
+        "title": "Conectar y desconectar cuentas",
         "blocks": [
           {
             "t": "p",
-            "x": "Entra a Ajustes → Mi cuenta → Plataformas. Qué botón ves depende de con qué entraste:"
+            "x": "Entra a Ajustes → Mi cuenta → Mis cuentas. Verás Twitch, Kick y Discord, y puedes conectar la que te falte en cualquier orden, entres con la que entres."
+          },
+          {
+            "t": "ol",
+            "items": [
+              "Pulsa «Conectar» en la plataforma que quieras e inicia sesión con esa cuenta.",
+              "Al volver, Decatron te muestra qué se va a juntar. Todavía no cambió nada.",
+              "Pulsa «Conectar» para confirmar. Solo puede hacerlo quien empezó la conexión."
+            ]
           },
           {
             "t": "table",
             "head": [
-              "Plataforma",
-              "Cómo se vincula",
-              "Al desvincular"
+              "Si esa cuenta ya existía",
+              "Qué pasa al conectarla"
             ],
             "rows": [
               [
-                "Twitch",
-                "Si entraste con Discord o con Kick, el botón «Vincular» de la fila de Twitch.",
-                "Si entraste con Kick, el canal de Twitch sigue existiendo y solo deja de estar agrupado con esta cuenta. Si entraste con Discord, pierdes el acceso al bot y al panel del streamer."
+                "DecaCoins",
+                "Se suman."
               ],
               [
-                "Kick",
-                "Si no entraste con Kick, el botón «Vincular Kick».",
-                "El canal de Kick sigue existiendo y solo deja de estar agrupado con esta cuenta."
+                "Plan",
+                "Queda el más alto de los dos."
               ],
               [
-                "Discord",
-                "Si entraste con Twitch, el botón «Vincular Discord».",
-                "Se pide confirmación y la sesión se renueva."
+                "Cartas y cuentas de juego",
+                "Pasan a tu cuenta unida."
+              ],
+              [
+                "Comandos, timers y overlays",
+                "Cada canal conserva los suyos."
               ]
             ]
           },
           {
+            "t": "p",
+            "x": "Puedes desconectar cualquiera mientras te quede otra forma de entrar. Las DecaCoins, las cartas y las cuentas de juego se quedan en la cuenta desde la que lo haces. El canal desconectado sigue existiendo aparte, con su configuración; si tu plan de pago estaba en él, se va con él y el aviso te lo dice antes."
+          },
+          {
             "t": "note",
             "kind": "info",
-            "x": "Solo el propietario vincula y desvincula. Quien entra a un canal ajeno con Control total ve las cuentas del propietario en solo lectura."
+            "x": "Se admite una cuenta de cada plataforma. Si la que quieres conectar ya está unida a otro Twitch, Kick o Discord, entra con ella y desconéctala allí primero. Quien administra un canal ajeno ve las cuentas del propietario en solo lectura."
           },
           {
             "t": "p",

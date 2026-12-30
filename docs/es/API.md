@@ -158,6 +158,15 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 **Rutas de la plataforma.** La plataforma multi-tenant (`/api/platform/` para el comprador, `/api/admin/platform/` para el dueño de la plataforma) se documenta en [PLATFORM.md](PLATFORM.md) con sus reglas de acceso. Las rutas del comprador aparecen abajo simplemente como `JWT`, pero además exigen una sesión de comprador (`scope=buyer`) que pertenezca al dueño del tenant del Host, y las que cambian credenciales piden el token reciente de la verificación en dos pasos; las rutas de administración quedan fuera de esta lista.
 
 <!-- BEGIN GENERATED ENDPOINTS -->
+### Account Connections
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/me/connections` | JWT |
+| `GET` | `/api/me/connections/pending/{code}` | JWT |
+| `POST` | `/api/me/connections/pending/{code}` | JWT |
+| `DELETE` | `/api/me/connections/{platform}` | JWT |
+
 ### Analytics
 
 | Método | Ruta | Acceso |
@@ -171,12 +180,8 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 |---|---|---|
 | `GET` | `/api/auth/account-channels` | JWT |
 | `POST` | `/api/auth/exchange` | Público |
-| `POST` | `/api/auth/link-account-start` | JWT |
-| `GET` | `/api/auth/link-twitch` | Público |
 | `POST` | `/api/auth/link-twitch-start` | JWT |
 | `POST` | `/api/auth/switch-channel` | JWT |
-| `POST` | `/api/auth/unlink-account` | JWT |
-| `POST` | `/api/auth/unlink-twitch` | JWT |
 
 ### Bot List
 
@@ -435,11 +440,9 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | Método | Ruta | Acceso |
 |---|---|---|
 | `POST` | `/api/auth/discord/exchange` | Público |
-| `GET` | `/api/auth/discord/link` | Público |
 | `POST` | `/api/auth/discord/link-start` | JWT |
 | `GET` | `/api/auth/discord/login` | Público |
 | `GET` | `/api/auth/discord/me` | JWT |
-| `POST` | `/api/auth/discord/unlink` | JWT |
 
 ### Discord Levels
 
@@ -835,7 +838,6 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `POST` | `/api/auth/kick/link-start` | JWT |
 | `GET` | `/api/auth/kick/login` | Público |
 | `POST` | `/api/auth/kick/subscribe-rewards` | JWT |
-| `POST` | `/api/auth/kick/unlink` | JWT |
 
 ### Kick Webhook
 

@@ -8,6 +8,7 @@ public static class TenantTables
 {
     public static readonly HashSet<string> Names = new(StringComparer.Ordinal)
     {
+        "account_link_events",
         "accounts",
         "admin_mod_actions",
         "ai_usage_logs",

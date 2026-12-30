@@ -77,19 +77,19 @@
           {
             "t": "ol",
             "items": [
-              "Sign in with Twitch and open Settings → Account.",
-              "On the Kick row press “Vincular Kick” and authorize on Kick.",
-              "When you return, the row shows “Vinculado” with your Kick username."
+              "Sign in and go to Settings → My account → My accounts.",
+              "On the Kick row press \"Connect\" and authorize on Kick.",
+              "When you come back, check what will be joined and press \"Connect\"."
             ]
           },
           {
             "t": "p",
-            "x": "The same works the other way around: if you signed in with Kick, you can link your Twitch channel from the same screen."
+            "x": "It works in any order: you can also sign in with Kick and connect Twitch or Discord."
           },
           {
             "t": "note",
             "kind": "warning",
-            "x": "A Kick channel can only be linked to one account. If it already belongs to another, the linking is rejected with the notice “kick_already_linked”."
+            "x": "If that Kick channel is already joined to another Twitch or Discord it cannot be connected: sign in with it and disconnect it there first."
           }
         ]
       },
@@ -104,6 +104,7 @@
           {
             "t": "ul",
             "items": [
+              "DecaCoins (added together), the higher plan, cards and game accounts.",
               "The Fortnite Spirits collection (a single one).",
               "Overlays: a single link per module. The configuration is stored on the account's primary channel (the Twitch one if it exists) and the on-screen chat gathers both platforms."
             ]
@@ -120,7 +121,7 @@
         "blocks": [
           {
             "t": "p",
-            "x": "In Settings → Account, each channel's “Desvincular” button warns: “El canal sigue existiendo, solo deja de estar agrupado con esta cuenta”. It works the same from a Twitch session (for Kick) and from a Kick session (for Twitch)."
+            "x": "In Settings → My account → My accounts, press \"Disconnect\" on the Kick row. The channel still exists with its settings, but as a separate account. DecaCoins, cards and game accounts stay in the account you disconnect from."
           }
         ]
       },

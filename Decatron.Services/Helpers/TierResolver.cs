@@ -162,6 +162,10 @@ namespace Decatron.Core.Helpers
                 ["free"]      = 0,
             };
 
+        /// <summary>El mejor de dos planes.</summary>
+        public static string Best(string a, string b)
+            => (TierRank.TryGetValue(b, out var rb) ? rb : 0) > (TierRank.TryGetValue(a, out var ra) ? ra : 0) ? b : a;
+
         /// <summary>
         /// Todos los user_id que comparten cuenta con el dado (o solo el suyo si no
         /// tiene account_id) — mismo patron que FortniteService.GetAccountUserIdsAsync.

@@ -196,5 +196,58 @@
     "retrying": "Reintentando...",
     "stillFailing": "Kick no las activó todavía. Vuelve a intentarlo en unos minutos; si sigue igual, vuelve a iniciar sesión con Kick.",
     "wait": "Espera unos segundos antes de volver a intentarlo."
+  },
+  "connections": {
+    "title": "Mis cuentas",
+    "description": "Todas son la misma persona en {{brand}}. Conéctalas en cualquier orden y entra con la que quieras.",
+    "loading": "Cargando tus cuentas...",
+    "loadFailed": "No se pudieron cargar tus cuentas.",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "current": "Sesión actual",
+    "onlyOne": "Es tu única forma de entrar. Conecta otra para poder quitarla.",
+    "why": {
+      "twitch": "Conecta tu canal para usar el bot, los comandos y los overlays.",
+      "kick": "Conecta tu canal para usar el bot, los comandos y los overlays.",
+      "discord": "Conéctalo para vincular servidores, recibir avisos y entrar con Discord."
+    },
+    "done": "{{platform}} conectado",
+    "undone": "{{platform}} desconectado",
+    "preview": {
+      "title": "Conectar {{platform}}: {{name}}",
+      "againTitle": "{{platform}} ya está conectado: {{name}}",
+      "again": "Esta cuenta ya es tuya aquí. Puedes renovar el permiso para que el bot siga funcionando.",
+      "renew": "Renovar permiso",
+      "fresh": "Esta cuenta es nueva en {{brand}}. Se añade a la tuya y podrás entrar también con ella.",
+      "joins": "Esta cuenta ya existía en {{brand}}. Al conectarla, esto queda junto:",
+      "accounts": "Cuentas que se unen",
+      "plan": "Tu plan",
+      "cards": "Cartas",
+      "games": "Cuentas de juego",
+      "config": "Cada canal conserva sus comandos, timers y overlays. No se borra nada.",
+      "confirm": "Conectar"
+    },
+    "leave": {
+      "title": "Desconectar {{platform}}: {{name}}",
+      "channel": "El canal de {{platform}} sigue existiendo con su configuración, pero como una cuenta aparte.",
+      "discord": "Ya no podrás entrar a esta cuenta con ese Discord ni recibir avisos por ahí. Tus servidores vinculados siguen igual.",
+      "stays": "Tus DecaCoins, cartas y cuentas de juego se quedan en esta cuenta.",
+      "plan": "Tu plan {{plan}} está en la cuenta que vas a desconectar y se irá con ella."
+    },
+    "errors": {
+      "failed": "No se pudo completar. Vuelve a intentarlo.",
+      "expired": "La conexión caducó o se empezó desde otra cuenta. Vuelve a empezar.",
+      "cancelled": "Cancelaste la conexión. No cambió nada.",
+      "changed": "Tus cuentas cambiaron mientras tanto. Vuelve a intentarlo.",
+      "platform_taken": "Ya tienes otra cuenta conectada en esa plataforma ({{name}}). Desconéctala primero.",
+      "other_has_same": "Esa cuenta ya está unida a otro {{platform}} ({{name}}). Entra con ella y desconéctala allí primero.",
+      "last_one": "Es tu única forma de entrar. Conecta otra antes de quitarla.",
+      "not_available": "Esta cuenta no admite conectar otras plataformas.",
+      "account_other_tenant": "Ese canal ya se usa en otro proyecto.",
+      "channel_quota_reached": "No quedan canales libres en este plan."
+    }
   }
 }

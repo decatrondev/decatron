@@ -196,5 +196,58 @@
     "retrying": "Retrying...",
     "stillFailing": "Kick has not turned them on yet. Try again in a few minutes; if it keeps failing, sign in with Kick again.",
     "wait": "Wait a few seconds before trying again."
+  },
+  "connections": {
+    "title": "My accounts",
+    "description": "They are all the same person on {{brand}}. Connect them in any order and sign in with whichever you like.",
+    "loading": "Loading your accounts...",
+    "loadFailed": "Your accounts could not be loaded.",
+    "retry": "Retry",
+    "close": "Close",
+    "cancel": "Cancel",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "current": "Current session",
+    "onlyOne": "This is your only way to sign in. Connect another one to be able to remove it.",
+    "why": {
+      "twitch": "Connect your channel to use the bot, commands and overlays.",
+      "kick": "Connect your channel to use the bot, commands and overlays.",
+      "discord": "Connect it to link servers, get notices and sign in with Discord."
+    },
+    "done": "{{platform}} connected",
+    "undone": "{{platform}} disconnected",
+    "preview": {
+      "title": "Connect {{platform}}: {{name}}",
+      "againTitle": "{{platform}} is already connected: {{name}}",
+      "again": "This account is already yours here. You can renew the permission so the bot keeps working.",
+      "renew": "Renew permission",
+      "fresh": "This account is new to {{brand}}. It is added to yours and you will be able to sign in with it too.",
+      "joins": "This account already existed on {{brand}}. Once connected, this is what you will have:",
+      "accounts": "Accounts being joined",
+      "plan": "Your plan",
+      "cards": "Cards",
+      "games": "Game accounts",
+      "config": "Each channel keeps its own commands, timers and overlays. Nothing is deleted.",
+      "confirm": "Connect"
+    },
+    "leave": {
+      "title": "Disconnect {{platform}}: {{name}}",
+      "channel": "The {{platform}} channel still exists with its settings, but as a separate account.",
+      "discord": "You will no longer be able to sign in to this account with that Discord or get notices there. Your linked servers stay the same.",
+      "stays": "Your DecaCoins, cards and game accounts stay in this account.",
+      "plan": "Your {{plan}} plan belongs to the account you are disconnecting and will go with it."
+    },
+    "errors": {
+      "failed": "It could not be completed. Try again.",
+      "expired": "The connection expired or was started from another account. Start again.",
+      "cancelled": "You cancelled the connection. Nothing changed.",
+      "changed": "Your accounts changed in the meantime. Try again.",
+      "platform_taken": "You already have another account connected on that platform ({{name}}). Disconnect it first.",
+      "other_has_same": "That account is already joined to another {{platform}} ({{name}}). Sign in with it and disconnect it there first.",
+      "last_one": "This is your only way to sign in. Connect another one before removing it.",
+      "not_available": "This account cannot connect other platforms.",
+      "account_other_tenant": "That channel is already used in another project.",
+      "channel_quota_reached": "There are no free channels left on this plan."
+    }
   }
 }

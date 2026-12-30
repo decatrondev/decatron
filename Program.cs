@@ -850,6 +850,9 @@ try
     builder.Services.AddSingleton<Decatron.Services.ChatOverlay.EmoteCatalogService>();
     builder.Services.AddSingleton<Decatron.Services.ChatOverlay.ChatBadgeService>();
     builder.Services.AddSingleton<Decatron.Services.Accounts.AccountChannelResolver>();
+    builder.Services.AddScoped<Decatron.Services.Accounts.AccountLinker>();
+    builder.Services.AddScoped<Decatron.Services.Accounts.KickAccounts>();
+    builder.Services.AddScoped<Decatron.Services.Accounts.TwitchChannelStarter>();
     builder.Services.AddSingleton<Decatron.Services.ChatOverlay.ChatOverlayService>();
     builder.Services.AddScoped<Decatron.Services.Emotes.ChannelEmoteService>();
     builder.Services.AddScoped<Decatron.Services.Emotes.GlobalEmoteService>();

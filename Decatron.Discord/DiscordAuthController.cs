@@ -1,18 +1,17 @@
 using Decatron.Core.Helpers;
+using Decatron.Core.Interfaces;
 using Decatron.Core.Models;
 using Decatron.Core.Settings;
 using Decatron.Data;
 using Decatron.Discord.Models;
+using Decatron.Services.Accounts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using System.Text.Json;
 
 namespace Decatron.Discord;
@@ -59,72 +58,30 @@ public class DiscordAuthController : ControllerBase
         if (loginReturn is not null)
             _memoryCache.Set($"discord_auth_return:{state}", loginReturn, TimeSpan.FromMinutes(10));
 
-        var url = $"https://discord.com/api/oauth2/authorize" +
-                  $"?client_id={_discordSettings.AppId}" +
-                  $"&redirect_uri={Uri.EscapeDataString(_discordSettings.LoginRedirectUri)}" +
-                  $"&response_type=code" +
-                  $"&scope={Uri.EscapeDataString(DiscordOAuthScopes)}" +
-                  $"&state={state}" +
-                  $"&prompt=consent";
-
         _logger.LogInformation("Redirecting to Discord login OAuth");
-        return Redirect(url);
+        return Redirect(AuthorizeUrl(state));
     }
 
+    private string AuthorizeUrl(string state) => "https://discord.com/api/oauth2/authorize" +
+        $"?client_id={_discordSettings.AppId}" +
+        $"&redirect_uri={Uri.EscapeDataString(_discordSettings.LoginRedirectUri)}" +
+        "&response_type=code" +
+        $"&scope={Uri.EscapeDataString(DiscordOAuthScopes)}" +
+        $"&state={state}" +
+        "&prompt=consent";
+
     /// <summary>
-    /// POST /api/auth/discord/link-start — Start Discord link flow (returns URL to redirect to)
+    /// POST /api/auth/discord/link-start: empieza a conectar Discord a la cuenta con sesión iniciada. La unión se confirma en el panel (AccountConnectionsController).
     /// </summary>
     [Authorize]
     [HttpPost("link-start")]
     public IActionResult LinkStart()
     {
-        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (string.IsNullOrEmpty(userId))
-            return Unauthorized();
-
-        var linkCode = Guid.NewGuid().ToString("N");
-        _memoryCache.Set($"discord_link_code:{linkCode}", userId, TimeSpan.FromMinutes(5));
-
-        return Ok(new { url = $"/api/auth/discord/link?link_code={linkCode}" });
-    }
-
-    /// <summary>
-    /// GET /api/auth/discord/link — Link Discord to existing account (uses link_code from MemoryCache)
-    /// </summary>
-    [HttpGet("link")]
-    public IActionResult Link([FromQuery] string? link_code = null, [FromQuery] string? access_token = null)
-    {
-        // Try link_code first (new flow), then access_token (legacy)
-        string? userId = null;
-        if (!string.IsNullOrEmpty(link_code))
-        {
-            var cacheKey = $"discord_link_code:{link_code}";
-            if (_memoryCache.TryGetValue(cacheKey, out string? cachedUserId))
-            {
-                userId = cachedUserId;
-                _memoryCache.Remove(cacheKey);
-            }
-        }
-        if (userId == null && !string.IsNullOrEmpty(access_token))
-        {
-            userId = ValidateTokenAndGetUserId(access_token);
-        }
-        if (userId == null)
-            return Redirect($"{_discordSettings.FrontendUrl}/login?error=Session+expired.+Please+login+again.");
-
+        if (!long.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId)) return Unauthorized();
+        if ((TenantAmbient.Current ?? 1) != 1) return BadRequest(new { code = "not_available" });
         var state = Guid.NewGuid().ToString("N");
-        // Store "link:{userId}" so the callback knows this is a link operation
         _memoryCache.Set($"discord_auth_state:{state}", $"link:{userId}", TimeSpan.FromMinutes(10));
-
-        var url = $"https://discord.com/api/oauth2/authorize" +
-                  $"?client_id={_discordSettings.AppId}" +
-                  $"&redirect_uri={Uri.EscapeDataString(_discordSettings.LoginRedirectUri)}" +
-                  $"&response_type=code" +
-                  $"&scope={Uri.EscapeDataString(DiscordOAuthScopes)}" +
-                  $"&state={state}" +
-                  $"&prompt=consent";
-
-        return Redirect(url);
+        return Ok(new { url = AuthorizeUrl(state) });
     }
 
     /// <summary>
@@ -139,18 +96,23 @@ public class DiscordAuthController : ControllerBase
         _memoryCache.TryGetValue($"discord_auth_return:{state}", out Decatron.Core.Helpers.LoginReturn? loginReturn);
         var frontendUrl = loginReturn?.Origin ?? _discordSettings.FrontendUrl;
         var returnQuery = loginReturn?.Query ?? "";
+        // Quien está conectando una cuenta vuelve a Ajustes, no al inicio de sesión.
+        long? connectUserId = !string.IsNullOrEmpty(state) && _memoryCache.TryGetValue($"discord_auth_state:{state}", out string? started) && started!.StartsWith("link:")
+            ? long.Parse(started["link:".Length..]) : null;
+        IActionResult Fail(string loginError, string connectError) => Redirect(connectUserId != null
+            ? ConnectFlow.ErrorUrl(frontendUrl, connectError) : $"{frontendUrl}/login?error={loginError}{returnQuery}");
 
         try
         {
             if (!string.IsNullOrEmpty(error))
             {
                 _logger.LogWarning("Discord auth error: {Error}", error);
-                return Redirect($"{frontendUrl}/login?error={Uri.EscapeDataString(error)}{returnQuery}");
+                return Fail(Uri.EscapeDataString(error), "cancelled");
             }
 
             if (string.IsNullOrEmpty(code))
             {
-                return Redirect($"{frontendUrl}/login?error=Authorization+code+not+received{returnQuery}");
+                return Fail("Authorization+code+not+received", "failed");
             }
 
             // Validate state and determine mode (login vs link)
@@ -162,9 +124,6 @@ public class DiscordAuthController : ControllerBase
             }
             _memoryCache.Remove(stateKey);
             _memoryCache.Remove($"discord_auth_return:{state}");
-
-            var isLinkMode = stateValue.StartsWith("link:");
-            long? linkUserId = isLinkMode ? long.Parse(stateValue.Split(':')[1]) : null;
 
             // Exchange code for token
             var client = _httpClientFactory.CreateClient();
@@ -181,7 +140,7 @@ public class DiscordAuthController : ControllerBase
             {
                 var errorBody = await tokenResponse.Content.ReadAsStringAsync();
                 _logger.LogError("Discord token exchange failed: {Status} {Body}", tokenResponse.StatusCode, errorBody);
-                return Redirect($"{frontendUrl}/login?error=Discord+authentication+failed{returnQuery}");
+                return Fail("Discord+authentication+failed", "failed");
             }
 
             var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
@@ -197,7 +156,7 @@ public class DiscordAuthController : ControllerBase
             if (!userResponse.IsSuccessStatusCode)
             {
                 _logger.LogError("Failed to fetch Discord user info");
-                return Redirect($"{frontendUrl}/login?error=Failed+to+fetch+Discord+user+info{returnQuery}");
+                return Fail("Failed+to+fetch+Discord+user+info", "failed");
             }
 
             var userJson = await userResponse.Content.ReadAsStringAsync();
@@ -213,142 +172,86 @@ public class DiscordAuthController : ControllerBase
                 ? $"https://cdn.discordapp.com/avatars/{discordId}/{avatar}.png?size=256"
                 : $"https://cdn.discordapp.com/embed/avatars/{(long.Parse(discordId) >> 22) % 6}.png";
 
-            _logger.LogInformation("Discord user authenticated: {Username} ({DiscordId}), mode: {Mode}", username, discordId, isLinkMode ? "link" : "login");
+            _logger.LogInformation("Discord user authenticated: {Username} ({DiscordId}), mode: {Mode}", username, discordId, connectUserId != null ? "connect" : "login");
 
-            User user;
-
-            if (isLinkMode && linkUserId.HasValue)
+            if (connectUserId != null)
             {
-                // === LINK MODE: Add Discord to existing Twitch user ===
-                var existingUser = await _db.Users.FirstOrDefaultAsync(u => u.Id == linkUserId.Value);
-                if (existingUser == null)
-                {
-                    return Redirect($"{frontendUrl}/me/account?error=User+not+found");
-                }
+                // No se une nada aquí: lo confirma desde el panel quien lo empezó.
+                var ready = ConnectFlow.Save(_memoryCache, connectUserId.Value, new ExternalIdentity("discord", discordId, username, avatarUrl, email, accessToken, refreshToken, expiresIn));
+                return Redirect(ConnectFlow.ReadyUrl(frontendUrl, ready));
+            }
 
-                // If a Discord-only user exists with this ID, remove it (it's a temp account)
-                var conflictUser = await _db.Users.FirstOrDefaultAsync(u => u.DiscordId == discordId && u.Id != linkUserId.Value);
-                if (conflictUser != null)
-                {
-                    if (conflictUser.AuthProvider == "discord" && string.IsNullOrEmpty(conflictUser.TwitchId))
-                    {
-                        _logger.LogInformation("Removing temp Discord user (ID: {Id}) before linking to user {TargetId}", conflictUser.Id, linkUserId.Value);
-                        // Clean up FKs (only free tier typically)
-                        var conn = _db.Database.GetDbConnection();
-                        if (conn.State != System.Data.ConnectionState.Open)
-                            await conn.OpenAsync();
-                        using var cmd = conn.CreateCommand();
-                        cmd.CommandText = "DELETE FROM user_subscription_tiers WHERE user_id = @id";
-                        var p = cmd.CreateParameter(); p.ParameterName = "@id"; p.Value = conflictUser.Id; cmd.Parameters.Add(p);
-                        await cmd.ExecuteNonQueryAsync();
+            User? user;
+            // Entrar: buscar o crear la cuenta de Discord
+            user = await _db.Users.FirstOrDefaultAsync(u => u.DiscordId == discordId);
 
-                        conflictUser.DiscordId = null;
-                        await _db.SaveChangesAsync();
-                        _db.Users.Remove(conflictUser);
-                        await _db.SaveChangesAsync();
-                    }
-                    else
-                    {
-                        _logger.LogWarning("Discord {DiscordId} already linked to user {ConflictId} with Twitch data", discordId, conflictUser.Id);
-                        return Redirect($"{frontendUrl}/settings?error=This+Discord+account+is+already+linked+to+another+user");
-                    }
-                }
-
-                existingUser.DiscordId = discordId;
-                existingUser.DiscordUsername = username;
-                existingUser.DiscordAvatar = avatarUrl;
-                existingUser.DiscordEmail = email;
-                existingUser.DiscordAccessToken = accessToken;
-                existingUser.DiscordRefreshToken = refreshToken;
-                existingUser.DiscordTokenExpiration = DateTime.UtcNow.AddSeconds(expiresIn);
-                existingUser.AuthProvider = "both";
-                existingUser.UpdatedAt = DateTime.UtcNow;
-
+            if (user == null)
+            {
+                var newAccount = new Account { CreatedAt = DateTime.UtcNow };
+                _db.Accounts.Add(newAccount);
                 await _db.SaveChangesAsync();
-                user = existingUser;
 
-                _logger.LogInformation("Discord linked to existing user: {Login} (ID: {Id}), Discord: {DiscordUsername}", user.Login, user.Id, username);
+                user = new User
+                {
+                    AccountId = newAccount.Id,
+                    // NULL, no "" — ver el mismo fix en KickAuthController.cs (6 ago 2026):
+                    // "" es un valor real y choca con la primera fila que use "", NULL no.
+                    TwitchId = null!,
+                    Login = $"discord_{discordId}",
+                    DisplayName = globalName ?? username,
+                    Email = email ?? "",
+                    ProfileImageUrl = avatarUrl,
+                    OfflineImageUrl = "",
+                    BroadcasterType = "",
+                    ViewCount = 0,
+                    Description = "",
+                    AccessToken = "",
+                    RefreshToken = "",
+                    TokenExpiration = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow,
+                    IsActive = true,
+                    UniqueId = UniqueIdGenerator.Generate(),
+                    DiscordId = discordId,
+                    DiscordUsername = username,
+                    DiscordAvatar = avatarUrl,
+                    DiscordEmail = email,
+                    DiscordAccessToken = accessToken,
+                    DiscordRefreshToken = refreshToken,
+                    DiscordTokenExpiration = DateTime.UtcNow.AddSeconds(expiresIn),
+                    AuthProvider = "discord"
+                };
 
-                // Generate new JWT with updated claims
-                var jwt = GenerateJwtToken(user);
-                var exchangeCode = Guid.NewGuid().ToString("N");
-                _memoryCache.Set($"auth_exchange:{exchangeCode}", jwt, TimeSpan.FromSeconds(60));
+                _db.Users.Add(user);
+                await _db.SaveChangesAsync();
+                await AssignFreeTier(user.Id);
 
-                return Redirect($"{frontendUrl}/settings?linked=discord&code={exchangeCode}");
+                _logger.LogInformation("New Discord user created: {Username} (ID: {Id})", username, user.Id);
             }
             else
             {
-                // === LOGIN MODE: Find or create Discord user ===
-                user = await _db.Users.FirstOrDefaultAsync(u => u.DiscordId == discordId);
+                user.DiscordUsername = username;
+                user.DiscordAvatar = avatarUrl;
+                user.DiscordEmail = email;
+                user.DiscordAccessToken = accessToken;
+                user.DiscordRefreshToken = refreshToken;
+                user.DiscordTokenExpiration = DateTime.UtcNow.AddSeconds(expiresIn);
+                user.UpdatedAt = DateTime.UtcNow;
 
-                if (user == null)
-                {
-                    var newAccount = new Account { CreatedAt = DateTime.UtcNow };
-                    _db.Accounts.Add(newAccount);
-                    await _db.SaveChangesAsync();
-
-                    user = new User
-                    {
-                        AccountId = newAccount.Id,
-                        // NULL, no "" — ver el mismo fix en KickAuthController.cs (6 ago 2026):
-                        // "" es un valor real y choca con la primera fila que use "", NULL no.
-                        TwitchId = null!,
-                        Login = $"discord_{discordId}",
-                        DisplayName = globalName ?? username,
-                        Email = email ?? "",
-                        ProfileImageUrl = avatarUrl,
-                        OfflineImageUrl = "",
-                        BroadcasterType = "",
-                        ViewCount = 0,
-                        Description = "",
-                        AccessToken = "",
-                        RefreshToken = "",
-                        TokenExpiration = DateTime.UtcNow,
-                        CreatedAt = DateTime.UtcNow,
-                        UpdatedAt = DateTime.UtcNow,
-                        IsActive = true,
-                        UniqueId = UniqueIdGenerator.Generate(),
-                        DiscordId = discordId,
-                        DiscordUsername = username,
-                        DiscordAvatar = avatarUrl,
-                        DiscordEmail = email,
-                        DiscordAccessToken = accessToken,
-                        DiscordRefreshToken = refreshToken,
-                        DiscordTokenExpiration = DateTime.UtcNow.AddSeconds(expiresIn),
-                        AuthProvider = "discord"
-                    };
-
-                    _db.Users.Add(user);
-                    await _db.SaveChangesAsync();
-                    await AssignFreeTier(user.Id);
-
-                    _logger.LogInformation("New Discord user created: {Username} (ID: {Id})", username, user.Id);
-                }
-                else
-                {
-                    user.DiscordUsername = username;
-                    user.DiscordAvatar = avatarUrl;
-                    user.DiscordEmail = email;
-                    user.DiscordAccessToken = accessToken;
-                    user.DiscordRefreshToken = refreshToken;
-                    user.DiscordTokenExpiration = DateTime.UtcNow.AddSeconds(expiresIn);
-                    user.UpdatedAt = DateTime.UtcNow;
-
-                    await _db.SaveChangesAsync();
-                    _logger.LogInformation("Discord user updated: {Username} (ID: {Id})", username, user.Id);
-                }
-
-                var jwt = GenerateJwtToken(user);
-                var exchangeCode = Guid.NewGuid().ToString("N");
-                _memoryCache.Set($"auth_exchange:{exchangeCode}", jwt, TimeSpan.FromSeconds(60));
-
-                return Redirect($"{frontendUrl}/login?code={exchangeCode}&provider=discord{returnQuery}");
+                await _db.SaveChangesAsync();
+                _logger.LogInformation("Discord user updated: {Username} (ID: {Id})", username, user.Id);
             }
+
+            var jwt = SessionTokens.Create(user, _jwtSettings);
+            var exchangeCode = Guid.NewGuid().ToString("N");
+            _memoryCache.Set($"auth_exchange:{exchangeCode}", jwt, TimeSpan.FromSeconds(60));
+
+            return Redirect($"{frontendUrl}/login?code={exchangeCode}&provider=discord{returnQuery}");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error during Discord authentication callback");
-            return Redirect($"{frontendUrl}/login?error={Uri.EscapeDataString("Discord authentication error")}{returnQuery}");
+            return Fail(Uri.EscapeDataString("Discord authentication error"), "failed");
         }
     }
 
@@ -400,44 +303,6 @@ public class DiscordAuthController : ControllerBase
         });
     }
 
-    /// <summary>
-    /// POST /api/auth/discord/unlink — Remove Discord from linked account
-    /// </summary>
-    [Authorize]
-    [HttpPost("unlink")]
-    public async Task<IActionResult> UnlinkDiscord()
-    {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!long.TryParse(userIdClaim, out var userId))
-            return Unauthorized();
-
-        var authProviderClaim = User.FindFirst("AuthProvider")?.Value ?? "twitch";
-        if (authProviderClaim == "discord")
-            return BadRequest(new { error = "No puedes desvincular la cuenta con la que iniciaste sesion" });
-
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
-        if (user == null) return NotFound();
-        if (string.IsNullOrEmpty(user.DiscordId))
-            return BadRequest(new { error = "Discord no esta vinculado" });
-
-        user.DiscordId = null;
-        user.DiscordUsername = null;
-        user.DiscordAvatar = null;
-        user.DiscordEmail = null;
-        user.DiscordAccessToken = null;
-        user.DiscordRefreshToken = null;
-        user.DiscordTokenExpiration = null;
-        user.AuthProvider = "twitch";
-        user.UpdatedAt = DateTime.UtcNow;
-
-        await _db.SaveChangesAsync();
-        _logger.LogInformation("Discord unlinked from user {UserId}", userId);
-
-        // Return new JWT with updated claims
-        var jwt = GenerateJwtToken(user);
-        return Ok(new { success = true, token = jwt });
-    }
-
     public class ExchangeCodeRequest
     {
         public string? Code { get; set; }
@@ -446,63 +311,6 @@ public class DiscordAuthController : ControllerBase
     // ============================================
     // HELPERS
     // ============================================
-
-    private string GenerateJwtToken(User user)
-    {
-        var now = DateTime.UtcNow;
-        var expires = now.AddMinutes(_jwtSettings.ExpiryMinutes);
-
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(ClaimTypes.Name, user.DiscordUsername ?? user.Login),
-            new(ClaimTypes.GivenName, user.DisplayName ?? user.DiscordUsername ?? user.Login),
-            new("AuthProvider", user.AuthProvider),
-            new("TwitchId", user.TwitchId ?? ""),
-            new("DiscordId", user.DiscordId ?? ""),
-            new("ProfileImage", user.DiscordAvatar ?? user.ProfileImageUrl ?? ""),
-            new("Email", user.DiscordEmail ?? user.Email ?? "")
-        };
-
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-        var token = new JwtSecurityToken(
-            claims: claims,
-            notBefore: now,
-            expires: expires,
-            signingCredentials: creds
-        );
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
-    }
-
-    private string? ValidateTokenAndGetUserId(string? token)
-    {
-        if (string.IsNullOrEmpty(token)) return null;
-
-        try
-        {
-            var handler = new JwtSecurityTokenHandler();
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));
-            var validationParams = new TokenValidationParameters
-            {
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = key,
-                ValidateIssuer = false,
-                ValidateAudience = false,
-                ValidateLifetime = true,
-                ClockSkew = TimeSpan.FromMinutes(5)
-            };
-
-            var principal = handler.ValidateToken(token, validationParams, out _);
-            return principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        }
-        catch
-        {
-            return null;
-        }
-    }
 
     private async Task AssignFreeTier(long userId)
     {

@@ -158,6 +158,15 @@ The endpoints below are the rest of the routes of the backend, generated from th
 **Platform routes.** The multi-tenant platform (`/api/platform/` for the buyer, `/api/admin/platform/` for the platform owner) is documented in [PLATFORM.md](PLATFORM.md) with its access rules. The buyer routes appear below simply as `JWT`, but they also require a buyer session (`scope=buyer`) that belongs to the owner of the tenant of the Host, and the ones that change credentials ask for the recent two-step verification token; the admin routes are left out of this list.
 
 <!-- BEGIN GENERATED ENDPOINTS -->
+### Account Connections
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/me/connections` | JWT |
+| `GET` | `/api/me/connections/pending/{code}` | JWT |
+| `POST` | `/api/me/connections/pending/{code}` | JWT |
+| `DELETE` | `/api/me/connections/{platform}` | JWT |
+
 ### Analytics
 
 | Method | Route | Access |
@@ -171,12 +180,8 @@ The endpoints below are the rest of the routes of the backend, generated from th
 |---|---|---|
 | `GET` | `/api/auth/account-channels` | JWT |
 | `POST` | `/api/auth/exchange` | Public |
-| `POST` | `/api/auth/link-account-start` | JWT |
-| `GET` | `/api/auth/link-twitch` | Public |
 | `POST` | `/api/auth/link-twitch-start` | JWT |
 | `POST` | `/api/auth/switch-channel` | JWT |
-| `POST` | `/api/auth/unlink-account` | JWT |
-| `POST` | `/api/auth/unlink-twitch` | JWT |
 
 ### Bot List
 
@@ -435,11 +440,9 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | Method | Route | Access |
 |---|---|---|
 | `POST` | `/api/auth/discord/exchange` | Public |
-| `GET` | `/api/auth/discord/link` | Public |
 | `POST` | `/api/auth/discord/link-start` | JWT |
 | `GET` | `/api/auth/discord/login` | Public |
 | `GET` | `/api/auth/discord/me` | JWT |
-| `POST` | `/api/auth/discord/unlink` | JWT |
 
 ### Discord Levels
 
@@ -835,7 +838,6 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/auth/kick/link-start` | JWT |
 | `GET` | `/api/auth/kick/login` | Public |
 | `POST` | `/api/auth/kick/subscribe-rewards` | JWT |
-| `POST` | `/api/auth/kick/unlink` | JWT |
 
 ### Kick Webhook
 

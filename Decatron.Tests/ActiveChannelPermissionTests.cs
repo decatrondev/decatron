@@ -111,6 +111,7 @@ public class ActiveChannelPermissionTests
             "ControllerExtensions.cs",     // solo define la función
             "GlobalEmotesController.cs",   // lo usa para NEGAR el permiso personal al actuar en otro canal
             "AuthController.cs",           // datos de la sesión propia
+            "AccountConnectionsController.cs", // solo la cuenta propia; suelta el canal activo al cambiar de sesión
             "TwitchLoginController.cs",    // estado de lectura del inicio de sesión
             "ChatController.cs",           // permisos propios (DecatronChatPermissions)
             "WheelController.Helpers.cs",  // clase parcial; las acciones llevan RequirePermission

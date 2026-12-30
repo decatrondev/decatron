@@ -85,6 +85,7 @@ const TYPE_BADGES: Record<string, { label: string; color: string; icon: React.Re
     transfer_in: { label: 'Recibido', color: 'bg-ds-accent/20 text-ds-ok border-ds-ok/40', icon: <ArrowDownLeft className="w-3 h-3" /> },
     transfer_out: { label: 'Enviado', color: 'bg-ds-warn/20 text-ds-warn border-ds-warn/40', icon: <ArrowUpRight className="w-3 h-3" /> },
     marketplace_buy: { label: 'Marketplace', color: 'bg-ds-accent/20 text-ds-accent-text border-ds-accent/30', icon: <ShoppingBag className="w-3 h-3" /> },
+    account_merge: { label: 'Unión de cuentas', color: 'bg-ds-accent/20 text-ds-accent-text border-ds-accent/30', icon: <Users className="w-3 h-3" /> },
     referral_bonus: { label: 'Referido', color: 'bg-ds-accent/20 text-ds-accent-text border-ds-accent/30', icon: <Users className="w-3 h-3" /> },
 };
 

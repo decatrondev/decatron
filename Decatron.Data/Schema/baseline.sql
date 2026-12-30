@@ -22,7 +22,7 @@
 -- Row-level security is enabled but not forced: the owner role (decatron_user) is not filtered by it.
 -- A non-superuser application role is what makes the policies effective; see docs/PLATFORM.md.
 --
--- Snapshot date: 2026-12-27
+-- Snapshot date: 2026-12-30
 --
 --
 -- PostgreSQL database dump
@@ -265,6 +265,43 @@ CREATE TABLE public."__EFMigrationsHistory" (
     "MigrationId" character varying(150) NOT NULL,
     "ProductVersion" character varying(32) NOT NULL
 );
+
+
+--
+-- Name: account_link_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.account_link_events (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    account_id bigint NOT NULL,
+    actor_user_id bigint NOT NULL,
+    action character varying(12) NOT NULL,
+    platform character varying(10) NOT NULL,
+    details jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT account_link_events_action_check CHECK (((action)::text = ANY ((ARRAY['connect'::character varying, 'disconnect'::character varying])::text[]))),
+    CONSTRAINT account_link_events_platform_check CHECK (((platform)::text = ANY ((ARRAY['twitch'::character varying, 'kick'::character varying, 'discord'::character varying])::text[])))
+);
+
+
+--
+-- Name: account_link_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.account_link_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: account_link_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.account_link_events_id_seq OWNED BY public.account_link_events.id;
 
 
 --
@@ -1602,7 +1639,7 @@ CREATE TABLE public.coin_transactions (
     related_user_id bigint,
     created_at timestamp without time zone DEFAULT now() NOT NULL,
     tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
-    CONSTRAINT chk_transaction_type CHECK ((type = ANY (ARRAY['purchase'::text, 'admin_gift'::text, 'admin_remove'::text, 'transfer_in'::text, 'transfer_out'::text, 'marketplace_buy'::text, 'referral_bonus'::text, 'coupon_bonus'::text, 'gacha_purchase'::text, 'tcg_sobre_purchase'::text, 'tcg_upgrade_payment'::text, 'wheel_credits'::text])))
+    CONSTRAINT chk_transaction_type CHECK ((type = ANY (ARRAY['purchase'::text, 'admin_gift'::text, 'admin_remove'::text, 'transfer_in'::text, 'transfer_out'::text, 'marketplace_buy'::text, 'referral_bonus'::text, 'coupon_bonus'::text, 'gacha_purchase'::text, 'tcg_sobre_purchase'::text, 'tcg_upgrade_payment'::text, 'wheel_credits'::text, 'account_merge'::text])))
 );
 
 
@@ -13532,6 +13569,13 @@ ALTER SEQUENCE public.xp_transactions_id_seq OWNED BY public.xp_transactions.id;
 
 
 --
+-- Name: account_link_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.account_link_events ALTER COLUMN id SET DEFAULT nextval('public.account_link_events_id_seq'::regclass);
+
+
+--
 -- Name: accounts id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15692,6 +15736,14 @@ ALTER TABLE ONLY public.user_channel_permissions
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT "PK_users" PRIMARY KEY (id);
+
+
+--
+-- Name: account_link_events account_link_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.account_link_events
+    ADD CONSTRAINT account_link_events_pkey PRIMARY KEY (id);
 
 
 --
@@ -21477,6 +21529,13 @@ CREATE INDEX idx_xp_transactions_user_guild ON public.xp_transactions USING btre
 
 
 --
+-- Name: ix_account_link_events_account; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_account_link_events_account ON public.account_link_events USING btree (tenant_id, account_id, id DESC);
+
+
+--
 -- Name: ix_admin_mod_actions_created; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -23520,6 +23579,14 @@ ALTER TABLE ONLY public.command_settings
 
 ALTER TABLE ONLY public.game_aliases
     ADD CONSTRAINT "FK_game_aliases_game_cache_game_id" FOREIGN KEY (game_id) REFERENCES public.game_cache(game_id) ON DELETE CASCADE;
+
+
+--
+-- Name: account_link_events account_link_events_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.account_link_events
+    ADD CONSTRAINT account_link_events_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --
@@ -26811,6 +26878,12 @@ ALTER TABLE ONLY public.xp_store_purchases
 
 
 --
+-- Name: account_link_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.account_link_events ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: accounts; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -27983,6 +28056,13 @@ ALTER TABLE public.tenant_entitlement_overrides ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.tenant_invitations ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: account_link_events tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.account_link_events USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
 
 --
 -- Name: accounts tenant_isolation; Type: POLICY; Schema: public; Owner: -

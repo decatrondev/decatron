@@ -114,7 +114,7 @@
             "rows": [
               [
                 "My account",
-                "The linked platforms (link and unlink), your plan and the interface language."
+                "Your Twitch, Kick and Discord accounts (connect and disconnect), your plan and the interface language."
               ],
               [
                 "Channel and bot",
@@ -226,41 +226,53 @@
       },
       {
         "id": "vincular",
-        "title": "Linking and unlinking",
+        "title": "Connect and disconnect accounts",
         "blocks": [
           {
             "t": "p",
-            "x": "Go to Settings → My account → Platforms. Which button you see depends on what you signed in with:"
+            "x": "Go to Settings → My account → My accounts. You will see Twitch, Kick and Discord, and you can connect the missing ones in any order, whichever you signed in with."
+          },
+          {
+            "t": "ol",
+            "items": [
+              "Press \"Connect\" on the platform you want and sign in with that account.",
+              "When you come back, Decatron shows what will be joined. Nothing has changed yet.",
+              "Press \"Connect\" to confirm. Only the person who started the connection can do it."
+            ]
           },
           {
             "t": "table",
             "head": [
-              "Platform",
-              "How it is linked",
-              "When you unlink"
+              "If that account already existed",
+              "What happens when you connect it"
             ],
             "rows": [
               [
-                "Twitch",
-                "If you signed in with Discord or Kick, the \"Link\" button on the Twitch row.",
-                "If you signed in with Kick, the Twitch channel keeps existing and is only no longer grouped with this account. If you signed in with Discord, you lose access to the bot and the streamer panel."
+                "DecaCoins",
+                "They are added together."
               ],
               [
-                "Kick",
-                "If you did not sign in with Kick, the \"Link Kick\" button.",
-                "The Kick channel keeps existing and is only no longer grouped with this account."
+                "Plan",
+                "The higher of the two stays."
               ],
               [
-                "Discord",
-                "If you signed in with Twitch, the \"Link Discord\" button.",
-                "A confirmation is asked and the session is renewed."
+                "Cards and game accounts",
+                "They move to your joined account."
+              ],
+              [
+                "Commands, timers and overlays",
+                "Each channel keeps its own."
               ]
             ]
           },
           {
+            "t": "p",
+            "x": "You can disconnect any of them as long as you have another way to sign in. DecaCoins, cards and game accounts stay in the account you do it from. The disconnected channel still exists separately, with its settings; if your paid plan was on it, it goes with it and you are told beforehand."
+          },
+          {
             "t": "note",
             "kind": "info",
-            "x": "Only the owner links and unlinks. Someone who enters another person's channel with Full control sees the owner's accounts read-only."
+            "x": "One account per platform is allowed. If the one you want to connect is already joined to another Twitch, Kick or Discord, sign in with it and disconnect it there first. Whoever manages someone else's channel sees the owner's accounts read-only."
           },
           {
             "t": "p",
