@@ -5,13 +5,21 @@ export type MemberStatus = 'pending' | 'accepted' | 'rejected' | 'removed' | 'le
 
 export interface SeriesEntry { mode: EntryMode; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto'; allowNames: string }
 
+export interface BannerBackground { kind: 'color' | 'gradient' | 'image'; color: string; color2: string; image: string | null; focusX: number; focusY: number; shade: number }
+export interface BannerLayer {
+    id: string; kind: 'text' | 'image'; enabled: boolean; x: number; y: number; width: number; height: number;
+    text: string; font: string; size: number; color: string; align: 'left' | 'center' | 'right'; bold: boolean; shadow: boolean; image: string | null;
+}
+/** Diseño del banner de la ficha; las capas van de atrás hacia delante. */
+export interface BannerDesign { background: BannerBackground; layers: BannerLayer[] }
+
 export interface SeriesSummary {
     id: number; code: string; name: string; imageUrl: string | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     mcVersion: string; loader: Loader; packTitle: string | null; startsAt: string | null; endsAt: string | null; hasAddress: boolean; accepted: number; pending: number;
 }
 
 export interface SeriesDetail {
-    id: number; code: string; name: string; description: string; imageUrl: string | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
+    id: number; code: string; name: string; description: string; imageUrl: string | null; bannerUrl: string | null; bannerDesign: BannerDesign | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     startsAt: string | null; endsAt: string | null; mcVersion: string; loader: Loader; packProjectId: string | null; packVersionId: string | null;
     packTitle: string | null; packVersionName: string | null; serverAddress: string | null; rules: string; question: string; entry: SeriesEntry;
 }
@@ -35,4 +43,4 @@ export interface PackHit { projectId: string; title: string; description: string
 export interface PackVersion { id: string; name: string; channel: string; published: string; mcVersions: string[]; loader: Loader }
 
 export type MainTab = 'guide' | 'series' | 'blocks';
-export type SeriesTab = 'general' | 'game' | 'entry' | 'requests' | 'players';
+export type SeriesTab = 'general' | 'look' | 'game' | 'entry' | 'requests' | 'players';

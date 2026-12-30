@@ -274,6 +274,7 @@ namespace Decatron.Services.Series
             (b.SeriesId == null || b.SeriesId == seriesId) &&
             ((b.PersonId != null && b.PersonId == p.PersonId) || p.Logins.Contains(b.Login, StringComparer.OrdinalIgnoreCase) || (b.McUuid != null && b.McUuid == p.McUuid)));
 
+        public static string CleanText(string? s, int max) => Text(s, max);
         public static string CleanAnswer(string? a) => Text(a, 300);
         public static string CleanNote(string? n) => Line(n, 200);
 

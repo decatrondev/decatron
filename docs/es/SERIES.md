@@ -12,11 +12,12 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 |---|---|---|
 | Reglas puras | `Decatron.Services/Series/SeriesRules.cs` | Validación de los datos, dirección del servidor, estados y quién entra |
 | Almacén | `SeriesStore.cs` | Cada operación sobre las tablas con la hora inyectada: crear, editar, cambiar de estado, pedir entrar, aceptar, rechazar, expulsar y bloquear |
+| Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | Qué se guarda del diseño, y la función que lo dibuja en el navegador |
 | Servicio | `SeriesService.cs` (singleton) | Puerta de entrada: contexto de la base, dueño, límites del plan e imágenes |
 | Modpacks | `ModrinthPacks.cs` | Busca modpacks en Modrinth y comprueba la versión elegida al guardar |
 | Límites por plan | `SeriesTierLimits.cs` | Series activas, guardadas y jugadores |
 | Controlador | `Decatron.Controllers/SeriesController.cs` | API del panel e imágenes públicas |
-| Panel | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guía, Mis series y Bloqueados; cada serie tiene General, Juego y servidor, Quién entra, Solicitudes y Jugadores |
+| Panel | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guía, Mis series y Bloqueados; cada serie tiene General, Aspecto, Juego y servidor, Quién entra, Solicitudes y Jugadores |
 | Textos | `ClientApp/public/locales/{es,en}/series.json` | Panel y mensajes de error |
 
 ## Modelo de datos
@@ -39,11 +40,23 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 - Un rechazado o expulsado no puede volver a pedir; el streamer sí puede aceptarlo después.
 - Una cuenta de Minecraft solo puede estar una vez en cada serie.
 - **La dirección del servidor** es para los aceptados y quienes manejan la serie. No se aceptan direcciones de red local. La dirección sola no protege el servidor.
-- Borrar una serie borra sus solicitudes, jugadores, bloqueos propios e imagen.
+- Borrar una serie borra sus solicitudes, jugadores, bloqueos propios e imágenes.
+
+## Imágenes
+
+| | Miniatura | Banner |
+|---|---|---|
+| Dónde sale | Lista de series | Arriba, en la ficha |
+| Medida | Hasta 1280×720 | 1920×480 exactos |
+| Dónde se edita | Pestaña General | Pestaña Aspecto |
+
+El banner se arma con el editor de los overlays: fondo (color, dos colores o imagen) y hasta 12 capas de texto o imagen. El navegador lo dibuja y sube la imagen terminada junto con el diseño, que se guarda en `banner_design` para volver a editarlo (migración `Add_Series_Banner.sql`). El servidor limpia el diseño y solo acepta imágenes subidas a esa misma serie. Al guardar se borran las que ya no se usan. Sin banner, el launcher muestra la miniatura entera sobre un fondo difuminado.
+
+En ventanas bajas el launcher recorta un poco arriba y abajo: el editor marca la zona que siempre se ve (de 72 a 408 px).
 
 ## API
 
-Todo exige sesión, el módulo `module.series`, el nivel `moderation` en el canal y que el canal tenga las series disponibles. La lista de rutas está en [API.md](API.md#series). La imagen de la serie es pública: `GET /api/public/series/assets/{seriesId}/{file}`.
+Todo exige sesión, el módulo `module.series`, el nivel `moderation` en el canal y que el canal tenga las series disponibles. La lista de rutas está en [API.md](API.md#series). Las imágenes de la serie son públicas: `GET /api/public/series/assets/{seriesId}/{file}`.
 
 ## Decatron Launcher
 

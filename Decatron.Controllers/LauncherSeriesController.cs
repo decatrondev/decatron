@@ -136,7 +136,7 @@ namespace Decatron.Controllers
                 success = true,
                 series = new
                 {
-                    s.Code, s.Name, s.Description, s.ImageUrl, s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
+                    s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
                     s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt), s.Rules, s.Question,
                     host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform },
                     requirement = new { entry.Mode, entry.MinSubTier, entry.MinFollowDays, entry.Approval },

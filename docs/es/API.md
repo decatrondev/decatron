@@ -1186,6 +1186,9 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `DELETE` | `/api/series/{id}` | JWT + `moderation` |
 | `GET` | `/api/series/{id}` | JWT + `moderation` |
 | `PUT` | `/api/series/{id}` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}/banner` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/banner` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/banner/images` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/members/{memberId}/{accept,reject,remove}` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/status` | JWT + `moderation` |

@@ -12,11 +12,12 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 |---|---|---|
 | Pure rules | `Decatron.Services/Series/SeriesRules.cs` | Data validation, server address, statuses and who gets in |
 | Store | `SeriesStore.cs` | Every operation on the tables with an injected clock: create, edit, change status, ask to join, accept, reject, remove and block |
+| Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
 | Modpacks | `ModrinthPacks.cs` | Searches Modrinth modpacks and checks the chosen version when saving |
 | Plan limits | `SeriesTierLimits.cs` | Active series, saved series and players |
 | Controller | `Decatron.Controllers/SeriesController.cs` | Dashboard API and public images |
-| Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Game and server, Who gets in, Requests and Players |
+| Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Look, Game and server, Who gets in, Requests and Players |
 | Texts | `ClientApp/public/locales/{es,en}/series.json` | Dashboard and error messages |
 
 ## Data model
@@ -39,11 +40,23 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 - Someone rejected or removed can't ask again; the streamer can still accept them later.
 - A Minecraft account can only be in each series once.
 - **The server address** is for accepted players and those managing the series. Local network addresses are not accepted. The address alone doesn't protect the server.
-- Deleting a series deletes its requests, players, its own blocks and its image.
+- Deleting a series deletes its requests, players, its own blocks and its images.
+
+## Images
+
+| | Thumbnail | Banner |
+|---|---|---|
+| Where it shows | List of series | Top of the series page |
+| Size | Up to 1280×720 | Exactly 1920×480 |
+| Where it is edited | General tab | Look tab |
+
+The banner is built with the overlay editor: a background (color, two colors or an image) and up to 12 text or image layers. The browser draws it and uploads the finished image together with the design, which is stored in `banner_design` so it can be edited again (migration `Add_Series_Banner.sql`). The server cleans the design and only accepts images uploaded to that same series. Saving deletes the ones no longer used. Without a banner, the launcher shows the whole thumbnail over a blurred background.
+
+In short windows the launcher trims a little from the top and bottom: the editor marks the area that is always visible (from 72 to 408 px).
 
 ## API
 
-Everything requires a session, the `module.series` module, the `moderation` level on the channel and a channel with series available. The route list is in [API.md](API.md#series). The series image is public: `GET /api/public/series/assets/{seriesId}/{file}`.
+Everything requires a session, the `module.series` module, the `moderation` level on the channel and a channel with series available. The route list is in [API.md](API.md#series). The series images are public: `GET /api/public/series/assets/{seriesId}/{file}`.
 
 ## Decatron Launcher
 

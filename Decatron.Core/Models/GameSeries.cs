@@ -12,6 +12,10 @@ namespace Decatron.Core.Models
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string? ImageUrl { get; set; }
+        /// <summary>Banner de la ficha (1920×480), ya dibujado; null = se usa la imagen.</summary>
+        public string? BannerUrl { get; set; }
+        /// <summary>JSON: diseño del banner para volver a editarlo (SeriesBannerDesign).</summary>
+        public string? BannerDesign { get; set; }
         /// <summary>draft | open | closed | ended</summary>
         public string Status { get; set; } = "draft";
         /// <summary>public | link</summary>

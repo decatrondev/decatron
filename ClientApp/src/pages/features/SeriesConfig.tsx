@@ -9,6 +9,7 @@ import type { MainTab, SeriesTab } from './series-extension/types';
 import GuideTab from './series-extension/components/GuideTab';
 import SeriesList from './series-extension/components/SeriesList';
 import GeneralTab from './series-extension/components/GeneralTab';
+import LookTab from './series-extension/components/LookTab';
 import GameTab from './series-extension/components/GameTab';
 import EntryTab from './series-extension/components/EntryTab';
 import { BlocksTab, PlayersTab, RequestsTab } from './series-extension/components/PeopleTabs';
@@ -18,7 +19,7 @@ import { ConfirmButton, Notice, StatusTag } from './series-extension/components/
 
 const MAIN: { id: MainTab; icon: string }[] = [{ id: 'guide', icon: '📚' }, { id: 'series', icon: '🎮' }, { id: 'blocks', icon: '⛔' }];
 const DETAIL: { id: SeriesTab; icon: string }[] = [
-    { id: 'general', icon: '📋' }, { id: 'game', icon: '🎮' }, { id: 'entry', icon: '🛡️' }, { id: 'requests', icon: '💬' }, { id: 'players', icon: '👥' },
+    { id: 'general', icon: '📋' }, { id: 'look', icon: '🎨' }, { id: 'game', icon: '🎮' }, { id: 'entry', icon: '🛡️' }, { id: 'requests', icon: '💬' }, { id: 'players', icon: '👥' },
 ];
 
 export default function SeriesConfig() {
@@ -119,6 +120,7 @@ export default function SeriesConfig() {
                                 </div>
                             </div>
                             {detailTab === 'general' && <GeneralTab edit={edit} maxPlayers={server.limits.maxPlayers} onError={fail} />}
+                            {detailTab === 'look' && <LookTab edit={edit} channel={server.channel} onError={fail} />}
                             {detailTab === 'game' && <GameTab edit={edit} />}
                             {detailTab === 'entry' && <EntryTab edit={edit} server={server} />}
                             {detailTab === 'requests' && <RequestsTab edit={edit} onDone={done} />}

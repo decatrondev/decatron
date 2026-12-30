@@ -2213,6 +2213,8 @@ namespace Decatron.Data
                 entity.Property(e => e.Name).HasMaxLength(60).HasColumnName("name");
                 entity.Property(e => e.Description).HasMaxLength(600).HasColumnName("description");
                 entity.Property(e => e.ImageUrl).HasMaxLength(200).HasColumnName("image_url");
+                entity.Property(e => e.BannerUrl).HasMaxLength(200).HasColumnName("banner_url");
+                entity.Property(e => e.BannerDesign).HasColumnType("jsonb").HasColumnName("banner_design");
                 entity.Property(e => e.Status).HasMaxLength(10).HasColumnName("status");
                 entity.Property(e => e.Visibility).HasMaxLength(10).HasColumnName("visibility");
                 entity.Property(e => e.MaxPlayers).HasColumnName("max_players");

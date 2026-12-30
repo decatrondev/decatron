@@ -3994,7 +3994,9 @@ CREATE TABLE public.game_series (
     question character varying(200) DEFAULT ''::character varying NOT NULL,
     entry jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
-    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    banner_url character varying(200),
+    banner_design jsonb
 );
 
 

@@ -36,7 +36,7 @@ namespace Decatron.Controllers
     public class SeriesController : ControllerBase
     {
         private const long MaxImageBytes = 8 * 1024 * 1024;
-        private static readonly Regex AssetName = new("^cover-[0-9a-f]{32}\\.webp$", RegexOptions.Compiled);
+        private static readonly Regex AssetName = new("^(cover|banner|layer)-[0-9a-f]{32}\\.webp$", RegexOptions.Compiled);
 
         private readonly SeriesService _series;
         private readonly ModrinthPacks _packs;
@@ -103,7 +103,8 @@ namespace Decatron.Controllers
 
         private static object DetailDto(GameSeries s) => new
         {
-            s.Id, s.Code, s.Name, s.Description, s.ImageUrl, s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
+            s.Id, s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, bannerDesign = SeriesBanner.Read(s.BannerDesign, s.Id),
+            s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
             s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, s.ServerAddress, s.Rules, s.Question,
             entry = SeriesRules.ReadEntry(s.Entry),
         };
@@ -197,9 +198,8 @@ namespace Decatron.Controllers
         [HttpDelete("{id:long}")]
         public Task<IActionResult> Delete(long id) => WithSeries(id, async (_, c, s) =>
         {
-            var image = s.ImageUrl;
             var code = await SeriesStore.DeleteAsync(c.Db, s);
-            if (code == "ok") DeleteImage(id, image);
+            if (code == "ok") DeleteImages(id, _ => true);
             return Result(code);
         });
 
@@ -209,43 +209,53 @@ namespace Decatron.Controllers
         [HttpPost("{id:long}/image"), Consumes("multipart/form-data"), RequestSizeLimit(MaxImageBytes + 64 * 1024)]
         public async Task<IActionResult> UploadImage(long id, IFormFile file)
         {
-            if (file == null || file.Length == 0) return Fail("file_empty");
-            if (file.Length > MaxImageBytes) return Fail("file_too_big");
-            return await WithSeries(id, async (_, c, s) =>
+            var (error, image) = await ReadImageAsync(file);
+            if (image == null) return Fail(error);
+            using (image)
+                return await WithSeries(id, async (_, c, s) =>
+                {
+                    Fit(image, 1280, 720);
+                    var previous = s.ImageUrl;
+                    s.ImageUrl = await SaveImageAsync(s.Id, "cover", image);
+                    s.UpdatedAt = c.Now;
+                    await c.Db.SaveChangesAsync();
+                    DeleteImage(s.Id, previous);
+                    return Ok(new { success = true, imageUrl = s.ImageUrl });
+                });
+        }
+
+        /// <summary>Lee la imagen y le quita los metadatos. Mira las medidas antes de abrirla: una imagen chica en disco puede ocupar gigas en memoria.</summary>
+        private static async Task<(string Error, Image? Image)> ReadImageAsync(IFormFile? file)
+        {
+            if (file == null || file.Length == 0) return ("file_empty", null);
+            if (file.Length > MaxImageBytes) return ("file_too_big", null);
+            await using var input = file.OpenReadStream();
+            try
             {
-                Image image;
-                await using (var input = file.OpenReadStream())
-                {
-                    try
-                    {
-                        // Medidas antes de abrirla entera: una imagen chica en disco puede ocupar gigas en memoria
-                        var info = await Image.IdentifyAsync(input);
-                        if ((long)info.Width * info.Height > 40_000_000) return Fail("file_too_big");
-                        input.Position = 0;
-                        image = await Image.LoadAsync(input);
-                    }
-                    catch (Exception ex) when (ex is ImageFormatException or NotSupportedException) { return Fail("file_not_image"); }
-                }
-                string url;
-                using (image)
-                {
-                    image.Metadata.ExifProfile = null;
-                    image.Metadata.XmpProfile = null;
-                    if (image.Width > 1280 || image.Height > 720)
-                        image.Mutate(x => x.Resize(new ResizeOptions { Size = new Size(1280, 720), Mode = ResizeMode.Max }));
-                    var dir = Path.Combine(AssetsPath, s.Id.ToString());
-                    Directory.CreateDirectory(dir);
-                    var name = $"cover-{Guid.NewGuid():N}.webp";
-                    await image.SaveAsWebpAsync(Path.Combine(dir, name), new WebpEncoder { Quality = 85 });
-                    url = $"/api/public/series/assets/{s.Id}/{name}";
-                }
-                var previous = s.ImageUrl;
-                s.ImageUrl = url;
-                s.UpdatedAt = c.Now;
-                await c.Db.SaveChangesAsync();
-                DeleteImage(s.Id, previous);
-                return Ok(new { success = true, imageUrl = url });
-            });
+                var info = await Image.IdentifyAsync(input);
+                if ((long)info.Width * info.Height > 40_000_000) return ("file_too_big", null);
+                input.Position = 0;
+                var image = await Image.LoadAsync(input);
+                image.Metadata.ExifProfile = null;
+                image.Metadata.XmpProfile = null;
+                return ("ok", image);
+            }
+            catch (Exception ex) when (ex is ImageFormatException or NotSupportedException) { return ("file_not_image", null); }
+        }
+
+        private static void Fit(Image image, int width, int height)
+        {
+            if (image.Width > width || image.Height > height)
+                image.Mutate(x => x.Resize(new ResizeOptions { Size = new Size(width, height), Mode = ResizeMode.Max }));
+        }
+
+        private async Task<string> SaveImageAsync(long id, string kind, Image image)
+        {
+            var dir = Path.Combine(AssetsPath, id.ToString());
+            Directory.CreateDirectory(dir);
+            var name = $"{kind}-{Guid.NewGuid():N}.webp";
+            await image.SaveAsWebpAsync(Path.Combine(dir, name), new WebpEncoder { Quality = 85 });
+            return SeriesBanner.AssetUrl(id, name);
         }
 
         [HttpDelete("{id:long}/image")]
@@ -258,6 +268,75 @@ namespace Decatron.Controllers
             DeleteImage(s.Id, previous);
             return Result("ok");
         });
+
+        // ── Banner (pestaña «Aspecto») ──
+
+        /// <summary>Sube una imagen para usarla en el banner (fondo o logo). Conserva la transparencia.</summary>
+        [HttpPost("{id:long}/banner/images"), Consumes("multipart/form-data"), RequestSizeLimit(MaxImageBytes + 64 * 1024)]
+        public async Task<IActionResult> UploadBannerImage(long id, IFormFile file)
+        {
+            var (error, image) = await ReadImageAsync(file);
+            if (image == null) return Fail(error);
+            using (image)
+                return await WithSeries(id, async (_, c, s) =>
+                {
+                    // Lo que se subió hace más de un día y no quedó en el banner guardado ya no hace falta
+                    var used = SeriesBanner.Files(SeriesBanner.Read(s.BannerDesign, s.Id));
+                    DeleteImages(s.Id, f => f.Name.StartsWith("layer-") && !used.Contains(f.Name) && f.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-1));
+                    if (Images(s.Id).Count(f => f.Name.StartsWith("layer-")) >= SeriesBanner.MaxLayerFiles) return Fail("too_many_images");
+                    var (width, height) = (image.Width, image.Height);
+                    Fit(image, 1920, 1920);
+                    return Ok(new { success = true, imageUrl = await SaveImageAsync(s.Id, "layer", image), width, height });
+                });
+        }
+
+        /// <summary>Guarda el banner: la imagen que dibujó el editor (1920×480) y el diseño para volver a editarlo.</summary>
+        [HttpPost("{id:long}/banner"), Consumes("multipart/form-data"), RequestSizeLimit(MaxImageBytes + 128 * 1024)]
+        public async Task<IActionResult> SaveBanner(long id, IFormFile file, [FromForm] string? design)
+        {
+            var clean = SeriesBanner.Read(design, id);
+            if (clean == null) return Fail("invalid_banner");
+            var (error, image) = await ReadImageAsync(file);
+            if (image == null) return Fail(error);
+            using (image)
+            {
+                if (image.Width != SeriesBanner.Width || image.Height != SeriesBanner.Height) return Fail("invalid_banner");
+                return await WithSeries(id, async (_, c, s) =>
+                {
+                    var previous = s.BannerUrl;
+                    s.BannerUrl = await SaveImageAsync(s.Id, "banner", image);
+                    s.BannerDesign = SeriesBanner.Write(clean);
+                    s.UpdatedAt = c.Now;
+                    await c.Db.SaveChangesAsync();
+                    DeleteImage(s.Id, previous);
+                    var used = SeriesBanner.Files(clean);
+                    DeleteImages(s.Id, f => f.Name.StartsWith("layer-") && !used.Contains(f.Name));
+                    return Ok(new { success = true, bannerUrl = s.BannerUrl, bannerDesign = clean });
+                });
+            }
+        }
+
+        [HttpDelete("{id:long}/banner")]
+        public Task<IActionResult> RemoveBanner(long id) => WithSeries(id, async (_, c, s) =>
+        {
+            s.BannerUrl = null;
+            s.BannerDesign = null;
+            s.UpdatedAt = c.Now;
+            await c.Db.SaveChangesAsync();
+            DeleteImages(s.Id, f => !f.Name.StartsWith("cover-"));
+            return Result("ok");
+        });
+
+        private List<FileInfo> Images(long id)
+        {
+            var dir = new DirectoryInfo(Path.Combine(AssetsPath, id.ToString()));
+            return dir.Exists ? dir.GetFiles("*.webp").Where(f => AssetName.IsMatch(f.Name)).ToList() : new();
+        }
+
+        private void DeleteImages(long id, Func<FileInfo, bool> which)
+        {
+            foreach (var f in Images(id).Where(which)) DeleteImage(id, f.Name);
+        }
 
         private void DeleteImage(long id, string? url)
         {
@@ -311,7 +390,7 @@ namespace Decatron.Controllers
     [AllowAnonymous]
     public class SeriesAssetsController : ControllerBase
     {
-        private static readonly Regex AssetName = new("^cover-[0-9a-f]{32}\\.webp$", RegexOptions.Compiled);
+        private static readonly Regex AssetName = new("^(cover|banner|layer)-[0-9a-f]{32}\\.webp$", RegexOptions.Compiled);
         private readonly IConfiguration _config;
 
         public SeriesAssetsController(IConfiguration config) { _config = config; }

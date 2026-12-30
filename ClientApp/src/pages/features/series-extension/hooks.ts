@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../../services/api';
+import { renderBanner } from './banner';
 import type { SeriesDetail, SeriesMember, SeriesServer, SeriesStatus } from './types';
 
 type ApiError = { response?: { status?: number; data?: { error?: string } } };
@@ -66,13 +67,39 @@ export function useSeriesDetail(id: number | null) {
         setSaved(s => (s ? JSON.stringify({ ...JSON.parse(s), ...patch }) : s));
     }, []);
 
+    /** El banner se dibuja aquí y viaja aparte: solo si cambió. */
+    const saveBanner = useCallback(async (s: SeriesDetail): Promise<string | null> => {
+        const before = saved ? (JSON.parse(saved) as SeriesDetail).bannerDesign : null;
+        if (JSON.stringify(s.bannerDesign) === JSON.stringify(before)) return null;
+        if (!s.bannerDesign) {
+            const code = await run(() => api.delete(`/series/${s.id}/banner`));
+            if (!code) setSavedPart({ bannerUrl: null, bannerDesign: null });
+            return code;
+        }
+        const image = await renderBanner(s.bannerDesign);
+        if (!image) return 'banner_image';
+        const form = new FormData();
+        form.append('file', image, 'banner.jpg');
+        form.append('design', JSON.stringify(s.bannerDesign));
+        return run(async () => {
+            const { data } = await api.post(`/series/${s.id}/banner`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+            setSavedPart({ bannerUrl: data.bannerUrl, bannerDesign: data.bannerDesign });
+        });
+    }, [saved, setSavedPart]);
+
     const save = useCallback(async (): Promise<string | null> => {
         if (!draft) return 'failed';
         setSaving(true);
-        try { const { data } = await api.put(`/series/${draft.id}`, draft); accept(data.series); return null; }
+        try {
+            const failed = await saveBanner(draft);
+            if (failed) return failed;
+            const { data } = await api.put(`/series/${draft.id}`, draft);
+            accept(data.series);
+            return null;
+        }
         catch (e) { return errorCode(e); }
         finally { setSaving(false); }
-    }, [draft, accept]);
+    }, [draft, accept, saveBanner]);
 
     const move = useCallback(async (status: SeriesStatus): Promise<string | null> => {
         const code = await run(() => api.post(`/series/${id}/status`, { status }));
