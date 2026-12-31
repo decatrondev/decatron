@@ -515,23 +515,40 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `GET` | `/api/discord/status` | JWT |
 | `DELETE` | `/api/discord/unlink/{guildId}` | JWT + `settings` |
 
+### Discord Server Ai
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/discord/server/{guildId}/draft/ai` | JWT |
+| `POST` | `/api/discord/server/{guildId}/draft/ai` | JWT |
+
+### Discord Server Apply
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/discord/server/{guildId}/apply` | JWT |
+| `POST` | `/api/discord/server/{guildId}/apply` | JWT |
+| `GET` | `/api/discord/server/{guildId}/apply/{id}` | JWT |
+| `POST` | `/api/discord/server/{guildId}/draft/rebase` | JWT |
+| `POST` | `/api/discord/server/{guildId}/draft/review` | JWT |
+
 ### Discord Server
 
 | Método | Ruta | Acceso |
 |---|---|---|
 | `GET` | `/api/discord/server` | JWT |
 | `GET` | `/api/discord/server/{guildId}` | JWT |
+| `GET` | `/api/discord/server/{guildId}/members` | JWT |
+| `PUT` | `/api/discord/server/{guildId}/primary` | JWT |
+
+### Discord Server Draft
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `DELETE` | `/api/discord/server/{guildId}/draft` | JWT |
 | `GET` | `/api/discord/server/{guildId}/draft` | JWT |
 | `POST` | `/api/discord/server/{guildId}/draft` | JWT |
 | `PUT` | `/api/discord/server/{guildId}/draft` | JWT |
-| `DELETE` | `/api/discord/server/{guildId}/draft` | JWT |
-| `POST` | `/api/discord/server/{guildId}/draft/review` | JWT |
-| `POST` | `/api/discord/server/{guildId}/draft/rebase` | JWT |
-| `POST` | `/api/discord/server/{guildId}/apply` | JWT |
-| `GET` | `/api/discord/server/{guildId}/apply` | JWT |
-| `GET` | `/api/discord/server/{guildId}/apply/{id}` | JWT |
-| `GET` | `/api/discord/server/{guildId}/members` | JWT |
-| `PUT` | `/api/discord/server/{guildId}/primary` | JWT |
 
 ### Discord Welcome
 

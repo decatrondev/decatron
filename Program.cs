@@ -608,6 +608,7 @@ try
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.ServerTemplateService>();
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.IDiscordGuildReader, Decatron.Services.DiscordServer.DiscordGuildReader>();
     builder.Services.AddSingleton<Decatron.Discord.IGuildOwnerLookup, Decatron.Discord.GatewayGuildOwnerLookup>();
+    builder.Services.AddSingleton<Decatron.Services.DiscordServer.DesignAiGuard>();
     builder.Services.AddScoped<Decatron.Discord.DiscordServerAccess>();
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.IDiscordGuildWriter, Decatron.Services.DiscordServer.DiscordGuildWriter>();
     builder.Services.AddSingleton<Decatron.Discord.DiscordApplyQueue>();

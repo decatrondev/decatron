@@ -27,8 +27,10 @@ namespace Decatron.Services.AI
         }
 
         /// <param name="actualCostUsd">Costo real reportado por el proveedor (OpenRouter lo manda en usage.cost). Si es null se estima con la tabla de precios.</param>
-        public void Record(AiCallContext? ctx, string provider, string model,
-            int promptTokens, int completionTokens, int responseTimeMs, bool success, string? error = null, decimal? actualCostUsd = null)
+        /// <param name="rejected">Respondió, pero lo que dijo no sirve (<see cref="AiCallContext.Accept"/>): el costo existe y lo asume la plataforma.</param>
+        /// <returns>Los créditos cobrados. Se puede ignorar: nunca lanza.</returns>
+        public Task<long> Record(AiCallContext? ctx, string provider, string model,
+            int promptTokens, int completionTokens, int responseTimeMs, bool success, string? error = null, decimal? actualCostUsd = null, bool rejected = false)
         {
             ctx ??= AiCallContext.Unknown;
             var row = new AiUsageLog
@@ -40,14 +42,14 @@ namespace Decatron.Services.AI
                 ChannelName = ctx.ChannelName,
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,
-                EstimatedCostUsd = !success ? 0m : actualCostUsd ?? _settings.EstimateCost(model, promptTokens, completionTokens),
+                EstimatedCostUsd = !success && !rejected ? 0m : actualCostUsd ?? _settings.EstimateCost(model, promptTokens, completionTokens),
                 ResponseTimeMs = responseTimeMs,
                 Success = success,
                 ErrorMessage = error is { Length: > 300 } ? error[..300] : error,
                 UsedAt = DateTime.UtcNow,
             };
 
-            _ = Task.Run(async () =>
+            return Task.Run(async () =>
             {
                 try
                 {
@@ -64,6 +66,7 @@ namespace Decatron.Services.AI
                 {
                     _logger.LogWarning(ex, "[AI-USAGE] No se pudo guardar el uso de {Module}/{Model}", row.Module, row.Model);
                 }
+                return row.CreditsCharged ?? 0;
             });
         }
     }

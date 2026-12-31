@@ -135,7 +135,7 @@ namespace Decatron.Services
             {
                 var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
                 _logger.LogError($"❌ [OPENROUTER-STREAM] Error API: {response.StatusCode} - {errorBody}");
-                _usage.Record(ctx, "openrouter", model, 0, 0, (int)sw.ElapsedMilliseconds, false, $"OpenRouter {(int)response.StatusCode}");
+                _ = _usage.Record(ctx, "openrouter", model, 0, 0, (int)sw.ElapsedMilliseconds, false, $"OpenRouter {(int)response.StatusCode}");
                 throw new HttpRequestException($"OpenRouter API error: {response.StatusCode}");
             }
 
@@ -183,7 +183,7 @@ namespace Decatron.Services
                 }
             }
 
-            _usage.Record(ctx, "openrouter", model, promptTokens, completionTokens, (int)sw.ElapsedMilliseconds, true, actualCostUsd: cost);
+            _ = _usage.Record(ctx, "openrouter", model, promptTokens, completionTokens, (int)sw.ElapsedMilliseconds, true, actualCostUsd: cost);
             _logger.LogInformation("✅ [OPENROUTER-STREAM] Stream completado ({Ms}ms, in={In} out={Out})", sw.ElapsedMilliseconds, promptTokens, completionTokens);
         }
     }

@@ -76,14 +76,14 @@ namespace Decatron.Services.AI
                 if (!res.IsSuccessStatusCode)
                 {
                     var err = $"Gemini {(int)res.StatusCode}: {(text.Length > 200 ? text[..200] : text)}";
-                    _usage.Record(ctx, "gemini", model, 0, 0, (int)sw.ElapsedMilliseconds, false, err);
+                    _ = _usage.Record(ctx, "gemini", model, 0, 0, (int)sw.ElapsedMilliseconds, false, err);
                     throw new InvalidOperationException(err);
                 }
             }
             catch (Exception ex) when (ex is not InvalidOperationException)
             {
                 var msg = ex is OperationCanceledException && !ct.IsCancellationRequested ? "timeout" : ex.Message;
-                _usage.Record(ctx, "gemini", model, 0, 0, (int)sw.ElapsedMilliseconds, false, msg);
+                _ = _usage.Record(ctx, "gemini", model, 0, 0, (int)sw.ElapsedMilliseconds, false, msg);
                 throw;
             }
 
@@ -95,11 +95,11 @@ namespace Decatron.Services.AI
 
             if (string.IsNullOrWhiteSpace(outText))
             {
-                _usage.Record(ctx, "gemini", model, pIn, pOut, (int)sw.ElapsedMilliseconds, false, "respuesta vacía");
+                _ = _usage.Record(ctx, "gemini", model, pIn, pOut, (int)sw.ElapsedMilliseconds, false, "respuesta vacía");
                 throw new InvalidOperationException("Gemini devolvió una respuesta vacía");
             }
 
-            _usage.Record(ctx, "gemini", model, pIn, pOut, (int)sw.ElapsedMilliseconds, true);
+            _ = _usage.Record(ctx, "gemini", model, pIn, pOut, (int)sw.ElapsedMilliseconds, true);
             return new OpenRouterCompletion(outText, pIn, pOut, (int)sw.ElapsedMilliseconds, model);
         }
     }

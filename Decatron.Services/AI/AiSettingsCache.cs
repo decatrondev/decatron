@@ -33,6 +33,7 @@ namespace Decatron.Services.AI
 
         public string TranslationModel => Current.TranslationModel;
         public string CoachModel => Current.CoachModel;
+        public string DiscordDesignModel => Current.DiscordDesignModel;
 
         /// <summary>Los modelos de respaldo, en orden, sin vacíos ni repetidos.</summary>
         public IReadOnlyList<string> FallbackModels =>

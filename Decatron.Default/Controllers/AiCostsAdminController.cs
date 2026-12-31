@@ -174,6 +174,7 @@ namespace Decatron.Default.Controllers
                 geminiModel = cfg.Model,
                 translationModel = cfg.TranslationModel,
                 coachModel = cfg.CoachModel,
+                discordDesignModel = cfg.DiscordDesignModel,
                 fallbackModels = cfg.FallbackModels,
                 prices = JsonSerializer.Deserialize<JsonElement>(cfg.ModelPricesJson),
             });
@@ -184,6 +185,7 @@ namespace Decatron.Default.Controllers
             public string? ChatModel { get; set; }
             public string? TranslationModel { get; set; }
             public string? CoachModel { get; set; }
+            public string? DiscordDesignModel { get; set; }
             /// <summary>Respaldo de OpenRouter en orden, separados por coma. Vacío = sin respaldo.</summary>
             public string? FallbackModels { get; set; }
             /// <summary>{ "modelo": { "in": 0.15, "out": 0.47 } }</summary>
@@ -199,6 +201,7 @@ namespace Decatron.Default.Controllers
             if (!string.IsNullOrWhiteSpace(req.ChatModel)) cfg.OpenRouterModel = req.ChatModel.Trim();
             if (!string.IsNullOrWhiteSpace(req.TranslationModel)) cfg.TranslationModel = req.TranslationModel.Trim();
             if (!string.IsNullOrWhiteSpace(req.CoachModel)) cfg.CoachModel = req.CoachModel.Trim();
+            if (!string.IsNullOrWhiteSpace(req.DiscordDesignModel)) cfg.DiscordDesignModel = req.DiscordDesignModel.Trim();
             if (req.FallbackModels != null)
                 cfg.FallbackModels = string.Join(",", req.FallbackModels.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct());
             if (req.Prices is { ValueKind: JsonValueKind.Object } prices)

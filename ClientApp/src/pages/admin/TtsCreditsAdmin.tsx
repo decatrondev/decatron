@@ -72,6 +72,7 @@ const FEATURE_LABEL: Record<string, string> = {
     lol_coach: 'Coach de LoL (voz)',
     twitch_chat_ai: '!ia',
     decatron_chat_ai: 'Decatron Chat (IA)',
+    discord_design_ai: 'Diseño de Discord (IA)',
     admin: 'Admin',
 };
 

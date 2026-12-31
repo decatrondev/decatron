@@ -365,7 +365,8 @@
     "zero": "Start from scratch",
     "markAll": "Mark everything for deletion",
     "intro5": "Use a template: it adds categories, channels and roles to the draft without removing anything of yours.",
-    "intro6": "Or start from scratch: everything that can be deleted is marked, and you unmark what you want to keep."
+    "intro6": "Or start from scratch: everything that can be deleted is marked, and you unmark what you want to keep.",
+    "intro7": "Ask the AI for a proposal: describe the server you want and see what it would add before accepting it. It is paid with your credits."
   },
   "apply": {
     "button": "Apply to Discord",
@@ -465,6 +466,46 @@
     "deleteRoles": "Anyone with a deleted role loses it, along with its permissions.",
     "deleteLast": "Deletions happen at the end, and only if everything else goes well.",
     "typeName": "To confirm, type the server name: {{name}}"
+  },
+  "ai": {
+    "button": "Create with AI",
+    "title": "Create with AI",
+    "intro": "Describe what your server needs. The AI proposes new categories, channels and roles, and you decide whether to add them to the draft. It never deletes or changes anything of yours.",
+    "label": "What you want to add",
+    "placeholder": "For example: a tournament with 6 teams, a private room for each one, sign-ups and results.",
+    "ask": "Get a proposal",
+    "again": "Ask for another",
+    "discard": "Discard proposal",
+    "max": "With your plan, each proposal can have up to {{categories}} categories, {{channels}} channels and {{roles}} new roles.",
+    "plans": "See plans",
+    "cost": "It usually costs between {{low}} and {{high}} credits.",
+    "balance": "You have {{n}}.",
+    "unlimited": "Your account has no limit.",
+    "credits": "See my credits",
+    "payer": "They come out of your account, even if you manage someone else’s channel. If the answer is not usable you are not charged; asking for another one is charged separately.",
+    "privacy": "The AI receives what you write and the names of channels and roles. It does not see members or messages.",
+    "busy": "Preparing the proposal. It can take up to a minute.",
+    "ready": "This is what would be added. You can change all of it afterwards.",
+    "charged": "{{n}} credits were used.",
+    "public": "Open to everyone",
+    "readonly": "Everyone reads; can write: {{roles}}",
+    "readonlyNobody": "Everyone reads; only administrators write",
+    "private": "Only visible to: {{roles}}",
+    "privateNobody": "Only visible to administrators",
+    "moderates": "can moderate",
+    "noRoles": "It adds no roles.",
+    "errors": {
+      "no_credits": "You have no credits left. You can buy more or wait for your plan’s monthly renewal.",
+      "ai_off": "The AI is not available right now.",
+      "ai_failed": "The AI did not answer. You were not charged. Try again in a moment.",
+      "ai_invalid": "The AI gave an answer that is not usable or is too big for your plan. You were not charged. Try describing it differently or asking for less.",
+      "ai_busy": "You already have a proposal in progress. Wait for it to finish.",
+      "ai_wait": "Several proposals in a row did not work out. Wait an hour and try again.",
+      "ai_text": "Write what you want to add, up to 1,000 characters.",
+      "ai_unsaved": "The draft could not be saved. Close this window and check the notice.",
+      "too_many_channels": "It does not fit: the server would exceed Discord’s channel limit. You were not charged.",
+      "too_many_roles": "It does not fit: the server would exceed Discord’s role limit. You were not charged."
+    }
   },
   "templates": {
     "button": "Templates",

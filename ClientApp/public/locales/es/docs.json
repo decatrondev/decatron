@@ -788,6 +788,9 @@
       "queueModes": "Modos propios de la cola",
       "queueDesigns": "Diseños del overlay de la cola",
       "queueHistoryDays": "Días de historial de la cola",
+      "discordAiCategories": "Categorías por propuesta de IA",
+      "discordAiChannels": "Canales por propuesta de IA",
+      "discordAiRoles": "Roles nuevos por propuesta de IA",
       "queueHidePromo": "Ocultar la tarjeta de Decatron en la cola"
     },
     "unlimited": "Sin tope",

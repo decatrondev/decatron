@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Eraser, History, LayoutTemplate, ListChecks, PencilRuler, Redo2, Send, Trash2, Undo2 } from 'lucide-react';
+import { Eraser, History, LayoutTemplate, ListChecks, PencilRuler, Redo2, Send, Sparkles, Trash2, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Badge, Button, IconButton, Segmented, Spinner } from '../../../../components/ds';
 import { ConfigCard } from '../../../../components/dashboard/config';
 import Dialog from '../Dialog';
 import type { ServerOverview } from '../types';
 import { ApplyProgress, HistoryDialog, ReviewDialog } from './ApplyViews';
+import AiDialog from './AiDialog';
 import { diff, LOOSE, type Change, type Design } from './model';
 import RolesEditor from './RolesEditor';
 import StructureEditor from './StructureEditor';
 import TemplateDialog from './TemplateDialog';
 import { markAll } from './templates';
 import { useDraft } from './useDraft';
+import { useProposal } from './useProposal';
 
 export default function DesignTab({ data, onApplied }: { data: ServerOverview; onApplied: () => void }) {
     const { t } = useTranslation('discordmanage');
@@ -29,16 +31,18 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
     const [history, setHistory] = useState(false);
     const [applied, setApplied] = useState<number | null>(null);
     const [templates, setTemplates] = useState(false);
-    const [begin, setBegin] = useState<'zero' | 'template' | null>(null);
+    const [askAi, setAskAi] = useState(false);
+    const ai = useProposal(data.guild.id, d.settle);
+    const [begin, setBegin] = useState<'zero' | 'template' | 'ai' | null>(null);
     const base = d.draft?.base, design = d.design;
     const { draft, change } = d;
     useEffect(() => {
         if (!begin || !draft || !design) return;
         setBegin(null);
         if (JSON.stringify(draft.base) !== JSON.stringify(design)) return; // otra persona ya había empezado: su borrador no se toca
-        if (begin === 'zero') change(markAll(design, draft.locked, draft.required)); else setTemplates(true);
+        if (begin === 'zero') change(markAll(design, draft.locked, draft.required)); else if (begin === 'ai') setAskAi(true); else setTemplates(true);
     }, [begin, draft, design, change]);
-    const start = (how: 'zero' | 'template' | null) => { setBegin(how); d.start(); };
+    const start = (how: 'zero' | 'template' | 'ai' | null) => { setBegin(how); d.start(); };
     const changes = useMemo(() => base && design ? diff(base, design) : [], [base, design]);
     const changed = useMemo(() => new Set(changes.filter(c => c.key).map(c => c.key)), [changes]);
     const message = (code: string) => t(`design.errors.${code}`, { defaultValue: t(`errors.${code}`, { defaultValue: t('design.errors.unexpected') }) });
@@ -54,9 +58,9 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
                 <ConfigCard icon={<PencilRuler />} title={t('design.introTitle')}>
                     <div className="space-y-4 max-w-3xl">
                         <p className="text-sm text-ds-soft">{t('design.intro')}</p>
-                        <ul className="list-disc pl-5 space-y-1.5 text-sm text-ds-text">{[1, 2, 4, 5, 6, 3].map(n => <li key={n}>{t(`design.intro${n}`)}</li>)}</ul>
+                        <ul className="list-disc pl-5 space-y-1.5 text-sm text-ds-text">{[1, 2, 4, 5, 7, 6, 3].map(n => <li key={n}>{t(`design.intro${n}`)}</li>)}</ul>
                         {!data.bot.isAdmin && <Alert tone="warn">{t('channels.hidden')}</Alert>}
-                        <div className="flex flex-wrap gap-3"><Button onClick={() => start(null)}>{t('design.start')}</Button><Button variant="secondary" icon={<LayoutTemplate />} onClick={() => start('template')}>{t('templates.start')}</Button><Button variant="secondary" icon={<Eraser />} onClick={() => start('zero')}>{t('design.zero')}</Button><Button variant="ghost" icon={<History />} onClick={() => setHistory(true)}>{t('apply.history')}</Button></div>
+                        <div className="flex flex-wrap gap-3"><Button onClick={() => start(null)}>{t('design.start')}</Button><Button variant="secondary" icon={<LayoutTemplate />} onClick={() => start('template')}>{t('templates.start')}</Button><Button variant="secondary" icon={<Sparkles />} onClick={() => start('ai')}>{t('ai.button')}</Button><Button variant="secondary" icon={<Eraser />} onClick={() => start('zero')}>{t('design.zero')}</Button><Button variant="ghost" icon={<History />} onClick={() => setHistory(true)}>{t('apply.history')}</Button></div>
                     </div>
                 </ConfigCard>
             )}
@@ -89,11 +93,13 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
 
             {view === 'structure' ? <StructureEditor design={design} changed={changed} required={d.draft.required} extra={<>
                 <Button size="sm" variant="secondary" icon={<LayoutTemplate />} onClick={() => setTemplates(true)}>{t('templates.button')}</Button>
+                <Button size="sm" variant="secondary" icon={<Sparkles />} onClick={() => setAskAi(true)}>{t('ai.button')}</Button>
                 <Button size="sm" variant="secondary" icon={<Eraser />} onClick={() => d.change(markAll(design, d.draft!.locked, d.draft!.required))}>{t('design.markAll')}</Button>
             </>} onChange={d.change} /> : <RolesEditor design={design} locked={d.draft.locked} changed={changed} onChange={d.change} />}
 
             {review && <ReviewDialog guildId={data.guild.id} settle={d.settle} onRebased={d.load} onApplied={id => { setReview(false); setApplied(id); }} onClose={() => setReview(false)} />}
             {templates && <TemplateDialog design={design} onClose={() => setTemplates(false)} onAdd={next => { d.change(next); setTemplates(false); }} />}
+            {askAi && <AiDialog design={design} ai={ai} onClose={() => setAskAi(false)} onAdd={next => { d.change(next); ai.clear(); setAskAi(false); }} />}
             {history && <HistoryDialog guildId={data.guild.id} onClose={() => setHistory(false)} />}
             {showChanges && <Dialog title={t('design.changesTitle')} onClose={() => setShowChanges(false)}><ChangeList changes={changes} design={design} /></Dialog>}
             {confirm && <Dialog title={t('design.discardTitle')} onClose={() => setConfirm(false)}

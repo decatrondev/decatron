@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Field, Select } from '../../../../components/ds';
-import { KIND } from '../ChannelsTab';
 import Dialog from '../Dialog';
-import { RoleDot } from '../RolesTab';
 import type { Design } from './model';
+import ProposalPreview from './ProposalPreview';
 import { add, build, fits, TEAMS, TEMPLATES, type TemplateId } from './templates';
 
 /** Elegir una plantilla y ver lo que añade antes de añadirlo al borrador. */
@@ -35,24 +34,7 @@ export default function TemplateDialog({ design, onAdd, onClose }: { design: Des
                 </Select></Field>}
                 {!room && <Alert tone="danger">{t('templates.full')}</Alert>}
                 {id === 'streamer' && <Alert tone="info">{plan.roles.some(r => r.permissions === '0') && `${t('templates.streamer.subsNote')} `}{t('templates.streamer.note')}</Alert>}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start text-sm" data-preview>
-                    <div className="space-y-3">
-                        <h4 className="font-semibold text-ds-text">{t('design.kind.channel')}</h4>
-                        {plan.categories.map(c => (
-                            <div key={c.key}>
-                                <p className="font-semibold text-ds-text">{c.name}</p>
-                                <ul className="mt-1 space-y-1 text-ds-soft">{c.channels.map(x => { const [Icon, kind] = KIND[x.type] ?? KIND[0]; return <li key={x.key} className="flex items-center gap-2"><Icon className="w-4 h-4 shrink-0" aria-label={t(`channels.kind.${kind}`)} /><span className="break-all">{x.name}</span></li>; })}</ul>
-                            </div>
-                        ))}
-                    </div>
-                    <div className="space-y-3">
-                        <h4 className="font-semibold text-ds-text">{t('design.kind.role')}</h4>
-                        <ul className="space-y-1 text-ds-soft">
-                            {plan.roles.map(r => <li key={r.key} className="flex items-center gap-2"><RoleDot color={r.color} />{r.name}</li>)}
-                            {plan.reused.map(r => <li key={r.key} className="flex items-center gap-2"><RoleDot color={r.color} />{t('templates.reused', { name: r.name })}</li>)}
-                        </ul>
-                    </div>
-                </div>
+                <ProposalPreview design={design} plan={plan} />
             </div>
         </Dialog>
     );

@@ -132,7 +132,7 @@ namespace Decatron.Services
                                 if (usage.TryGetProperty("totalTokenCount", out var tokenCount)) tokensUsed = tokenCount.GetInt32();
                                 if (usage.TryGetProperty("promptTokenCount", out var pc)) promptTokens = pc.GetInt32();
                             }
-                            _usage.Record(ctx, "gemini", model, promptTokens, Math.Max(0, tokensUsed - promptTokens), (int)stopwatch.ElapsedMilliseconds, true);
+                            _ = _usage.Record(ctx, "gemini", model, promptTokens, Math.Max(0, tokensUsed - promptTokens), (int)stopwatch.ElapsedMilliseconds, true);
 
                             _logger.LogInformation($"✅ [GEMINI] Respuesta recibida ({stopwatch.ElapsedMilliseconds}ms, {tokensUsed} tokens)");
 
@@ -159,7 +159,7 @@ namespace Decatron.Services
                 else
                 {
                     _logger.LogError($"❌ [GEMINI] Error API: {response.StatusCode} - {responseBody}");
-                    _usage.Record(ctx, "gemini", model, 0, 0, (int)stopwatch.ElapsedMilliseconds, false, $"Gemini {(int)response.StatusCode}");
+                    _ = _usage.Record(ctx, "gemini", model, 0, 0, (int)stopwatch.ElapsedMilliseconds, false, $"Gemini {(int)response.StatusCode}");
                     return new AIResponse
                     {
                         Success = false,
@@ -173,7 +173,7 @@ namespace Decatron.Services
             {
                 stopwatch.Stop();
                 _logger.LogError(ex, "❌ [GEMINI] Excepción al llamar API");
-                _usage.Record(ctx, "gemini", model, 0, 0, (int)stopwatch.ElapsedMilliseconds, false, ex.Message);
+                _ = _usage.Record(ctx, "gemini", model, 0, 0, (int)stopwatch.ElapsedMilliseconds, false, ex.Message);
                 return new AIResponse
                 {
                     Success = false,

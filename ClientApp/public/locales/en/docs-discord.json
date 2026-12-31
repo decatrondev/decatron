@@ -307,6 +307,38 @@
         ]
       },
       {
+        "id": "ia",
+        "title": "Create with AI",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Press “Create with AI”, describe what your server needs and get a proposal. You will see the categories, channels, roles and who can enter or write in each area. You can add it to the draft, ask for another or discard it."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "It only adds: it does not delete or change what you already have, and nothing reaches Discord until you apply the draft.",
+              "It cannot give administrator permissions. If a role moderates, it gets the same permissions as the one in the templates.",
+              "Whoever asks pays with their own credits: if you manage someone else’s channel, they come out of your account and not theirs. Before asking you see the approximate cost and your balance.",
+              "If the answer is empty, wrong or too big, you are not charged. A correct proposal is charged even if you do not use it, and asking for another is charged separately.",
+              "The AI receives what you write and the names of your channels and roles. It does not receive members or messages."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "The maximum size of each proposal depends on the plan of whoever asks for it. You can ask for as many as you like while you have credits."
+          },
+          {
+            "t": "limits",
+            "rows": [
+              "discordAiCategories",
+              "discordAiChannels",
+              "discordAiRoles"
+            ]
+          }
+        ]
+      },
+      {
         "id": "disenar-limites",
         "title": "Limits",
         "blocks": [

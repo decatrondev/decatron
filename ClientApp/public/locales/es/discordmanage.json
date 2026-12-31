@@ -365,7 +365,8 @@
     "zero": "Empezar de cero",
     "markAll": "Marcar todo para borrar",
     "intro5": "Usa una plantilla: añade categorías, canales y roles al borrador sin quitar nada de lo tuyo.",
-    "intro6": "O empieza de cero: todo lo que se puede borrar queda marcado y tú desmarcas lo que quieras conservar."
+    "intro6": "O empieza de cero: todo lo que se puede borrar queda marcado y tú desmarcas lo que quieras conservar.",
+    "intro7": "Pídele una propuesta a la IA: describes el servidor que quieres y ves lo que añadiría antes de aceptarlo. Se paga con tus créditos."
   },
   "apply": {
     "button": "Aplicar en Discord",
@@ -465,6 +466,46 @@
     "deleteRoles": "Quienes tengan un rol borrado lo pierden, junto con sus permisos.",
     "deleteLast": "Se borra al final, y solo si todo lo demás sale bien.",
     "typeName": "Para confirmar, escribe el nombre del servidor: {{name}}"
+  },
+  "ai": {
+    "button": "Crear con IA",
+    "title": "Crear con IA",
+    "intro": "Describe qué necesita tu servidor. La IA propone categorías, canales y roles nuevos y tú decides si se añaden al borrador. No borra ni cambia nada de lo tuyo.",
+    "label": "Qué quieres añadir",
+    "placeholder": "Por ejemplo: un torneo de 6 equipos con una sala privada para cada uno, inscripciones y resultados.",
+    "ask": "Pedir propuesta",
+    "again": "Pedir otra",
+    "discard": "Descartar propuesta",
+    "max": "Con tu plan, cada propuesta puede tener hasta {{categories}} categorías, {{channels}} canales y {{roles}} roles nuevos.",
+    "plans": "Ver planes",
+    "cost": "Suele costar entre {{low}} y {{high}} créditos.",
+    "balance": "Tienes {{n}}.",
+    "unlimited": "Tu cuenta no tiene límite.",
+    "credits": "Ver mis créditos",
+    "payer": "Se descuentan de tu cuenta, también si administras el canal de otra persona. Si la respuesta no sirve, no se cobra; pedir otra se cobra aparte.",
+    "privacy": "La IA recibe lo que escribes y los nombres de canales y roles. No ve miembros ni mensajes.",
+    "busy": "Preparando la propuesta. Puede tardar hasta un minuto.",
+    "ready": "Esto es lo que se añadiría. Después puedes cambiarlo todo.",
+    "charged": "Se descontaron {{n}} créditos.",
+    "public": "Abierta a todos",
+    "readonly": "Todos leen; escriben: {{roles}}",
+    "readonlyNobody": "Todos leen; solo escribe la administración",
+    "private": "Solo la ven: {{roles}}",
+    "privateNobody": "Solo la ve la administración",
+    "moderates": "puede moderar",
+    "noRoles": "No añade roles.",
+    "errors": {
+      "no_credits": "No te quedan créditos. Puedes comprar más o esperar a la renovación mensual de tu plan.",
+      "ai_off": "La IA no está disponible ahora mismo.",
+      "ai_failed": "La IA no respondió. No se te cobró nada. Inténtalo de nuevo en un momento.",
+      "ai_invalid": "La IA dio una respuesta que no sirve o demasiado grande para tu plan. No se te cobró nada. Prueba a describirlo de otra forma o con menos cosas.",
+      "ai_busy": "Ya hay una propuesta tuya en marcha. Espera a que termine.",
+      "ai_wait": "Varias propuestas seguidas no salieron bien. Espera una hora y vuelve a intentarlo.",
+      "ai_text": "Escribe qué quieres añadir, con 1.000 caracteres como máximo.",
+      "ai_unsaved": "El borrador no se ha podido guardar. Cierra esta ventana y revisa el aviso.",
+      "too_many_channels": "No cabe: el servidor superaría el máximo de canales de Discord. No se te cobró nada.",
+      "too_many_roles": "No cabe: el servidor superaría el máximo de roles de Discord. No se te cobró nada."
+    }
   },
   "templates": {
     "button": "Plantillas",

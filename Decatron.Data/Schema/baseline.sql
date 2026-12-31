@@ -2062,6 +2062,7 @@ CREATE TABLE public.decatron_ai_global_config (
     openrouter_model character varying(100) DEFAULT 'x-ai/grok-4.1-fast:free'::character varying,
     translation_model character varying(120) DEFAULT 'qwen/qwen3.8-flash'::character varying NOT NULL,
     coach_model character varying(120) DEFAULT 'qwen/qwen3.8-flash'::character varying NOT NULL,
+    discord_design_model character varying(120) DEFAULT 'deepseek/deepseek-v4.1-flash'::character varying NOT NULL,
     model_prices_json text DEFAULT '{"qwen/qwen3.8-flash":{"in":0.15,"out":0.47},"deepseek/deepseek-v4.1-flash":{"in":0.30,"out":1.20},"x-ai/grok-4.1-fast:free":{"in":0,"out":0},"gemini-3.5-flash-lite":{"in":0.30,"out":2.50},"gemini-2.5-flash-lite":{"in":0.10,"out":0.40}}'::text NOT NULL,
     fallback_models character varying(400) DEFAULT 'openai/gpt-6-luna,deepseek/deepseek-v4.1-flash'::character varying NOT NULL
 );

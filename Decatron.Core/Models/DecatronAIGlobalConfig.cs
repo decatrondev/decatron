@@ -44,6 +44,11 @@ namespace Decatron.Core.Models
         [Column("coach_model")]
         public string CoachModel { get; set; } = "openai/gpt-6-luna";
 
+        // Modelo (OpenRouter) para las propuestas del diseñador de servidores de Discord.
+        [MaxLength(120)]
+        [Column("discord_design_model")]
+        public string DiscordDesignModel { get; set; } = "deepseek/deepseek-v4.1-flash";
+
         // Modelos de respaldo de OpenRouter, en orden, separados por coma. Van en el parámetro
         // `models` de cada llamada: si el principal da 429, se cae o rechaza, OpenRouter pasa
         // solo al siguiente en la misma petición. Aplica a chat, traducción y coach.

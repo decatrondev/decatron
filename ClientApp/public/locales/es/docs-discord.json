@@ -307,6 +307,38 @@
         ]
       },
       {
+        "id": "ia",
+        "title": "Crear con IA",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Pulsa «Crear con IA», describe qué necesita tu servidor y pide una propuesta. Verás las categorías, los canales, los roles y quién puede entrar o escribir en cada zona. Puedes añadirla al borrador, pedir otra o descartarla."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Solo añade: no borra ni cambia lo que ya tienes, y nada llega a Discord hasta que aplicas el borrador.",
+              "No puede dar permisos de administrador. Si un rol modera, recibe los mismos permisos que el de las plantillas.",
+              "Paga quien la pide, con sus propios créditos: si administras el canal de otra persona, se descuentan de tu cuenta y no de la suya. Antes de pedirla ves el costo aproximado y tu saldo.",
+              "Si la respuesta llega vacía, incorrecta o demasiado grande, no se cobra. Una propuesta correcta se cobra aunque no la uses, y pedir otra se cobra aparte.",
+              "La IA recibe lo que escribes y los nombres de tus canales y roles. No recibe miembros ni mensajes."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "El tamaño máximo de cada propuesta depende del plan de quien la pide. Puedes pedir las que quieras mientras tengas créditos."
+          },
+          {
+            "t": "limits",
+            "rows": [
+              "discordAiCategories",
+              "discordAiChannels",
+              "discordAiRoles"
+            ]
+          }
+        ]
+      },
+      {
         "id": "disenar-limites",
         "title": "Límites",
         "blocks": [

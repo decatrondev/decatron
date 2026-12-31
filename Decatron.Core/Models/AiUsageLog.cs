@@ -55,5 +55,7 @@ namespace Decatron.Core.Models
     public sealed record AiCallContext(string Module, long UserId = 0, string? ChannelName = null)
     {
         public static readonly AiCallContext Unknown = new("unknown");
+        /// <summary>Comprueba la respuesta antes de cobrarla. Si da false, la llamada queda registrada con su costo real pero no se le cobra a nadie.</summary>
+        public System.Func<string, bool>? Accept { get; init; }
     }
 }

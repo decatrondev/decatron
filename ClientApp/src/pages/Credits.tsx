@@ -27,7 +27,7 @@ interface HistoryPage { total: number; page: number; pageSize: number; totalPage
 const FEATURE_ICON: Record<string, JSX.Element> = {
     lol_coach_ai: <Bot className="w-4 h-4" />, lol_coach: <Bot className="w-4 h-4" />,
     live_translation: <Mic className="w-4 h-4" />, live_translation_ai: <Sparkles className="w-4 h-4" />,
-    twitch_chat_ai: <MessageSquare className="w-4 h-4" />, decatron_chat_ai: <MessageSquare className="w-4 h-4" />,
+    twitch_chat_ai: <MessageSquare className="w-4 h-4" />, decatron_chat_ai: <MessageSquare className="w-4 h-4" />, discord_design_ai: <Sparkles className="w-4 h-4" />,
     event_alerts: <Bell className="w-4 h-4" />, speak_chat: <MessageSquare className="w-4 h-4" />, timer_alerts: <Clock className="w-4 h-4" />,
 };
 const fmt = (n: number) => n.toLocaleString();

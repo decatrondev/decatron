@@ -11,7 +11,11 @@ using Microsoft.Extensions.Logging;
 namespace Decatron.Services.AI
 {
     /// <summary>Resultado crudo de una chat completion de OpenRouter.</summary>
-    public sealed record OpenRouterCompletion(string Text, int PromptTokens, int CompletionTokens, int ResponseTimeMs, string Model);
+    public sealed record OpenRouterCompletion(string Text, int PromptTokens, int CompletionTokens, int ResponseTimeMs, string Model)
+    {
+        /// <summary>Créditos cobrados por la llamada, cuando terminen de descontarse. 0 si no se cobró.</summary>
+        public Task<long> Charged { get; init; } = Task.FromResult(0L);
+    }
 
     /// <summary>
     /// Cliente mínimo de OpenRouter (chat completions, sin streaming). Singleton: lo usan tanto
@@ -145,7 +149,7 @@ namespace Decatron.Services.AI
             {
                 sw.Stop();
                 var msg = ex is OperationCanceledException && !ct.IsCancellationRequested ? "timeout" : ex.Message;
-                _usage.Record(ctx, "openrouter", model, 0, 0, (int)sw.ElapsedMilliseconds, false, msg);
+                _ = _usage.Record(ctx, "openrouter", model, 0, 0, (int)sw.ElapsedMilliseconds, false, msg);
                 throw;
             }
 
@@ -156,7 +160,7 @@ namespace Decatron.Services.AI
                 {
                     var err = $"OpenRouter {(int)res.StatusCode}: {(json.Length > 200 ? json[..200] : json)}";
                     _logger.LogError("❌ [OPENROUTER] {Module} {Model}: {Err}", ctx.Module, model, err);
-                    _usage.Record(ctx, "openrouter", model, 0, 0, (int)sw.ElapsedMilliseconds, false, err);
+                    _ = _usage.Record(ctx, "openrouter", model, 0, 0, (int)sw.ElapsedMilliseconds, false, err);
                     throw new InvalidOperationException(err);
                 }
             }
@@ -171,17 +175,18 @@ namespace Decatron.Services.AI
 
             if (string.IsNullOrWhiteSpace(text))
             {
-                _usage.Record(ctx, "openrouter", model, pIn, pOut, (int)sw.ElapsedMilliseconds, false, "respuesta vacía");
+                _ = _usage.Record(ctx, "openrouter", model, pIn, pOut, (int)sw.ElapsedMilliseconds, false, "respuesta vacía");
                 throw new InvalidOperationException("OpenRouter devolvió una respuesta vacía");
             }
 
             // Se registra el modelo que respondió de verdad: si fue uno de respaldo, el admin
             // tiene que poder ver cuántas veces se cayó el principal.
-            _usage.Record(ctx, "openrouter", usedModel, pIn, pOut, (int)sw.ElapsedMilliseconds, true, actualCostUsd: cost);
+            var ok = ctx.Accept?.Invoke(text) != false;
+            var charged = _usage.Record(ctx, "openrouter", usedModel, pIn, pOut, (int)sw.ElapsedMilliseconds, ok, ok ? null : "respuesta no válida", cost, rejected: !ok);
             if (!string.Equals(usedModel, model, StringComparison.OrdinalIgnoreCase))
                 _logger.LogWarning("⚠️ [OPENROUTER] {Module}: {Primary} no respondió, contestó el respaldo {Used}", ctx.Module, model, usedModel);
             _logger.LogInformation("✅ [OPENROUTER] {Module} {Model} {Ms}ms in={In} out={Out} ${Cost}", ctx.Module, usedModel, sw.ElapsedMilliseconds, pIn, pOut, cost);
-            return new OpenRouterCompletion(text, pIn, pOut, (int)sw.ElapsedMilliseconds, usedModel);
+            return new OpenRouterCompletion(text, pIn, pOut, (int)sw.ElapsedMilliseconds, usedModel) { Charged = charged };
         }
 
         /// <summary>
@@ -217,7 +222,7 @@ namespace Decatron.Services.AI
                     if (!res.IsSuccessStatusCode)
                     {
                         // Sin el cuerpo: puede repetir datos del pedido. Solo el codigo.
-                        _usage.Record(ctx, "byo-ai", model, 0, 0, (int)sw.ElapsedMilliseconds, false, $"HTTP {(int)res.StatusCode}");
+                        _ = _usage.Record(ctx, "byo-ai", model, 0, 0, (int)sw.ElapsedMilliseconds, false, $"HTTP {(int)res.StatusCode}");
                         last = new InvalidOperationException($"IA del tenant: HTTP {(int)res.StatusCode}");
                         continue;
                     }
@@ -227,18 +232,19 @@ namespace Decatron.Services.AI
                     var pOut = node?["usage"]?["completion_tokens"]?.GetValue<int>() ?? 0;
                     if (string.IsNullOrWhiteSpace(text))
                     {
-                        _usage.Record(ctx, "byo-ai", model, pIn, pOut, (int)sw.ElapsedMilliseconds, false, "respuesta vacía");
+                        _ = _usage.Record(ctx, "byo-ai", model, pIn, pOut, (int)sw.ElapsedMilliseconds, false, "respuesta vacía");
                         last = new InvalidOperationException("La IA del tenant devolvió una respuesta vacía");
                         continue;
                     }
-                    _usage.Record(ctx, "byo-ai", model, pIn, pOut, (int)sw.ElapsedMilliseconds, true);
+                    var ok = ctx.Accept?.Invoke(text) != false;
+                    _ = _usage.Record(ctx, "byo-ai", model, pIn, pOut, (int)sw.ElapsedMilliseconds, ok, ok ? null : "respuesta no válida", rejected: !ok);
                     _logger.LogInformation("✅ [BYO-AI] {Module} {Model} {Ms}ms in={In} out={Out}", ctx.Module, model, sw.ElapsedMilliseconds, pIn, pOut);
                     return new OpenRouterCompletion(text, pIn, pOut, (int)sw.ElapsedMilliseconds, model);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
                 {
                     sw.Stop();
-                    _usage.Record(ctx, "byo-ai", model, 0, 0, (int)sw.ElapsedMilliseconds, false, ex is OperationCanceledException ? "timeout" : ex.GetType().Name);
+                    _ = _usage.Record(ctx, "byo-ai", model, 0, 0, (int)sw.ElapsedMilliseconds, false, ex is OperationCanceledException ? "timeout" : ex.GetType().Name);
                     last = ex;
                 }
             }

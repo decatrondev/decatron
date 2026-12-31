@@ -194,6 +194,9 @@ namespace Decatron.Controllers
                 Add("queueDesigns",      t => N(Decatron.Services.PlayerQueue.PlayerQueueTierLimits.ForTier(t).MaxDesigns));
                 Add("queueHistoryDays",  t => N(Decatron.Services.PlayerQueue.PlayerQueueTierLimits.ForTier(t).HistoryDays));
                 Add("queueHidePromo",    t => Decatron.Services.PlayerQueue.PlayerQueueTierLimits.ForTier(t).CanHidePromo ? 1 : 0);
+                Add("discordAiCategories", t => Decatron.Services.DiscordServer.DesignAiTierLimits.ForTier(t).Categories);
+                Add("discordAiChannels",   t => Decatron.Services.DiscordServer.DesignAiTierLimits.ForTier(t).Channels);
+                Add("discordAiRoles",      t => Decatron.Services.DiscordServer.DesignAiTierLimits.ForTier(t).Roles);
                 Add("translationListeners", t => Decatron.Services.LiveTranslation.LiveTranslationTierLimits.ForTier(t).MaxListeners);
 
                 return Ok(new { tiers, rows });

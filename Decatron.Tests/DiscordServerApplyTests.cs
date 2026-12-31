@@ -426,8 +426,8 @@ public class DiscordServerApplyTests
         await tx.RollbackAsync();
     }
 
-    private sealed class SessionFeature : Microsoft.AspNetCore.Http.Features.ISessionFeature { public ISession Session { get; set; } = null!; }
-    private sealed class NoSession : ISession
+    internal sealed class SessionFeature : Microsoft.AspNetCore.Http.Features.ISessionFeature { public ISession Session { get; set; } = null!; }
+    internal sealed class NoSession : ISession
     {
         public bool IsAvailable => true; public string Id => "t"; public IEnumerable<string> Keys => Array.Empty<string>();
         public void Clear() { } public void Remove(string key) { } public void Set(string key, byte[] value) { }
@@ -436,7 +436,7 @@ public class DiscordServerApplyTests
     }
 
     /// <summary>Discord en memoria.</summary>
-    private sealed class FakeDiscord : IDiscordGuildReader, IDiscordGuildWriter
+    internal sealed class FakeDiscord : IDiscordGuildReader, IDiscordGuildWriter
     {
         public Dictionary<string, GuildRole> Roles = new GuildRole[]
         {

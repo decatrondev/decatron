@@ -788,6 +788,9 @@
       "queueModes": "Custom queue modes",
       "queueDesigns": "Saved queue overlay designs",
       "queueHistoryDays": "Days of queue history",
+      "discordAiCategories": "Categories per AI proposal",
+      "discordAiChannels": "Channels per AI proposal",
+      "discordAiRoles": "New roles per AI proposal",
       "queueHidePromo": "Hide the Decatron card in the queue"
     },
     "unlimited": "No limit",
