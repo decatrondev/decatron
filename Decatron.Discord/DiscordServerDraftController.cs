@@ -62,7 +62,7 @@ public class DiscordServerDraftController : ControllerBase
         if (draft == null) return NotFound(new { success = false, code = "no_draft" });
         if (draft.Revision != request.Revision) return Conflict(new { success = false, code = "draft_changed" });
 
-        if (ServerDesignRules.Validate(ServerDesign.Parse(draft.Base), request.Design, await LockedAsync(guildId)) is { } error)
+        if (ServerDesignRules.Validate(ServerDesign.Parse(draft.Base), request.Design, await LockedAsync(guildId), await DiscordServerDrafts.RequiredAsync(_reader, guildId)) is { } error)
             return BadRequest(new { success = false, code = error.Code, key = error.Key });
 
         var json = request.Design.ToJson();
@@ -86,7 +86,7 @@ public class DiscordServerDraftController : ControllerBase
         var by = await _db.Users.Where(u => u.Id == draft.UpdatedByUserId).Select(u => u.DisplayName ?? u.Login).FirstOrDefaultAsync();
         return Ok(new
         {
-            success = true, exists = true, revision = draft.Revision, @base = start, design = ServerDesign.Parse(draft.Design), locked = await LockedAsync(draft.GuildId),
+            success = true, exists = true, revision = draft.Revision, @base = start, design = ServerDesign.Parse(draft.Design), locked = await LockedAsync(draft.GuildId), required = await DiscordServerDrafts.RequiredAsync(_reader, draft.GuildId),
             outdated = (await CurrentAsync(draft.GuildId, false)).ToJson() != start.ToJson(), // alguien cambió el servidor en Discord después de empezar
             updatedBy = by, updatedAt = DateTime.SpecifyKind(draft.UpdatedAt, DateTimeKind.Utc)
         });

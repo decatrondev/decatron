@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { History, ListChecks, PencilRuler, Redo2, Send, Trash2, Undo2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Eraser, History, LayoutTemplate, ListChecks, PencilRuler, Redo2, Send, Trash2, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Badge, Button, IconButton, Segmented, Spinner } from '../../../../components/ds';
 import { ConfigCard } from '../../../../components/dashboard/config';
@@ -9,6 +9,8 @@ import { ApplyProgress, HistoryDialog, ReviewDialog } from './ApplyViews';
 import { diff, LOOSE, type Change, type Design } from './model';
 import RolesEditor from './RolesEditor';
 import StructureEditor from './StructureEditor';
+import TemplateDialog from './TemplateDialog';
+import { markAll } from './templates';
 import { useDraft } from './useDraft';
 
 export default function DesignTab({ data, onApplied }: { data: ServerOverview; onApplied: () => void }) {
@@ -26,7 +28,17 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
     const [review, setReview] = useState(false);
     const [history, setHistory] = useState(false);
     const [applied, setApplied] = useState<number | null>(null);
+    const [templates, setTemplates] = useState(false);
+    const [begin, setBegin] = useState<'zero' | 'template' | null>(null);
     const base = d.draft?.base, design = d.design;
+    const { draft, change } = d;
+    useEffect(() => {
+        if (!begin || !draft || !design) return;
+        setBegin(null);
+        if (JSON.stringify(draft.base) !== JSON.stringify(design)) return; // otra persona ya había empezado: su borrador no se toca
+        if (begin === 'zero') change(markAll(design, draft.locked, draft.required)); else setTemplates(true);
+    }, [begin, draft, design, change]);
+    const start = (how: 'zero' | 'template' | null) => { setBegin(how); d.start(); };
     const changes = useMemo(() => base && design ? diff(base, design) : [], [base, design]);
     const changed = useMemo(() => new Set(changes.filter(c => c.key).map(c => c.key)), [changes]);
     const message = (code: string) => t(`design.errors.${code}`, { defaultValue: t(`errors.${code}`, { defaultValue: t('design.errors.unexpected') }) });
@@ -42,9 +54,9 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
                 <ConfigCard icon={<PencilRuler />} title={t('design.introTitle')}>
                     <div className="space-y-4 max-w-3xl">
                         <p className="text-sm text-ds-soft">{t('design.intro')}</p>
-                        <ul className="list-disc pl-5 space-y-1.5 text-sm text-ds-text">{[1, 2, 3].map(n => <li key={n}>{t(`design.intro${n}`)}</li>)}</ul>
+                        <ul className="list-disc pl-5 space-y-1.5 text-sm text-ds-text">{[1, 2, 4, 5, 6, 3].map(n => <li key={n}>{t(`design.intro${n}`)}</li>)}</ul>
                         {!data.bot.isAdmin && <Alert tone="warn">{t('channels.hidden')}</Alert>}
-                        <div className="flex flex-wrap gap-3"><Button onClick={d.start}>{t('design.start')}</Button><Button variant="ghost" icon={<History />} onClick={() => setHistory(true)}>{t('apply.history')}</Button></div>
+                        <div className="flex flex-wrap gap-3"><Button onClick={() => start(null)}>{t('design.start')}</Button><Button variant="secondary" icon={<LayoutTemplate />} onClick={() => start('template')}>{t('templates.start')}</Button><Button variant="secondary" icon={<Eraser />} onClick={() => start('zero')}>{t('design.zero')}</Button><Button variant="ghost" icon={<History />} onClick={() => setHistory(true)}>{t('apply.history')}</Button></div>
                     </div>
                 </ConfigCard>
             )}
@@ -75,9 +87,13 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
             </div>
             {d.draft.updatedBy && <p className="text-xs text-ds-soft">{t('design.lastSaved', { name: d.draft.updatedBy, date: d.draft.updatedAt ? new Date(d.draft.updatedAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '—' })}</p>}
 
-            {view === 'structure' ? <StructureEditor design={design} changed={changed} onChange={d.change} /> : <RolesEditor design={design} locked={d.draft.locked} changed={changed} onChange={d.change} />}
+            {view === 'structure' ? <StructureEditor design={design} changed={changed} required={d.draft.required} extra={<>
+                <Button size="sm" variant="secondary" icon={<LayoutTemplate />} onClick={() => setTemplates(true)}>{t('templates.button')}</Button>
+                <Button size="sm" variant="secondary" icon={<Eraser />} onClick={() => d.change(markAll(design, d.draft!.locked, d.draft!.required))}>{t('design.markAll')}</Button>
+            </>} onChange={d.change} /> : <RolesEditor design={design} locked={d.draft.locked} changed={changed} onChange={d.change} />}
 
             {review && <ReviewDialog guildId={data.guild.id} settle={d.settle} onRebased={d.load} onApplied={id => { setReview(false); setApplied(id); }} onClose={() => setReview(false)} />}
+            {templates && <TemplateDialog design={design} onClose={() => setTemplates(false)} onAdd={next => { d.change(next); setTemplates(false); }} />}
             {history && <HistoryDialog guildId={data.guild.id} onClose={() => setHistory(false)} />}
             {showChanges && <Dialog title={t('design.changesTitle')} onClose={() => setShowChanges(false)}><ChangeList changes={changes} design={design} /></Dialog>}
             {confirm && <Dialog title={t('design.discardTitle')} onClose={() => setConfirm(false)}
@@ -92,6 +108,7 @@ function ChangeList({ changes, design }: { changes: Change[]; design: Design }) 
     if (!changes.length) return <p>{t('design.noChanges')}</p>;
     const text = (c: Change) => {
         if (c.fields[0] === 'order') return c.to ? t('design.reorderedIn', { place: place(c.to) }) : t(`design.reordered.${c.kind}`);
+        if (c.op === 'delete') return '';
         if (c.op === 'move') return t(c.fields.length ? 'design.movedInherits' : 'design.moved', { place: place(c.to) });
         if (c.op === 'create') return c.to ? t('design.createdIn', { place: place(c.to) }) : t('design.created');
         return c.fields.map(f => t(`design.field.${f}`)).join(', ');
@@ -104,7 +121,7 @@ function ChangeList({ changes, design }: { changes: Change[]; design: Design }) 
                     <ul className="space-y-1.5">
                         {changes.filter(c => c.kind === k).map((c, i) => (
                             <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 rounded-lg bg-ds-bg border border-ds-border text-sm">
-                                <Badge tone={c.op === 'create' ? 'ok' : c.op === 'update' ? 'warn' : 'accent'}>{t(`design.op.${c.op}`)}</Badge>
+                                <Badge tone={c.op === 'create' ? 'ok' : c.op === 'update' ? 'warn' : c.op === 'delete' ? 'danger' : 'accent'}>{t(`design.op.${c.op}`)}</Badge>
                                 {c.name && <span className="font-semibold text-ds-text break-all">{c.name}</span>}<span className="text-ds-soft">{text(c)}</span>
                             </li>
                         ))}

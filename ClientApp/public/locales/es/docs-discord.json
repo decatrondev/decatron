@@ -284,6 +284,29 @@
         ]
       },
       {
+        "id": "plantillas",
+        "title": "Plantillas y empezar de cero",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Hay tres formas de empezar un borrador: con tu servidor tal como está, con una plantilla o de cero."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Básica: información, charla y voz, con un rol de moderación.",
+              "Comunidad de streamer: añade un canal para los avisos de directo, clips y una zona privada para suscriptores.",
+              "Equipos o torneos: una sala privada por equipo, de 2 a 12, y una zona para la organización.",
+              "Empezar de cero: marca para borrar todo lo que se puede borrar. Quita la marca a lo que quieras conservar."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "La plantilla se añade a lo que ya tienes y puedes cambiarla entera antes de aplicar. Si ya existe un rol con el mismo nombre, se usa ese. También puedes añadir plantillas o marcar todo para borrar con el borrador ya empezado."
+          }
+        ]
+      },
+      {
         "id": "disenar-limites",
         "title": "Límites",
         "blocks": [
@@ -293,7 +316,8 @@
               "Solo diseñan el canal principal y el dueño del servidor en Discord.",
               "Los roles a la altura del bot o por encima no se pueden cambiar. Si no eres el dueño del servidor, tampoco los de tu altura o por encima. Los roles de integraciones solo se pueden mover.",
               "Los canales de anuncios, escenarios y foros necesitan activar Comunidad en Discord.",
-              "Lo que ya existe en Discord todavía no se puede quitar desde el borrador; lo nuevo sí.",
+              "Lo que ya existe se puede marcar para borrar, menos @everyone, los roles de integraciones, los roles que no puedes cambiar y, con Comunidad activa, los canales de reglas y de actualizaciones.",
+              "Lo marcado sigue ocupando sitio hasta que se borra: si una categoría o el servidor están llenos, borra primero y crea en otra aplicación.",
               "Si el servidor cambia en Discord después de empezar, el borrador lo avisa y puedes traer esos cambios sin perder lo que diseñaste."
             ]
           }
@@ -313,12 +337,35 @@
               "Si alguien cambió el servidor en Discord mientras diseñabas, antes se traen esos cambios. Si tocó lo mismo que tú, eliges con cuál te quedas.",
               "Verás cada paso mientras se hace. Puedes cerrar la página: sigue solo, aunque el bot se reinicie. Mientras tanto el borrador no se puede editar.",
               "Al terminar se comprueba el servidor. Lo que no se pudo hacer sigue en el borrador, con el motivo, para volver a intentarlo.",
-              "Nunca se borra nada: ni canales, ni categorías, ni roles."
+              "Lo marcado para borrar se borra al final, y solo si todo lo demás salió bien."
             ]
           },
           {
             "t": "p",
             "x": "Antes de aplicar se guarda una copia de cómo estaban los canales, roles y permisos. En «Historial» ves quién aplicó cada borrador, cuándo, qué pasos se hicieron y cómo estaba antes. La copia es para consultarla: no hay un botón para volver atrás. En Discord, cada cambio sale en el registro de auditoría con el nombre de quien lo aplicó."
+          }
+        ]
+      },
+      {
+        "id": "borrar",
+        "title": "Borrar canales, categorías y roles",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Abre un canal, una categoría o un rol en «Diseñar» y pulsa «Marcar para borrar». Queda tachado en el borrador y puedes quitarle la marca hasta que apliques."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Al marcar una categoría eliges si se borra solo ella, y sus canales quedan sin categoría con los permisos que tienen, o también sus canales.",
+              "En la revisión, lo que se va a borrar sale aparte y se confirma escribiendo el nombre del servidor.",
+              "Si Decatron usa ese canal o rol (bienvenida, alertas, niveles o tienda de XP), la revisión te dice qué dejará de funcionar."
+            ]
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "Borrar no se puede deshacer: los mensajes del canal se pierden y las personas pierden el rol. La copia del historial enseña cómo estaba el servidor, pero no recupera nada."
           }
         ]
       },

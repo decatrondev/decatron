@@ -54,7 +54,7 @@
     "tab_access": "los permisos del bot y qué canal manda si el servidor está vinculado a varios.",
     "readOnly": "Mirar no cambia nada en Discord. Lo de «Diseñar» se queda en un borrador hasta que lo revises y lo apliques.",
     "docs": "Ver la documentación",
-    "tab_design": "prepara cambios en un borrador (canales, roles y permisos) y, cuando los hayas revisado, aplícalos en Discord."
+    "tab_design": "prepara cambios en un borrador (canales, roles y permisos), marca lo que quieras borrar y, cuando lo hayas revisado, aplícalo en Discord."
   },
   "channels": {
     "total": "Canales: {{channels}} · Categorías: {{categories}}",
@@ -200,7 +200,7 @@
     "intro3": "Se guarda solo. Lo comparten todas las personas que pueden administrar este servidor desde el panel.",
     "start": "Empezar a diseñar",
     "onlyPrimary": "Tu canal es secundario en este servidor: solo el canal principal o el dueño del servidor pueden diseñarlo.",
-    "notApplied": "Esto es un borrador: Discord no cambia hasta que pulses «Aplicar en Discord» y lo confirmes. Todavía no se puede marcar cosas para borrar.",
+    "notApplied": "Esto es un borrador: Discord no cambia hasta que pulses «Aplicar en Discord» y lo confirmes. También lo que marques para borrar.",
     "outdated": "El servidor cambió en Discord después de empezar este borrador. Puedes traer esos cambios sin perder lo que diseñaste.",
     "conflictTitle": "Otra persona cambió el borrador",
     "conflict": "Tus últimos cambios no se guardaron para no borrar los suyos. Al cargar su versión se pierden los que no se guardaron.",
@@ -301,7 +301,8 @@
     "op": {
       "create": "Crear",
       "update": "Cambiar",
-      "move": "Mover"
+      "move": "Mover",
+      "delete": "Borrar"
     },
     "created": "nuevo",
     "createdIn": "nuevo en {{place}}",
@@ -346,14 +347,31 @@
       "nothing_to_apply": "No hay nada que aplicar.",
       "bot_permissions": "Al bot le faltan permisos en Discord.",
       "not_saved": "El borrador tiene cambios sin guardar. Cierra esta ventana y revisa el aviso.",
-      "not_found": "Ese registro ya no existe."
-    }
+      "not_found": "Ese registro ya no existe.",
+      "cannot_delete": "Eso no se puede borrar desde aquí. Quítale la marca.",
+      "confirm_name": "El nombre del servidor no coincide."
+    },
+    "markDelete": "Marcar para borrar",
+    "toDelete": "Se borrará",
+    "keep": "No borrar {{name}}",
+    "releases": "Los canales que no estén marcados quedarán sin categoría, con los permisos que tienen.",
+    "requiredChannel": "Discord usa este canal para las reglas o las actualizaciones de Comunidad y no deja borrarlo.",
+    "deleteCategoryTitle": "Borrar la categoría «{{name}}»",
+    "deleteOnly": "Solo la categoría",
+    "deleteAll": "También sus canales",
+    "deleteOnlyHint": "Sus canales se conservan: quedan sin categoría, con los permisos que tienen.",
+    "deleteAllHint": "Se marcan también sus canales y se perderán todos sus mensajes. Los que Discord no deja borrar se conservan.",
+    "intro4": "Marca lo que quieras borrar. Puedes desmarcarlo hasta el momento de aplicar.",
+    "zero": "Empezar de cero",
+    "markAll": "Marcar todo para borrar",
+    "intro5": "Usa una plantilla: añade categorías, canales y roles al borrador sin quitar nada de lo tuyo.",
+    "intro6": "O empieza de cero: todo lo que se puede borrar queda marcado y tú desmarcas lo que quieras conservar."
   },
   "apply": {
     "button": "Aplicar en Discord",
     "reviewTitle": "Revisa antes de aplicar",
-    "intro_one": "Esto es lo que se va a hacer en tu servidor de Discord: {{count}} paso. No se borra nada.",
-    "intro_other": "Esto es lo que se va a hacer en tu servidor de Discord: {{count}} pasos. No se borra nada.",
+    "intro_one": "Esto es lo que se va a hacer en tu servidor de Discord: {{count}} paso.",
+    "intro_other": "Esto es lo que se va a hacer en tu servidor de Discord: {{count}} pasos.",
     "nothing": "No hay nada que aplicar: tu servidor ya está como el borrador.",
     "now": "Aplicar ahora",
     "blocked": "Al bot le faltan permisos en Discord:",
@@ -363,7 +381,17 @@
       "role_admin": "«{{name}}» pasa a ser administrador: podrá hacer todo en el servidor.",
       "everyone_power": "@everyone gana permisos de gestión o moderación: los tendría todo el mundo.",
       "channel_opened": "«{{name}}» era privado y pasa a verlo @everyone.",
-      "bot_not_admin": "El bot no es administrador: algunos pasos pueden fallar y no ve todos los canales."
+      "bot_not_admin": "El bot no es administrador: algunos pasos pueden fallar y no ve todos los canales.",
+      "role_members_one": "{{count}} persona tiene el rol «{{name}}» y lo va a perder.",
+      "role_members_other": "{{count}} personas tienen el rol «{{name}}» y lo van a perder.",
+      "uses_welcome": "La bienvenida de Decatron se publica en «{{name}}»: dejará de salir hasta que elijas otro canal.",
+      "uses_goodbye": "La despedida de Decatron se publica en «{{name}}»: dejará de salir hasta que elijas otro canal.",
+      "uses_autorole": "Decatron da el rol «{{name}}» a quien entra al servidor: dejará de darlo.",
+      "uses_live": "Las alertas de directo se publican en «{{name}}»: dejarán de salir hasta que elijas otro canal.",
+      "uses_levels": "Los avisos de niveles o logros se publican en «{{name}}»: dejarán de salir hasta que elijas otro canal.",
+      "uses_level_role": "«{{name}}» es un rol de niveles de Decatron.",
+      "uses_store": "La tienda de XP usa «{{name}}» en algún artículo.",
+      "uses_welcome_role": "La bienvenida de Decatron se publica en «{{name}}»: dejará de salir, y tampoco se dará el rol automático, hasta que elijas otro canal."
     },
     "changedTitle": "El servidor cambió en Discord",
     "changed": "Alguien cambió el servidor en Discord después de empezar el borrador. Trae esos cambios para seguir: lo que diseñaste se conserva.",
@@ -415,7 +443,8 @@
       "limit": "El servidor llegó al máximo que permite Discord.",
       "wait": "Discord pide esperar antes de hacer más cambios. Vuelve a aplicarlo más tarde.",
       "category_missing": "No se pudo crear su categoría.",
-      "no_access": "Quien lo empezó ya no puede administrar este servidor."
+      "no_access": "Quien lo empezó ya no puede administrar este servidor.",
+      "kept": "No se borró porque algo anterior no salió bien."
     },
     "kind": {
       "role": "Rol",
@@ -427,6 +456,69 @@
     "back": "Volver al historial",
     "by": "Aplicado por {{name}}",
     "before": "Cómo estaba antes",
-    "beforeHint": "Copia guardada justo antes de aplicar. Sirve para consultarla."
+    "beforeHint": "Copia guardada justo antes de aplicar. Sirve para consultarla.",
+    "noDeletes": "No se borra nada.",
+    "deleteTitle_one": "Se va a borrar {{count}} elemento y no se puede deshacer",
+    "deleteTitle_other": "Se van a borrar {{count}} elementos y no se puede deshacer",
+    "deleteChannels": "Los mensajes de un canal borrado se pierden para siempre.",
+    "deleteCategories": "Al borrar una categoría, los canales que no estén marcados quedan sin categoría.",
+    "deleteRoles": "Quienes tengan un rol borrado lo pierden, junto con sus permisos.",
+    "deleteLast": "Se borra al final, y solo si todo lo demás sale bien.",
+    "typeName": "Para confirmar, escribe el nombre del servidor: {{name}}"
+  },
+  "templates": {
+    "button": "Plantillas",
+    "start": "Usar una plantilla",
+    "title": "Añadir una plantilla",
+    "intro": "Se añade al borrador lo que ves aquí, sin quitar nada de lo tuyo. Después puedes cambiarlo todo.",
+    "add": "Añadir al borrador",
+    "teamCount": "Cuántos equipos",
+    "full": "No cabe: el servidor superaría el máximo de canales o roles de Discord. Lo marcado para borrar también cuenta hasta que se borra.",
+    "reused": "{{name}} (ya existe y se usa ese)",
+    "basic": {
+      "name": "Básica",
+      "text": "Información, charla y voz."
+    },
+    "streamer": {
+      "name": "Comunidad de streamer",
+      "text": "Avisos de directo, clips y zona de suscriptores.",
+      "note": "Para los avisos de directo, elige después el canal en las alertas de Discord.",
+      "subsNote": "El rol «Suscriptores» no se da solo. Si Discord ya da un rol a tus suscriptores, abre la categoría y permite verla a ese rol."
+    },
+    "teams": {
+      "name": "Equipos o torneos",
+      "text": "Salas privadas por equipo y zona de organización."
+    },
+    "names": {
+      "info": "INFORMACIÓN",
+      "rules": "reglas",
+      "news": "anuncios",
+      "live": "directos",
+      "results": "resultados",
+      "chat": "CHARLA",
+      "community": "COMUNIDAD",
+      "voice": "VOZ",
+      "general": "general",
+      "pictures": "imágenes",
+      "intros": "presentaciones",
+      "clips": "clips",
+      "ideas": "sugerencias",
+      "findTeam": "buscar-equipo",
+      "waiting": "Sala de espera",
+      "room": "Sala {{n}}",
+      "cat_subs": "SUSCRIPTORES",
+      "subs": "Suscriptores",
+      "subsChat": "charla-suscriptores",
+      "subsVoice": "Voz suscriptores",
+      "mod": "Moderación",
+      "cat_staff": "ORGANIZACIÓN",
+      "staff": "Organización",
+      "staffChat": "coordinación",
+      "staffVoice": "Reunión",
+      "cat_team": "EQUIPO {{n}}",
+      "team": "Equipo {{n}}",
+      "teamChat": "equipo-{{n}}",
+      "teamVoice": "Voz equipo {{n}}"
+    }
   }
 }

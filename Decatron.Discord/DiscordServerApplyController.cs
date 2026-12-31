@@ -36,10 +36,10 @@ public class DiscordServerApplyController : ControllerBase
             var merge = ServerDesignMerge.Run(was, design, now, await LockedAsync(guildId));
             return Ok(new { success = true, outdated = true, conflicts = merge.Conflicts, gone = merge.Gone });
         }
-        var invalid = ServerDesignRules.Validate(was, design, await LockedAsync(guildId));
+        var invalid = ServerDesignRules.Validate(was, design, await LockedAsync(guildId), await DiscordServerDrafts.RequiredAsync(_reader, guildId));
         if (invalid != null) return BadRequest(new { success = false, code = invalid.Code, key = invalid.Key });
         var steps = ServerDesignPlan.Steps(was, design);
-        return Ok(new { success = true, outdated = false, revision = draft.Revision, steps, warnings = await WarningsAsync(guildId, was, design), blocked = await BlockedAsync(guildId, steps) });
+        return Ok(new { success = true, outdated = false, revision = draft.Revision, steps, warnings = await WarningsAsync(guildId, was, design, steps), blocked = await BlockedAsync(guildId, steps), confirm = steps.Any(s => s.Op == "delete") ? (await _reader.GetGuildAsync(guildId)).Name : null });
     }
 
     /// <summary>Incorpora al borrador lo que cambió en Discord. Discord: conflictos («clave:campo») en los que gana lo de allí.</summary>
@@ -51,7 +51,7 @@ public class DiscordServerApplyController : ControllerBase
         var now = await DiscordServerDrafts.CurrentAsync(_reader, guildId, true);
         var locked = await LockedAsync(guildId);
         var merge = ServerDesignMerge.Run(ServerDesign.Parse(draft!.Base), ServerDesign.Parse(draft.Design), now, locked, (request!.Discord ?? new()).ToHashSet());
-        if (ServerDesignRules.Validate(now, merge.Design, locked) is { } invalid) return BadRequest(new { success = false, code = invalid.Code, key = invalid.Key });
+        if (ServerDesignRules.Validate(now, merge.Design, locked, await DiscordServerDrafts.RequiredAsync(_reader, guildId)) is { } invalid) return BadRequest(new { success = false, code = invalid.Code, key = invalid.Key });
 
         var (start, json, user, at) = (now.ToJson(), merge.Design.ToJson(), UserId, DateTime.UtcNow);
         var saved = await _db.DiscordServerDrafts.Where(d => d.Id == draft.Id && d.Revision == draft.Revision).ExecuteUpdateAsync(s => s
@@ -59,9 +59,9 @@ public class DiscordServerApplyController : ControllerBase
         return saved == 1 ? Ok(new { success = true }) : Changed();
     }
 
-    /// <summary>Empieza a aplicar exactamente la revisión que la persona revisó. Los pasos se hacen en segundo plano.</summary>
+    /// <summary>Empieza a aplicar exactamente la revisión que la persona revisó. Si borra algo, confirm debe ser el nombre del servidor. Los pasos se hacen en segundo plano.</summary>
     [HttpPost("apply")]
-    public async Task<IActionResult> Apply(string guildId, [FromBody] ReviewRequest request)
+    public async Task<IActionResult> Apply(string guildId, [FromBody] ApplyRequest request)
     {
         var (draft, error) = await DraftAsync(guildId, request?.Revision ?? 0);
         if (error != null) return error;
@@ -69,9 +69,10 @@ public class DiscordServerApplyController : ControllerBase
         var (was, design) = (ServerDesign.Parse(draft!.Base), ServerDesign.Parse(draft.Design));
         if (now.ToJson() != was.ToJson()) return Conflict(new { success = false, code = "server_changed" });
         var locked = await LockedAsync(guildId);
-        if (ServerDesignRules.Validate(was, design, locked) is { } invalid) return BadRequest(new { success = false, code = invalid.Code, key = invalid.Key });
+        if (ServerDesignRules.Validate(was, design, locked, await DiscordServerDrafts.RequiredAsync(_reader, guildId)) is { } invalid) return BadRequest(new { success = false, code = invalid.Code, key = invalid.Key });
         var steps = ServerDesignPlan.Steps(was, design);
         if (steps.Count == 0) return BadRequest(new { success = false, code = "nothing_to_apply" });
+        if (steps.Any(s => s.Op == "delete") && !SameName(request!.Confirm, (await _reader.GetGuildAsync(guildId)).Name)) return BadRequest(new { success = false, code = "confirm_name" });
         if ((await BlockedAsync(guildId, steps)).Count > 0) return Conflict(new { success = false, code = "bot_permissions" });
 
         var user = UserId;
@@ -123,11 +124,49 @@ public class DiscordServerApplyController : ControllerBase
 
     private IActionResult Changed() => Conflict(new { success = false, code = "draft_changed" });
 
-    private async Task<List<ApplyWarning>> WarningsAsync(string guildId, ServerDesign was, ServerDesign design)
+    private async Task<List<ApplyWarning>> WarningsAsync(string guildId, ServerDesign was, ServerDesign design, List<ApplyStep> steps)
     {
         var list = ServerDesignPlan.Warnings(was, design);
+        list.AddRange(await DeletionsAsync(guildId, steps.Where(s => s.Op == "delete").ToList()));
         if (((await BotAsync(guildId)).Permissions & DiscordPermissionBits.Administrator) == 0) list.Add(new("bot_not_admin"));
         return list;
+    }
+
+    /// <summary>Qué deja de funcionar en Decatron al borrar esto y cuántas personas pierden cada rol.</summary>
+    private async Task<List<ApplyWarning>> DeletionsAsync(string guildId, List<ApplyStep> gone)
+    {
+        var list = new List<ApplyWarning>();
+        var names = gone.ToDictionary(s => s.Key, s => s.Name);
+        if (names.Count == 0) return list;
+        void Uses(string code, params string?[] ids) { foreach (var id in ids.OfType<string>().Distinct()) if (names.TryGetValue(id, out var name)) list.Add(new("uses_" + code, name)); }
+
+        foreach (var w in await _db.DiscordWelcomeConfigs.AsNoTracking().Where(w => w.GuildId == guildId).ToListAsync())
+        {
+            // Sin el canal de bienvenida tampoco se da el rol automático (WelcomeHandler).
+            if (w.WelcomeEnabled) { Uses(string.IsNullOrEmpty(w.WelcomeAutoRoleId) ? "welcome" : "welcome_role", w.WelcomeChannelId); Uses("autorole", w.WelcomeAutoRoleId); }
+            if (w.GoodbyeEnabled) Uses("goodbye", w.GoodbyeChannelId);
+        }
+        Uses("live", (await _db.DiscordLiveAlerts.AsNoTracking().Where(a => a.GuildId == guildId && a.Enabled).Select(a => a.DiscordChannelId).ToListAsync()).ToArray());
+        foreach (var x in await _db.XpConfigs.AsNoTracking().Where(x => x.GuildId == guildId && x.Enabled).ToListAsync()) Uses("levels", x.LevelupChannelId, x.AchievementChannelId);
+        Uses("level_role", (await _db.XpRoles.AsNoTracking().Where(r => r.GuildId == guildId).Select(r => r.DiscordRoleId).ToListAsync()).ToArray());
+        var store = await _db.XpStoreItems.AsNoTracking().Where(i => i.GuildId == guildId && i.Enabled).Select(i => new { i.RoleId, i.ChannelId, i.AnnouncementChannelId }).ToListAsync();
+        Uses("store", store.SelectMany(i => new[] { i.RoleId, i.ChannelId, i.AnnouncementChannelId }).ToArray());
+
+        if (gone.Any(s => s.Kind == "role"))
+            try
+            {
+                var counts = await _reader.GetRoleCountsAsync(guildId);
+                foreach (var s in gone.Where(s => s.Kind == "role")) if (counts.GetValueOrDefault(s.Key) is > 0 and var n) list.Add(new("role_members", s.Name, n));
+            }
+            catch (DiscordApiException) { /* sin el recuento, la página avisa igual de que el rol se pierde */ }
+        return list;
+    }
+
+    /// <summary>Sin distinguir mayúsculas ni espacios de más: se pide para pararse a pensar, no para acertar una tecla.</summary>
+    private static bool SameName(string? typed, string name)
+    {
+        static string Plain(string s) => string.Join(' ', s.Normalize().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return string.Equals(Plain(typed ?? ""), Plain(name), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Permisos que le faltan al bot para estos pasos.</summary>
@@ -149,6 +188,7 @@ public class DiscordServerApplyController : ControllerBase
 }
 
 public class ReviewRequest { public int Revision { get; set; } }
+public class ApplyRequest : ReviewRequest { public string? Confirm { get; set; } }
 public class RebaseRequest : ReviewRequest { public List<string>? Discord { get; set; } }
 
 /// <summary>Lo que comparten el borrador y su aplicación.</summary>
@@ -158,6 +198,8 @@ public static class DiscordServerDrafts
 
     public static async Task<ServerDesign> CurrentAsync(IDiscordGuildReader reader, string guildId, bool fresh)
         => ServerDesignRules.FromGuild(await reader.GetGuildAsync(guildId, fresh), await reader.GetRolesAsync(guildId, fresh), await reader.GetChannelsAsync(guildId, fresh));
+
+    public static async Task<HashSet<string>> RequiredAsync(IDiscordGuildReader reader, string guildId) => (await reader.GetGuildAsync(guildId)).RequiredChannels;
 
     public static async Task<HashSet<string>> LockedAsync(IDiscordGuildReader reader, string guildId, Microsoft.AspNetCore.Http.HttpContext http)
     {

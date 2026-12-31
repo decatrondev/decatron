@@ -20,7 +20,7 @@ public class ApplyState
 }
 
 /// <summary>
-/// Ejecuta los pasos de <see cref="ServerDesignPlan"/> en Discord. Un fallo no para lo demás.
+/// Ejecuta los pasos de <see cref="ServerDesignPlan"/> en Discord. Un fallo no para lo demás, pero solo se borra si todo lo anterior salió bien.
 /// Al reanudar, un paso de crear que quedó a medias se busca primero en el servidor para no crearlo dos veces.
 /// </summary>
 public sealed class ServerDesignApplier
@@ -52,6 +52,12 @@ public sealed class ServerDesignApplier
         {
             if (step.Status == "skipped") continue; // ver abajo: tope de creación
             stop.ThrowIfCancellationRequested(); // entre paso y paso: lo empezado se termina
+            if (step.Op == "delete" && _state.Steps.TakeWhile(s => s != step).Any(s => s.Status != "ok"))
+            {
+                (step.Status, step.Error) = ("skipped", "kept");
+                await _save();
+                continue;
+            }
             var resumed = step.Status == "running";
             step.Status = "running";
             await _save();
@@ -75,6 +81,7 @@ public sealed class ServerDesignApplier
     /// <summary>null si se hizo; si no, por qué se omitió.</summary>
     private async Task<string?> DoAsync(ApplyStep step, bool resumed)
     {
+        if (step.Op == "delete") { await DeleteAsync(step); return null; }
         switch (step.Kind, step.Op)
         {
             case ("role", "create"):
@@ -124,6 +131,17 @@ public sealed class ServerDesignApplier
             if (uncertain && await find() is { } id) return id;
             try { return await create(); }
             catch (Exception ex) when (Transient(ex) && attempt < 2) { uncertain = true; await _wait(TimeSpan.FromSeconds(3)); }
+        }
+    }
+
+    /// <summary>Repetirlo no hace daño: si ya no existe, está hecho.</summary>
+    private async Task DeleteAsync(ApplyStep step)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try { await (step.Kind == "role" ? _writer.DeleteRoleAsync(_guild, step.Key, _reason) : _writer.DeleteChannelAsync(step.Key, _reason)); return; }
+            catch (DiscordApiException ex) when (ex.Code is 10003 or 10011) { return; } // canal o rol desconocido
+            catch (Exception ex) when (Transient(ex) && attempt < 2) { await _wait(TimeSpan.FromSeconds(3)); }
         }
     }
 

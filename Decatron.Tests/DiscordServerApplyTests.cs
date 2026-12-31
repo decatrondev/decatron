@@ -162,6 +162,106 @@ public class DiscordServerApplyTests
         Assert.Null(ServerDesignRules.Validate(live, r.Design, other.Locked));
     }
 
+    private static ServerDesign Deletions(ServerDesign d) => Edit(d, x =>
+    {
+        Cat(x, "100").Delete = Channel(x, "102").Delete = Role(x, "10").Delete = true;
+        Channel(x, "101").Topic = "Otro tema";
+        x.Categories.Add(new DesignCategory { Key = "ncat1", Name = "NUEVA", Overwrites = { Ow("10", "1024", "0") } });
+    });
+
+    [Fact]
+    public async Task DeletesWhatIsMarkedAtTheVeryEnd()
+    {
+        var discord = new FakeDiscord();
+        var was = discord.Design();
+        var (applier, state) = Prepare(discord, was, Deletions(was));
+        Assert.Equal(new[] { "channel:102", "category:100", "role:10" }, state.Steps.SkipWhile(s => s.Op != "delete").Select(s => $"{s.Kind}:{s.Key}"));
+        await applier.RunAsync(default);
+        var (live, _) = await applier.FinishAsync();
+        Assert.All(state.Steps, s => Assert.Equal("ok", s.Status));
+        Assert.Empty(state.Left);
+        Assert.Equal(new[] { "101", "103" }, Cat(live, "loose").Channels.Select(c => c.Key).Order());
+        Assert.Contains(Channel(live, "101").Overwrites, o => o.Target == G && o.Deny == "1024"); // era privado por su categoría y lo sigue siendo
+        Assert.DoesNotContain(live.Roles, r => r.Key == "10");
+    }
+
+    [Fact]
+    public async Task DeletesNothingIfSomethingElseFailed()
+    {
+        var discord = new FakeDiscord { Refuse = (_, body) => body.Contains("Otro tema") ? new DiscordApiException(400, 50035, "no") : null };
+        var was = discord.Design();
+        var (applier, state) = Prepare(discord, was, Deletions(was));
+        await applier.RunAsync(default);
+        var (live, next) = await applier.FinishAsync();
+        Assert.Equal(3, state.Steps.Count(s => s is { Op: "delete", Status: "skipped", Error: "kept" }));
+        Assert.True(discord.Channels.ContainsKey("100") && discord.Channels.ContainsKey("102") && discord.Roles.ContainsKey("10"));
+        Assert.True(Cat(next, "100").Delete && Channel(next, "102").Delete && Role(next, "10").Delete); // sigue marcado para otro intento
+        discord.Refuse = (what, _) => what == "channel.delete" ? new DiscordApiException(403, 50013, "no") : null;
+        (applier, state) = Prepare(discord, live, next);
+        await applier.RunAsync(default);
+        Assert.Equal(new[] { "no_permission", "kept", "kept" }, state.Steps.Where(s => s.Op == "delete").Select(s => s.Error)); // el primer borrado que falla para los demás
+        Assert.True(discord.Roles.ContainsKey("10"));
+    }
+
+    [Fact]
+    public async Task DeletionsSurviveARestartAndWhatIsAlreadyGone()
+    {
+        for (var crash = 1; crash <= 8; crash++) foreach (var lost in new[] { false, true })
+        {
+            var discord = new FakeDiscord();
+            var was = discord.Design();
+            var (applier, state) = Prepare(discord, was, Deletions(was));
+            (discord.CrashAt, discord.CrashAfter) = (crash, lost);
+            try { await applier.RunAsync(default); } catch (InvalidOperationException) { /* el proceso «muere» aquí */ }
+            discord.CrashAt = 0;
+            (applier, state) = Prepare(discord, was, Deletions(was), ApplyState.Parse(discord.Saved));
+            await applier.RunAsync(default);
+            await applier.FinishAsync();
+            Assert.All(state.Steps, s => Assert.Equal("ok", s.Status));
+            Assert.Empty(state.Left);
+        }
+    }
+
+    [Fact]
+    public void OnlyMarksWhatCanBeDeleted()
+    {
+        var was = new FakeDiscord().Design();
+        string? Check(Action<ServerDesign> change) => ServerDesignRules.Validate(was, Edit(was, change), new HashSet<string> { "40", "50" }, new HashSet<string> { "103" })?.Code;
+        Assert.Null(Check(d => { Role(d, "10").Delete = Channel(d, "101").Delete = Cat(d, "100").Delete = true; }));
+        foreach (var role in new[] { G, "20", "40", "50" }) Assert.Equal("cannot_delete", Check(d => Role(d, role).Delete = true));
+        Assert.Equal("cannot_delete", Check(d => Channel(d, "103").Delete = true));
+        Assert.Equal("cannot_delete", Check(d => Cat(d, "loose").Delete = true));
+        Assert.Equal("cannot_delete", Check(d => Cat(d, "100").Channels.Add(new DesignChannel { Key = "nchan1", Name = "x", Sync = true, Delete = true })));
+        Assert.Equal("missing_item", Check(d => Cat(d, "100").Channels.RemoveAt(0))); // quitarlo del borrador nunca equivale a borrarlo
+
+        // Una categoría llena sigue llena hasta el final, aunque se marque uno de sus canales o se lleve antes a otra.
+        void Fill(ServerDesign d) { while (Cat(d, "100").Channels.Count < 50) Cat(d, "100").Channels.Insert(0, new DesignChannel { Key = $"nfill{Cat(d, "100").Channels.Count}", Name = "x", Sync = true }); }
+        Assert.Null(Check(d => { Channel(d, "102").Delete = true; Fill(d); }));
+        Assert.Equal("category_full", Check(d => { var c = Channel(d, "102"); c.Delete = true; Cat(d, "100").Channels.Remove(c); Cat(d, "110").Channels.Add(c); Fill(d); }));
+    }
+
+    [Fact]
+    public void MarksSurviveBringingChangesFromDiscord()
+    {
+        var was = new FakeDiscord().Design();
+        var mine = Edit(was, d => { Role(d, "10").Name = "Mío"; Role(d, "10").Delete = Cat(d, "100").Delete = Channel(d, "102").Delete = Channel(d, "103").Delete = true; });
+        var other = new FakeDiscord();
+        other.Roles["10"] = other.Roles["10"] with { Name = "Suyo" };
+        other.Channels.Remove("103");
+        var r = ServerDesignMerge.Run(was, mine, other.Design(), other.Locked);
+        Assert.Empty(r.Conflicts); // da igual cómo se llame lo que se va a borrar
+        Assert.Empty(r.Gone);
+        Assert.True(Role(r.Design, "10") is { Name: "Suyo", Delete: true } && Cat(r.Design, "100").Delete && Channel(r.Design, "102").Delete);
+        Assert.False(Role(ServerDesignMerge.Run(was, mine, other.Design(), new HashSet<string> { "10", "40", "50" }).Design, "10").Delete); // dejó de estar a su alcance
+
+        // Un canal que iba a heredar de una categoría borrada en Discord no se abre a todo el mundo.
+        mine = Edit(was, d => { var c = Channel(d, "103"); Cat(d, "loose").Channels.Remove(c); c.Sync = true; Cat(d, "100").Channels.Add(c); });
+        other = new FakeDiscord();
+        other.Channels.Remove("100");
+        foreach (var id in new[] { "101", "102" }) other.Channels[id] = other.Channels[id] with { ParentId = null };
+        Assert.Contains(Channel(ServerDesignMerge.Run(was, mine, other.Design(), other.Locked).Design, "103").Overwrites, o => o.Target == G && o.Deny == "1024");
+    }
+
     [Fact]
     public async Task RandomDesignsAlwaysEndUpOnDiscord()
     {
@@ -188,10 +288,26 @@ public class DiscordServerApplyTests
             await applier.RunAsync(default);
             await applier.FinishAsync();
             Assert.True(state.Left.Count == 0 && state.Steps.All(x => x.Status == "ok"), $"semilla {seed}: {state.ToJson()}");
-            var (want, got) = (ServerDesignApplier.WithIds(design, state.Ids).ToJson(), discord.Design().ToJson());
+            var (want, got) = (Expected(ServerDesignApplier.WithIds(design, state.Ids)), Expected(discord.Design()));
             Assert.True(want == got, $"semilla {seed} FINAL\n{want}\n{got}");
         }
     }
+
+    /// <summary>Cómo debe quedar el servidor: sin lo marcado y con los canales de una categoría borrada sueltos, conservando sus permisos.</summary>
+    private static string Expected(ServerDesign from) => Edit(from, d =>
+    {
+        var gone = d.Roles.Where(r => r.Delete).Select(r => r.Key).ToHashSet();
+        foreach (var c in d.Categories)
+        {
+            c.Channels.RemoveAll(x => x.Delete);
+            foreach (var x in c.Channels) { x.Overwrites = ServerDesignPlan.Effective(c, x).Where(o => !gone.Contains(o.Target)).ToList(); x.Sync = false; }
+            c.Overwrites.RemoveAll(o => gone.Contains(o.Target));
+        }
+        foreach (var c in d.Categories.Where(c => c.Delete)) d.Categories[0].Channels.AddRange(c.Channels);
+        d.Categories.RemoveAll(c => c.Delete);
+        d.Roles.RemoveAll(r => r.Delete);
+        d.Categories[0].Channels.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key)); // los que quedan sueltos conservan la posición que tuvieran
+    }).ToJson();
 
     private static ServerDesign Mutate(ServerDesign from, Random rnd, string who) => Edit(from, d =>
     {
@@ -203,7 +319,7 @@ public class DiscordServerApplyTests
             var cat = d.Categories[rnd.Next(d.Categories.Count)];
             var all = d.Categories.SelectMany(c => c.Channels).ToList();
             var ch = all[rnd.Next(all.Count)];
-            switch (rnd.Next(9))
+            switch (rnd.Next(12))
             {
                 case 0: d.Roles.Insert(rnd.Next(2, d.Roles.Count), new DesignRole { Key = New(), Name = $"rol {who}{n}", Permissions = "1024", Color = rnd.Next(2) == 0 ? "#123456" : null }); break;
                 case 1: var r = d.Roles[rnd.Next(2, d.Roles.Count - 1)]; d.Roles.Remove(r); d.Roles.Insert(rnd.Next(2, d.Roles.Count), r); break;
@@ -220,6 +336,9 @@ public class DiscordServerApplyTests
                     break;
                 case 7: ch.Name = $"nombre-{who}{n++}"; ch.Slowmode = rnd.Next(3) * 5; break;
                 case 8: ch.Sync = false; ch.Overwrites = Perms(); break;
+                case 9: ch.Delete = ch.Id != null; break;
+                case 10: cat.Delete = cat.Id != null; break;
+                case 11: Role(d, "10").Delete = true; break;
             }
         }
         // Un canal con los mismos permisos que su categoría ES un canal sincronizado: Discord no distingue.
@@ -272,6 +391,24 @@ public class DiscordServerApplyTests
         Assert.False(Read<bool>(await draft.Get(G), "exists")); // ya no queda nada pendiente
         Assert.IsType<NotFoundObjectResult>(await api.One("901", id)); // no se ve desde otro servidor
 
+        // Borrar pide el nombre del servidor y avisa de lo que Decatron usa.
+        design = Read<ServerDesign>(await draft.Start(G), "design");
+        Role(design, "10").Delete = Channel(design, "101").Delete = true;
+        await draft.Save(G, new() { Revision = 1, Design = design });
+        var linked = new DiscordGuildConfig { GuildId = G, GuildName = "Prueba", ChannelName = "prueba" };
+        db.DiscordGuildConfigs.Add(linked);
+        await db.SaveChangesAsync();
+        db.DiscordWelcomeConfigs.Add(new DiscordWelcomeConfig { GuildConfigId = linked.Id, GuildId = G, WelcomeEnabled = true, WelcomeChannelId = "101", WelcomeAutoRoleId = "10" });
+        await db.SaveChangesAsync();
+        var review = await api.Review(G, new() { Revision = 2 });
+        Assert.Equal("Mi  Servidor ñ", Read<string>(review, "confirm"));
+        Assert.Equal(new[] { "role_members:12", "uses_autorole:", "uses_welcome_role:" }, Read<List<ApplyWarning>>(review, "warnings").Select(w => $"{w.Code}:{w.Count}").Order(StringComparer.Ordinal));
+        foreach (var typed in new[] { null, "", "Mi Servidor" }) Assert.Equal("confirm_name", Read<string>(await api.Apply(G, new() { Revision = 2, Confirm = typed }), "code"));
+        Assert.True(Read<long>(await api.Apply(G, new() { Revision = 2, Confirm = " mi servidor ñ " }), "id") > id);
+        await Work(granted);
+        Assert.False(discord.Channels.ContainsKey("101") || discord.Roles.ContainsKey("10"));
+        discord.Roles["10"] = new("10", "Miembro", 0, 1, 0, false, false, false);
+
         // Pierde el acceso antes de que le toque: no se escribe nada y el borrador sigue ahí.
         design = Read<ServerDesign>(await draft.Start(G), "design");
         Role(design, "10").Name = "Otro";
@@ -313,6 +450,7 @@ public class DiscordServerApplyTests
             new("102", "voz", 2, "100", 0, null, false), new("103", "suelto", 0, null, 0, null, false), new("110", "FIN", 4, null, 1, null, false)
         }.ToDictionary(c => c.Id);
         public readonly HashSet<string> Locked = new() { "40", "50" };
+        public readonly HashSet<string> Required = new();
         public bool BotAdmin = true;
         public string Saved = "{}", LastReason = "";
         public int Writes, CrashAt, Lose;
@@ -372,6 +510,21 @@ public class DiscordServerApplyTests
             Roles[id] = Apply(Roles[id], b);
             return 0;
         }));
+        public Task DeleteRoleAsync(string g, string id, string reason) => Task.FromResult(Write("role.delete", new { id }, reason, _ =>
+        {
+            if (!Roles.TryGetValue(id, out var role)) throw new DiscordApiException(404, 10011, "rol desconocido");
+            if (role.Managed || id == G || role.Position >= Roles["40"].Position) throw new DiscordApiException(403, 50013, "jerarquía");
+            Roles.Remove(id);
+            foreach (var c in Channels.Values.ToList()) Channels[c.Id] = c with { Overwrites = c.Overwrites.Where(o => o.Target != id).ToList() };
+            return 0;
+        }));
+        public Task DeleteChannelAsync(string id, string reason) => Task.FromResult(Write("channel.delete", new { id }, reason, _ =>
+        {
+            if (Required.Contains(id)) throw new DiscordApiException(400, 50074, "canal obligatorio");
+            if (!Channels.Remove(id)) throw new DiscordApiException(404, 10003, "canal desconocido");
+            foreach (var c in Channels.Values.Where(c => c.ParentId == id).ToList()) Channels[c.Id] = c with { ParentId = null };
+            return 0;
+        }));
         public Task OrderRolesAsync(string g, List<(string Id, int Position)> positions, string reason) => Task.FromResult(Write("role.order", positions, reason, _ =>
         {
             foreach (var (id, position) in positions)
@@ -409,12 +562,12 @@ public class DiscordServerApplyTests
             return 0;
         }));
 
-        public Task<GuildSummary> GetGuildAsync(string g, bool fresh) => Task.FromResult(new GuildSummary(G, "Prueba", null, "1", false, 3));
+        public Task<GuildSummary> GetGuildAsync(string g, bool fresh) => Task.FromResult(new GuildSummary(G, "Mi  Servidor ñ", null, "1", false, 3) { RequiredChannels = Required });
         public Task<List<GuildRole>> GetRolesAsync(string g, bool fresh) => Task.FromResult(Roles.Values.Select(r => r.Id == "40" && !BotAdmin ? r with { Permissions = 16 } : r).ToList());
         public Task<List<GuildChannel>> GetChannelsAsync(string g, bool fresh) => Task.FromResult(Channels.Values.ToList());
         public Task<GuildMember> GetBotAsync(string g, bool fresh) => Task.FromResult(new GuildMember("40", "bot", null, null, "", new() { "40" }, null, true, null));
         public Task<GuildMember?> GetMemberAsync(string g, string u, bool fresh) => throw new NotSupportedException();
-        public Task<Dictionary<string, int>> GetRoleCountsAsync(string g, bool fresh) => throw new NotSupportedException();
+        public Task<Dictionary<string, int>> GetRoleCountsAsync(string g, bool fresh) => Task.FromResult(new Dictionary<string, int> { ["10"] = 12 });
         public Task<GuildMemberList> GetMembersAsync(string g, bool fresh) => throw new NotSupportedException();
         public Task<List<GuildMember>> SearchMembersAsync(string g, string q) => throw new NotSupportedException();
     }

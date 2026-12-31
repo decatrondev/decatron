@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, Checkbox, Field, Input, Select, Textarea } from '../../../../components/ds';
+import { Alert, Button, Checkbox, Field, Input, Segmented, Select, Textarea } from '../../../../components/ds';
 import { ToggleRow } from '../../../../components/dashboard/config';
 import Dialog from '../Dialog';
 import OverwritesEditor from './OverwritesEditor';
@@ -9,18 +9,18 @@ import { has, isVoice, LIMITS, LOOSE, ROLE_GROUPS, setBit, type DCategory, type 
 const SLOW = [0, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600];
 const nameError = (name: string) => !name.trim();
 
-/** Botones de la ventana. Quitar solo sale en lo que aún no existe en Discord. */
-function useActions(isNew: boolean, invalid: boolean, onSave: () => void, onClose: () => void, onRemove?: () => void) {
+/** Botones de la ventana. Lo que ya existe en Discord no se quita: se marca para borrar. */
+function useActions(item: { id?: string | null }, creating: boolean, invalid: boolean, onSave: () => void, onClose: () => void, onRemove?: () => void) {
     const { t } = useTranslation('discordmanage');
     return <>
-        {isNew && onRemove && <Button variant="danger" onClick={onRemove}>{t('design.remove')}</Button>}
+        {!creating && onRemove && <Button variant="danger" onClick={onRemove}>{t(item.id ? 'design.markDelete' : 'design.remove')}</Button>}
         <Button variant="secondary" onClick={onClose}>{t('design.cancel')}</Button>
         <Button disabled={invalid} onClick={onSave}>{t('design.accept')}</Button>
     </>;
 }
 
-export function ChannelDialog({ design, channel, category, creating, onSave, onRemove, onClose }: {
-    design: Design; channel: DChannel; category: string; creating: boolean; onSave: (ch: DChannel, category: string) => void; onRemove: () => void; onClose: () => void;
+export function ChannelDialog({ design, channel, category, creating, required, onSave, onRemove, onClose }: {
+    design: Design; channel: DChannel; category: string; creating: boolean; required: boolean; onSave: (ch: DChannel, category: string) => void; onRemove: () => void; onClose: () => void;
 }) {
     const { t } = useTranslation('discordmanage');
     const [ch, setCh] = useState(channel);
@@ -36,10 +36,11 @@ export function ChannelDialog({ design, channel, category, creating, onSave, onR
         if (key === LOOSE && ch.sync) set({ sync: false, overwrites: parent.overwrites });
     };
     const save = () => onSave({ ...ch, name: text ? ch.name.trim().toLowerCase().replace(/\s+/g, '-') : ch.name.trim(), topic: ch.topic?.trim() || null }, cat);
-    const actions = useActions(!ch.id && !creating, nameError(ch.name), save, onClose, onRemove);
+    const actions = useActions(ch, creating, nameError(ch.name), save, onClose, required ? undefined : onRemove);
     return (
         <Dialog wide title={creating ? t('design.newChannel') : t('design.editChannel')} onClose={onClose} actions={actions}>
             <div className="space-y-5">
+                {required && <Alert tone="info">{t('design.requiredChannel')}</Alert>}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <Field label={t('design.name')} hint={text ? t('design.nameHint') : undefined}><Input autoFocus value={ch.name} maxLength={LIMITS.name} onChange={e => set({ name: e.target.value })} /></Field>
                     <Field label={t('design.type')} hint={design.community ? undefined : t('design.needsCommunity')}>
@@ -47,7 +48,7 @@ export function ChannelDialog({ design, channel, category, creating, onSave, onR
                             {types.map(x => <option key={x} value={x} disabled={!design.community && x !== channel.type && [5, 13, 15].includes(x)}>{t(`channels.kind.${KIND[x] ?? 'other'}`)}</option>)}
                         </Select>
                     </Field>
-                    <Field label={t('design.category')}><Select value={cat} onChange={e => pick(e.target.value)}>{design.categories.map(c => <option key={c.key} value={c.key} disabled={c.key !== LOOSE && c.key !== category && c.channels.length >= LIMITS.perCategory}>{c.key === LOOSE ? t('channels.loose') : c.name}</option>)}</Select></Field>
+                    <Field label={t('design.category')}><Select value={cat} onChange={e => pick(e.target.value)}>{design.categories.map(c => <option key={c.key} value={c.key} disabled={c.key !== category && (!!c.delete || (c.key !== LOOSE && c.channels.length >= LIMITS.perCategory))}>{c.key === LOOSE ? t('channels.loose') : c.name}</option>)}</Select></Field>
                 </div>
                 {text && <Field label={t(ch.type === 15 ? 'design.guidelines' : 'design.topic')}><Textarea rows={2} value={ch.topic ?? ''} maxLength={limit} onChange={e => set({ topic: e.target.value })} /></Field>}
                 {ch.type !== 5 && <Field label={t('design.slowmode')} hint={t('design.slowmodeHint')}>
@@ -70,7 +71,7 @@ export function CategoryDialog({ design, category, creating, onSave, onRemove, o
     const { t } = useTranslation('discordmanage');
     const [c, setC] = useState(category);
     const synced = c.channels.filter(x => x.sync).length;
-    const actions = useActions(!c.id && !creating, nameError(c.name), () => onSave({ ...c, name: c.name.trim() }), onClose, onRemove);
+    const actions = useActions(c, creating, nameError(c.name), () => onSave({ ...c, name: c.name.trim() }), onClose, onRemove);
     return (
         <Dialog wide title={creating ? t('design.newCategory') : t('design.editCategory')} onClose={onClose} actions={actions}>
             <div className="space-y-5">
@@ -83,11 +84,28 @@ export function CategoryDialog({ design, category, creating, onSave, onRemove, o
     );
 }
 
+/** Qué pasa con los canales de una categoría que se marca para borrar. */
+export function DeleteCategoryDialog({ category, onConfirm, onClose }: { category: DCategory; onConfirm: (withChannels: boolean) => void; onClose: () => void }) {
+    const { t } = useTranslation('discordmanage');
+    const [mode, setMode] = useState('only');
+    return (
+        <Dialog title={t('design.deleteCategoryTitle', { name: category.name })} onClose={onClose} actions={<>
+            <Button variant="secondary" onClick={onClose}>{t('design.cancel')}</Button>
+            <Button variant="danger" onClick={() => onConfirm(mode === 'all')}>{t('design.markDelete')}</Button>
+        </>}>
+            <div className="space-y-4">
+                <Segmented value={mode} onChange={setMode} items={[{ id: 'only', label: t('design.deleteOnly') }, { id: 'all', label: t('design.deleteAll') }]} />
+                <p className="text-sm text-ds-soft">{t(mode === 'only' ? 'design.deleteOnlyHint' : 'design.deleteAllHint', { count: category.channels.length })}</p>
+            </div>
+        </Dialog>
+    );
+}
+
 export function RoleDialog({ role, everyone, creating, onSave, onRemove, onClose }: { role: DRole; everyone: boolean; creating: boolean; onSave: (r: DRole) => void; onRemove: () => void; onClose: () => void }) {
     const { t } = useTranslation('discordmanage');
     const [r, setR] = useState(role);
     const set = (v: Partial<DRole>) => setR({ ...r, ...v });
-    const actions = useActions(!r.id && !creating, nameError(r.name), () => onSave({ ...r, name: r.name.trim() }), onClose, onRemove);
+    const actions = useActions(r, creating, nameError(r.name), () => onSave({ ...r, name: r.name.trim() }), onClose, everyone ? undefined : onRemove);
     const admin = has(r.permissions, 'ADMINISTRATOR');
     return (
         <Dialog wide title={creating ? t('design.newRole') : everyone ? '@everyone' : t('design.editRole')} onClose={onClose} actions={actions}>

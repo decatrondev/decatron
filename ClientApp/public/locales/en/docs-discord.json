@@ -284,6 +284,29 @@
         ]
       },
       {
+        "id": "plantillas",
+        "title": "Templates and starting from scratch",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "There are three ways to start a draft: with your server as it is, with a template or from scratch."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Basic: information, chat and voice, with a moderation role.",
+              "Streamer community: adds a channel for live alerts, clips and a private subscriber area.",
+              "Teams or tournaments: a private room for each team, from 2 to 12, and a staff area.",
+              "Start from scratch: marks everything that can be deleted. Unmark what you want to keep."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "The template is added to what you already have and you can change all of it before applying. If a role with the same name already exists, that one is used. You can also add templates or mark everything for deletion once the draft has started."
+          }
+        ]
+      },
+      {
         "id": "disenar-limites",
         "title": "Limits",
         "blocks": [
@@ -293,7 +316,8 @@
               "Only the primary channel and the server owner on Discord can design.",
               "Roles level with or above the bot cannot be changed. If you are not the server owner, neither can those level with or above yours. Integration roles can only be moved.",
               "Announcement, stage and forum channels need Community enabled on Discord.",
-              "What already exists on Discord cannot be removed from the draft yet; new items can.",
+              "Anything that already exists can be marked for deletion, except @everyone, integration roles, roles you cannot change and, with Community on, the rules and updates channels.",
+              "Marked items still take up room until they are deleted: if a category or the server is full, delete first and create in another application.",
               "If the server changes on Discord after you start, the draft warns you and you can bring those changes in without losing what you designed."
             ]
           }
@@ -313,12 +337,35 @@
               "If someone changed the server on Discord while you were designing, those changes are brought in first. If they touched the same thing as you, you choose which one to keep.",
               "You see each step as it is done. You can close the page: it goes on by itself, even if the bot restarts. Meanwhile the draft cannot be edited.",
               "When it finishes, the server is checked. What could not be done stays in the draft, with the reason, so you can try again.",
-              "Nothing is ever deleted: no channels, categories or roles."
+              "Items marked for deletion are deleted at the end, and only if everything else went well."
             ]
           },
           {
             "t": "p",
             "x": "Before applying, a copy of how channels, roles and permissions were is saved. In “History” you see who applied each draft, when, which steps were done and how it was before. The copy is for reference: there is no button to go back. On Discord, every change appears in the audit log with the name of whoever applied it."
+          }
+        ]
+      },
+      {
+        "id": "borrar",
+        "title": "Delete channels, categories and roles",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Open a channel, category or role in “Design” and press “Mark for deletion”. It appears crossed out in the draft and you can unmark it until you apply."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "When marking a category you choose whether only the category is deleted, leaving its channels without a category and with the permissions they have, or its channels too.",
+              "In the review, what will be deleted is listed separately and you confirm by typing the server name.",
+              "If Decatron uses that channel or role (welcome, alerts, levels or XP store), the review tells you what will stop working."
+            ]
+          },
+          {
+            "t": "note",
+            "kind": "warning",
+            "x": "Deleting cannot be undone: the channel's messages are lost and people lose the role. The copy in the history shows how the server was, but it does not recover anything."
           }
         ]
       },

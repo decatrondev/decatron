@@ -22,6 +22,8 @@ public class DesignRole
     public bool Mentionable { get; set; }
     public string Permissions { get; set; } = "0";
     public bool Managed { get; set; }
+    /// <summary>Marcado para borrar en Discord. Solo en lo que ya existe; se puede desmarcar hasta aplicar.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Delete { get; set; }
 }
 
 public class DesignChannel
@@ -35,6 +37,8 @@ public class DesignChannel
     /// <summary>Usa los permisos de su categoría (Overwrites va vacío).</summary>
     public bool Sync { get; set; }
     public List<DesignOverwrite> Overwrites { get; set; } = new();
+    /// <summary>Marcado para borrar en Discord. Solo en lo que ya existe; se puede desmarcar hasta aplicar.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Delete { get; set; }
 }
 
 public class DesignCategory
@@ -44,6 +48,8 @@ public class DesignCategory
     public string Name { get; set; } = "";
     public List<DesignOverwrite> Overwrites { get; set; } = new();
     public List<DesignChannel> Channels { get; set; } = new();
+    /// <summary>Marcada para borrar en Discord: sus canales quedan sin categoría, salvo los que también estén marcados. Solo en lo que ya existe; se puede desmarcar hasta aplicar.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Delete { get; set; }
 }
 
 public class ServerDesign
@@ -110,8 +116,11 @@ public static class ServerDesignRules
     public static HashSet<string> LockedRoles(GuildSummary guild, List<GuildRole> roles, int personTop, bool isOwner, int botTop)
         => roles.Where(r => r.Id != guild.Id && (r.Position >= botTop || (!isOwner && r.Position >= personTop))).Select(r => r.Id).ToHashSet();
 
-    /// <summary>null si el borrador es válido. baseDesign: el servidor al empezar; de él sale qué existe y qué no se puede cambiar.</summary>
-    public static DesignError? Validate(ServerDesign baseDesign, ServerDesign d, ISet<string> locked)
+    /// <summary>
+    /// null si el borrador es válido. baseDesign: el servidor al empezar; de él sale qué existe y qué no se puede cambiar.
+    /// required: canales que Discord no deja borrar (GuildSummary.RequiredChannels).
+    /// </summary>
+    public static DesignError? Validate(ServerDesign baseDesign, ServerDesign d, ISet<string> locked, ISet<string>? required = null)
     {
         if (d.Roles == null || d.Categories == null || d.Roles.Any(r => r == null) || d.Categories.Any(c => c?.Channels == null || c.Overwrites == null || c.Channels.Any(x => x?.Overwrites == null)))
             return new("invalid");
@@ -130,11 +139,17 @@ public static class ServerDesignRules
             .Concat(channels.Select(c => (c.Key, c.Id, Known: baseChannels.ContainsKey(c.Key ?? "")))).ToList();
         if (keys.Any(k => k.Known ? k.Id != k.Key : k.Id != null || !NewKey.IsMatch(k.Key ?? ""))) return new("unknown_item");
         if (keys.Select(k => k.Key).Distinct().Count() != keys.Count) return new("duplicate_item");
-        // Quitar algo que existe en Discord llega con la parte de borrar: hasta entonces, un borrador al que le falta algo es un error.
+        // Lo que existe nunca se quita del borrador: para borrarlo se marca. Así, que falte algo por error jamás borra nada.
         if (keys.Count(k => k.Known) != baseRoles.Count + baseCategories.Count - 1 + baseChannels.Count) return new("missing_item");
 
         var everyone = baseDesign.Roles[^1].Key;
         if (d.Roles[^1].Key != everyone) return new("role_order", everyone);
+        if (d.Roles.FirstOrDefault(r => r.Delete && (r.Id == null || r.Key == everyone || baseRoles[r.Key].Managed || locked.Contains(r.Key))) is { } role) return new("cannot_delete", role.Key);
+        if (d.Categories.FirstOrDefault(c => c.Delete && c.Id == null) is { } category) return new("cannot_delete", category.Key);
+        if (channels.FirstOrDefault(c => c.Delete && (c.Id == null || required?.Contains(c.Key) == true)) is { } channel) return new("cannot_delete", channel.Key);
+        // Lo marcado se borra al final y no se mueve: mientras tanto ocupa sitio en la categoría donde está en Discord.
+        var staying = baseDesign.Categories.ToDictionary(c => c.Key, c => c.Channels.Select(x => x.Key).ToHashSet());
+        var leaving = channels.Where(c => c.Delete).Select(c => c.Key).ToHashSet();
         // Lo que esta persona no puede tocar está siempre arriba: ni cambia de orden ni se le pone nada por encima.
         var top = baseDesign.Roles.Where(r => locked.Contains(r.Key)).Select(r => r.Key).ToList();
         if (!d.Roles.Take(top.Count).Select(r => r.Key).SequenceEqual(top)) return new("role_order");
@@ -158,7 +173,7 @@ public static class ServerDesignRules
             {
                 if (Name(c.Name) is { } e) return new(e, c.Key);
                 if (Overwrites(c.Overwrites) is { } bad) return new(bad, c.Key);
-                if (c.Channels.Count > MaxPerCategory) return new("category_full", c.Key);
+                if (c.Channels.Count(x => !x.Delete) + (staying.GetValueOrDefault(c.Key)?.Count(leaving.Contains) ?? 0) > MaxPerCategory) return new("category_full", c.Key);
             }
             foreach (var ch in c.Channels)
             {

@@ -4,7 +4,7 @@ namespace Decatron.Services.DiscordServer;
 public class ApplyStep
 {
     public string Kind { get; set; } = "";   // role | category | channel
-    public string Op { get; set; } = "";     // create | update | order
+    public string Op { get; set; } = "";     // create | update | order | delete
     public string Key { get; set; } = "";
     public string Name { get; set; } = "";
     public List<string> Fields { get; set; } = new();
@@ -14,9 +14,9 @@ public class ApplyStep
     public string? Error { get; set; }
 }
 
-public sealed record ApplyWarning(string Code, string? Name = null);
+public sealed record ApplyWarning(string Code, string? Name = null, int? Count = null);
 
-/// <summary>De un borrador a la lista de pasos, en el orden en que se ejecutan. No hay ningún paso que borre.</summary>
+/// <summary>De un borrador a la lista de pasos, en el orden en que se ejecutan. Los borrados van siempre al final.</summary>
 public static class ServerDesignPlan
 {
     public static List<ApplyStep> Steps(ServerDesign was, ServerDesign d)
@@ -29,19 +29,20 @@ public static class ServerDesignPlan
         // Roles: primero, porque canales y categorías los nombran en sus permisos.
         var roles = was.Roles.ToDictionary(r => r.Key);
         foreach (var r in d.Roles.Where(r => !roles.ContainsKey(r.Key))) Add("role", "create", r.Key, r.Name);
-        foreach (var r in d.Roles.Where(r => roles.ContainsKey(r.Key)))
+        foreach (var r in d.Roles.Where(r => roles.ContainsKey(r.Key) && !r.Delete))
         {
             var b = roles[r.Key];
             var f = Diff(("name", b.Name, r.Name), ("color", b.Color, r.Color), ("hoist", b.Hoist, r.Hoist), ("mentionable", b.Mentionable, r.Mentionable), ("permissions", b.Permissions, r.Permissions));
             if (f.Count > 0) Add("role", "update", r.Key, r.Name, f);
         }
         // Un rol nuevo nace justo encima de @everyone: solo hay que ordenar si debía ir en otro sitio o si se movió alguno.
+        var kept = d.Roles.Where(r => !r.Delete).ToList();
         var created = d.Roles.Where(r => !roles.ContainsKey(r.Key)).Select(r => r.Key).ToHashSet();
-        if (ServerDesignMerge.Reordered(ServerDesignMerge.Keys(was.Roles), ServerDesignMerge.Keys(d.Roles)) || created.Count > 1 || (created.Count == 1 && !created.Contains(d.Roles[^2].Key))) Add("role", "order", "", "");
+        if (ServerDesignMerge.Reordered(ServerDesignMerge.Keys(was.Roles), ServerDesignMerge.Keys(kept)) || created.Count > 1 || (created.Count == 1 && !created.Contains(kept[^2].Key))) Add("role", "order", "", "");
 
         var cats = was.Categories.ToDictionary(c => c.Key);
         foreach (var c in d.Categories.Where(c => !cats.ContainsKey(c.Key))) Add("category", "create", c.Key, c.Name);
-        foreach (var c in d.Categories.Where(c => c.Key != ServerDesign.Loose && cats.ContainsKey(c.Key)))
+        foreach (var c in d.Categories.Where(c => c.Key != ServerDesign.Loose && !c.Delete && cats.ContainsKey(c.Key)))
         {
             var f = Diff(("name", cats[c.Key].Name, c.Name), ("permissions", ServerDesignMerge.Text(cats[c.Key].Overwrites), ServerDesignMerge.Text(c.Overwrites)));
             if (f.Count > 0) Add("category", "update", c.Key, c.Name, f);
@@ -49,7 +50,7 @@ public static class ServerDesignPlan
 
         // Los movimientos van antes que lo nuevo: así dejan sitio en una categoría casi llena.
         var channels = ServerDesignMerge.Places(was);
-        foreach (var c in d.Categories) foreach (var x in c.Channels.Where(x => channels.ContainsKey(x.Key)))
+        foreach (var c in d.Categories) foreach (var x in c.Channels.Where(x => channels.ContainsKey(x.Key) && !x.Delete))
         {
             var (b, parent) = channels[x.Key];
             var f = Diff(("name", b.Name, x.Name), ("type", b.Type, x.Type), ("topic", b.Topic, x.Topic), ("slowmode", b.Slowmode, x.Slowmode), ("parent", parent, c.Key));
@@ -60,6 +61,11 @@ public static class ServerDesignPlan
         foreach (var c in d.Categories) foreach (var x in c.Channels.Where(x => !channels.ContainsKey(x.Key))) Add("channel", "create", x.Key, x.Name, null, c.Name);
 
         if (OrderNeeded(was, d)) Add("channel", "order", "", "");
+
+        // Lo que no tiene vuelta atrás, al final: primero canales, luego categorías (lo que no se borró queda sin categoría) y roles.
+        foreach (var c in d.Categories) foreach (var x in c.Channels.Where(x => x.Delete)) Add("channel", "delete", x.Key, channels.TryGetValue(x.Key, out var w) ? w.Channel.Name : x.Name);
+        foreach (var c in d.Categories.Where(c => c.Delete)) Add("category", "delete", c.Key, cats.TryGetValue(c.Key, out var w) ? w.Name : c.Name);
+        foreach (var r in d.Roles.Where(r => r.Delete)) Add("role", "delete", r.Key, roles.TryGetValue(r.Key, out var w) ? w.Name : r.Name);
         return steps;
     }
 
@@ -68,10 +74,10 @@ public static class ServerDesignPlan
     {
         static bool Moved(List<string> a, List<string> b) => !b.SequenceEqual(a.Where(b.Contains).Concat(b.Where(k => !a.Contains(k))));
         var cats = was.Categories.ToDictionary(c => c.Key);
-        return Moved(ServerDesignMerge.Keys(was.Categories), ServerDesignMerge.Keys(d.Categories)) || d.Categories.Any(c =>
+        return Moved(ServerDesignMerge.Keys(was.Categories), ServerDesignMerge.Keys(d.Categories.Where(c => !c.Delete).ToList())) || d.Categories.Any(c =>
             new[] { false, true }.Any(voice => // texto y voz se ordenan por separado
                 Moved(cats.TryGetValue(c.Key, out var b) ? Of(b, voice) : new(), Of(c, voice))));
-        static List<string> Of(DesignCategory c, bool voice) => c.Channels.Where(x => (x.Type is 2 or 13) == voice).Select(x => x.Key).ToList();
+        static List<string> Of(DesignCategory c, bool voice) => c.Channels.Where(x => !x.Delete && (x.Type is 2 or 13) == voice).Select(x => x.Key).ToList();
     }
 
     public static List<DesignOverwrite> Effective(DesignCategory c, DesignChannel x) => x.Sync ? c.Overwrites : x.Overwrites;
@@ -84,7 +90,7 @@ public static class ServerDesignPlan
         var list = new List<ApplyWarning>();
         var roles = was.Roles.ToDictionary(r => r.Key);
         var everyone = d.Roles[^1].Key;
-        foreach (var r in d.Roles)
+        foreach (var r in d.Roles.Where(r => !r.Delete))
         {
             var gained = ulong.Parse(r.Permissions) & ~ulong.Parse(roles.GetValueOrDefault(r.Key)?.Permissions ?? "0");
             if (r.Key == everyone) { if ((gained & powers) != 0) list.Add(new("everyone_power")); }
@@ -93,7 +99,7 @@ public static class ServerDesignPlan
         var before = ServerDesignMerge.Places(was);
         var cats = was.Categories.ToDictionary(c => c.Key);
         bool Hidden(List<DesignOverwrite> o) => o.Any(x => x.Target == everyone && (ulong.Parse(x.Deny) & DiscordPermissionBits.ViewChannel) != 0);
-        foreach (var c in d.Categories) foreach (var x in c.Channels)
+        foreach (var c in d.Categories) foreach (var x in c.Channels.Where(x => !x.Delete))
             if (before.TryGetValue(x.Key, out var b) && Hidden(Effective(cats[b.Parent], b.Channel)) && !Hidden(Effective(c, x))) list.Add(new("channel_opened", x.Name));
         return list;
     }

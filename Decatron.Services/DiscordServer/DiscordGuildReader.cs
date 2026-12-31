@@ -9,7 +9,11 @@ namespace Decatron.Services.DiscordServer;
 
 // Lectura de un servidor de Discord para el panel del streamer (.dev/plans/DISCORD_SERVIDORES_PLAN.md, parte 1). Solo lee.
 
-public record GuildSummary(string Id, string Name, string? IconUrl, string OwnerId, bool Community, int MemberCount);
+public record GuildSummary(string Id, string Name, string? IconUrl, string OwnerId, bool Community, int MemberCount)
+{
+    /// <summary>Canales que Discord no deja borrar mientras el servidor sea de comunidad: el de reglas y el de actualizaciones.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public HashSet<string> RequiredChannels { get; init; } = new();
+}
 public record GuildRole(string Id, string Name, int Color, int Position, ulong Permissions, bool Managed, bool Hoist, bool Mentionable);
 /// <summary>Private: @everyone no lo ve.</summary>
 public record GuildChannel(string Id, string Name, int Type, string? ParentId, int Position, string? Topic, bool Private)
@@ -64,8 +68,10 @@ public class DiscordGuildReader : IDiscordGuildReader
         var g = d.RootElement;
         var id = Str(g, "id")!;
         var icon = Str(g, "icon");
+        var community = g.TryGetProperty("features", out var f) && f.EnumerateArray().Any(x => x.GetString() == "COMMUNITY");
         return new GuildSummary(id, Str(g, "name") ?? "", icon == null ? null : $"https://cdn.discordapp.com/icons/{id}/{icon}.png", Str(g, "owner_id") ?? "",
-            g.TryGetProperty("features", out var f) && f.EnumerateArray().Any(x => x.GetString() == "COMMUNITY"), Int(g, "approximate_member_count"));
+            community, Int(g, "approximate_member_count"))
+        { RequiredChannels = !community ? new() : new[] { Str(g, "rules_channel_id"), Str(g, "public_updates_channel_id") }.OfType<string>().ToHashSet() };
     });
 
     public Task<List<GuildRole>> GetRolesAsync(string guildId, bool fresh = false) => Cached($"roles:{guildId}", Short, fresh, async () =>

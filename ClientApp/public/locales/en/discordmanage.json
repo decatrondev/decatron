@@ -54,7 +54,7 @@
     "tab_access": "the bot's permissions and which channel is in charge if the server is linked to several.",
     "readOnly": "Looking changes nothing on Discord. “Design” changes stay in a draft until you review and apply them.",
     "docs": "Read the documentation",
-    "tab_design": "prepare changes in a draft (channels, roles and permissions) and, once reviewed, apply them to Discord."
+    "tab_design": "prepare changes in a draft (channels, roles and permissions), mark what you want to delete and, once reviewed, apply it to Discord."
   },
   "channels": {
     "total": "Channels: {{channels}} · Categories: {{categories}}",
@@ -200,7 +200,7 @@
     "intro3": "It saves by itself. Everyone who can manage this server from the panel shares it.",
     "start": "Start designing",
     "onlyPrimary": "Your channel is secondary on this server: only the primary channel or the server owner can design it.",
-    "notApplied": "This is a draft: Discord does not change until you press “Apply to Discord” and confirm. You cannot mark things for deletion yet.",
+    "notApplied": "This is a draft: Discord does not change until you press “Apply to Discord” and confirm. That includes anything you mark for deletion.",
     "outdated": "The server changed on Discord after this draft was started. You can bring those changes in without losing what you designed.",
     "conflictTitle": "Someone else changed the draft",
     "conflict": "Your latest changes were not saved so as not to erase theirs. Loading their version loses the ones that were not saved.",
@@ -301,7 +301,8 @@
     "op": {
       "create": "Create",
       "update": "Change",
-      "move": "Move"
+      "move": "Move",
+      "delete": "Delete"
     },
     "created": "new",
     "createdIn": "new in {{place}}",
@@ -346,14 +347,31 @@
       "nothing_to_apply": "There is nothing to apply.",
       "bot_permissions": "The bot is missing permissions on Discord.",
       "not_saved": "The draft has unsaved changes. Close this window and check the notice.",
-      "not_found": "That record no longer exists."
-    }
+      "not_found": "That record no longer exists.",
+      "cannot_delete": "That cannot be deleted from here. Remove its mark.",
+      "confirm_name": "The server name does not match."
+    },
+    "markDelete": "Mark for deletion",
+    "toDelete": "Will be deleted",
+    "keep": "Keep {{name}}",
+    "releases": "Channels that are not marked will be left without a category, with the permissions they have.",
+    "requiredChannel": "Discord uses this channel for the Community rules or updates and does not allow deleting it.",
+    "deleteCategoryTitle": "Delete the category “{{name}}”",
+    "deleteOnly": "Only the category",
+    "deleteAll": "Its channels too",
+    "deleteOnlyHint": "Its channels are kept: they are left without a category, with the permissions they have.",
+    "deleteAllHint": "Its channels are marked too and all their messages will be lost. The ones Discord does not allow deleting are kept.",
+    "intro4": "Mark what you want to delete. You can unmark it right up until you apply.",
+    "zero": "Start from scratch",
+    "markAll": "Mark everything for deletion",
+    "intro5": "Use a template: it adds categories, channels and roles to the draft without removing anything of yours.",
+    "intro6": "Or start from scratch: everything that can be deleted is marked, and you unmark what you want to keep."
   },
   "apply": {
     "button": "Apply to Discord",
     "reviewTitle": "Review before applying",
-    "intro_one": "This is what will be done on your Discord server: {{count}} step. Nothing is deleted.",
-    "intro_other": "This is what will be done on your Discord server: {{count}} steps. Nothing is deleted.",
+    "intro_one": "This is what will be done on your Discord server: {{count}} step.",
+    "intro_other": "This is what will be done on your Discord server: {{count}} steps.",
     "nothing": "There is nothing to apply: your server already matches the draft.",
     "now": "Apply now",
     "blocked": "The bot is missing permissions on Discord:",
@@ -363,7 +381,17 @@
       "role_admin": "“{{name}}” becomes an administrator: it will be able to do everything on the server.",
       "everyone_power": "@everyone gains management or moderation permissions: everybody would have them.",
       "channel_opened": "“{{name}}” was private and @everyone will see it.",
-      "bot_not_admin": "The bot is not an administrator: some steps may fail and it does not see every channel."
+      "bot_not_admin": "The bot is not an administrator: some steps may fail and it does not see every channel.",
+      "role_members_one": "{{count}} person has the role “{{name}}” and will lose it.",
+      "role_members_other": "{{count}} people have the role “{{name}}” and will lose it.",
+      "uses_welcome": "Decatron posts welcome messages in “{{name}}”: they will stop until you choose another channel.",
+      "uses_goodbye": "Decatron posts goodbye messages in “{{name}}”: they will stop until you choose another channel.",
+      "uses_autorole": "Decatron gives the role “{{name}}” to people who join: it will stop doing so.",
+      "uses_live": "Live alerts are posted in “{{name}}”: they will stop until you choose another channel.",
+      "uses_levels": "Level or achievement notices are posted in “{{name}}”: they will stop until you choose another channel.",
+      "uses_level_role": "“{{name}}” is a Decatron level role.",
+      "uses_store": "The XP store uses “{{name}}” in some item.",
+      "uses_welcome_role": "Decatron posts welcome messages in “{{name}}”: they will stop, and the automatic role will not be given either, until you choose another channel."
     },
     "changedTitle": "The server changed on Discord",
     "changed": "Someone changed the server on Discord after the draft was started. Bring those changes in to go on: what you designed is kept.",
@@ -415,7 +443,8 @@
       "limit": "The server reached the maximum Discord allows.",
       "wait": "Discord asks to wait before making more changes. Apply it again later.",
       "category_missing": "Its category could not be created.",
-      "no_access": "Whoever started it can no longer manage this server."
+      "no_access": "Whoever started it can no longer manage this server.",
+      "kept": "Not deleted because something before it did not go well."
     },
     "kind": {
       "role": "Role",
@@ -427,6 +456,69 @@
     "back": "Back to history",
     "by": "Applied by {{name}}",
     "before": "How it was before",
-    "beforeHint": "Copy saved right before applying. It is there for you to consult."
+    "beforeHint": "Copy saved right before applying. It is there for you to consult.",
+    "noDeletes": "Nothing is deleted.",
+    "deleteTitle_one": "{{count}} item will be deleted and this cannot be undone",
+    "deleteTitle_other": "{{count}} items will be deleted and this cannot be undone",
+    "deleteChannels": "Messages in a deleted channel are lost forever.",
+    "deleteCategories": "When a category is deleted, channels that are not marked are left without a category.",
+    "deleteRoles": "Anyone with a deleted role loses it, along with its permissions.",
+    "deleteLast": "Deletions happen at the end, and only if everything else goes well.",
+    "typeName": "To confirm, type the server name: {{name}}"
+  },
+  "templates": {
+    "button": "Templates",
+    "start": "Use a template",
+    "title": "Add a template",
+    "intro": "What you see here is added to the draft, without removing anything of yours. You can change all of it afterwards.",
+    "add": "Add to the draft",
+    "teamCount": "How many teams",
+    "full": "It does not fit: the server would exceed the Discord limit for channels or roles. Items marked for deletion also count until they are deleted.",
+    "reused": "{{name}} (already exists and is used)",
+    "basic": {
+      "name": "Basic",
+      "text": "Information, chat and voice."
+    },
+    "streamer": {
+      "name": "Streamer community",
+      "text": "Live alerts, clips and a subscriber area.",
+      "note": "For live alerts, choose the channel afterwards in the Discord alerts.",
+      "subsNote": "The “Subscribers” role is not given automatically. If Discord already gives your subscribers a role, open the category and allow that role to see it."
+    },
+    "teams": {
+      "name": "Teams or tournaments",
+      "text": "Private rooms for each team and a staff area."
+    },
+    "names": {
+      "info": "INFORMATION",
+      "rules": "rules",
+      "news": "announcements",
+      "live": "live-alerts",
+      "results": "results",
+      "chat": "CHAT",
+      "community": "COMMUNITY",
+      "voice": "VOICE",
+      "general": "general",
+      "pictures": "pictures",
+      "intros": "introductions",
+      "clips": "clips",
+      "ideas": "suggestions",
+      "findTeam": "find-a-team",
+      "waiting": "Waiting room",
+      "room": "Room {{n}}",
+      "cat_subs": "SUBSCRIBERS",
+      "subs": "Subscribers",
+      "subsChat": "subscriber-chat",
+      "subsVoice": "Subscriber voice",
+      "mod": "Moderation",
+      "cat_staff": "STAFF",
+      "staff": "Staff",
+      "staffChat": "coordination",
+      "staffVoice": "Meeting",
+      "cat_team": "TEAM {{n}}",
+      "team": "Team {{n}}",
+      "teamChat": "team-{{n}}",
+      "teamVoice": "Team {{n}} voice"
+    }
   }
 }

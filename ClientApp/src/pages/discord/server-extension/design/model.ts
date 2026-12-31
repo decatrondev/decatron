@@ -1,8 +1,8 @@
 // Borrador del diseñador. Mismo formato que ServerDesign.cs; los permisos son texto y se operan con BigInt.
 export interface Overwrite { target: string; allow: string; deny: string }
-export interface DRole { key: string; id?: string | null; name: string; color?: string | null; hoist: boolean; mentionable: boolean; permissions: string; managed: boolean }
-export interface DChannel { key: string; id?: string | null; name: string; type: number; topic?: string | null; slowmode: number; sync: boolean; overwrites: Overwrite[] }
-export interface DCategory { key: string; id?: string | null; name: string; overwrites: Overwrite[]; channels: DChannel[] }
+export interface DRole { key: string; id?: string | null; name: string; color?: string | null; hoist: boolean; mentionable: boolean; permissions: string; managed: boolean; delete?: boolean }
+export interface DChannel { key: string; id?: string | null; name: string; type: number; topic?: string | null; slowmode: number; sync: boolean; overwrites: Overwrite[]; delete?: boolean }
+export interface DCategory { key: string; id?: string | null; name: string; overwrites: Overwrite[]; channels: DChannel[]; delete?: boolean }
 export interface Design { community: boolean; roles: DRole[]; categories: DCategory[] }
 
 export const LOOSE = 'loose';
@@ -123,12 +123,23 @@ export function removeRole(d: Design, key: string): Design {
     return { ...d, roles: d.roles.filter(r => r.key !== key), categories: d.categories.map(c => ({ ...c, overwrites: drop(c.overwrites), channels: c.channels.map(x => ({ ...x, overwrites: drop(x.overwrites) })) })) };
 }
 
+// ── Marcar para borrar ─────────────────────────────────────
+// Lo que ya existe en Discord no se quita del borrador: se marca, y se borra al aplicar.
+export const markRole = (d: Design, key: string, on: boolean): Design => ({ ...d, roles: d.roles.map(r => r.key === key ? { ...r, delete: on } : r) });
+export const markChannel = (d: Design, key: string, on: boolean): Design => ({ ...d, categories: d.categories.map(c => ({ ...c, channels: c.channels.map(x => x.key === key ? { ...x, delete: on } : x) })) });
+/** withChannels: también sus canales, menos los que Discord no deja borrar; los que aún eran nuevos se quitan. */
+export const markCategory = (d: Design, key: string, withChannels: boolean, required: Set<string>): Design => ({
+    ...d, categories: d.categories.map(c => c.key !== key ? c : { ...c, delete: true, channels: withChannels ? c.channels.filter(x => x.id).map(x => ({ ...x, delete: !required.has(x.key) })) : c.channels }),
+});
+export const unmarkCategory = (d: Design, key: string): Design => ({ ...d, categories: d.categories.map(c => c.key !== key ? c : { ...c, delete: false, channels: c.channels.map(x => ({ ...x, delete: false })) }) });
+
 // ── Qué cambia ─────────────────────────────────────────────
-export interface Change { kind: 'role' | 'category' | 'channel'; op: 'create' | 'update' | 'move'; key: string; name: string; fields: string[]; to?: string }
+export interface Change { kind: 'role' | 'category' | 'channel'; op: 'create' | 'update' | 'move' | 'delete'; key: string; name: string; fields: string[]; to?: string }
 const sameOverwrites = (a: Overwrite[], b: Overwrite[]) => {
     const text = (l: Overwrite[]) => l.map(o => `${o.target}:${o.allow}:${o.deny}`).sort().join('|');
     return text(a) === text(b);
 };
+const kept = (l: { key: string; delete?: boolean }[]) => l.filter(x => !x.delete).map(x => x.key);
 /** Claves que ya estaban y siguen en el mismo grupo, para saber si se reordenó algo sin contar lo añadido. */
 const reordered = (a: string[], b: string[]) => { const x = a.filter(k => b.includes(k)), y = b.filter(k => a.includes(k)); return x.join() !== y.join(); };
 
@@ -139,31 +150,34 @@ export function diff(base: Design, d: Design): Change[] {
     for (const r of d.roles) {
         const was = roles.get(r.key);
         if (!was) { out.push({ kind: 'role', op: 'create', key: r.key, name: r.name, fields: [] }); continue; }
+        if (r.delete) { out.push({ kind: 'role', op: 'delete', key: r.key, name: was.name, fields: [] }); continue; }
         const f = fields([['name', was.name, r.name], ['color', was.color, r.color], ['hoist', was.hoist, r.hoist], ['mentionable', was.mentionable, r.mentionable], ['permissions', was.permissions, r.permissions]]);
         if (f.length) out.push({ kind: 'role', op: 'update', key: r.key, name: r.name, fields: f });
     }
-    if (reordered(base.roles.map(r => r.key), d.roles.map(r => r.key))) out.push({ kind: 'role', op: 'move', key: '', name: '', fields: ['order'] });
+    if (reordered(base.roles.map(r => r.key), kept(d.roles))) out.push({ kind: 'role', op: 'move', key: '', name: '', fields: ['order'] });
 
     const categories = new Map(base.categories.map(c => [c.key, c]));
     const channels = new Map(base.categories.flatMap(c => c.channels.map(x => [x.key, { x, parent: c.key }] as const)));
     for (const c of d.categories) {
         const was = categories.get(c.key);
         if (!was) out.push({ kind: 'category', op: 'create', key: c.key, name: c.name, fields: [] });
+        else if (c.delete) out.push({ kind: 'category', op: 'delete', key: c.key, name: was.name, fields: [] });
         else {
             const f = fields([['name', was.name, c.name]]);
             if (!sameOverwrites(was.overwrites, c.overwrites)) f.push('permissions');
             if (f.length) out.push({ kind: 'category', op: 'update', key: c.key, name: c.name, fields: f });
-            if (reordered(was.channels.map(x => x.key), c.channels.map(x => x.key))) out.push({ kind: 'channel', op: 'move', key: c.key, name: '', fields: ['order'], to: c.key });
+            if (reordered(was.channels.map(x => x.key), kept(c.channels))) out.push({ kind: 'channel', op: 'move', key: c.key, name: '', fields: ['order'], to: c.key });
         }
         for (const x of c.channels) {
             const old = channels.get(x.key);
             if (!old) { out.push({ kind: 'channel', op: 'create', key: x.key, name: x.name, fields: [], to: c.key }); continue; }
+            if (x.delete) { out.push({ kind: 'channel', op: 'delete', key: x.key, name: old.x.name, fields: [] }); continue; }
             const f = fields([['name', old.x.name, x.name], ['type', old.x.type, x.type], ['topic', old.x.topic, x.topic], ['slowmode', old.x.slowmode, x.slowmode]]);
             if (old.x.sync !== x.sync || !sameOverwrites(old.x.overwrites, x.overwrites)) f.push('permissions');
             if (f.length) out.push({ kind: 'channel', op: 'update', key: x.key, name: x.name, fields: f });
             if (old.parent !== c.key) out.push({ kind: 'channel', op: 'move', key: x.key, name: x.name, fields: x.sync ? ['inherits'] : [], to: c.key });
         }
     }
-    if (reordered(base.categories.map(c => c.key), d.categories.map(c => c.key))) out.push({ kind: 'category', op: 'move', key: '', name: '', fields: ['order'] });
+    if (reordered(base.categories.map(c => c.key), kept(d.categories))) out.push({ kind: 'category', op: 'move', key: '', name: '', fields: ['order'] });
     return out;
 }

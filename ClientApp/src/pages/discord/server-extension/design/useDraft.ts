@@ -4,7 +4,7 @@ import { errorCode } from '../types';
 import type { Design } from './model';
 
 export type SaveState = 'saved' | 'pending' | 'saving' | 'error' | 'conflict';
-export interface Draft { base: Design; locked: Set<string>; outdated: boolean; updatedBy?: string | null; updatedAt?: string | null }
+export interface Draft { base: Design; locked: Set<string>; required: Set<string>; outdated: boolean; updatedBy?: string | null; updatedAt?: string | null }
 
 /** Borrador compartido del servidor: se guarda solo, permite deshacer y no pisa lo que guardó otra persona. */
 export function useDraft(guildId: string) {
@@ -25,7 +25,7 @@ export function useDraft(guildId: string) {
         window.clearTimeout(w.timer);
         Object.assign(w, { revision: d.revision ?? 0, latest: d.design ?? null, dirty: false, blocked: false });
         setApplying(d.applying ?? null);
-        setDraft(d.exists ? { base: d.base, locked: new Set<string>(d.locked), outdated: d.outdated, updatedBy: d.updatedBy, updatedAt: d.updatedAt } : null);
+        setDraft(d.exists ? { base: d.base, locked: new Set<string>(d.locked), required: new Set<string>(d.required), outdated: d.outdated, updatedBy: d.updatedBy, updatedAt: d.updatedAt } : null);
         setDesign(d.exists ? d.design : null); setPast([]); setFuture([]); setState('saved'); setError(null);
     }, []);
 

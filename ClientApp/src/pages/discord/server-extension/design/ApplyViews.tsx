@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Clock, ListChecks, Minus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Badge, Button, Checkbox, Segmented, Spinner } from '../../../../components/ds';
+import { Alert, Badge, Button, Checkbox, Field, Input, Segmented, Spinner } from '../../../../components/ds';
 import { ConfigCard } from '../../../../components/dashboard/config';
 import api from '../../../../services/api';
 import Dialog from '../Dialog';
@@ -10,9 +10,9 @@ import { errorCode } from '../types';
 import { LOOSE, type Design } from './model';
 
 // Pasar el borrador a Discord: revisar, seguir el progreso e historial (parte 3).
-export interface Step { kind: 'role' | 'category' | 'channel'; op: 'create' | 'update' | 'order'; key: string; name: string; fields: string[]; place?: string | null; status: string; error?: string | null }
+export interface Step { kind: 'role' | 'category' | 'channel'; op: 'create' | 'update' | 'order' | 'delete'; key: string; name: string; fields: string[]; place?: string | null; status: string; error?: string | null }
 interface Conflict { kind: string; key: string; name: string; field: string; mine?: string | null; theirs?: string | null }
-interface Review { outdated: boolean; revision: number; steps: Step[]; warnings: { code: string; name?: string | null }[]; blocked: string[]; conflicts: Conflict[]; gone: { kind: string; name: string }[] }
+interface Review { outdated: boolean; revision: number; steps: Step[]; warnings: { code: string; name?: string | null; count?: number | null }[]; confirm?: string | null; blocked: string[]; conflicts: Conflict[]; gone: { kind: string; name: string }[] }
 interface Apply { id: number; userName: string; status: string; createdAt: string; finishedAt?: string | null; steps: Step[]; left: Step[]; before?: Design | null }
 
 const useMessages = () => {
@@ -31,6 +31,7 @@ function StepList({ steps, progress }: { steps: Step[]; progress?: boolean }) {
     const place = (p: string) => p || t('channels.loose');
     const text = (s: Step) => {
         if (s.op === 'order') return t(`design.reordered.${s.kind}`);
+        if (s.op === 'delete') return '';
         if (s.op === 'create') return s.place != null ? t('design.createdIn', { place: place(s.place) }) : '';
         return s.fields.map(f => f === 'parent' ? t('design.moved', { place: place(s.place ?? '') }) : t(`design.field.${f}`)).join(', ');
     };
@@ -42,7 +43,7 @@ function StepList({ steps, progress }: { steps: Step[]; progress?: boolean }) {
                     <li key={i} data-step={s.status} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 rounded-lg bg-ds-bg border border-ds-border text-sm">
                         {progress && (s.status === 'running' ? <span className="w-4 h-4 rounded-full border-2 border-ds-accent border-t-transparent animate-spin" role="img" aria-label={t('apply.step.running')} />
                             : <Icon className={`w-4 h-4 ${tone}`} aria-label={t(`apply.step.${s.status}`)} />)}
-                        <Badge tone={s.op === 'create' ? 'ok' : s.op === 'order' || s.fields.includes('parent') ? 'accent' : 'warn'}>{t(`design.op.${s.op === 'order' || s.fields.includes('parent') ? 'move' : s.op}`)}</Badge>
+                        <Badge tone={s.op === 'delete' ? 'danger' : s.op === 'create' ? 'ok' : s.op === 'order' || s.fields.includes('parent') ? 'accent' : 'warn'}>{t(`design.op.${s.op === 'order' || s.fields.includes('parent') ? 'move' : s.op}`)}</Badge>
                         <span className="text-ds-soft">{t(`apply.kind.${s.kind}`)}</span>
                         {s.name && <span className="font-semibold text-ds-text break-all">{s.name}</span>}
                         <span className="text-ds-soft">{text(s)}</span>
@@ -54,6 +55,9 @@ function StepList({ steps, progress }: { steps: Step[]; progress?: boolean }) {
     );
 }
 
+/** Igual que en el servidor: no importan mayúsculas ni espacios de más. */
+const plain = (s: string) => s.normalize().trim().split(/\s+/).join(' ').toLowerCase();
+
 /** Lo que se va a hacer, antes de hacerlo. Si Discord cambió mientras se diseñaba, primero se traen esos cambios. */
 export function ReviewDialog({ guildId, settle, onApplied, onRebased, onClose }: { guildId: string; settle: () => Promise<number | null>; onApplied: (id: number) => void; onRebased: () => Promise<unknown>; onClose: () => void }) {
     const { t, error: message } = useMessages();
@@ -62,11 +66,12 @@ export function ReviewDialog({ guildId, settle, onApplied, onRebased, onClose }:
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const [sure, setSure] = useState(false);
+    const [typed, setTyped] = useState('');
     const [theirs, setTheirs] = useState<string[]>([]);
     const [merged, setMerged] = useState(false);
 
     const load = useCallback(async () => {
-        setError(''); setData(null); setSure(false); setTheirs([]);
+        setError(''); setData(null); setSure(false); setTyped(''); setTheirs([]);
         const revision = await settle();
         if (revision == null) { setError('not_saved'); return; }
         try { setData((await api.post(`${url}/draft/review`, { revision })).data); } catch (e) { setError(errorCode(e)); }
@@ -79,10 +84,11 @@ export function ReviewDialog({ guildId, settle, onApplied, onRebased, onClose }:
         setBusy(false);
     };
     const rebase = () => run(async revision => { await api.post(`${url}/draft/rebase`, { revision, discord: theirs }); await onRebased(); await load(); setMerged(true); });
-    const apply = () => run(async revision => { onApplied((await api.post(`${url}/apply`, { revision })).data.id); });
+    const apply = () => run(async revision => { onApplied((await api.post(`${url}/apply`, { revision, confirm: typed })).data.id); });
 
     const warned = !!data && !data.outdated && data.warnings.length > 0;
-    const ready = !!data && !data.outdated && data.steps.length > 0 && data.blocked.length === 0 && (!warned || sure);
+    const ready = !!data && !data.outdated && data.steps.length > 0 && data.blocked.length === 0 && (data.confirm != null ? plain(typed) === plain(data.confirm) : !warned || sure); // escribir el nombre ya es confirmar
+    const deletes = data?.steps?.filter(s => s.op === 'delete') ?? [], others = data?.steps?.filter(s => s.op !== 'delete') ?? [];
     return (
         <Dialog wide title={t(data?.outdated ? 'apply.changedTitle' : 'apply.reviewTitle')} onClose={() => { if (!busy) onClose(); }} actions={<>
             <Button variant="secondary" disabled={busy} onClick={onClose}>{t('design.cancel')}</Button>
@@ -110,11 +116,21 @@ export function ReviewDialog({ guildId, settle, onApplied, onRebased, onClose }:
                 {data && !data.outdated && <>
                     {merged && <Alert tone="ok">{t('apply.merged')}</Alert>}
                     {data.steps.length === 0 ? <p>{t('apply.nothing')}</p> : <>
-                        <p className="text-ds-soft">{t('apply.intro', { count: data.steps.length })}</p>
+                        <p className="text-ds-soft">{t('apply.intro', { count: data.steps.length })}{deletes.length === 0 && ` ${t('apply.noDeletes')}`}</p>
                         {data.blocked.length > 0 && <Alert tone="danger" title={t('apply.blocked')}>{data.blocked.map(p => t(`permissions.${p}`)).join(', ')}</Alert>}
-                        {warned && <Alert tone="warn" title={t('apply.warnTitle')}><ul className="list-disc pl-5 space-y-1">{data.warnings.map((w, i) => <li key={i}>{t(`apply.warn.${w.code}`, { name: w.name })}</li>)}</ul></Alert>}
-                        <StepList steps={data.steps} />
-                        {warned && data.blocked.length === 0 && <Checkbox label={t('apply.sure')} checked={sure} onChange={e => setSure(e.target.checked)} />}
+                        {warned && <Alert tone="warn" title={t('apply.warnTitle')}><ul className="list-disc pl-5 space-y-1">{data.warnings.map((w, i) => <li key={i}>{t(`apply.warn.${w.code}`, { name: w.name, count: w.count ?? undefined })}</li>)}</ul></Alert>}
+                        <StepList steps={others} />
+                        {deletes.length > 0 && <div data-deletes className="space-y-3">
+                            <Alert tone="danger" title={t('apply.deleteTitle', { count: deletes.length })}><ul className="list-disc pl-5 space-y-1">
+                                {deletes.some(s => s.kind === 'channel') && <li>{t('apply.deleteChannels')}</li>}
+                                {deletes.some(s => s.kind === 'category') && <li>{t('apply.deleteCategories')}</li>}
+                                {deletes.some(s => s.kind === 'role') && <li>{t('apply.deleteRoles')}</li>}
+                                {others.length > 0 && <li>{t('apply.deleteLast')}</li>}
+                            </ul></Alert>
+                            <StepList steps={deletes} />
+                            {data.blocked.length === 0 && data.confirm != null && <Field label={t('apply.typeName', { name: data.confirm })}><Input value={typed} autoComplete="off" onChange={e => setTyped(e.target.value)} /></Field>}
+                        </div>}
+                        {warned && data.confirm == null && data.blocked.length === 0 && <Checkbox label={t('apply.sure')} checked={sure} onChange={e => setSure(e.target.checked)} />}
                     </>}
                 </>}
             </div>
