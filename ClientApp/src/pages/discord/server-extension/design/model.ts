@@ -54,7 +54,7 @@ export const clean = (list: Overwrite[]) => list.filter(o => o.allow !== '0' || 
 
 // ── Cambios de sitio ───────────────────────────────────────
 /** Discord muestra siempre los canales de voz después de los de texto. */
-const settle = (c: DCategory): DCategory => ({ ...c, channels: [...c.channels.filter(x => !isVoice(x.type)), ...c.channels.filter(x => isVoice(x.type))] });
+export const settle = (c: DCategory): DCategory => ({ ...c, channels: [...c.channels.filter(x => !isVoice(x.type)), ...c.channels.filter(x => isVoice(x.type))] });
 const placed = (ch: DChannel, from: DCategory | undefined, to: DCategory): DChannel =>
     to.key === LOOSE && ch.sync ? { ...ch, sync: false, overwrites: from?.overwrites ?? [] } : ch; // sin categoría no hay de quién tomar los permisos: se queda con los que tenía
 

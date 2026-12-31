@@ -1,4 +1,4 @@
-import { bit, LIMITS, channelCount, newKey, withAccess, type DCategory, type DChannel, type Design, type DRole, type Overwrite } from './model';
+import { bit, LIMITS, LOOSE, channelCount, newKey, settle, withAccess, type DCategory, type DChannel, type Design, type DRole, type Overwrite } from './model';
 
 // Plantillas del diseñador: solo añaden al borrador, nunca quitan. Los nombres salen de discordmanage.json (templates.names).
 type Access = 'public' | 'readonly' | 'private';
@@ -37,7 +37,7 @@ function template(id: TemplateId, teams: number): Template {
     };
 }
 
-export interface Preview { categories: DCategory[]; roles: DRole[]; /** Roles del servidor con el mismo nombre: se usan esos. */ reused: DRole[] }
+export interface Preview { categories: DCategory[]; /** Canales sin categoría: solo en plantillas propias. */ loose?: DChannel[]; roles: DRole[]; /** Roles del servidor con el mismo nombre: se usan esos. */ reused: DRole[] }
 type Names = (key: string, n?: number) => string;
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -62,9 +62,9 @@ export function build(d: Design, id: TemplateId, teams: number, names: Names): P
 
 /** Lo marcado para borrar también cuenta: ocupa sitio hasta que se borra. */
 export const fits = (d: Design, p: Preview) =>
-    channelCount(d) + p.categories.reduce((n, c) => n + 1 + c.channels.length, 0) <= LIMITS.channels && d.roles.length + p.roles.length <= LIMITS.roles;
+    channelCount(d) + p.categories.reduce((n, c) => n + 1 + c.channels.length, p.loose?.length ?? 0) <= LIMITS.channels && d.roles.length + p.roles.length <= LIMITS.roles;
 
-export const add = (d: Design, p: Preview): Design => ({ ...d, categories: [...d.categories, ...p.categories], roles: [...d.roles.slice(0, -1), ...p.roles, d.roles[d.roles.length - 1]] });
+export const add = (d: Design, p: Preview): Design => ({ ...d, categories: [...d.categories.map(c => c.key === LOOSE && p.loose?.length ? settle({ ...c, channels: [...c.channels, ...p.loose] }) : c), ...p.categories], roles: [...d.roles.slice(0, -1), ...p.roles, d.roles[d.roles.length - 1]] });
 
 /** Empezar de cero: marca todo lo que se puede borrar. Lo nuevo del borrador y lo que Discord protege se queda. */
 export const markAll = (d: Design, locked: Set<string>, required: Set<string>): Design => ({

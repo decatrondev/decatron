@@ -377,6 +377,40 @@
         ]
       },
       {
+        "id": "plantillas-propias",
+        "title": "Your templates",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "In “Design”, click “Save as template” to save the structure of your draft or of your server as it is now. You choose which categories, channels and roles go in, and give it a name and a description. You will then find it in “Templates”, under “My templates”, in any of your servers."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Names, types, order, topics, colors and role permissions are saved.",
+              "Messages, members, permissions of specific people, bot or integration roles and the general permissions of @everyone are never saved. Mentions and links to channels of the server are removed from topics.",
+              "It starts as private: only you can see it, from any of your linked accounts.",
+              "You can create a link to share it. Anyone who has it sees its content and can use it in the servers they manage. If you change the link or stop sharing, the previous one stops working.",
+              "To update it, save again and choose to replace it: it keeps its link. Anyone who already used it does not get the changes, and deleting it takes nothing away from them."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "To use one that was shared with you, open the link or paste it in “Templates”, under “From a link”. Before adding it to the draft you see what it contains and a warning if it gives sensitive permissions, such as kicking, banning or managing. Someone else's template never gives administrator: those roles are created without that permission. If your server does not have Community, announcement channels and forums become text channels and stages become voice channels."
+          },
+          {
+            "t": "p",
+            "x": "Your plan only changes how many templates you can save. Using and sharing them is for everyone."
+          },
+          {
+            "t": "limits",
+            "rows": [
+              "discordTemplates"
+            ]
+          }
+        ]
+      },
+      {
         "id": "ia",
         "title": "Create with AI",
         "blocks": [

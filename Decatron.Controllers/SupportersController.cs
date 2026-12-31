@@ -197,6 +197,7 @@ namespace Decatron.Controllers
                 Add("discordAiCategories", t => Decatron.Services.DiscordServer.DesignAiTierLimits.ForTier(t).Categories);
                 Add("discordAiChannels",   t => Decatron.Services.DiscordServer.DesignAiTierLimits.ForTier(t).Channels);
                 Add("discordAiRoles",      t => Decatron.Services.DiscordServer.DesignAiTierLimits.ForTier(t).Roles);
+                Add("discordTemplates",    t => Decatron.Services.DiscordServer.DesignTemplateTierLimits.ForTier(t));
                 Add("translationListeners", t => Decatron.Services.LiveTranslation.LiveTranslationTierLimits.ForTier(t).MaxListeners);
 
                 return Ok(new { tiers, rows });

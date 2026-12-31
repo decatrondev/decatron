@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { KIND } from '../ChannelsTab';
 import { RoleDot } from '../RolesTab';
-import { accessOf, has, type DCategory, type Design } from './model';
+import { accessOf, has, type DCategory, type DChannel, type Design } from './model';
 import type { Preview } from './templates';
 
 /** Lo que se añadiría al borrador, con quién ve o escribe en cada categoría. */
@@ -14,15 +14,17 @@ export default function ProposalPreview({ design, plan }: { design: Design; plan
         const roles = c.overwrites.filter(o => o.target !== everyone && has(o.allow, kind === 'private' ? 'VIEW_CHANNEL' : 'SEND_MESSAGES')).map(o => names.get(o.target)).filter(Boolean);
         return kind === 'public' ? t('ai.public') : t(`ai.${kind}${roles.length ? '' : 'Nobody'}`, { roles: roles.join(', ') });
     };
+    const list = (channels: DChannel[]) => <ul className="mt-1 space-y-1 text-ds-soft">{channels.map(x => { const [Icon, kind] = KIND[x.type] ?? KIND[0]; return <li key={x.key} className="flex items-center gap-2"><Icon className="w-4 h-4 shrink-0" aria-label={t(`channels.kind.${kind}`)} /><span className="break-all">{x.name}</span></li>; })}</ul>;
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start text-sm" data-preview>
             <div className="space-y-3">
                 <h4 className="font-semibold text-ds-text">{t('design.kind.channel')}</h4>
+                {!!plan.loose?.length && <div><p className="font-semibold text-ds-text">{t('channels.loose')}</p>{list(plan.loose)}</div>}
                 {plan.categories.map(c => (
                     <div key={c.key}>
                         <p className="font-semibold text-ds-text break-words">{c.name}</p>
                         <p className="text-xs text-ds-soft break-words" data-access>{access(c)}</p>
-                        <ul className="mt-1 space-y-1 text-ds-soft">{c.channels.map(x => { const [Icon, kind] = KIND[x.type] ?? KIND[0]; return <li key={x.key} className="flex items-center gap-2"><Icon className="w-4 h-4 shrink-0" aria-label={t(`channels.kind.${kind}`)} /><span className="break-all">{x.name}</span></li>; })}</ul>
+                        {list(c.channels)}
                     </div>
                 ))}
             </div>

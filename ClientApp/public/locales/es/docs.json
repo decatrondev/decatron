@@ -791,6 +791,7 @@
       "discordAiCategories": "Categorías por propuesta de IA",
       "discordAiChannels": "Canales por propuesta de IA",
       "discordAiRoles": "Roles nuevos por propuesta de IA",
+      "discordTemplates": "Plantillas de Discord guardadas",
       "queueHidePromo": "Ocultar la tarjeta de Decatron en la cola"
     },
     "unlimited": "Sin tope",

@@ -13,6 +13,8 @@ public class DesignProposal
 {
     public List<DesignCategory> Categories { get; set; } = new();
     public List<DesignRole> Roles { get; set; } = new();
+    /// <summary>Canales sin categoría. Solo los trae una plantilla propia.</summary>
+    public List<DesignChannel> Loose { get; set; } = new();
     /// <summary>Roles que ya existen y que la propuesta usa.</summary>
     public List<DesignRole> Reused { get; set; } = new();
 
@@ -129,14 +131,15 @@ public class DesignProposal
     public ServerDesign AddTo(ServerDesign d)
     {
         var next = ServerDesign.Parse(d.ToJson());
+        next.Categories[0].Channels.AddRange(Loose);
         next.Categories.AddRange(Categories);
         next.Roles.InsertRange(next.Roles.Count - 1, Roles);
         return next;
     }
 
     private static DesignProposal? Fail(string why, out string? error) { error = why; return null; }
-    private static string NewKey() => "n" + Guid.NewGuid().ToString("N")[..16];
-    private static string? Text(string? value, int max)
+    internal static string NewKey() => "n" + Guid.NewGuid().ToString("N")[..16];
+    internal static string? Text(string? value, int max)
     {
         value = value?.Trim();
         if (string.IsNullOrEmpty(value)) return null;

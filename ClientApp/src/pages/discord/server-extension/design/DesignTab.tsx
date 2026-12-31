@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Eraser, History, LayoutTemplate, ListChecks, PencilRuler, Redo2, Send, Sparkles, Trash2, Undo2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BookmarkPlus, Eraser, History, LayoutTemplate, ListChecks, PencilRuler, Redo2, Send, Sparkles, Trash2, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Badge, Button, IconButton, Segmented, Spinner } from '../../../../components/ds';
 import { ConfigCard } from '../../../../components/dashboard/config';
@@ -9,19 +9,24 @@ import { ApplyProgress, HistoryDialog, ReviewDialog } from './ApplyViews';
 import AiDialog from './AiDialog';
 import { diff, LOOSE, type Change, type Design } from './model';
 import RolesEditor from './RolesEditor';
+import SaveTemplateDialog from './SaveTemplateDialog';
 import StructureEditor from './StructureEditor';
 import TemplateDialog from './TemplateDialog';
 import { markAll } from './templates';
 import { useDraft } from './useDraft';
 import { useProposal } from './useProposal';
 
-export default function DesignTab({ data, onApplied }: { data: ServerOverview; onApplied: () => void }) {
+/** shared: código de una plantilla recibida por enlace que se pidió ver. */
+interface Props { data: ServerOverview; onApplied: () => void; shared?: string | null; onShared: (added: boolean) => void }
+
+export default function DesignTab(props: Props) {
+    const { data } = props;
     const { t } = useTranslation('discordmanage');
     if (!data.you.canEdit) return <Alert tone="info">{t('design.onlyPrimary')}</Alert>;
-    return <Designer key={data.guild.id} data={data} onApplied={onApplied} />;
+    return <Designer key={data.guild.id} {...props} />;
 }
 
-function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => void }) {
+function Designer({ data, onApplied, shared, onShared }: Props) {
     const { t, i18n } = useTranslation('discordmanage');
     const d = useDraft(data.guild.id);
     const [view, setView] = useState('structure');
@@ -31,6 +36,7 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
     const [history, setHistory] = useState(false);
     const [applied, setApplied] = useState<number | null>(null);
     const [templates, setTemplates] = useState(false);
+    const [saveTemplate, setSaveTemplate] = useState(false);
     const [askAi, setAskAi] = useState(false);
     const ai = useProposal(data.guild.id, d.settle);
     const [begin, setBegin] = useState<'zero' | 'template' | 'ai' | null>(null);
@@ -42,6 +48,14 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
         if (JSON.stringify(draft.base) !== JSON.stringify(design)) return; // otra persona ya había empezado: su borrador no se toca
         if (begin === 'zero') change(markAll(design, draft.locked, draft.required)); else if (begin === 'ai') setAskAi(true); else setTemplates(true);
     }, [begin, draft, design, change]);
+    // Ver una plantilla recibida necesita un borrador; empezarlo no cambia nada en Discord
+    const began = useRef(false), { loading, applying, error, start: startDraft } = d;
+    useEffect(() => { if (!shared) began.current = false; }, [shared]);
+    useEffect(() => {
+        if (!shared || loading || began.current) return;
+        if (applying || error) { onShared(false); return; }
+        if (!draft) { began.current = true; startDraft(); }
+    }, [shared, loading, applying, error, draft, startDraft, onShared]);
     const start = (how: 'zero' | 'template' | 'ai' | null) => { setBegin(how); d.start(); };
     const changes = useMemo(() => base && design ? diff(base, design) : [], [base, design]);
     const changed = useMemo(() => new Set(changes.filter(c => c.key).map(c => c.key)), [changes]);
@@ -60,11 +74,12 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
                         <p className="text-sm text-ds-soft">{t('design.intro')}</p>
                         <ul className="list-disc pl-5 space-y-1.5 text-sm text-ds-text">{[1, 2, 4, 5, 7, 6, 3].map(n => <li key={n}>{t(`design.intro${n}`)}</li>)}</ul>
                         {!data.bot.isAdmin && <Alert tone="warn">{t('channels.hidden')}</Alert>}
-                        <div className="flex flex-wrap gap-3"><Button onClick={() => start(null)}>{t('design.start')}</Button><Button variant="secondary" icon={<LayoutTemplate />} onClick={() => start('template')}>{t('templates.start')}</Button><Button variant="secondary" icon={<Sparkles />} onClick={() => start('ai')}>{t('ai.button')}</Button><Button variant="secondary" icon={<Eraser />} onClick={() => start('zero')}>{t('design.zero')}</Button><Button variant="ghost" icon={<History />} onClick={() => setHistory(true)}>{t('apply.history')}</Button></div>
+                        <div className="flex flex-wrap gap-3"><Button onClick={() => start(null)}>{t('design.start')}</Button><Button variant="secondary" icon={<LayoutTemplate />} onClick={() => start('template')}>{t('templates.start')}</Button><Button variant="secondary" icon={<Sparkles />} onClick={() => start('ai')}>{t('ai.button')}</Button><Button variant="secondary" icon={<Eraser />} onClick={() => start('zero')}>{t('design.zero')}</Button><Button variant="ghost" icon={<BookmarkPlus />} onClick={() => setSaveTemplate(true)}>{t('templates.save.open')}</Button><Button variant="ghost" icon={<History />} onClick={() => setHistory(true)}>{t('apply.history')}</Button></div>
                     </div>
                 </ConfigCard>
             )}
             {history && <HistoryDialog guildId={data.guild.id} onClose={() => setHistory(false)} />}
+            {saveTemplate && <SaveTemplateDialog guildId={data.guild.id} draft={null} settle={d.settle} onClose={() => setSaveTemplate(false)} />}
         </div>
     );
 
@@ -94,11 +109,13 @@ function Designer({ data, onApplied }: { data: ServerOverview; onApplied: () => 
             {view === 'structure' ? <StructureEditor design={design} changed={changed} required={d.draft.required} extra={<>
                 <Button size="sm" variant="secondary" icon={<LayoutTemplate />} onClick={() => setTemplates(true)}>{t('templates.button')}</Button>
                 <Button size="sm" variant="secondary" icon={<Sparkles />} onClick={() => setAskAi(true)}>{t('ai.button')}</Button>
+                <Button size="sm" variant="secondary" icon={<BookmarkPlus />} onClick={() => setSaveTemplate(true)}>{t('templates.save.open')}</Button>
                 <Button size="sm" variant="secondary" icon={<Eraser />} onClick={() => d.change(markAll(design, d.draft!.locked, d.draft!.required))}>{t('design.markAll')}</Button>
             </>} onChange={d.change} /> : <RolesEditor design={design} locked={d.draft.locked} changed={changed} onChange={d.change} />}
 
             {review && <ReviewDialog guildId={data.guild.id} settle={d.settle} onRebased={d.load} onApplied={id => { setReview(false); setApplied(id); }} onClose={() => setReview(false)} />}
-            {templates && <TemplateDialog design={design} onClose={() => setTemplates(false)} onAdd={next => { d.change(next); setTemplates(false); }} />}
+            {(templates || shared) && <TemplateDialog key={shared ?? ''} design={design} guildId={data.guild.id} settle={d.settle} code={shared} onClose={() => { setTemplates(false); if (shared) onShared(false); }} onAdd={next => { d.change(next); setTemplates(false); if (shared) onShared(true); }} />}
+            {saveTemplate && <SaveTemplateDialog guildId={data.guild.id} draft={design} settle={d.settle} onClose={() => setSaveTemplate(false)} />}
             {askAi && <AiDialog design={design} ai={ai} onClose={() => setAskAi(false)} onAdd={next => { d.change(next); ai.clear(); setAskAi(false); }} />}
             {history && <HistoryDialog guildId={data.guild.id} onClose={() => setHistory(false)} />}
             {showChanges && <Dialog title={t('design.changesTitle')} onClose={() => setShowChanges(false)}><ChangeList changes={changes} design={design} /></Dialog>}

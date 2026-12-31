@@ -253,6 +253,8 @@ export function PlanComparison() {
             { key: 'translationListeners', label: t('rTranslationListeners'), fmt: num } ] },
         { title: t('tGroupDiscordAi'), rows: [
             { key: 'discordAiCategories', label: t('rDiscordAiCategories'), fmt: num }, { key: 'discordAiChannels', label: t('rDiscordAiChannels'), fmt: num }, { key: 'discordAiRoles', label: t('rDiscordAiRoles'), fmt: num } ] },
+        { title: t('tGroupDiscordTemplates'), rows: [
+            { key: 'discordTemplates', label: t('rDiscordTemplates'), fmt: num } ] },
         { title: t('tGroupPromo'), rows: [
             { key: 'promoOwnCards', label: t('rPromoOwnCards'), fmt: num }, { key: 'promoVariables', label: t('rPromoVariables'), fmt: num }, { key: 'promoOwnTemplates', label: t('rPromoOwnTemplates'), fmt: num } ] },
         { title: t('tGroupMultiview'), rows: [

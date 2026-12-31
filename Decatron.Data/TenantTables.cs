@@ -45,6 +45,7 @@ public static class TenantTables
         "decatron_chat_permissions",
         "desktop_devices",
         "discord_alert_messages",
+        "discord_design_templates",
         "discord_guild_configs",
         "discord_live_alerts",
         "discord_member_actions",

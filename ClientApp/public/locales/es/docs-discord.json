@@ -377,6 +377,40 @@
         ]
       },
       {
+        "id": "plantillas-propias",
+        "title": "Tus plantillas",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "En «Diseñar», pulsa «Guardar como plantilla» para guardar la estructura de tu borrador o de tu servidor tal como está ahora. Eliges qué categorías, canales y roles entran, y le pones nombre y descripción. Después la encuentras en «Plantillas», dentro de «Mis plantillas», en cualquiera de tus servidores."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Se guardan nombres, tipos, orden, temas, colores y permisos por rol.",
+              "Nunca se guardan mensajes, miembros, permisos de personas concretas, roles de bots o integraciones ni los permisos generales de @everyone. De los temas se quitan las menciones y los enlaces a canales del servidor.",
+              "Empieza siendo privada: solo la ves tú, desde cualquiera de tus cuentas unidas.",
+              "Puedes crear un enlace para compartirla. Quien lo tenga ve su contenido y puede usarla en los servidores que administre. Si cambias el enlace o dejas de compartir, el anterior deja de funcionar.",
+              "Para actualizarla, guarda de nuevo y elige sustituirla: conserva su enlace. Quien ya la usó no recibe los cambios, y borrarla tampoco le quita nada."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Para usar una que te compartieron, abre el enlace o pégalo en «Plantillas», en «Con enlace». Antes de añadirla al borrador ves qué trae y un aviso si da permisos delicados, como expulsar, vetar o gestionar. Una plantilla de otra persona nunca da administrador: esos roles se crean sin ese permiso. Si tu servidor no tiene Comunidad, los canales de anuncios y los foros pasan a ser de texto y los escenarios, de voz."
+          },
+          {
+            "t": "p",
+            "x": "Tu plan solo cambia cuántas plantillas puedes guardar. Usarlas y compartirlas es para todos."
+          },
+          {
+            "t": "limits",
+            "rows": [
+              "discordTemplates"
+            ]
+          }
+        ]
+      },
+      {
         "id": "ia",
         "title": "Crear con IA",
         "blocks": [

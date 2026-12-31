@@ -196,6 +196,8 @@
   "rDiscordAiCategories": "Categories per proposal",
   "rDiscordAiChannels": "Channels per proposal",
   "rDiscordAiRoles": "New roles per proposal",
+  "tGroupDiscordTemplates": "Discord: your own templates",
+  "rDiscordTemplates": "Saved templates",
   "tGroupPromo": "Promotions",
   "rPromoOwnCards": "My promos (Promotions)",
   "rPromoVariables": "My variables (Promotions)",

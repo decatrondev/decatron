@@ -29,8 +29,11 @@ export default function DiscordServer() {
     const [tab, setTab] = useState('guide');
     const [role, setRole] = useState('');
     const current = useRef('');
+    const [seeShared, setSeeShared] = useState(false);
 
-    const wanted = params.get('guild');
+    const wanted = params.get('guild'), shared = params.get('template'); // template: enlace de una plantilla recibida
+    const dropShared = useCallback(() => setParams(p => { p.delete('template'); return p; }, { replace: true }), [setParams]);
+    const onShared = useCallback((added: boolean) => { setSeeShared(false); if (added) dropShared(); }, [dropShared]);
     const server = servers?.find(s => s.guildId === wanted) ?? servers?.find(s => !s.error) ?? servers?.[0] ?? null;
     const guildId = server?.guildId ?? '';
 
@@ -53,7 +56,7 @@ export default function DiscordServer() {
         finally { if (current.current === id) setLoading(false); }
     }, []);
     useEffect(() => {
-        setData(null); setRole(''); setError(null);
+        setData(null); setRole(''); setError(null); setSeeShared(false);
         if (guildId && !server?.error) load(guildId);
         else { current.current = ''; setLoading(false); }
     }, [guildId, server?.error, load]);
@@ -94,7 +97,7 @@ export default function DiscordServer() {
                             </div>
                         </div>
                         {servers.length > 1 && (
-                            <div className="w-full sm:w-64"><Select aria-label={t('choose')} value={guildId} onChange={e => setParams({ guild: e.target.value }, { replace: true })}>{servers.map(s => <option key={s.guildId} value={s.guildId}>{s.name}</option>)}</Select></div>
+                            <div className="w-full sm:w-64"><Select aria-label={t('choose')} value={guildId} onChange={e => setParams(p => { p.set('guild', e.target.value); return p; }, { replace: true })}>{servers.map(s => <option key={s.guildId} value={s.guildId}>{s.name}</option>)}</Select></div>
                         )}
                     </div>
 
@@ -104,12 +107,16 @@ export default function DiscordServer() {
                     {data && (
                         <>
                             {!data.you.canEdit && <Alert tone="info">{t('secondary', { channel: data.links.find(l => l.isPrimary)?.name ?? '—' })}</Alert>}
+                            {shared && <Alert tone="info" title={t('templates.shared.title')}>
+                                <p className="mb-3">{t(data.you.canEdit ? 'templates.shared.text' : 'templates.shared.other', { server: data.guild.name })}</p>
+                                <div className="flex flex-wrap gap-2">{data.you.canEdit && <Button size="sm" onClick={() => { setTab('design'); setSeeShared(true); }}>{t('templates.shared.see')}</Button>}<Button size="sm" variant="ghost" onClick={dropShared}>{t('templates.shared.no')}</Button></div>
+                            </Alert>}
                             <div className="overflow-x-auto"><Tabs items={TABS.map(id => ({ id, label: t(`tabs.${id}`) }))} value={tab} onChange={id => setTab(id)} /></div>
                             {tab === 'guide' && <GuideTab />}
                             {tab === 'channels' && <ChannelsTab data={data} />}
                             {tab === 'roles' && <RolesTab data={data} onMembers={id => { setRole(id); setTab('members'); }} />}
                             {tab === 'members' && <MembersTab data={data} role={role} setRole={setRole} />}
-                            {tab === 'design' && <DesignTab data={data} onApplied={() => load(guildId)} />}
+                            {tab === 'design' && <DesignTab data={data} onApplied={() => load(guildId)} shared={seeShared ? shared : null} onShared={onShared} />}
                             {tab === 'access' && <AccessTab data={data} onChanged={() => load(guildId)} />}
                         </>
                     )}

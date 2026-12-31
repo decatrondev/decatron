@@ -2354,6 +2354,45 @@ ALTER SEQUENCE public.discord_alert_messages_id_seq OWNED BY public.discord_aler
 
 
 --
+-- Name: discord_design_templates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discord_design_templates (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    user_id bigint NOT NULL,
+    name character varying(60) NOT NULL,
+    description character varying(300),
+    design text NOT NULL,
+    categories integer DEFAULT 0 NOT NULL,
+    channels integer DEFAULT 0 NOT NULL,
+    roles integer DEFAULT 0 NOT NULL,
+    link_code character varying(32),
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: discord_design_templates_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.discord_design_templates_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: discord_design_templates_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.discord_design_templates_id_seq OWNED BY public.discord_design_templates.id;
+
+
+--
 -- Name: discord_guild_configs; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -14039,6 +14078,13 @@ ALTER TABLE ONLY public.discord_alert_messages ALTER COLUMN id SET DEFAULT nextv
 
 
 --
+-- Name: discord_design_templates id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_design_templates ALTER COLUMN id SET DEFAULT nextval('public.discord_design_templates_id_seq'::regclass);
+
+
+--
 -- Name: discord_guild_configs id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15818,6 +15864,14 @@ ALTER TABLE ONLY public.custom_commands
 
 
 --
+-- Name: discord_design_templates discord_design_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_design_templates
+    ADD CONSTRAINT discord_design_templates_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: discord_member_actions discord_member_actions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -15847,6 +15901,14 @@ ALTER TABLE ONLY public.discord_server_applies
 
 ALTER TABLE ONLY public.discord_server_drafts
     ADD CONSTRAINT discord_server_drafts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discord_design_templates uq_discord_design_templates_link; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_design_templates
+    ADD CONSTRAINT uq_discord_design_templates_link UNIQUE (tenant_id, link_code);
 
 
 --
@@ -21886,6 +21948,13 @@ CREATE INDEX ix_desktop_devices_user ON public.desktop_devices USING btree (user
 
 
 --
+-- Name: ix_discord_design_templates_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_discord_design_templates_user ON public.discord_design_templates USING btree (tenant_id, user_id);
+
+
+--
 -- Name: ix_discord_member_actions_guild; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -23837,6 +23906,14 @@ CREATE TRIGGER trg_timer_state_updated_at BEFORE UPDATE ON public.timer_states F
 
 ALTER TABLE ONLY public.command_settings
     ADD CONSTRAINT "FK_command_settings_users_user_id" FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discord_design_templates discord_design_templates_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_design_templates
+    ADD CONSTRAINT discord_design_templates_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --
@@ -27418,6 +27495,12 @@ ALTER TABLE public.desktop_devices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.discord_alert_messages ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: discord_design_templates; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.discord_design_templates ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: discord_guild_configs; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28658,6 +28741,13 @@ CREATE POLICY tenant_isolation ON public.desktop_devices USING ((tenant_id = ( S
 --
 
 CREATE POLICY tenant_isolation ON public.discord_alert_messages USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: discord_design_templates tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.discord_design_templates USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --

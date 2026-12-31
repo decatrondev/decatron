@@ -364,7 +364,7 @@
     "intro4": "Marca lo que quieras borrar. Puedes desmarcarlo hasta el momento de aplicar.",
     "zero": "Empezar de cero",
     "markAll": "Marcar todo para borrar",
-    "intro5": "Usa una plantilla: añade categorías, canales y roles al borrador sin quitar nada de lo tuyo.",
+    "intro5": "Usa una plantilla: añade categorías, canales y roles al borrador sin quitar nada de lo tuyo. También puedes guardar tu diseño como plantilla para usarlo en otro servidor o compartirlo con un enlace.",
     "intro6": "O empieza de cero: todo lo que se puede borrar queda marcado y tú desmarcas lo que quieras conservar.",
     "intro7": "Pídele una propuesta a la IA: describes el servidor que quieres y ves lo que añadiría antes de aceptarlo. Se paga con tus créditos."
   },
@@ -561,6 +561,78 @@
       "team": "Equipo {{n}}",
       "teamChat": "equipo-{{n}}",
       "teamVoice": "Voz equipo {{n}}"
+    },
+    "from": {
+      "decatron": "De Decatron",
+      "mine": "Mis plantillas",
+      "link": "Con enlace"
+    },
+    "delicate": "Esta plantilla da permisos delicados",
+    "adminRemoved": "En la plantilla, estos roles eran administradores. Aquí se crean sin ese permiso: {{roles}}.",
+    "mine": {
+      "count": "Tienes {{n}} de {{max}} plantillas.",
+      "empty": "Todavía no tienes plantillas",
+      "emptyText": "En «Diseñar», pulsa «Guardar como plantilla» para crear la primera.",
+      "size": "Categorías: {{categories}} · Canales: {{channels}} · Roles: {{roles}}",
+      "private": "Privada",
+      "linked": "Con enlace",
+      "share": "Compartir",
+      "edit": "Nombre y descripción",
+      "delete": "Borrar",
+      "editHint": "Para cambiar sus canales o roles, usa «Guardar como plantilla» y elige sustituirla.",
+      "deleteText": "La plantilla se borra y su enlace deja de funcionar. Lo que ya se añadió con ella no cambia.",
+      "deleteYes": "Borrar plantilla"
+    },
+    "link": {
+      "intro": "Solo tú ves esta plantilla. Si creas un enlace, quien lo tenga podrá ver y usar sus canales, temas, roles y permisos.",
+      "create": "Crear enlace",
+      "label": "Enlace de la plantilla",
+      "on": "Quien tenga este enlace puede ver y usar la plantilla.",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "change": "Cambiar enlace",
+      "off": "Dejar de compartir",
+      "changeHint": "Al cambiarlo o dejar de compartir, el enlace anterior deja de funcionar. Quien ya la usó conserva lo que añadió.",
+      "paste": "Pega el enlace que te dieron",
+      "see": "Ver plantilla",
+      "bad": "Ese texto no es un enlace de plantilla."
+    },
+    "shared": {
+      "title": "Te compartieron una plantilla",
+      "text": "Puedes ver qué añadiría a «{{server}}» antes de usarla. Si administras otro servidor, elígelo primero arriba.",
+      "other": "Aquí no puedes usarla porque tu canal es secundario en «{{server}}». Si administras otro servidor, elígelo arriba.",
+      "see": "Ver plantilla",
+      "no": "Ahora no"
+    },
+    "save": {
+      "open": "Guardar como plantilla",
+      "title": "Guardar como plantilla",
+      "intro": "Guarda la estructura para usarla en cualquiera de tus servidores. Empieza siendo privada; después puedes compartirla con un enlace.",
+      "draft": "Del borrador",
+      "server": "Del servidor ahora",
+      "as": "Guardar como",
+      "new": "Plantilla nueva",
+      "replace": "Sustituir «{{name}}»",
+      "replaceHint": "Se cambia todo su contenido por lo que elijas aquí. Si tiene enlace, sigue siendo el mismo.",
+      "description": "Descripción (opcional)",
+      "what": "Qué entra",
+      "all": "Todo",
+      "none": "Nada",
+      "noRoles": "No hay roles que se puedan guardar.",
+      "missing": "Estos roles no entran en la plantilla, así que tampoco sus permisos en los canales: {{roles}}.",
+      "hidden": "En este servidor, @everyone no puede ver los canales por sí solo. Eso no se guarda: al usar la plantilla, los canales que no sean privados por sus propios permisos quedarán abiertos.",
+      "never": "Se guardan nombres, tipos, orden, temas, colores y permisos por rol. Nunca se guardan mensajes, miembros, permisos de personas concretas ni roles de bots o integraciones.",
+      "full": "Ya tienes {{max}} plantillas, el máximo de tu plan. Sustituye una o borra alguna en «Plantillas».",
+      "button": "Guardar",
+      "done": "Plantilla guardada. La encontrarás en «Plantillas», dentro de «Mis plantillas»."
+    },
+    "errors": {
+      "template_gone": "Esa plantilla ya no existe o su enlace dejó de funcionar.",
+      "template_name": "Escribe un nombre de 60 caracteres como máximo.",
+      "template_items": "Algo de lo que elegiste cambió. Cierra esta ventana y vuelve a abrirla.",
+      "template_empty": "Elige al menos un canal, una categoría o un rol.",
+      "template_limit": "Ya tienes el máximo de plantillas de tu plan.",
+      "unexpected": "No se pudo completar. Inténtalo de nuevo."
     }
   },
   "actions": {

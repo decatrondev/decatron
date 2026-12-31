@@ -364,7 +364,7 @@
     "intro4": "Mark what you want to delete. You can unmark it right up until you apply.",
     "zero": "Start from scratch",
     "markAll": "Mark everything for deletion",
-    "intro5": "Use a template: it adds categories, channels and roles to the draft without removing anything of yours.",
+    "intro5": "Use a template: it adds categories, channels and roles to the draft without removing anything of yours. You can also save your design as a template to use it in another server or share it with a link.",
     "intro6": "Or start from scratch: everything that can be deleted is marked, and you unmark what you want to keep.",
     "intro7": "Ask the AI for a proposal: describe the server you want and see what it would add before accepting it. It is paid with your credits."
   },
@@ -561,6 +561,78 @@
       "team": "Team {{n}}",
       "teamChat": "team-{{n}}",
       "teamVoice": "Team {{n}} voice"
+    },
+    "from": {
+      "decatron": "Decatron's",
+      "mine": "My templates",
+      "link": "From a link"
+    },
+    "delicate": "This template gives sensitive permissions",
+    "adminRemoved": "In the template these roles were administrators. Here they are created without that permission: {{roles}}.",
+    "mine": {
+      "count": "You have {{n}} of {{max}} templates.",
+      "empty": "You have no templates yet",
+      "emptyText": "In “Design”, click “Save as template” to create your first one.",
+      "size": "Categories: {{categories}} · Channels: {{channels}} · Roles: {{roles}}",
+      "private": "Private",
+      "linked": "With link",
+      "share": "Share",
+      "edit": "Name and description",
+      "delete": "Delete",
+      "editHint": "To change its channels or roles, use “Save as template” and choose to replace it.",
+      "deleteText": "The template is deleted and its link stops working. What was already added with it does not change.",
+      "deleteYes": "Delete template"
+    },
+    "link": {
+      "intro": "Only you can see this template. If you create a link, anyone who has it can see and use its channels, topics, roles and permissions.",
+      "create": "Create link",
+      "label": "Template link",
+      "on": "Anyone with this link can see and use the template.",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "change": "Change link",
+      "off": "Stop sharing",
+      "changeHint": "If you change it or stop sharing, the previous link stops working. Anyone who already used it keeps what they added.",
+      "paste": "Paste the link you were given",
+      "see": "View template",
+      "bad": "That text is not a template link."
+    },
+    "shared": {
+      "title": "Someone shared a template with you",
+      "text": "You can see what it would add to “{{server}}” before using it. If you manage another server, choose it above first.",
+      "other": "You cannot use it here because your channel is secondary in “{{server}}”. If you manage another server, choose it above.",
+      "see": "View template",
+      "no": "Not now"
+    },
+    "save": {
+      "open": "Save as template",
+      "title": "Save as template",
+      "intro": "Save the structure to use it in any of your servers. It starts as private; you can share it with a link later.",
+      "draft": "From the draft",
+      "server": "From the server now",
+      "as": "Save as",
+      "new": "New template",
+      "replace": "Replace “{{name}}”",
+      "replaceHint": "All its content is replaced with what you choose here. If it has a link, the link stays the same.",
+      "description": "Description (optional)",
+      "what": "What goes in",
+      "all": "All",
+      "none": "None",
+      "noRoles": "There are no roles that can be saved.",
+      "missing": "These roles are not included in the template, so neither are their channel permissions: {{roles}}.",
+      "hidden": "In this server, @everyone cannot see channels on its own. That is not saved: when the template is used, channels that are not private through their own permissions will be open.",
+      "never": "Names, types, order, topics, colors and role permissions are saved. Messages, members, permissions of specific people and bot or integration roles are never saved.",
+      "full": "You already have {{max}} templates, the maximum for your plan. Replace one or delete one in “Templates”.",
+      "button": "Save",
+      "done": "Template saved. You will find it in “Templates”, under “My templates”."
+    },
+    "errors": {
+      "template_gone": "That template no longer exists or its link stopped working.",
+      "template_name": "Enter a name of up to 60 characters.",
+      "template_items": "Something you chose has changed. Close this window and open it again.",
+      "template_empty": "Choose at least one channel, category or role.",
+      "template_limit": "You already have the maximum number of templates for your plan.",
+      "unexpected": "It could not be completed. Try again."
     }
   },
   "actions": {

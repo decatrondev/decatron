@@ -791,6 +791,7 @@
       "discordAiCategories": "Categories per AI proposal",
       "discordAiChannels": "Channels per AI proposal",
       "discordAiRoles": "New roles per AI proposal",
+      "discordTemplates": "Saved Discord templates",
       "queueHidePromo": "Hide the Decatron card in the queue"
     },
     "unlimited": "No limit",
