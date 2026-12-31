@@ -101,11 +101,14 @@ namespace Decatron.Controllers
             accepted = counts.GetValueOrDefault((s.Id, SeriesRules.Accepted)), pending = counts.GetValueOrDefault((s.Id, SeriesRules.Pending)),
         };
 
-        private static object DetailDto(GameSeries s) => new
+        /// <summary>La dirección del servidor solo la ve y la cambia el dueño del canal, con cualquiera de sus cuentas. Los moderadores no.</summary>
+        private bool IsOwner(AccountChannels a) => a.Members.Any(m => m.UserId == UserId);
+
+        private static object DetailDto(GameSeries s, bool owner) => new
         {
             s.Id, s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, bannerDesign = SeriesBanner.Read(s.BannerDesign, s.Id),
             s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
-            s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, s.ServerAddress, s.Rules, s.Question,
+            s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
             entry = SeriesRules.ReadEntry(s.Entry),
         };
 
@@ -150,18 +153,19 @@ namespace Decatron.Controllers
         }
 
         [HttpGet("{id:long}")]
-        public Task<IActionResult> Get(long id) => WithSeries(id, async (_, c, s) =>
-            Ok(new { success = true, series = DetailDto(s), members = (await SeriesStore.MembersAsync(c.Db, s.Id)).Select(MemberDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
+        public Task<IActionResult> Get(long id) => WithSeries(id, async (a, c, s) =>
+            Ok(new { success = true, series = DetailDto(s, IsOwner(a)), members = (await SeriesStore.MembersAsync(c.Db, s.Id)).Select(MemberDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
 
         // ── Serie ──
 
         [HttpPost]
-        public Task<IActionResult> Create([FromBody] SeriesInput body) => With(async (_, c) =>
+        public Task<IActionResult> Create([FromBody] SeriesInput body) => With(async (a, c) =>
         {
+            if (!IsOwner(a)) body.ServerAddress = null;
             // Se crea con lo básico; el modpack se elige después, al editar
             (body.PackProjectId, body.PackVersionId, body.StartsAt, body.EndsAt) = (null, null, ToUtc(body.StartsAt), ToUtc(body.EndsAt));
             var (code, s) = await SeriesStore.CreateAsync(c.Db, c.OwnerId, body, c.Limits, c.Now);
-            return s == null ? Fail(code) : Ok(new { success = true, series = DetailDto(s) });
+            return s == null ? Fail(code) : Ok(new { success = true, series = DetailDto(s, IsOwner(a)) });
         });
 
         [HttpPut("{id:long}")]
@@ -175,8 +179,10 @@ namespace Decatron.Controllers
             if (wantsPack) (packCode, pack) = await _packs.ResolveAsync(body.PackProjectId, body.PackVersionId, ct);
             (body.StartsAt, body.EndsAt) = (ToUtc(body.StartsAt), ToUtc(body.EndsAt));
 
-            return await WithSeries(id, async (_, c, s) =>
+            return await WithSeries(id, async (a, c, s) =>
             {
+                // A un moderador no le llegó la dirección: lo que mande no cuenta y se conserva la que hay
+                if (!IsOwner(a)) body.ServerAddress = s.ServerAddress;
                 if (packCode == "modrinth_down" && s.PackProjectId == body.PackProjectId && s.PackVersionId == body.PackVersionId)
                 {
                     // Modrinth caído y el mismo modpack de antes: se conserva lo ya comprobado
@@ -190,7 +196,7 @@ namespace Decatron.Controllers
                     body.Loader = pack.Loader;
                 }
                 var code = await SeriesStore.UpdateAsync(c.Db, s, body, pack, c.Now);
-                return code == "ok" ? Ok(new { success = true, series = DetailDto(s) }) : Fail(code);
+                return code == "ok" ? Ok(new { success = true, series = DetailDto(s, IsOwner(a)) }) : Fail(code);
             });
         }
 

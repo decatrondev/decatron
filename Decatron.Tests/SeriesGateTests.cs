@@ -23,6 +23,18 @@ public class SeriesGateTests
         foreach (var bad in new[] { null, "", k, "Bearer ", "Bearer dsg_corta", "Basic " + k, "Bearer " + k + "x", "Bearer x' OR 1=1" }) Assert.Null(SeriesGate.ReadKey(bad));
     }
 
+    [Fact(DisplayName = "Puerta: el pase es de una cuenta y una serie, y solo cuenta si sigue aceptada")]
+    public void Passes()
+    {
+        var p = new SeriesPasses(new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
+        Assert.Empty(p.Among(1, new[] { "ana", "beto" }));
+        p.Give(1, "ana");
+        p.Give(1, "expulsado");
+        Assert.Equal(new[] { "ana" }, p.Among(1, new[] { "ana", "beto" }));
+        Assert.Empty(p.Among(2, new[] { "ana", "beto" }));
+        Assert.True(SeriesPasses.Ttl.TotalSeconds > SeriesPasses.RenewSeconds * 3);
+    }
+
     [Fact(DisplayName = "Puerta S4: lista de jugadores, cambio de clave y aislamiento, sobre la base")]
     public async Task Flow()
     {

@@ -6,11 +6,10 @@ import { Card } from '../../../../components/overlay-editor/ui';
 import { errorCode, run, type SeriesEdit } from '../hooks';
 import { ConfirmButton, Notice, muted, useDates } from './ui';
 
-/** Versión publicada del complemento y para qué Minecraft existe. */
+/** El complemento publicado y para qué Minecraft existe. */
 const GATE = {
-    version: '0.1.0',
     minecraft: ['26.4.1', '1.21.1', '1.20.1'],
-    file: (mc: string) => `https://github.com/decatrondev/decatron-launcher/releases/download/gate-v0.1.0/decatron-gate-fabric-${mc}-0.1.0.jar`,
+    file: (mc: string) => `https://github.com/decatrondev/decatron-launcher/releases/download/gate-v0.2.0/decatron-gate-fabric-${mc}-0.2.0.jar`,
 };
 const FILE = 'decatron-gate.properties';
 
@@ -54,6 +53,7 @@ export default function GateCard({ edit }: { edit: SeriesEdit }) {
                         ? <Notice tone="warn"><p className="font-bold">{t('gate.lost')}</p><p>{t('gate.lostInfo', { when: dates(gate.lastSeenAt) })}</p></Notice>
                         : <Notice tone="info"><p className="font-bold">{t('gate.waiting')}</p><p>{t('gate.waitingInfo')}</p></Notice>)}
                 {gate?.connected && gate.mcVersion && s.mcVersion && gate.mcVersion !== s.mcVersion && <Notice tone="warn"><p>{t('gate.otherVersion', { server: gate.mcVersion, series: s.mcVersion })}</p></Notice>}
+                {gate?.modVersion === '0.1.0' && <Notice tone="warn"><p>{t('gate.oldMod')}</p></Notice>}
                 {!fits && <Notice tone="warn"><p>{t('gate.onlyFabric')}</p></Notice>}
 
                 <div>
@@ -94,6 +94,7 @@ export default function GateCard({ edit }: { edit: SeriesEdit }) {
 
                 <div>
                     <h4 className="font-bold text-ds-text text-sm 3xl:text-base">{t('gate.step3')}</h4>
+                    <p className={`mt-1 ${muted}`}>{t('gate.step3Whitelist')}</p>
                     <p className={`mt-1 ${muted}`}>{t('gate.step3Body')}</p>
                 </div>
                 {error && <Notice tone="danger">{t(`errors.${error}`, { defaultValue: t('errors.failed') })}</Notice>}

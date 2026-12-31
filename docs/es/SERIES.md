@@ -41,7 +41,7 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 - Quien ya fue aceptado y pierde su rol sigue en la serie hasta que el streamer lo saque.
 - Un rechazado o expulsado no puede volver a pedir; el streamer sí puede aceptarlo después.
 - Una cuenta de Minecraft solo puede estar una vez en cada serie.
-- **La dirección del servidor** es para los aceptados y quienes manejan la serie. No se aceptan direcciones de red local. La dirección sola no protege el servidor: para eso está la puerta.
+- **La dirección del servidor** solo la ve y la cambia el dueño del canal; en el panel sale tapada. Los moderadores solo saben si está puesta y los jugadores no la ven: el launcher la recibe al pulsar «Jugar». El equipo del jugador se conecta a ella, así que esconderla del todo no es posible: lo que protege el servidor es la puerta. No se aceptan direcciones de red local.
 - Borrar una serie borra sus solicitudes, jugadores, bloqueos propios e imágenes.
 
 ## Imágenes
@@ -67,7 +67,8 @@ Rutas en `/api/launcher/series` (`LauncherSeriesController`), con la sesión OAu
 | Método | Ruta | Qué hace |
 |---|---|---|
 | `GET` | `/api/launcher/series` | `mine` (las de la persona) y `open` (públicas que reciben solicitudes) |
-| `GET` | `/api/launcher/series/{code}` | Detalle y situación de la persona. `serverAddress` solo viaja a un aceptado con la serie activa |
+| `GET` | `/api/launcher/series/{code}` | Detalle y situación de la persona. Lleva `hasAddress`, nunca la dirección |
+| `POST` | `/api/launcher/series/{code}/play` | Da un pase para la puerta y `serverAddress`, solo a un aceptado con la serie activa. Se repite cada `renewSeconds` mientras el juego está abierto |
 | `POST` | `/api/launcher/series/minecraft-proof` | Da un `serverId` de un solo uso, válido cinco minutos |
 | `POST` | `/api/launcher/series/{code}/join` | `mcName`, `answer`, `acceptRules`: pide entrar |
 | `POST` | `/api/launcher/series/{code}/leave` | Sale de la serie o retira la solicitud |
@@ -76,7 +77,7 @@ Rutas en `/api/launcher/series` (`LauncherSeriesController`), con la sesión OAu
 - **El rol** se consulta en vivo en Twitch con la sesión del streamer; si no se puede, se usa lo guardado. En Kick solo hay lo guardado, porque su API no permite preguntarlo (`SeriesRoleChecker.cs`). Un canal con una serie activa que pide un rol entra en la revisión periódica de roles.
 - Un invitado por nombre vale en cada plataforma donde el streamer tiene canal.
 - El streamer entra a su propia serie sin revisión.
-- Motivos de rechazo: `not_open`, `rules_required`, `invalid_mc`, `proof_expired`, `proof_failed`, `mojang_down`, `not_eligible`, `full`, `blocked`, `rejected`, `removed`, `mc_taken`.
+- Motivos de rechazo: `not_open`, `rules_required`, `invalid_mc`, `proof_expired`, `proof_failed`, `mojang_down`, `not_eligible`, `full`, `blocked`, `rejected`, `removed`, `mc_taken`. Al jugar: `cannot_play`, `no_address`.
 
 ## Puerta del servidor
 
@@ -84,14 +85,18 @@ Complemento para el servidor de Minecraft del streamer. Su código está en `ser
 
 1. El streamer crea la clave en «Juego y servidor». Se ve una sola vez: la base guarda su SHA-256. Una clave por serie; crear otra anula la anterior.
 2. La clave va en `config/decatron-gate.properties` del servidor (`key`, `language`).
-3. El servidor llama a `POST /api/series-gate/sync` cada 20 segundos con `Authorization: Bearer dsg_…` y recibe las cuentas de Minecraft aceptadas. Manda su versión de Minecraft, la del complemento y cuántos juegan. La llamada sale del servidor: no hay que abrir puertos.
+3. El servidor llama a `POST /api/series-gate/sync` cada 10 segundos con `Authorization: Bearer dsg_…` y recibe las cuentas de Minecraft aceptadas (`players`) y las que tienen pase (`passes`). Manda su versión de Minecraft, la del complemento y cuántos juegan. La llamada sale del servidor: no hay que abrir puertos.
+
+4. En `server.properties` hay que poner `white-list=false`: desde las versiones nuevas la lista blanca de Minecraft viene encendida y rechaza también a los aceptados.
+
+**El pase.** Se da al pulsar «Jugar» en el launcher, dura 10 minutos y se renueva mientras el juego está abierto (`SeriesPasses.cs`, en memoria). Desde el complemento 0.2.0 un aceptado sin pase no entra; a quien ya juega no se le corta si el pase vence. El complemento 0.1.0 no conoce los pases y deja entrar a cualquier aceptado. Quien abrió el juego con el launcher podría conectarse también desde otro programa con la misma cuenta mientras dure el pase.
 
 | Situación | Quién entra |
 |---|---|
-| Serie abierta o cerrada a solicitudes | Aceptados sin bloqueo y administradores (ops) |
+| Serie abierta o cerrada a solicitudes | Aceptados sin bloqueo y con pase, y administradores (ops) |
 | Borrador o terminada | Solo administradores |
 | Expulsado o bloqueado mientras juega | Sale en la siguiente vuelta |
-| Decatron no responde | Vale la última lista guardada; sin lista, solo administradores |
+| Decatron no responde | Vale la última lista guardada, con sus pases; sin lista, solo administradores |
 | Clave cambiada o quitada (401) | Solo administradores; a quien ya juega no se le corta |
 | `online-mode=false` | Nadie: Minecraft no comprueba quién es cada uno |
 

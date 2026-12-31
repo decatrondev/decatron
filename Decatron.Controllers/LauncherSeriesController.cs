@@ -18,7 +18,7 @@ namespace Decatron.Controllers
 {
     /// <summary>
     /// Series de Minecraft para Decatron Launcher: ver, pedir entrar y salir, siempre en nombre de quien dio el permiso «action:series».
-    /// La dirección del servidor solo viaja a un aceptado con la serie activa.
+    /// La dirección del servidor solo viaja al pulsar «Jugar», a un aceptado con la serie activa.
     /// </summary>
     [ApiController]
     [OAuthAuthorize]
@@ -35,10 +35,11 @@ namespace Decatron.Controllers
         private readonly SeriesRoleChecker _roles;
         private readonly MinecraftProof _proof;
         private readonly AccountChannelResolver _accounts;
+        private readonly SeriesPasses _passes;
 
-        public LauncherSeriesController(DecatronDbContext db, SeriesService series, SeriesRoleChecker roles, MinecraftProof proof, AccountChannelResolver accounts)
+        public LauncherSeriesController(DecatronDbContext db, SeriesService series, SeriesRoleChecker roles, MinecraftProof proof, AccountChannelResolver accounts, SeriesPasses passes)
         {
-            _db = db; _series = series; _roles = roles; _proof = proof; _accounts = accounts;
+            _db = db; _series = series; _roles = roles; _proof = proof; _accounts = accounts; _passes = passes;
         }
 
         public sealed class JoinBody
@@ -126,8 +127,7 @@ namespace Decatron.Controllers
             var isOwner = id == owner.Principal.UserId;
             var me = await _db.GameSeriesMembers.AsNoTracking().FirstOrDefaultAsync(m => m.SeriesId == s.Id && m.PersonId == id);
             if (!SeriesRules.CanSee(s, isOwner, me?.Status)) return Fail("not_found");
-            var blocks = await SeriesStore.BlocksAsync(_db, s.ChannelOwnerId);
-            var blocked = SeriesRules.IsBlocked(blocks, s.Id, new SeriesPerson(id, person.Principal.Platform, LoginOf(person.Principal), "", Logins(person), me?.McUuid ?? "", me?.McName ?? ""));
+            var blocked = await IsBlockedAsync(s, person, me);
             var play = SeriesRules.CanPlay(s, me?.Status, blocked);
             var entry = SeriesRules.ReadEntry(s.Entry);
             var names = await NamesAsync(new[] { s.ChannelOwnerId });
@@ -144,9 +144,35 @@ namespace Decatron.Controllers
                 me = new
                 {
                     isOwner, blocked, status = me?.Status == SeriesRules.Left ? null : me?.Status, mcName = me?.McName, mcUuid = me?.McUuid, requestedAt = Utc(me?.RequestedAt),
-                    canPlay = play, serverAddress = play ? s.ServerAddress : null,
+                    canPlay = play, hasAddress = s.ServerAddress != null,
                 },
             });
+        }
+
+        private async Task<bool> IsBlockedAsync(GameSeries s, AccountChannels person, GameSeriesMember? me)
+        {
+            var c = person.Principal;
+            return SeriesRules.IsBlocked(await SeriesStore.BlocksAsync(_db, s.ChannelOwnerId), s.Id,
+                new SeriesPerson(c.UserId, c.Platform, LoginOf(c), "", Logins(person), me?.McUuid ?? "", me?.McName ?? ""));
+        }
+
+        /// <summary>
+        /// Pulsó «Jugar»: le da un pase para la puerta y la dirección del servidor, que el launcher usa sin mostrarla. El launcher lo repite
+        /// cada «renewSeconds» mientras el juego está abierto, para que pueda volver a conectarse.
+        /// </summary>
+        [HttpPost("{code}/play")]
+        public async Task<IActionResult> Play(string code)
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var s = await SeriesStore.FindByCodeAsync(_db, code);
+            if (s == null || await OwnerAsync(s) == null) return Fail("not_found");
+            var me = await _db.GameSeriesMembers.AsNoTracking().FirstOrDefaultAsync(m => m.SeriesId == s.Id && m.PersonId == person.Principal.UserId);
+            if (me == null || !SeriesRules.CanPlay(s, me.Status, await IsBlockedAsync(s, person, me))) return Fail("cannot_play");
+            if (s.ServerAddress == null) return Fail("no_address");
+            _passes.Give(s.Id, me.McUuid);
+            Response.Headers.CacheControl = "no-store";
+            return Ok(new { success = true, serverAddress = s.ServerAddress, renewSeconds = SeriesPasses.RenewSeconds });
         }
 
         /// <summary>Paso 1 para pedir entrar: un número para demostrar ante Mojang que la cuenta de Minecraft es suya.</summary>

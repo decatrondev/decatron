@@ -22,8 +22,9 @@ namespace Decatron.Controllers
         private readonly DecatronDbContext _db;
         private readonly SeriesService _series;
         private readonly AccountChannelResolver _accounts;
+        private readonly SeriesPasses _passes;
 
-        public SeriesGateController(DecatronDbContext db, SeriesService series, AccountChannelResolver accounts) { _db = db; _series = series; _accounts = accounts; }
+        public SeriesGateController(DecatronDbContext db, SeriesService series, AccountChannelResolver accounts, SeriesPasses passes) { _db = db; _series = series; _accounts = accounts; _passes = passes; }
 
         [HttpPost("sync")]
         [RequestSizeLimit(4 * 1024)]
@@ -47,6 +48,8 @@ namespace Decatron.Controllers
                 code = s.Visibility == "public" ? s.Code : null,
                 pollSeconds = SeriesGate.PollSeconds,
                 players,
+                // Quién pulsó «Jugar» en el launcher. El complemento 0.1.0 no lo conoce y deja entrar a cualquier aceptado
+                passes = _passes.Among(s.Id, players),
             });
         }
     }

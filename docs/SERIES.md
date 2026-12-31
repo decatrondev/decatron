@@ -41,7 +41,7 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 - An accepted player who loses their role stays in the series until the streamer removes them.
 - Someone rejected or removed can't ask again; the streamer can still accept them later.
 - A Minecraft account can only be in each series once.
-- **The server address** is for accepted players and those managing the series. Local network addresses are not accepted. The address alone doesn't protect the server.
+- **The server address** can only be seen and changed by the channel owner; the dashboard shows it covered. Moderators only know whether it is set and players never see it: the launcher receives it when they press “Play”. The player's computer connects to it, so hiding it completely isn't possible: what protects the server is the gate. Local network addresses are not accepted.
 - Deleting a series deletes its requests, players, its own blocks and its images.
 
 ## Images
@@ -67,7 +67,8 @@ Routes under `/api/launcher/series` (`LauncherSeriesController`), with the perso
 | Method | Route | What it does |
 |---|---|---|
 | `GET` | `/api/launcher/series` | `mine` (the person's) and `open` (public ones taking requests) |
-| `GET` | `/api/launcher/series/{code}` | Details and the person's situation. `serverAddress` is only sent to an accepted player while the series is active |
+| `GET` | `/api/launcher/series/{code}` | Details and the person's situation. Carries `hasAddress`, never the address |
+| `POST` | `/api/launcher/series/{code}/play` | Gives a pass for the gate and `serverAddress`, only to an accepted player while the series is active. Repeated every `renewSeconds` while the game is open |
 | `POST` | `/api/launcher/series/minecraft-proof` | Gives a single-use `serverId`, valid for five minutes |
 | `POST` | `/api/launcher/series/{code}/join` | `mcName`, `answer`, `acceptRules`: asks to join |
 | `POST` | `/api/launcher/series/{code}/leave` | Leaves the series or withdraws the request |
@@ -76,7 +77,7 @@ Routes under `/api/launcher/series` (`LauncherSeriesController`), with the perso
 - **The role** is checked live on Twitch with the streamer's session, falling back to stored data. On Kick there is only stored data, because its API doesn't allow asking (`SeriesRoleChecker.cs`). A channel with an active series that requires a role joins the periodic role sync.
 - Someone invited by name counts on each platform where the streamer has a channel.
 - The streamer joins their own series without review.
-- Rejection reasons: `not_open`, `rules_required`, `invalid_mc`, `proof_expired`, `proof_failed`, `mojang_down`, `not_eligible`, `full`, `blocked`, `rejected`, `removed`, `mc_taken`.
+- Rejection reasons: `not_open`, `rules_required`, `invalid_mc`, `proof_expired`, `proof_failed`, `mojang_down`, `not_eligible`, `full`, `blocked`, `rejected`, `removed`, `mc_taken`. When playing: `cannot_play`, `no_address`.
 
 ## Server gate
 
@@ -84,14 +85,17 @@ An add-on for the streamer's Minecraft server. Its code is in `server-gate/` in 
 
 1. The streamer creates the key in “Game and server”. It is shown only once: the database stores its SHA-256. One key per series; creating another cancels the previous one.
 2. The key goes in the server's `config/decatron-gate.properties` (`key`, `language`).
-3. The server calls `POST /api/series-gate/sync` every 20 seconds with `Authorization: Bearer dsg_…` and gets the accepted Minecraft accounts. It sends its Minecraft version, the add-on version and how many are playing. The call goes out from the server: no ports to open.
+3. The server calls `POST /api/series-gate/sync` every 10 seconds with `Authorization: Bearer dsg_…` and gets the accepted Minecraft accounts (`players`) and those holding a pass (`passes`). It sends its Minecraft version, the add-on version and how many are playing. The call goes out from the server: no ports to open.
+4. `server.properties` needs `white-list=false`: in newer versions Minecraft's own whitelist comes turned on and also rejects accepted players.
+
+**The pass.** It is given when pressing “Play” in the launcher, lasts 10 minutes and is renewed while the game is open (`SeriesPasses.cs`, in memory). Since add-on 0.2.0 an accepted player without a pass can't join; those already playing aren't cut off if the pass expires. Add-on 0.1.0 doesn't know about passes and lets any accepted player in. Someone who opened the game with the launcher could also connect from another program with the same account while the pass lasts.
 
 | Situation | Who gets in |
 |---|---|
-| Series open, or closed to requests | Accepted players who aren't blocked, and operators (ops) |
+| Series open, or closed to requests | Accepted players who aren't blocked and hold a pass, and operators (ops) |
 | Draft or ended | Operators only |
 | Kicked out or blocked while playing | Leaves on the next round |
-| Decatron doesn't respond | The last saved list applies; without a list, operators only |
+| Decatron doesn't respond | The last saved list applies, with its passes; without a list, operators only |
 | Key changed or removed (401) | Operators only; those already playing aren't cut off |
 | `online-mode=false` | Nobody: Minecraft doesn't verify who each player is |
 

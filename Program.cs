@@ -435,12 +435,12 @@ try
             });
         });
 
-        // Puerta del servidor de las series: cada servidor pide la lista 3 veces por minuto; varios pueden salir por la misma IP de un hosting.
+        // Puerta del servidor de las series: cada servidor pide la lista 6 veces por minuto; varios pueden salir por la misma IP de un hosting.
         options.AddPolicy("series-gate", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "anon", _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
             {
                 Window = TimeSpan.FromMinutes(1),
-                PermitLimit = 240,
+                PermitLimit = 480,
                 QueueLimit = 0,
             }));
 
@@ -827,6 +827,7 @@ try
     builder.Services.AddSingleton<Decatron.Services.PlayerQueue.PlayerQueueService>(); // Cola de jugadores: una operación a la vez por canal
     builder.Services.AddSingleton<Decatron.Services.Series.SeriesService>(); // Series de Minecraft: una operación a la vez por canal
     builder.Services.AddSingleton<Decatron.Services.Series.MinecraftProof>(); // Series: comprueba que la cuenta de Minecraft es de quien pide entrar
+    builder.Services.AddSingleton<Decatron.Services.Series.SeriesPasses>(); // Series: pases del launcher para entrar por la puerta del servidor
     builder.Services.AddScoped<Decatron.Services.Series.SeriesRoleChecker>(); // Series: ¿cumple el requisito del streamer?
     builder.Services.AddSingleton<Decatron.Services.Series.ModrinthPacks>(); // Series: modpacks de Modrinth (solo lectura)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundMediaProcessor>(); // Biblioteca de sonidos: ffprobe/ffmpeg (solo lo subido nuevo)

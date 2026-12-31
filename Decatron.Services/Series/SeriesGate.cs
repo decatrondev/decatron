@@ -21,7 +21,7 @@ namespace Decatron.Services.Series
     public static class SeriesGate
     {
         /// <summary>Cada cuánto pide la lista el servidor.</summary>
-        public const int PollSeconds = 20;
+        public const int PollSeconds = 10;
         /// <summary>Sin noticias en este tiempo, el panel la da por desconectada.</summary>
         public static readonly TimeSpan OnlineWindow = TimeSpan.FromSeconds(75);
 

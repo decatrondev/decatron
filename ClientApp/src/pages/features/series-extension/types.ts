@@ -21,7 +21,7 @@ export interface SeriesSummary {
 export interface SeriesDetail {
     id: number; code: string; name: string; description: string; imageUrl: string | null; bannerUrl: string | null; bannerDesign: BannerDesign | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     startsAt: string | null; endsAt: string | null; mcVersion: string; loader: Loader; packProjectId: string | null; packVersionId: string | null;
-    packTitle: string | null; packVersionName: string | null; serverAddress: string | null; rules: string; question: string; entry: SeriesEntry;
+    packTitle: string | null; packVersionName: string | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry;
 }
 
 /** Quien pide entrar. El rol no viaja nunca: solo needsCheck, cuando el requisito no se pudo comprobar. */

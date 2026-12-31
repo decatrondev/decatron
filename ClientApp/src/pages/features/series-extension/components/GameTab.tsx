@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Package, Search } from 'lucide-react';
+import { Eye, EyeOff, Package, Search } from 'lucide-react';
 import api from '../../../../services/api';
 import { Card, Field, Select, inputClass } from '../../../../components/overlay-editor/ui';
 import { errorCode, type SeriesEdit } from '../hooks';
@@ -13,6 +13,8 @@ const LOADERS: Loader[] = ['vanilla', 'fabric', 'quilt', 'forge', 'neoforge'];
 export default function GameTab({ edit }: { edit: SeriesEdit }) {
     const { t } = useTranslation('series');
     const s = edit.draft!;
+    // Tapada siempre al abrir: el streamer puede tener el panel en pantalla
+    const [showAddress, setShowAddress] = useState(false);
     const [searching, setSearching] = useState(false);
     const [query, setQuery] = useState('');
     const [hits, setHits] = useState<PackHit[] | null>(null);
@@ -118,9 +120,21 @@ export default function GameTab({ edit }: { edit: SeriesEdit }) {
 
             <Card title={t('game.serverTitle')} description={t('game.serverDesc')}>
                 <div className="space-y-4">
-                    <Field label={t('game.address')} hint={t('game.addressHint')}>
+                    {!s.canSeeAddress ? (
+                        <Notice tone="info"><p className="font-bold">{t(s.hasAddress ? 'game.addressSet' : 'game.addressMissing')}</p><p>{t('game.addressOwner')}</p></Notice>
+                    ) : !showAddress ? (
+                        <div>
+                            <p className="font-bold text-ds-text text-sm 3xl:text-base">{t('game.address')}</p>
+                            <div className="flex flex-wrap items-center gap-3 mt-2">
+                                <span className={muted}>{s.serverAddress ? '••••••••••••' : t('game.addressMissing')}</span>
+                                <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => setShowAddress(true)}><Eye className="w-4 h-4" />{t(s.serverAddress ? 'game.addressShow' : 'game.addressAdd')}</button>
+                            </div>
+                            <p className="mt-2 text-xs 3xl:text-sm text-ds-soft">{t('game.addressHint')}</p>
+                        </div>
+                    ) : <Field label={t('game.address')} hint={t('game.addressHint')}>
                         <input className={inputClass} value={s.serverAddress ?? ''} maxLength={260} placeholder="play.miserver.net" spellCheck={false} autoCapitalize="none" onChange={e => edit.set({ serverAddress: e.target.value.trim() || null })} />
-                    </Field>
+                        <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm mt-2" onClick={() => setShowAddress(false)}><EyeOff className="w-4 h-4" />{t('game.addressHide')}</button>
+                    </Field>}
                     {!edit.gate?.connected && <Notice tone="warn"><p>{t('game.addressWarn')}</p></Notice>}
                 </div>
             </Card>

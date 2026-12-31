@@ -932,6 +932,7 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `GET` | `/api/launcher/series/{code}` | JWT |
 | `POST` | `/api/launcher/series/{code}/join` | JWT |
 | `POST` | `/api/launcher/series/{code}/leave` | JWT |
+| `POST` | `/api/launcher/series/{code}/play` | JWT |
 
 ### Live Overlays
 
