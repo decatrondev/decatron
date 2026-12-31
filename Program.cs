@@ -611,6 +611,9 @@ try
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.DesignAiGuard>();
     builder.Services.AddScoped<Decatron.Discord.DiscordServerAccess>();
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.IDiscordGuildWriter, Decatron.Services.DiscordServer.DiscordGuildWriter>();
+    builder.Services.AddSingleton<Decatron.Services.DiscordServer.IDiscordMemberWriter, Decatron.Services.DiscordServer.DiscordMemberWriter>();
+    builder.Services.AddSingleton<Decatron.Discord.DiscordMemberActionQueue>();
+    builder.Services.AddHostedService<Decatron.Discord.DiscordMemberActionWorker>(); // acciones sobre miembros: roles, apodo y silenciar
     builder.Services.AddSingleton<Decatron.Discord.DiscordApplyQueue>();
     builder.Services.AddHostedService<Decatron.Discord.DiscordServerApplyWorker>(); // pasa los borradores a Discord y retoma los que quedaron a medias
     builder.Services.AddSingleton<Decatron.Services.Platforms.Kick.KickTitleCategoryHandler>();

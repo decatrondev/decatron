@@ -82,7 +82,7 @@ public class DiscordServerController : ControllerBase
             {
                 id = r.Id, name = r.Name, color = r.Color == 0 ? null : $"#{r.Color:x6}", everyone = r.Id == guild.Id, managed = r.Managed, hoist = r.Hoist,
                 mentionable = r.Mentionable, admin = (r.Permissions & DiscordPermissionBits.Administrator) != 0,
-                aboveBot = r.Id != guild.Id && r.Position >= botPerson.TopPosition, members = r.Id == guild.Id ? guild.MemberCount : counts == null ? (int?)null : counts.GetValueOrDefault(r.Id),
+                aboveBot = r.Id != guild.Id && r.Position >= botPerson.TopPosition, aboveYou = r.Id != guild.Id && r.Position >= access.Person!.TopPosition, members = r.Id == guild.Id ? guild.MemberCount : counts == null ? (int?)null : counts.GetValueOrDefault(r.Id),
                 permissions = DiscordPermissionBits.Names(r.Permissions)
             }),
             bot = new
@@ -121,6 +121,10 @@ public class DiscordServerController : ControllerBase
             _ => found.OrderBy(m => m.DisplayName, StringComparer.OrdinalIgnoreCase)
         }).ThenBy(m => m.Id, StringComparer.Ordinal).ToList();
 
+        // Por qué no se puede actuar sobre alguien; al hacerlo se vuelve a comprobar en Discord.
+        var roles = await _reader.GetRolesAsync(guildId);
+        var bot = GuildPerson.From(guild, roles, await _reader.GetBotAsync(guildId));
+        var self = await _access.DiscordIdsAsync(DiscordGuildAccess.UserId(User)!.Value);
         var pages = Math.Max(1, (all.Count + size - 1) / size);
         page = Math.Clamp(page, 1, pages);
         var now = DateTimeOffset.UtcNow;
@@ -130,7 +134,8 @@ public class DiscordServerController : ControllerBase
             items = all.Skip((page - 1) * size).Take(size).Select(m => new
             {
                 id = m.Id, name = m.DisplayName, username = m.Username, nick = m.Nick, avatar = m.AvatarUrl, roles = m.RoleIds, joinedAt = m.JoinedAt,
-                bot = m.Bot, isOwner = m.Id == guild.OwnerId, timeoutUntil = m.TimeoutUntil > now ? m.TimeoutUntil : null
+                bot = m.Bot, isOwner = m.Id == guild.OwnerId, timeoutUntil = m.TimeoutUntil > now ? m.TimeoutUntil : null,
+                locked = Access.CanEdit ? DiscordMemberRules.Locked(guild, roles, m, Access.Person!, bot, self) : "read_only"
             })
         });
     }

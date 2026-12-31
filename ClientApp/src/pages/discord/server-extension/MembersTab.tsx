@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Users } from 'lucide-react';
+import { CheckSquare, Clock, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Badge, Button, Empty, Field, Input, Select, Spinner } from '../../../components/ds';
+import { Alert, Badge, Button, Checkbox, Empty, Field, Input, Select, Spinner } from '../../../components/ds';
 import { ConfigCard } from '../../../components/dashboard/config';
 import api from '../../../services/api';
 import Dialog from './Dialog';
+import { ActionDialog, MAX_MEMBERS, MemberHistoryDialog, type MemberActionKind } from './MemberActions';
 import { RoleDot } from './RolesTab';
 import { errorCode, type MemberPage, type ServerMember, type ServerOverview } from './types';
 
@@ -19,6 +20,15 @@ export default function MembersTab({ data, role, setRole }: { data: ServerOvervi
     const [loading, setLoading] = useState(true);
     const [selected, setSelected] = useState<ServerMember | null>(null);
     const [attempt, setAttempt] = useState(0);
+    const [picking, setPicking] = useState(false);
+    const [picked, setPicked] = useState<ServerMember[]>([]); // se conserva al cambiar de página o de búsqueda
+    const [action, setAction] = useState<{ kind: MemberActionKind; members: ServerMember[] } | null>(null);
+    const [history, setHistory] = useState(false);
+    const canEdit = data.you.canEdit, full = picked.length >= MAX_MEMBERS;
+    const stop = () => { setPicking(false); setPicked([]); };
+    const toggle = (m: ServerMember) => setPicked(l => l.some(x => x.id === m.id) ? l.filter(x => x.id !== m.id) : [...l, m]);
+    const changed = () => { setAttempt(n => n + 1); stop(); };
+    const act = (kind: MemberActionKind, members: ServerMember[]) => { setSelected(null); setAction({ kind, members }); };
     const roles = useMemo(() => new Map(data.roles.map(r => [r.id, r])), [data.roles]);
 
     useEffect(() => {
@@ -46,6 +56,10 @@ export default function MembersTab({ data, role, setRole }: { data: ServerOvervi
 
     return (
         <ConfigCard icon={<Users />} title={t('members.title')} hint={t('members.hint')}>
+            <div className="flex flex-wrap gap-2 mb-4">
+                {canEdit && !picking && <Button variant="secondary" size="sm" icon={<CheckSquare />} onClick={() => setPicking(true)}>{t('actions.pick')}</Button>}
+                <Button variant="secondary" size="sm" icon={<Clock />} onClick={() => setHistory(true)}>{t('actions.history')}</Button>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 <div className="lg:col-span-2"><Field label={t('members.search')}><Input type="search" value={text} maxLength={100} placeholder={t('members.searchPlaceholder')} onChange={e => setText(e.target.value)} /></Field></div>
                 <Field label={t('members.role')}>
@@ -66,15 +80,26 @@ export default function MembersTab({ data, role, setRole }: { data: ServerOvervi
             {!list && loading && <div className="flex justify-center py-10"><Spinner /></div>}
             {list && list.total === 0 && <Empty icon={<Users />} title={t('members.none')} />}
 
+            {picking && (
+                <div data-picking className="sticky top-0 z-10 mb-4 p-3 rounded-lg bg-ds-raised border border-ds-accent space-y-3">
+                    <p className="text-sm text-ds-text">{picked.length === 0 ? t('actions.pickHint', { max: MAX_MEMBERS }) : t('actions.picked', { count: picked.length })}{full && ` ${t('actions.pickFull', { max: MAX_MEMBERS })}`}</p>
+                    <div className="flex flex-wrap gap-2">
+                        {(['role_add', 'role_remove', 'timeout', 'untimeout'] as const).map(k => <Button key={k} size="sm" variant="secondary" disabled={picked.length === 0} onClick={() => act(k, picked)}>{t(`actions.${k}`)}</Button>)}
+                        <Button size="sm" variant="ghost" onClick={stop}>{t('design.cancel')}</Button>
+                    </div>
+                </div>
+            )}
+
             {list && list.total > 0 && (
                 <div aria-busy={loading} className={loading ? 'opacity-60' : undefined}>
                     <p className="text-sm text-ds-soft mb-3">{t('members.found', { count: list.total })}</p>
                     <ul className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                         {list.items.map(m => {
-                            const mine = rolesOf(m);
+                            const mine = rolesOf(m), on = picked.some(x => x.id === m.id);
                             return (
-                                <li key={m.id}>
-                                    <button type="button" onClick={() => setSelected(m)} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-ds-bg border border-ds-border hover:border-ds-accent text-left transition-colors">
+                                <li key={m.id} className="flex items-center gap-2">
+                                    {picking && <span title={m.locked ? t(`actions.why.${m.locked}`) : undefined}><Checkbox label={<span className="sr-only">{m.name}</span>} checked={on} disabled={!!m.locked || (full && !on)} onChange={() => toggle(m)} /></span>}
+                                    <button type="button" onClick={() => setSelected(m)} className="min-w-0 w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-ds-bg border border-ds-border hover:border-ds-accent text-left transition-colors">
                                         <img src={m.avatar} alt="" loading="lazy" className="w-10 h-10 rounded-full shrink-0 bg-ds-raised" />
                                         <span className="min-w-0 flex-1">
                                             <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-semibold text-sm text-ds-text truncate max-w-full">{m.name}</span>{tags(m)}</span>
@@ -111,9 +136,16 @@ export default function MembersTab({ data, role, setRole }: { data: ServerOvervi
                                     {rolesOf(selected).length === 0 ? <p className="text-sm">{t('members.noRoles')}</p>
                                         : <ul className="flex flex-wrap gap-x-4 gap-y-2">{rolesOf(selected).map(r => <li key={r.id} className="flex items-center gap-1.5 text-sm text-ds-text"><RoleDot color={r.color} />{r.name}</li>)}</ul>}
                                 </div>
+                                {canEdit && <div data-member-actions>
+                                    <p className="text-sm font-semibold text-ds-text mb-2">{t('actions.title')}</p>
+                                    {selected.locked ? <p className="text-sm text-ds-soft">{t(`actions.why.${selected.locked}`, { defaultValue: t('actions.why.rejected') })}</p>
+                                        : <div className="flex flex-wrap gap-2">{(['role_add', 'role_remove', 'nick', selected.timeoutUntil ? 'untimeout' : 'timeout'] as const).map(k => <Button key={k} size="sm" variant="secondary" onClick={() => act(k, [selected])}>{t(`actions.${k}`)}</Button>)}</div>}
+                                </div>}
                             </div>
                         </Dialog>
             )}
+            {action && <ActionDialog data={data} action={action.kind} members={action.members} onDone={changed} onClose={() => setAction(null)} />}
+            {history && <MemberHistoryDialog guildId={data.guild.id} onDone={changed} onClose={() => setHistory(false)} />}
         </ConfigCard>
     );
 }

@@ -47,6 +47,8 @@
     <Compile Include="../Decatron.Discord/DiscordServerApplyController.cs" Link="Controllers/DiscordServerApplyController.cs" />
     <Compile Include="../Decatron.Discord/DiscordServerApplyWorker.cs" Link="Controllers/DiscordServerApplyWorker.cs" />
     <Compile Include="../Decatron.Discord/DiscordServerAiController.cs" Link="Controllers/DiscordServerAiController.cs" />
+    <Compile Include="../Decatron.Discord/DiscordMemberActionsController.cs" Link="Controllers/DiscordMemberActionsController.cs" />
+    <Compile Include="../Decatron.Discord/DiscordMemberActionWorker.cs" Link="Controllers/DiscordMemberActionWorker.cs" />
     <Compile Include="../Decatron.Discord/DiscordOAuthController.cs" Link="Controllers/DiscordOAuthController.cs" />
     <Compile Include="../Decatron.Discord/DiscordAuthController.cs" Link="Controllers/DiscordAuthController.cs" />
     <Compile Include="../Decatron.Controllers/TournamentCallDonationsController.cs" Link="Controllers/TournamentCallDonationsController.cs" />

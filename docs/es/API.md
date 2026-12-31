@@ -502,6 +502,15 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `POST` | `/api/discord/alerts/{guildId}` | JWT + `settings` |
 | `GET` | `/api/discord/alerts/{guildId}/status` | JWT + `settings` |
 
+### Discord Member Actions
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `GET` | `/api/discord/server/{guildId}/members/actions` | JWT |
+| `POST` | `/api/discord/server/{guildId}/members/actions` | JWT |
+| `GET` | `/api/discord/server/{guildId}/members/actions/{id}` | JWT |
+| `POST` | `/api/discord/server/{guildId}/members/actions/{id}/undo` | JWT |
+
 ### Discord OAuth
 
 | Método | Ruta | Acceso |

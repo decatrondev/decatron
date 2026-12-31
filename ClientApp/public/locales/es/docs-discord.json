@@ -214,7 +214,7 @@
               ],
               [
                 "Miembros",
-                "La lista completa por páginas, con buscador, filtro por rol y orden. Al pulsar a una persona se abre su ficha."
+                "La lista completa por páginas, con buscador, filtro por rol y orden. Al pulsar a una persona se abre su ficha, con las acciones."
               ],
               [
                 "Diseñar",
@@ -229,7 +229,7 @@
           {
             "t": "note",
             "kind": "info",
-            "x": "Mirar no cambia nada en Discord. Lo que prepares en «Diseñar» se queda en un borrador hasta que lo revises y lo apliques."
+            "x": "Mirar no cambia nada en Discord. Lo que prepares en «Diseñar» se queda en un borrador hasta que lo revises y lo apliques; las acciones sobre miembros se hacen en el momento."
           }
         ]
       },
@@ -257,6 +257,59 @@
           {
             "t": "p",
             "x": "El buscador mira el nombre, el apodo y el ID. En servidores muy grandes se leen los primeros 10.000 miembros: fuera de esa lista solo encuentra nombres que empiezan por lo que escribes, y el filtro por rol no los cuenta. La página lo avisa cuando ocurre."
+          }
+        ]
+      },
+      {
+        "id": "acciones",
+        "title": "Acciones sobre miembros",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Abre la ficha de una persona, o pulsa «Seleccionar varios» en la pestaña «Miembros» para elegir hasta 50. Antes de confirmar ves a quién se aplica, y al terminar sale el resultado de cada persona."
+          },
+          {
+            "t": "table",
+            "head": [
+              "Acción",
+              "Qué hace"
+            ],
+            "rows": [
+              [
+                "Dar o quitar un rol",
+                "A una o a varias personas. No se pueden dar los roles con administrador, los que maneja una integración ni los que están por encima del tuyo o del bot."
+              ],
+              [
+                "Cambiar apodo",
+                "De una persona en una, hasta 32 caracteres. Vacío, quita el apodo."
+              ],
+              [
+                "Aislar temporalmente",
+                "De 1 minuto a 28 días: no puede escribir, reaccionar ni hablar en los canales de voz, pero sigue en el servidor. Discord no permite aislar a un administrador."
+              ],
+              [
+                "Quitar aislamiento",
+                "Termina el aislamiento antes de tiempo."
+              ]
+            ]
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Pueden hacerlo el dueño del servidor y quien administra el canal principal. Desde un canal secundario solo se puede mirar.",
+              "No se puede actuar sobre el dueño, los bots, tu propia cuenta ni quien tenga un rol igual o superior al tuyo o al del bot.",
+              "El motivo es opcional: se guarda en el historial y en el registro de auditoría de Discord.",
+              "Al aislar puedes marcar que se avise por mensaje directo. Si la persona los tiene cerrados, el aviso no llega, pero el aislamiento se aplica igual."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "«Historial» guarda quién hizo qué, a quién, cuándo y por qué. Los cambios de rol y los aislamientos se pueden deshacer una vez, solo en las personas en las que cambió algo. Si alguien modificó el aislamiento después en Discord, no se toca."
+          },
+          {
+            "t": "note",
+            "kind": "info",
+            "x": "Se hace una acción a la vez por servidor. Puedes cerrar la ventana mientras tanto: sigue sola, aunque el bot se reinicie."
           }
         ]
       },

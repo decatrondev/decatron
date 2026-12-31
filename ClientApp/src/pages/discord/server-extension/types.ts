@@ -2,7 +2,7 @@ export interface ServerItem { guildId: string; name: string; icon?: string | nul
 export interface ServerChannel { id: string; name: string; type: number; topic?: string | null; private: boolean }
 export interface ChannelGroup { id?: string | null; name?: string | null; private: boolean; channels: ServerChannel[] }
 export interface ServerRole {
-    id: string; name: string; color?: string | null; everyone: boolean; managed: boolean; hoist: boolean; mentionable: boolean; admin: boolean; aboveBot: boolean;
+    id: string; name: string; color?: string | null; everyone: boolean; managed: boolean; hoist: boolean; mentionable: boolean; admin: boolean; aboveBot: boolean; aboveYou?: boolean;
     members?: number | null; permissions: string[];
 }
 export interface ServerOverview {
@@ -15,6 +15,8 @@ export interface ServerOverview {
 }
 export interface ServerMember {
     id: string; name: string; username: string; nick?: string | null; avatar: string; roles: string[]; joinedAt?: string | null; bot: boolean; isOwner: boolean; timeoutUntil?: string | null;
+    /** Por qué no se puede actuar sobre esta persona (textos en actions.why). */
+    locked?: string | null;
 }
 export interface MemberPage { total: number; page: number; pages: number; partial: boolean; read: number; items: ServerMember[] }
 

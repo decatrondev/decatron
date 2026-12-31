@@ -44,6 +44,8 @@ public interface IDiscordGuildReader
     Task<GuildMemberList> GetMembersAsync(string guildId, bool fresh = false);
     /// <summary>Búsqueda de Discord: solo nombres o apodos que EMPIEZAN por el texto.</summary>
     Task<List<GuildMember>> SearchMembersAsync(string guildId, string query);
+    /// <summary>Decatron acaba de cambiar a esta persona: la lista guardada se pone al día sin volver a leer el servidor entero.</summary>
+    void Remember(string guildId, GuildMember member) { }
 }
 
 public class DiscordGuildReader : IDiscordGuildReader
@@ -134,6 +136,18 @@ public class DiscordGuildReader : IDiscordGuildReader
     {
         using var d = await _discord.SendAsync(HttpMethod.Get, $"/guilds/{guildId}/members/search?limit=100&query={Uri.EscapeDataString(query)}");
         return d.RootElement.EnumerateArray().Select(m => Member(m, guildId)!).ToList();
+    }
+
+    public void Remember(string guildId, GuildMember member)
+    {
+        lock (_gate)
+        {
+            _cache.Set($"discord_guild_reader:member:{guildId}:{member.Id}", Task.FromResult<GuildMember?>(member), Short);
+            _cache.Remove($"discord_guild_reader:counts:{guildId}");
+            var key = $"discord_guild_reader:members:{guildId}";
+            if (_cache.TryGetValue(key, out Task<GuildMemberList>? list) && list is { IsCompletedSuccessfully: true } && list.Result.Items.Any(m => m.Id == member.Id))
+                _cache.Set(key, Task.FromResult(list.Result with { Items = list.Result.Items.Select(m => m.Id == member.Id ? member : m).ToList() }), Long);
+        }
     }
 
     // Se guarda la tarea y no el resultado: dos personas mirando el mismo servidor comparten la lectura. Un fallo no se guarda.

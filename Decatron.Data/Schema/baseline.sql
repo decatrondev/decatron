@@ -2444,6 +2444,49 @@ ALTER SEQUENCE public.discord_live_alerts_id_seq OWNED BY public.discord_live_al
 
 
 --
+-- Name: discord_member_actions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discord_member_actions (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    guild_id character varying(32) NOT NULL,
+    user_id bigint NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    user_name character varying(100) NOT NULL,
+    action character varying(16) NOT NULL,
+    params jsonb DEFAULT '{}'::jsonb NOT NULL,
+    reason character varying(300),
+    targets jsonb NOT NULL,
+    status character varying(16) DEFAULT 'running'::character varying NOT NULL,
+    undo_of bigint,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone,
+    CONSTRAINT discord_member_actions_action_check CHECK (((action)::text = ANY ((ARRAY['role_add'::character varying, 'role_remove'::character varying, 'nick'::character varying, 'timeout'::character varying, 'untimeout'::character varying, 'kick'::character varying, 'ban'::character varying, 'unban'::character varying])::text[]))),
+    CONSTRAINT discord_member_actions_status_check CHECK (((status)::text = ANY ((ARRAY['running'::character varying, 'done'::character varying, 'partial'::character varying, 'stopped'::character varying])::text[])))
+);
+
+
+--
+-- Name: discord_member_actions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.discord_member_actions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: discord_member_actions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.discord_member_actions_id_seq OWNED BY public.discord_member_actions.id;
+
+
+--
 -- Name: discord_server_applies; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -13975,6 +14018,13 @@ ALTER TABLE ONLY public.discord_live_alerts ALTER COLUMN id SET DEFAULT nextval(
 
 
 --
+-- Name: discord_member_actions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_member_actions ALTER COLUMN id SET DEFAULT nextval('public.discord_member_actions_id_seq'::regclass);
+
+
+--
 -- Name: discord_server_applies id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15723,6 +15773,14 @@ ALTER TABLE ONLY public.command_uses
 
 ALTER TABLE ONLY public.custom_commands
     ADD CONSTRAINT "PK_custom_commands" PRIMARY KEY ("Id");
+
+
+--
+-- Name: discord_member_actions discord_member_actions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_member_actions
+    ADD CONSTRAINT discord_member_actions_pkey PRIMARY KEY (id);
 
 
 --
@@ -21770,6 +21828,13 @@ CREATE INDEX ix_desktop_devices_user ON public.desktop_devices USING btree (user
 
 
 --
+-- Name: ix_discord_member_actions_guild; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_discord_member_actions_guild ON public.discord_member_actions USING btree (tenant_id, guild_id, id DESC);
+
+
+--
 -- Name: ix_discord_server_applies_guild; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -22614,6 +22679,20 @@ CREATE UNIQUE INDEX uq_decatron_ai_config_userid_t ON public.decatron_ai_channel
 --
 
 CREATE UNIQUE INDEX uq_decatron_ai_permissions_userid_t ON public.decatron_ai_channel_permissions USING btree (tenant_id, user_id);
+
+
+--
+-- Name: uq_discord_member_actions_running; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_discord_member_actions_running ON public.discord_member_actions USING btree (tenant_id, guild_id) WHERE ((status)::text = 'running'::text);
+
+
+--
+-- Name: uq_discord_member_actions_undo; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_discord_member_actions_undo ON public.discord_member_actions USING btree (undo_of) WHERE (undo_of IS NOT NULL);
 
 
 --
@@ -23700,6 +23779,22 @@ CREATE TRIGGER trg_timer_state_updated_at BEFORE UPDATE ON public.timer_states F
 
 ALTER TABLE ONLY public.command_settings
     ADD CONSTRAINT "FK_command_settings_users_user_id" FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discord_member_actions discord_member_actions_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_member_actions
+    ADD CONSTRAINT discord_member_actions_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: discord_member_actions discord_member_actions_undo_of_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_member_actions
+    ADD CONSTRAINT discord_member_actions_undo_of_fkey FOREIGN KEY (undo_of) REFERENCES public.discord_member_actions(id) ON DELETE SET NULL;
 
 
 --
@@ -27269,6 +27364,12 @@ ALTER TABLE public.discord_guild_configs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.discord_live_alerts ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: discord_member_actions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.discord_member_actions ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: discord_server_applies; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28499,6 +28600,13 @@ CREATE POLICY tenant_isolation ON public.discord_guild_configs USING ((tenant_id
 --
 
 CREATE POLICY tenant_isolation ON public.discord_live_alerts USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: discord_member_actions tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.discord_member_actions USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --

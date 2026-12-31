@@ -117,6 +117,7 @@ public class ActiveChannelPermissionTests
             "WheelController.Helpers.cs",  // clase parcial; las acciones llevan RequirePermission
             "DiscordServerController.cs",  // DiscordServerAccess exige control total y ser administrador en Discord, o ser el dueño del servidor
             "DiscordServerApplyController.cs", // igual: RequireGuildManager en toda la clase
+            "DiscordMemberActionsController.cs", // igual: RequireGuildManager en toda la clase
         };
         var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, ".."));
         var files = Directory.GetDirectories(root, "Decatron.*").Where(d => !d.EndsWith("Tests"))
