@@ -12,6 +12,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 |---|---|---|
 | Reglas puras | `Decatron.Services/Series/SeriesRules.cs` | Validación de los datos, dirección del servidor, estados y quién entra |
 | Almacén | `SeriesStore.cs` | Cada operación sobre las tablas con la hora inyectada: crear, editar, cambiar de estado, pedir entrar, aceptar, rechazar, expulsar y bloquear |
+| Color y redes | `SeriesLook.cs` + `series-extension/accent.ts` | Qué enlaces valen para cada red, y el color ajustado para que se lea |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | Qué se guarda del diseño, y la función que lo dibuja en el navegador |
 | Servicio | `SeriesService.cs` (singleton) | Puerta de entrada: contexto de la base, dueño, límites del plan e imágenes |
 | Modpacks | `ModrinthPacks.cs` | Busca modpacks en Modrinth y comprueba la versión elegida al guardar |
@@ -53,6 +54,19 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 | Dónde se edita | Pestaña General | Pestaña Aspecto |
 
 El banner se arma con el editor de los overlays: fondo (color, dos colores o imagen) y hasta 12 capas de texto o imagen. El navegador lo dibuja y sube la imagen terminada junto con el diseño, que se guarda en `banner_design` para volver a editarlo (migración `Add_Series_Banner.sql`). El servidor limpia el diseño y solo acepta imágenes subidas a esa misma serie. Al guardar se borran las que ya no se usan. Sin banner, el launcher muestra la miniatura entera sobre un fondo difuminado.
+
+### Logo, fondo del Inicio, color y redes
+
+Se editan en la pestaña Aspecto (migración `Add_Series_Look.sql`).
+
+| | Dónde sale en el launcher | Reglas |
+|---|---|---|
+| Logo (`logo_url`) | Lista, ficha e Inicio | Se reduce a 512×512 como máximo y conserva la transparencia. Se guarda al subirlo |
+| Fondo (`background_url`) | Inicio, con la instancia de la serie elegida | Se reduce a 2560×1440 como máximo. Sin fondo se usa la miniatura |
+| Color (`accent`) | Botones y detalles de la ficha, el Inicio y «Jugar» | `#rrggbb`. El launcher lo aclara u oscurece según el tema hasta que se lea; el panel muestra el resultado. Vacío = el color del launcher |
+| Redes (`links`) | Ficha e Inicio, como botones que abren el navegador | Una por red: Twitch, Kick, YouTube, Discord, TikTok, Instagram, X y página web. Vale el usuario o el enlace, que tiene que ser de esa red; en Discord, una invitación. Se guardan como enlaces `https` |
+
+El launcher recuerda el último aspecto que vio de cada serie. Sin conexión conserva el nombre, el color y las redes; las imágenes necesitan internet.
 
 En ventanas bajas el launcher recorta un poco arriba y abajo: el editor marca la zona que siempre se ve (de 72 a 408 px).
 

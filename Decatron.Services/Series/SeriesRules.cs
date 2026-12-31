@@ -42,6 +42,10 @@ namespace Decatron.Services.Series
         public SeriesEntry? Entry { get; set; }
         /// <summary>null = no se tocan (un panel abierto desde antes no los manda).</summary>
         public SeriesGateMessages? GateMessages { get; set; }
+        /// <summary>null = no se toca; vacío = el color del launcher.</summary>
+        public string? Accent { get; set; }
+        /// <summary>null = no se tocan.</summary>
+        public List<SeriesLink?>? Links { get; set; }
     }
 
     /// <summary>La persona que pide entrar: su cuenta de Decatron (con todos sus nombres) y su cuenta de Minecraft.</summary>
@@ -79,6 +83,9 @@ namespace Decatron.Services.Series
         public static bool IsModrinthId(string? id) => id != null && ModrinthIdRx.IsMatch(id);
         public static bool IsMcVersion(string? v) => v != null && McVersionRx.IsMatch(v);
 
+        /// <summary>¿Es un nombre de dominio de internet? No vale una IP ni un nombre de la red de casa.</summary>
+        public static bool IsPublicHost(string host) => HostRx.IsMatch(host) && !host.EndsWith(".local");
+
         // ── Ajustes ──
 
         public static SeriesEntry ReadEntry(string? json)
@@ -110,7 +117,7 @@ namespace Decatron.Services.Series
 
         /// <summary>
         /// Pasa lo editado a la serie, ya limpio. Devuelve el código del primer error (y no toca nada) o null.
-        /// Códigos: invalid_name | invalid_dates | invalid_version | invalid_loader | invalid_address.
+        /// Códigos: invalid_name | invalid_dates | invalid_version | invalid_loader | invalid_address | invalid_link.
         /// </summary>
         public static string? Apply(GameSeries s, SeriesInput input)
         {
@@ -123,6 +130,8 @@ namespace Decatron.Services.Series
             if (!Loaders.Contains(loader)) return "invalid_loader";
             var address = NormalizeAddress(input.ServerAddress, out var ok);
             if (!ok) return "invalid_address";
+            var links = SeriesLook.Clean(input.Links, out ok);
+            if (!ok) return "invalid_link";
 
             s.Name = name;
             s.Description = Text(input.Description, 600);
@@ -136,6 +145,8 @@ namespace Decatron.Services.Series
             s.Rules = Text(input.Rules, 3000);
             s.Question = Line(input.Question, 200);
             s.Entry = WriteEntry(NormalizeEntry(input.Entry));
+            if (input.Accent != null) s.Accent = SeriesLook.Accent(input.Accent);
+            if (input.Links != null) s.Links = SeriesLook.Write(links);
             if (input.GateMessages != null) s.GateMessages = SeriesGateMessages.Write(input.GateMessages);
             return null;
         }
@@ -161,7 +172,7 @@ namespace Decatron.Services.Series
                 var local = b[0] is 0 or 10 or 127 or >= 224 || (b[0] == 192 && b[1] == 168) || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 169 && b[1] == 254);
                 if (local) return null;
             }
-            else if (!HostRx.IsMatch(host) || host.EndsWith(".local")) return null;
+            else if (!IsPublicHost(host)) return null;
             ok = true;
             return a;
         }

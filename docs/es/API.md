@@ -1310,6 +1310,7 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/members/{memberId}/{decision:regex(^(accept|reject|remove)$)}` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/status` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}/{kind:regex(^(logo|background)$)}` | JWT + `moderation` |
 
 ### Series Gate
 

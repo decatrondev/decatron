@@ -155,6 +155,36 @@
     "previewLarge": "En una ventana grande",
     "previewSmall": "En una ventana baja"
   },
+  "identity": {
+    "logoTitle": "Logo",
+    "logoDesc": "Sale junto al nombre, en la lista, en la ficha y en el Inicio del launcher. Mejor cuadrado, de 512 × 512, con fondo transparente. Se guarda al subirlo.",
+    "logoUpload": "Subir logo",
+    "logoRemove": "Quitar logo",
+    "accentTitle": "Color de la serie",
+    "accentDesc": "Pinta los botones y detalles de tu serie en el launcher. Si con ese color no se lee bien, se aclara u oscurece solo.",
+    "accentRemove": "Usar el del launcher",
+    "accentNone": "Ahora se usa el color del launcher.",
+    "theme_dark": "Con tema oscuro",
+    "theme_light": "Con tema claro",
+    "play": "Jugar",
+    "backgroundTitle": "Fondo del Inicio",
+    "backgroundDesc": "Es lo primero que ve un jugador al abrir el launcher con tu serie elegida. Mejor de 1920 × 1080 o más grande, sin textos importantes: encima van el logo y los botones. Se guarda al subirlo.",
+    "backgroundUpload": "Subir fondo",
+    "backgroundRemove": "Quitar fondo",
+    "backgroundCover": "Todavía no hay fondo propio: se usa la miniatura.",
+    "backgroundNone": "Todavía no hay fondo propio. No es un error: el Inicio se ve con el fondo del launcher.",
+    "linksTitle": "Redes",
+    "linksDesc": "Escribe tu usuario o pega el enlace. En Discord, una invitación que no venza. Las que dejes vacías no salen.",
+    "link_twitch": "Twitch",
+    "link_kick": "Kick",
+    "link_youtube": "YouTube",
+    "link_discord": "Discord",
+    "link_tiktok": "TikTok",
+    "link_instagram": "Instagram",
+    "link_x": "X",
+    "link_web": "Página web",
+    "webSample": "misitio.net"
+  },
   "game": {
     "packTitle": "Modpack",
     "packDesc": "De Modrinth, por ahora. El launcher instalará a todos la misma versión.",
@@ -383,7 +413,8 @@
     "file_not_image": "Ese archivo no es una imagen que podamos leer.",
     "banner_image": "Una imagen del banner no se pudo cargar. Recarga la página o cámbiala antes de guardar.",
     "invalid_banner": "El banner no se pudo leer. Recarga la página e inténtalo de nuevo.",
-    "too_many_images": "Subiste demasiadas imágenes para el banner. Guarda los cambios: las que no uses se borran."
+    "too_many_images": "Subiste demasiadas imágenes para el banner. Guarda los cambios: las que no uses se borran.",
+    "invalid_link": "Una de las redes no es válida. Revisa que cada enlace sea de esa red; en Discord tiene que ser una invitación."
   },
   "guide": {
     "pilotTitle": "En prueba",
@@ -436,6 +467,9 @@
     "gate4": "En borrador o terminada, solo entran los administradores. Con las solicitudes cerradas, los aceptados siguen jugando.",
     "gate5": "Si Decatron no responde, el servidor usa la última lista que recibió.",
     "gate6": "Deja online-mode=true en tu servidor. Sin eso, cualquiera puede hacerse pasar por otro y la puerta no deja entrar a nadie.",
-    "gate7": "Los mensajes que ve quien no puede entrar los escribes tú, con colores, en «Mensajes de la puerta»."
+    "gate7": "Los mensajes que ve quien no puede entrar los escribes tú, con colores, en «Mensajes de la puerta».",
+    "look5": "Logo (512 × 512) y color: salen en la lista, en la ficha y en el Inicio del launcher.",
+    "look6": "Fondo del Inicio (1920 × 1080): es lo primero que ve quien abre el launcher con tu serie elegida.",
+    "look7": "Redes: botones en la ficha y en el Inicio que se abren en el navegador."
   }
 }

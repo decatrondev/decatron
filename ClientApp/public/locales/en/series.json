@@ -155,6 +155,36 @@
     "previewLarge": "In a large window",
     "previewSmall": "In a short window"
   },
+  "identity": {
+    "logoTitle": "Logo",
+    "logoDesc": "Shown next to the name, in the list, on the series page and on the launcher's Home. Best if square, 512 × 512, with a transparent background. It is saved when you upload it.",
+    "logoUpload": "Upload logo",
+    "logoRemove": "Remove logo",
+    "accentTitle": "Series color",
+    "accentDesc": "Colors the buttons and details of your series in the launcher. If that color is hard to read, it gets lighter or darker on its own.",
+    "accentRemove": "Use the launcher's color",
+    "accentNone": "The launcher's color is being used now.",
+    "theme_dark": "With the dark theme",
+    "theme_light": "With the light theme",
+    "play": "Play",
+    "backgroundTitle": "Home background",
+    "backgroundDesc": "It is the first thing a player sees when opening the launcher with your series selected. Best at 1920 × 1080 or larger, without important text: the logo and buttons go on top. It is saved when you upload it.",
+    "backgroundUpload": "Upload background",
+    "backgroundRemove": "Remove background",
+    "backgroundCover": "There is no background of its own yet: the thumbnail is used.",
+    "backgroundNone": "There is no background of its own yet. This isn't an error: Home uses the launcher's background.",
+    "linksTitle": "Social links",
+    "linksDesc": "Type your username or paste the link. For Discord, an invite that doesn't expire. The ones you leave empty are not shown.",
+    "link_twitch": "Twitch",
+    "link_kick": "Kick",
+    "link_youtube": "YouTube",
+    "link_discord": "Discord",
+    "link_tiktok": "TikTok",
+    "link_instagram": "Instagram",
+    "link_x": "X",
+    "link_web": "Website",
+    "webSample": "mysite.net"
+  },
   "game": {
     "packTitle": "Modpack",
     "packDesc": "From Modrinth, for now. The launcher will install the same version for everyone.",
@@ -383,7 +413,8 @@
     "file_not_image": "That file isn't an image we can read.",
     "banner_image": "An image in the banner couldn't be loaded. Reload the page or replace it before saving.",
     "invalid_banner": "The banner couldn't be read. Reload the page and try again.",
-    "too_many_images": "You uploaded too many images for the banner. Save your changes: the ones you don't use are deleted."
+    "too_many_images": "You uploaded too many images for the banner. Save your changes: the ones you don't use are deleted.",
+    "invalid_link": "One of the links isn't valid. Check that each link belongs to that network; for Discord it has to be an invite."
   },
   "guide": {
     "pilotTitle": "Being tested",
@@ -436,6 +467,9 @@
     "gate4": "As a draft or ended, only operators get in. With requests closed, accepted players keep playing.",
     "gate5": "If Decatron doesn't respond, the server uses the last list it received.",
     "gate6": "Keep online-mode=true on your server. Without it anyone can pretend to be someone else, and the gate lets nobody in.",
-    "gate7": "You write the messages shown to people who can't join, with colors, in “Gate messages”."
+    "gate7": "You write the messages shown to people who can't join, with colors, in “Gate messages”.",
+    "look5": "Logo (512 × 512) and color: shown in the list, on the series page and on the launcher's Home.",
+    "look6": "Home background (1920 × 1080): the first thing people see when opening the launcher with your series selected.",
+    "look7": "Social links: buttons on the series page and on Home that open in the browser."
   }
 }

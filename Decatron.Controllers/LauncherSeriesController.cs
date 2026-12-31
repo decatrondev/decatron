@@ -83,7 +83,7 @@ namespace Decatron.Controllers
 
         private static object Card(GameSeries s, AccountChannels owner, IReadOnlyDictionary<long, string> names, int accepted, string? me) => new
         {
-            s.Code, s.Name, s.ImageUrl, s.Status, s.MaxPlayers, accepted, s.McVersion, s.Loader, s.PackTitle, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
+            s.Code, s.Name, s.ImageUrl, s.LogoUrl, s.Status, s.MaxPlayers, accepted, s.McVersion, s.Loader, s.PackTitle, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
             host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform }, me,
         };
 
@@ -136,7 +136,7 @@ namespace Decatron.Controllers
                 success = true,
                 series = new
                 {
-                    s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
+                    s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, s.LogoUrl, s.BackgroundUrl, s.Accent, links = SeriesLook.Read(s.Links), s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
                     s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt), s.Rules, s.Question,
                     host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform },
                     requirement = new { entry.Mode, entry.MinSubTier, entry.MinFollowDays, entry.Approval },

@@ -2224,6 +2224,10 @@ namespace Decatron.Data
                 entity.Property(e => e.ImageUrl).HasMaxLength(200).HasColumnName("image_url");
                 entity.Property(e => e.BannerUrl).HasMaxLength(200).HasColumnName("banner_url");
                 entity.Property(e => e.BannerDesign).HasColumnType("jsonb").HasColumnName("banner_design");
+                entity.Property(e => e.LogoUrl).HasMaxLength(200).HasColumnName("logo_url");
+                entity.Property(e => e.BackgroundUrl).HasMaxLength(200).HasColumnName("background_url");
+                entity.Property(e => e.Accent).HasMaxLength(7).HasColumnName("accent");
+                entity.Property(e => e.Links).HasColumnType("jsonb").HasColumnName("links");
                 entity.Property(e => e.Status).HasMaxLength(10).HasColumnName("status");
                 entity.Property(e => e.Visibility).HasMaxLength(10).HasColumnName("visibility");
                 entity.Property(e => e.MaxPlayers).HasColumnName("max_players");

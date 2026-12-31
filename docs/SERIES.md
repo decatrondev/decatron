@@ -12,6 +12,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 |---|---|---|
 | Pure rules | `Decatron.Services/Series/SeriesRules.cs` | Data validation, server address, statuses and who gets in |
 | Store | `SeriesStore.cs` | Every operation on the tables with an injected clock: create, edit, change status, ask to join, accept, reject, remove and block |
+| Color and links | `SeriesLook.cs` + `series-extension/accent.ts` | Which links are valid for each network, and the color adjusted so it can be read |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
 | Modpacks | `ModrinthPacks.cs` | Searches Modrinth modpacks and checks the chosen version when saving |
@@ -53,6 +54,19 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 | Where it is edited | General tab | Look tab |
 
 The banner is built with the overlay editor: a background (color, two colors or an image) and up to 12 text or image layers. The browser draws it and uploads the finished image together with the design, which is stored in `banner_design` so it can be edited again (migration `Add_Series_Banner.sql`). The server cleans the design and only accepts images uploaded to that same series. Saving deletes the ones no longer used. Without a banner, the launcher shows the whole thumbnail over a blurred background.
+
+### Logo, Home background, color and links
+
+Edited in the Look tab (migration `Add_Series_Look.sql`).
+
+| | Where it shows in the launcher | Rules |
+|---|---|---|
+| Logo (`logo_url`) | List, series page and Home | Reduced to 512×512 at most, keeping transparency. Saved on upload |
+| Background (`background_url`) | Home, with the series' instance selected | Reduced to 2560×1440 at most. Without one, the thumbnail is used |
+| Color (`accent`) | Buttons and details on the series page, Home and “Play” | `#rrggbb`. The launcher lightens or darkens it for each theme until it can be read; the dashboard shows the result. Empty = the launcher's color |
+| Links (`links`) | Series page and Home, as buttons that open the browser | One per network: Twitch, Kick, YouTube, Discord, TikTok, Instagram, X and website. A username or a link works, and the link must belong to that network; for Discord, an invite. Stored as `https` links |
+
+The launcher remembers the last look it saw for each series. Offline it keeps the name, color and links; images need internet.
 
 In short windows the launcher trims a little from the top and bottom: the editor marks the area that is always visible (from 72 to 408 px).
 

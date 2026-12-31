@@ -9,6 +9,7 @@ import type { MainTab, SeriesTab } from './series-extension/types';
 import GuideTab from './series-extension/components/GuideTab';
 import SeriesList from './series-extension/components/SeriesList';
 import GeneralTab from './series-extension/components/GeneralTab';
+import IdentityCards from './series-extension/components/IdentityCards';
 import LookTab from './series-extension/components/LookTab';
 import GameTab from './series-extension/components/GameTab';
 import EntryTab from './series-extension/components/EntryTab';
@@ -120,7 +121,7 @@ export default function SeriesConfig() {
                                 </div>
                             </div>
                             {detailTab === 'general' && <GeneralTab edit={edit} maxPlayers={server.limits.maxPlayers} onError={fail} />}
-                            {detailTab === 'look' && <LookTab edit={edit} channel={server.channel} onError={fail} />}
+                            {detailTab === 'look' && <><IdentityCards edit={edit} onError={fail} /><LookTab edit={edit} channel={server.channel} onError={fail} /></>}
                             {detailTab === 'game' && <GameTab edit={edit} />}
                             {detailTab === 'entry' && <EntryTab edit={edit} server={server} />}
                             {detailTab === 'requests' && <RequestsTab edit={edit} onDone={done} />}

@@ -13,13 +13,19 @@ export interface BannerLayer {
 /** Diseño del banner de la ficha; las capas van de atrás hacia delante. */
 export interface BannerDesign { background: BannerBackground; layers: BannerLayer[] }
 
+/** Redes de la serie, en el orden en que se muestran. */
+export const LINK_KINDS = ['twitch', 'kick', 'youtube', 'discord', 'tiktok', 'instagram', 'x', 'web'] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+export interface SeriesLink { kind: LinkKind; url: string }
+
 export interface SeriesSummary {
     id: number; code: string; name: string; imageUrl: string | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     mcVersion: string; loader: Loader; packTitle: string | null; startsAt: string | null; endsAt: string | null; hasAddress: boolean; accepted: number; pending: number;
 }
 
 export interface SeriesDetail {
-    id: number; code: string; name: string; description: string; imageUrl: string | null; bannerUrl: string | null; bannerDesign: BannerDesign | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
+    id: number; code: string; name: string; description: string; imageUrl: string | null; bannerUrl: string | null; bannerDesign: BannerDesign | null;
+    logoUrl: string | null; backgroundUrl: string | null; /** #rrggbb; vacío = el color del launcher. */ accent: string; links: SeriesLink[]; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     startsAt: string | null; endsAt: string | null; mcVersion: string; loader: Loader; packProjectId: string | null; packVersionId: string | null;
     packTitle: string | null; packVersionName: string | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry; gateMessages: GateMessages;
 }

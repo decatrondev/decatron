@@ -16,6 +16,14 @@ namespace Decatron.Core.Models
         public string? BannerUrl { get; set; }
         /// <summary>JSON: diseño del banner para volver a editarlo (SeriesBannerDesign).</summary>
         public string? BannerDesign { get; set; }
+        /// <summary>Logo cuadrado; null = sin logo.</summary>
+        public string? LogoUrl { get; set; }
+        /// <summary>Fondo del Inicio del launcher; null = la miniatura.</summary>
+        public string? BackgroundUrl { get; set; }
+        /// <summary>Color propio (#rrggbb); null = el del launcher.</summary>
+        public string? Accent { get; set; }
+        /// <summary>JSON: redes de la serie (SeriesLook).</summary>
+        public string? Links { get; set; }
         /// <summary>draft | open | closed | ended</summary>
         public string Status { get; set; } = "draft";
         /// <summary>public | link</summary>

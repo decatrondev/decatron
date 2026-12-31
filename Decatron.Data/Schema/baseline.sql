@@ -4336,7 +4336,11 @@ CREATE TABLE public.game_series (
     updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
     banner_url character varying(200),
     banner_design jsonb,
-    gate_messages jsonb
+    gate_messages jsonb,
+    logo_url character varying(200),
+    background_url character varying(200),
+    accent character varying(7),
+    links jsonb
 );
 
 

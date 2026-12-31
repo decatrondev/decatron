@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Claims;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Decatron.Attributes;
@@ -36,7 +35,6 @@ namespace Decatron.Controllers
     public class SeriesController : ControllerBase
     {
         private const long MaxImageBytes = 8 * 1024 * 1024;
-        private static readonly Regex AssetName = new("^(cover|banner|layer)-[0-9a-f]{32}\\.webp$", RegexOptions.Compiled);
 
         private readonly SeriesService _series;
         private readonly ModrinthPacks _packs;
@@ -107,6 +105,7 @@ namespace Decatron.Controllers
         private static object DetailDto(GameSeries s, bool owner) => new
         {
             s.Id, s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, bannerDesign = SeriesBanner.Read(s.BannerDesign, s.Id),
+            s.LogoUrl, s.BackgroundUrl, accent = s.Accent ?? "", links = SeriesLook.Read(s.Links),
             s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
             s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
             entry = SeriesRules.ReadEntry(s.Entry), gateMessages = SeriesGateMessages.Read(s.GateMessages),
@@ -280,6 +279,40 @@ namespace Decatron.Controllers
             return Result("ok");
         });
 
+        // ── Logo y fondo del Inicio (pestaña «Aspecto») ──
+
+        /// <summary>Sube el logo (hasta 512×512) o el fondo del Inicio del launcher (hasta 2560×1440). Conserva la transparencia.</summary>
+        [HttpPost("{id:long}/{kind:regex(^(logo|background)$)}"), Consumes("multipart/form-data"), RequestSizeLimit(MaxImageBytes + 64 * 1024)]
+        public async Task<IActionResult> UploadLookImage(long id, string kind, IFormFile file)
+        {
+            var (error, image) = await ReadImageAsync(file);
+            if (image == null) return Fail(error);
+            using (image)
+                return await WithSeries(id, async (_, c, s) =>
+                {
+                    if (kind == "logo") Fit(image, 512, 512); else Fit(image, 2560, 1440);
+                    var url = await SaveImageAsync(s.Id, kind, image);
+                    await SetLookImageAsync(c, s, kind, url);
+                    return Ok(new { success = true, imageUrl = url });
+                });
+        }
+
+        [HttpDelete("{id:long}/{kind:regex(^(logo|background)$)}")]
+        public Task<IActionResult> RemoveLookImage(long id, string kind) => WithSeries(id, async (_, c, s) =>
+        {
+            await SetLookImageAsync(c, s, kind, null);
+            return Result("ok");
+        });
+
+        private async Task SetLookImageAsync(SeriesContext c, GameSeries s, string kind, string? url)
+        {
+            var previous = kind == "logo" ? s.LogoUrl : s.BackgroundUrl;
+            if (kind == "logo") s.LogoUrl = url; else s.BackgroundUrl = url;
+            s.UpdatedAt = c.Now;
+            await c.Db.SaveChangesAsync();
+            DeleteImage(s.Id, previous);
+        }
+
         // ── Banner (pestaña «Aspecto») ──
 
         /// <summary>Sube una imagen para usarla en el banner (fondo o logo). Conserva la transparencia.</summary>
@@ -334,14 +367,14 @@ namespace Decatron.Controllers
             s.BannerDesign = null;
             s.UpdatedAt = c.Now;
             await c.Db.SaveChangesAsync();
-            DeleteImages(s.Id, f => !f.Name.StartsWith("cover-"));
+            DeleteImages(s.Id, f => f.Name.StartsWith("banner-") || f.Name.StartsWith("layer-"));
             return Result("ok");
         });
 
         private List<FileInfo> Images(long id)
         {
             var dir = new DirectoryInfo(Path.Combine(AssetsPath, id.ToString()));
-            return dir.Exists ? dir.GetFiles("*.webp").Where(f => AssetName.IsMatch(f.Name)).ToList() : new();
+            return dir.Exists ? dir.GetFiles("*.webp").Where(f => SeriesLook.IsAsset(f.Name)).ToList() : new();
         }
 
         private void DeleteImages(long id, Func<FileInfo, bool> which)
@@ -352,7 +385,7 @@ namespace Decatron.Controllers
         private void DeleteImage(long id, string? url)
         {
             var name = url?.Split('/')[^1];
-            if (name == null || !AssetName.IsMatch(name)) return;
+            if (name == null || !SeriesLook.IsAsset(name)) return;
             try { System.IO.File.Delete(Path.Combine(AssetsPath, id.ToString(), name)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _logger.LogWarning(ex, "[Series] No se pudo borrar la imagen de la serie {Id}", id); }
         }
@@ -418,7 +451,6 @@ namespace Decatron.Controllers
     [AllowAnonymous]
     public class SeriesAssetsController : ControllerBase
     {
-        private static readonly Regex AssetName = new("^(cover|banner|layer)-[0-9a-f]{32}\\.webp$", RegexOptions.Compiled);
         private readonly IConfiguration _config;
 
         public SeriesAssetsController(IConfiguration config) { _config = config; }
@@ -426,7 +458,7 @@ namespace Decatron.Controllers
         [HttpGet("api/public/series/assets/{seriesId:long}/{file}")]
         public IActionResult Asset(long seriesId, string file)
         {
-            if (!AssetName.IsMatch(file)) return NotFound();
+            if (!SeriesLook.IsAsset(file)) return NotFound();
             var path = Path.Combine(_config["Series:AssetsPath"] ?? "/var/www/html/decatron/series-assets", seriesId.ToString(), file);
             if (!System.IO.File.Exists(path)) return NotFound();
             Response.Headers.CacheControl = "public, max-age=31536000, immutable";
