@@ -164,12 +164,6 @@ try
                 // IMPORTANTE: Eventos para debugging JWT
                 options.Events = new JwtBearerEvents
                 {
-                    // La puerta de los servidores de Minecraft trae su propia clave, no un JWT: no se intenta leer
-                    OnMessageReceived = context =>
-                    {
-                        if (context.Request.Path.StartsWithSegments("/api/series-gate")) context.NoResult();
-                        return Task.CompletedTask;
-                    },
                     OnAuthenticationFailed = context =>
                     {
                         Log.Error("JWT Authentication FAILED: {ErrorType}", context.Exception.GetType().Name);
@@ -183,6 +177,12 @@ try
                     },
                     OnMessageReceived = context =>
                     {
+                        // La puerta de los servidores de Minecraft trae su propia clave, no un JWT: no se intenta leer
+                        if (context.Request.Path.StartsWithSegments("/api/series-gate"))
+                        {
+                            context.NoResult();
+                            return Task.CompletedTask;
+                        }
                         // El hub del Multi-view es público pero reconoce a quien inició sesión: SignalR manda el token en la
                         // dirección porque un WebSocket del navegador no puede llevar cabeceras.
                         if (context.Request.Path.StartsWithSegments("/hubs/multiview")
