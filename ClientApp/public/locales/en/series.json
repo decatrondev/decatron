@@ -24,7 +24,8 @@
     "game": "Game and server",
     "entry": "Who gets in",
     "requests": "Requests",
-    "players": "Players"
+    "players": "Players",
+    "news": "News"
   },
   "status": {
     "draft": "Draft",
@@ -184,6 +185,48 @@
     "link_x": "X",
     "link_web": "Website",
     "webSample": "mysite.net"
+  },
+  "sponsors": {
+    "title": "Sponsors",
+    "desc": "Shown at the end of the series page, in this order, with a link to their site. Only in the launcher: Minecraft's rules don't allow using the game to promote other brands without permission. They are saved with the Save button.",
+    "none": "There are no sponsors yet. Without any, that part isn't shown on the page.",
+    "name": "Name",
+    "url": "Website (optional)",
+    "logo": "Upload logo",
+    "logoOf": "Logo of {{name}}",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove",
+    "add": "Add sponsor",
+    "usage": "{{n}} of {{max}}",
+    "full": "You reached your plan's maximum number of sponsors. You can still change or remove the ones you have."
+  },
+  "news": {
+    "newTitle": "New post",
+    "editTitle": "Edit post",
+    "desc": "Shown on the series page inside the launcher. It is published right away, without the Save button.",
+    "title": "Title",
+    "titlePlaceholder": "New event this Friday",
+    "body": "Text",
+    "bodyHint": "Optional, up to 1500 characters.",
+    "addImage": "Add image",
+    "imageHint": "Optional. Best at 1280 × 720. PNG, JPG or WEBP up to 8 MB.",
+    "pin": "Pin to the top",
+    "pinHint": "Only one can be pinned: pinning this one unpins the previous one.",
+    "pinned": "Pinned",
+    "publish": "Publish",
+    "save": "Save post",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "listTitle": "Published news",
+    "usage": "{{n}} of {{max}}, the same on every plan.",
+    "none": "There is no news yet. Without any, that part isn't shown on the page.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Yes, delete",
+    "published": "Post published.",
+    "saved": "Post saved.",
+    "deleted": "Post deleted."
   },
   "game": {
     "packTitle": "Modpack",
@@ -414,7 +457,11 @@
     "banner_image": "An image in the banner couldn't be loaded. Reload the page or replace it before saving.",
     "invalid_banner": "The banner couldn't be read. Reload the page and try again.",
     "too_many_images": "You uploaded too many images for the banner. Save your changes: the ones you don't use are deleted.",
-    "invalid_link": "One of the links isn't valid. Check that each link belongs to that network; for Discord it has to be an invite."
+    "invalid_link": "One of the links isn't valid. Check that each link belongs to that network; for Discord it has to be an invite.",
+    "invalid_sponsor": "A sponsor is missing its name or its website isn't valid. Use an address like mysite.net.",
+    "sponsors_limit": "Your plan doesn't allow more sponsors. Remove one or change your plan.",
+    "invalid_news": "The title must have at least 3 letters.",
+    "news_limit": "You reached the maximum number of posts for this series. Delete one to publish another."
   },
   "guide": {
     "pilotTitle": "Being tested",
@@ -470,6 +517,9 @@
     "gate7": "You write the messages shown to people who can't join, with colors, in “Gate messages”.",
     "look5": "Logo (512 × 512) and color: shown in the list, on the series page and on the launcher's Home.",
     "look6": "Home background (1920 × 1080): the first thing people see when opening the launcher with your series selected.",
-    "look7": "Social links: buttons on the series page and on Home that open in the browser."
+    "look7": "Social links: buttons on the series page and on Home that open in the browser.",
+    "look8": "Sponsors: logo, name and website, in the order you choose. Shown at the end of the series page, never inside Minecraft.",
+    "look9": "News: in its own tab. Posts are published right away and you can pin one to the top.",
+    "planSponsors": "Sponsors per series: {{max}}."
   }
 }

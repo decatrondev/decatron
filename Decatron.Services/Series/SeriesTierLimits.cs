@@ -15,14 +15,16 @@ namespace Decatron.Services.Series
         public int MaxActive { get; init; }
         /// <summary>Series guardadas en total, con borradores y terminadas.</summary>
         public int MaxSaved { get; init; }
+        /// <summary>Patrocinadores por serie.</summary>
+        public int MaxSponsors { get; init; }
 
         private static readonly Dictionary<string, SeriesTierLimits> ByTier = new()
         {
-            ["free"] = new() { Tier = "free", MaxActive = 1, MaxSaved = 3 },
-            ["supporter"] = new() { Tier = "supporter", MaxActive = 2, MaxSaved = 10 },
-            ["premium"] = new() { Tier = "premium", MaxActive = 3, MaxSaved = 25 },
-            ["patrocinador"] = new() { Tier = "patrocinador", MaxActive = 5, MaxSaved = 50 },
-            ["fundador"] = new() { Tier = "fundador", MaxActive = 10, MaxSaved = 100 },
+            ["free"] = new() { Tier = "free", MaxActive = 1, MaxSaved = 3, MaxSponsors = 5 },
+            ["supporter"] = new() { Tier = "supporter", MaxActive = 2, MaxSaved = 10, MaxSponsors = 10 },
+            ["premium"] = new() { Tier = "premium", MaxActive = 3, MaxSaved = 25, MaxSponsors = 20 },
+            ["patrocinador"] = new() { Tier = "patrocinador", MaxActive = 5, MaxSaved = 50, MaxSponsors = 30 },
+            ["fundador"] = new() { Tier = "fundador", MaxActive = 10, MaxSaved = 100, MaxSponsors = 40 },
         };
 
         public static SeriesTierLimits ForTier(string? tier)

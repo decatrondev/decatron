@@ -1305,12 +1305,20 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/series/{id}` | JWT + `moderation` |
 | `PUT` | `/api/series/{id}` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/banner` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/banner` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/banner/images` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/gate` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/gate` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/image` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/members/{memberId}/{decision:regex(^(accept|reject|remove)$)}` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/news` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}/news/{newsId}` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/news/{newsId}` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/sponsors/images` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/status` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/{kind:regex(^(logo|background)$)}` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/{kind:regex(^(logo|background)$)}` | JWT + `moderation` |
 
 ### Series Gate
 

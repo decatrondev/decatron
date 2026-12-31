@@ -46,6 +46,8 @@ namespace Decatron.Services.Series
         public string? Accent { get; set; }
         /// <summary>null = no se tocan.</summary>
         public List<SeriesLink?>? Links { get; set; }
+        /// <summary>null = no se tocan.</summary>
+        public List<SeriesSponsor?>? Sponsors { get; set; }
     }
 
     /// <summary>La persona que pide entrar: su cuenta de Decatron (con todos sus nombres) y su cuenta de Minecraft.</summary>
@@ -117,7 +119,7 @@ namespace Decatron.Services.Series
 
         /// <summary>
         /// Pasa lo editado a la serie, ya limpio. Devuelve el código del primer error (y no toca nada) o null.
-        /// Códigos: invalid_name | invalid_dates | invalid_version | invalid_loader | invalid_address | invalid_link.
+        /// Códigos: invalid_name | invalid_dates | invalid_version | invalid_loader | invalid_address | invalid_link | invalid_sponsor.
         /// </summary>
         public static string? Apply(GameSeries s, SeriesInput input)
         {
@@ -132,6 +134,8 @@ namespace Decatron.Services.Series
             if (!ok) return "invalid_address";
             var links = SeriesLook.Clean(input.Links, out ok);
             if (!ok) return "invalid_link";
+            var sponsors = SeriesSponsors.Clean(input.Sponsors, s.Id, out ok);
+            if (!ok) return "invalid_sponsor";
 
             s.Name = name;
             s.Description = Text(input.Description, 600);
@@ -147,6 +151,7 @@ namespace Decatron.Services.Series
             s.Entry = WriteEntry(NormalizeEntry(input.Entry));
             if (input.Accent != null) s.Accent = SeriesLook.Accent(input.Accent);
             if (input.Links != null) s.Links = SeriesLook.Write(links);
+            if (input.Sponsors != null) s.Sponsors = SeriesSponsors.Write(sponsors);
             if (input.GateMessages != null) s.GateMessages = SeriesGateMessages.Write(input.GateMessages);
             return null;
         }
@@ -289,6 +294,7 @@ namespace Decatron.Services.Series
             ((b.PersonId != null && b.PersonId == p.PersonId) || p.Logins.Contains(b.Login, StringComparer.OrdinalIgnoreCase) || (b.McUuid != null && b.McUuid == p.McUuid)));
 
         public static string CleanText(string? s, int max) => Text(s, max);
+        public static string CleanLine(string? s, int max) => Line(s, max);
         public static string CleanAnswer(string? a) => Text(a, 300);
         public static string CleanNote(string? n) => Line(n, 200);
 

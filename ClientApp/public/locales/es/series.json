@@ -24,7 +24,8 @@
     "game": "Juego y servidor",
     "entry": "Quién entra",
     "requests": "Solicitudes",
-    "players": "Jugadores"
+    "players": "Jugadores",
+    "news": "Noticias"
   },
   "status": {
     "draft": "Borrador",
@@ -184,6 +185,48 @@
     "link_x": "X",
     "link_web": "Página web",
     "webSample": "misitio.net"
+  },
+  "sponsors": {
+    "title": "Patrocinadores",
+    "desc": "Salen al final de la ficha, en este orden, con enlace a su página. Solo en el launcher: las reglas de Minecraft no permiten usar el juego para promocionar otras marcas sin permiso. Se guardan con el botón Guardar.",
+    "none": "Todavía no hay patrocinadores. Sin ninguno, esa parte no sale en la ficha.",
+    "name": "Nombre",
+    "url": "Página (opcional)",
+    "logo": "Subir logo",
+    "logoOf": "Logo de {{name}}",
+    "up": "Subir",
+    "down": "Bajar",
+    "remove": "Quitar",
+    "add": "Agregar patrocinador",
+    "usage": "{{n}} de {{max}}",
+    "full": "Llegaste al máximo de patrocinadores de tu plan. Puedes cambiar o quitar los que ya tienes."
+  },
+  "news": {
+    "newTitle": "Nueva noticia",
+    "editTitle": "Editar noticia",
+    "desc": "Sale en la ficha de la serie, dentro del launcher. Se publica al momento, sin el botón Guardar.",
+    "title": "Título",
+    "titlePlaceholder": "Nuevo evento este viernes",
+    "body": "Texto",
+    "bodyHint": "Opcional, hasta 1500 caracteres.",
+    "addImage": "Agregar imagen",
+    "imageHint": "Opcional. Mejor de 1280 × 720. PNG, JPG o WEBP de hasta 8 MB.",
+    "pin": "Fijar arriba",
+    "pinHint": "Solo puede haber una fijada: si fijas esta, se suelta la anterior.",
+    "pinned": "Fijada",
+    "publish": "Publicar",
+    "save": "Guardar noticia",
+    "sending": "Enviando…",
+    "cancel": "Cancelar",
+    "listTitle": "Noticias publicadas",
+    "usage": "{{n}} de {{max}}, igual en todos los planes.",
+    "none": "Todavía no hay noticias. Sin ninguna, esa parte no sale en la ficha.",
+    "edit": "Editar",
+    "delete": "Borrar",
+    "deleteConfirm": "Sí, borrar",
+    "published": "Noticia publicada.",
+    "saved": "Noticia guardada.",
+    "deleted": "Noticia borrada."
   },
   "game": {
     "packTitle": "Modpack",
@@ -414,7 +457,11 @@
     "banner_image": "Una imagen del banner no se pudo cargar. Recarga la página o cámbiala antes de guardar.",
     "invalid_banner": "El banner no se pudo leer. Recarga la página e inténtalo de nuevo.",
     "too_many_images": "Subiste demasiadas imágenes para el banner. Guarda los cambios: las que no uses se borran.",
-    "invalid_link": "Una de las redes no es válida. Revisa que cada enlace sea de esa red; en Discord tiene que ser una invitación."
+    "invalid_link": "Una de las redes no es válida. Revisa que cada enlace sea de esa red; en Discord tiene que ser una invitación.",
+    "invalid_sponsor": "A un patrocinador le falta el nombre o su página no es válida. Usa una dirección como misitio.net.",
+    "sponsors_limit": "Tu plan no permite más patrocinadores. Quita uno o cambia de plan.",
+    "invalid_news": "El título debe tener al menos 3 letras.",
+    "news_limit": "Llegaste al máximo de noticias de la serie. Borra una para publicar otra."
   },
   "guide": {
     "pilotTitle": "En prueba",
@@ -470,6 +517,9 @@
     "gate7": "Los mensajes que ve quien no puede entrar los escribes tú, con colores, en «Mensajes de la puerta».",
     "look5": "Logo (512 × 512) y color: salen en la lista, en la ficha y en el Inicio del launcher.",
     "look6": "Fondo del Inicio (1920 × 1080): es lo primero que ve quien abre el launcher con tu serie elegida.",
-    "look7": "Redes: botones en la ficha y en el Inicio que se abren en el navegador."
+    "look7": "Redes: botones en la ficha y en el Inicio que se abren en el navegador.",
+    "look8": "Patrocinadores: logo, nombre y página, en el orden que elijas. Salen al final de la ficha, nunca dentro de Minecraft.",
+    "look9": "Noticias: en su propia pestaña. Se publican al momento y puedes fijar una arriba.",
+    "planSponsors": "Patrocinadores por serie: {{max}}."
   }
 }

@@ -295,6 +295,7 @@ namespace Decatron.Data
         public DbSet<GameSeriesMember> GameSeriesMembers { get; set; }
         public DbSet<GameSeriesBlock> GameSeriesBlocks { get; set; }
         public DbSet<GameSeriesGate> GameSeriesGates { get; set; }
+        public DbSet<GameSeriesNews> GameSeriesNews { get; set; }
         public DbSet<TwitchLeadModeratorSeen> TwitchLeadModeratorsSeen { get; set; }
         public DbSet<ViewerRoleChannel> ViewerRoleChannels { get; set; }
         public DbSet<ViewerRoleEntry> ViewerRoles { get; set; }
@@ -2228,6 +2229,7 @@ namespace Decatron.Data
                 entity.Property(e => e.BackgroundUrl).HasMaxLength(200).HasColumnName("background_url");
                 entity.Property(e => e.Accent).HasMaxLength(7).HasColumnName("accent");
                 entity.Property(e => e.Links).HasColumnType("jsonb").HasColumnName("links");
+                entity.Property(e => e.Sponsors).HasColumnType("jsonb").HasColumnName("sponsors");
                 entity.Property(e => e.Status).HasMaxLength(10).HasColumnName("status");
                 entity.Property(e => e.Visibility).HasMaxLength(10).HasColumnName("visibility");
                 entity.Property(e => e.MaxPlayers).HasColumnName("max_players");
@@ -2283,6 +2285,20 @@ namespace Decatron.Data
                 entity.Property(e => e.Note).HasMaxLength(200).HasColumnName("note");
                 entity.Property(e => e.CreatedBy).HasColumnName("created_by");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            });
+
+            modelBuilder.Entity<GameSeriesNews>(entity =>
+            {
+                entity.ToTable("game_series_news");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.SeriesId).HasColumnName("series_id");
+                entity.Property(e => e.Title).HasMaxLength(80).HasColumnName("title");
+                entity.Property(e => e.Body).HasMaxLength(1500).HasColumnName("body");
+                entity.Property(e => e.ImageUrl).HasMaxLength(200).HasColumnName("image_url");
+                entity.Property(e => e.Pinned).HasColumnName("pinned");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
 
             modelBuilder.Entity<GameSeriesGate>(entity =>

@@ -24,6 +24,8 @@ namespace Decatron.Core.Models
         public string? Accent { get; set; }
         /// <summary>JSON: redes de la serie (SeriesLook).</summary>
         public string? Links { get; set; }
+        /// <summary>JSON: patrocinadores (SeriesSponsors).</summary>
+        public string? Sponsors { get; set; }
         /// <summary>draft | open | closed | ended</summary>
         public string Status { get; set; } = "draft";
         /// <summary>public | link</summary>
@@ -47,6 +49,19 @@ namespace Decatron.Core.Models
         public string Entry { get; set; } = "{}";
         /// <summary>JSON: mensajes propios de la puerta (SeriesGateMessages); null = los de fábrica.</summary>
         public string? GateMessages { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>Una noticia de la serie (Add_Series_News.sql), que el launcher muestra en su ficha.</summary>
+    public class GameSeriesNews
+    {
+        public long Id { get; set; }
+        public long SeriesId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Body { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
+        public bool Pinned { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../../services/api';
 import { renderBanner } from './banner';
-import type { SeriesDetail, SeriesGate, SeriesMember, SeriesServer, SeriesStatus } from './types';
+import type { SeriesDetail, SeriesGate, SeriesMember, SeriesNews, SeriesServer, SeriesStatus } from './types';
 
 type ApiError = { response?: { status?: number; data?: { error?: string } } };
 export const errorCode = (e: unknown): string => (e as ApiError)?.response?.data?.error ?? 'failed';
@@ -35,6 +35,7 @@ export function useSeriesDetail(id: number | null) {
     const [draft, setDraft] = useState<SeriesDetail | null>(null);
     const [saved, setSaved] = useState('');
     const [members, setMembers] = useState<SeriesMember[]>([]);
+    const [news, setNews] = useState<SeriesNews[]>([]);
     const [gate, setGate] = useState<SeriesGate | null>(null);
     const [failed, setFailed] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
@@ -42,11 +43,11 @@ export function useSeriesDetail(id: number | null) {
     const accept = useCallback((s: SeriesDetail) => { setDraft(s); setSaved(JSON.stringify(s)); }, []);
 
     useEffect(() => {
-        setDraft(null); setMembers([]); setGate(null); setFailed(null);
+        setDraft(null); setMembers([]); setNews([]); setGate(null); setFailed(null);
         if (id == null) return;
         let alive = true;
         api.get(`/series/${id}`)
-            .then(({ data }) => { if (alive) { accept(data.series); setMembers(data.members ?? []); setGate(data.gate ?? null); } })
+            .then(({ data }) => { if (alive) { accept(data.series); setMembers(data.members ?? []); setNews(data.news ?? []); setGate(data.gate ?? null); } })
             .catch(e => { if (alive) setFailed(errorCode(e)); });
         return () => { alive = false; };
     }, [id, accept]);
@@ -109,7 +110,7 @@ export function useSeriesDetail(id: number | null) {
     }, [id, setSavedPart]);
 
     const dirty = draft != null && JSON.stringify(draft) !== saved;
-    return { draft, set, setSavedPart, dirty, saving, save, move, members, refreshMembers, gate, setGate, failed };
+    return { draft, set, setSavedPart, dirty, saving, save, move, members, refreshMembers, news, setNews, gate, setGate, failed };
 }
 
 export type SeriesEdit = ReturnType<typeof useSeriesDetail>;

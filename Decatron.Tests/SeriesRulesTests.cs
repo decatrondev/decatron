@@ -87,6 +87,7 @@ public class SeriesRulesTests
         var order = new[] { "free", "supporter", "premium", "patrocinador", "fundador" }.Select(SeriesTierLimits.ForTier).ToList();
         Assert.Equal(new[] { 1, 2, 3, 5, 10 }, order.Select(l => l.MaxActive));
         Assert.Equal(new[] { 3, 10, 25, 50, 100 }, order.Select(l => l.MaxSaved));
+        Assert.Equal(new[] { 5, 10, 20, 30, 40 }, order.Select(l => l.MaxSponsors));
         Assert.Equal(10, SeriesTierLimits.ForTier("admin").MaxActive);
         Assert.Equal("free", SeriesTierLimits.ForTier("desconocido").Tier);
     }

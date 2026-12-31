@@ -18,6 +18,10 @@ export const LINK_KINDS = ['twitch', 'kick', 'youtube', 'discord', 'tiktok', 'in
 export type LinkKind = (typeof LINK_KINDS)[number];
 export interface SeriesLink { kind: LinkKind; url: string }
 
+/** Página y logo son opcionales. */
+export interface SeriesSponsor { name: string; url: string; logo: string | null }
+export interface SeriesNews { id: number; title: string; body: string; imageUrl: string | null; pinned: boolean; createdAt: string }
+
 export interface SeriesSummary {
     id: number; code: string; name: string; imageUrl: string | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     mcVersion: string; loader: Loader; packTitle: string | null; startsAt: string | null; endsAt: string | null; hasAddress: boolean; accepted: number; pending: number;
@@ -25,7 +29,7 @@ export interface SeriesSummary {
 
 export interface SeriesDetail {
     id: number; code: string; name: string; description: string; imageUrl: string | null; bannerUrl: string | null; bannerDesign: BannerDesign | null;
-    logoUrl: string | null; backgroundUrl: string | null; /** #rrggbb; vacío = el color del launcher. */ accent: string; links: SeriesLink[]; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
+    logoUrl: string | null; backgroundUrl: string | null; /** #rrggbb; vacío = el color del launcher. */ accent: string; links: SeriesLink[]; sponsors: SeriesSponsor[]; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     startsAt: string | null; endsAt: string | null; mcVersion: string; loader: Loader; packProjectId: string | null; packVersionId: string | null;
     packTitle: string | null; packVersionName: string | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry; gateMessages: GateMessages;
 }
@@ -49,7 +53,7 @@ export interface SeriesBlock { id: number; seriesId: number | null; login: strin
 
 export interface SeriesServer {
     channel: string; hasTwitch: boolean; hasKick: boolean;
-    limits: { tier: string; maxActive: number; maxSaved: number; maxPlayers: number };
+    limits: { tier: string; maxActive: number; maxSaved: number; maxPlayers: number; maxSponsors: number; maxNews: number };
     twitchLevels: { tokenValid: boolean; missing: string[] };
     series: SeriesSummary[]; blocks: SeriesBlock[];
 }
@@ -58,4 +62,4 @@ export interface PackHit { projectId: string; title: string; description: string
 export interface PackVersion { id: string; name: string; channel: string; published: string; mcVersions: string[]; loader: Loader }
 
 export type MainTab = 'guide' | 'series' | 'blocks';
-export type SeriesTab = 'general' | 'look' | 'game' | 'entry' | 'requests' | 'players';
+export type SeriesTab = 'general' | 'look' | 'news' | 'game' | 'entry' | 'requests' | 'players';

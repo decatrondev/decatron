@@ -13,13 +13,15 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Pure rules | `Decatron.Services/Series/SeriesRules.cs` | Data validation, server address, statuses and who gets in |
 | Store | `SeriesStore.cs` | Every operation on the tables with an injected clock: create, edit, change status, ask to join, accept, reject, remove and block |
 | Color and links | `SeriesLook.cs` + `series-extension/accent.ts` | Which links are valid for each network, and the color adjusted so it can be read |
+| Sponsors | `SeriesSponsors.cs` | What is stored for each one, their order and the plan limit |
+| News | `SeriesNews.cs` | Publish, edit, pin and delete |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
 | Modpacks | `ModrinthPacks.cs` | Searches Modrinth modpacks and checks the chosen version when saving |
 | Server gate | `SeriesGate.cs` + `SeriesGateController.cs` | The series key and the list of Minecraft accounts that can join |
-| Plan limits | `SeriesTierLimits.cs` | Active series, saved series and players |
+| Plan limits | `SeriesTierLimits.cs` | Active series, saved series, sponsors and players |
 | Controller | `Decatron.Controllers/SeriesController.cs` | Dashboard API and public images |
-| Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Look, Game and server, Who gets in, Requests and Players |
+| Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Look, News, Game and server, Who gets in, Requests and Players |
 | Texts | `ClientApp/public/locales/{es,en}/series.json` | Dashboard and error messages |
 
 ## Data model
@@ -31,6 +33,7 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 | `game_series` | The series: public code, details, status, dates, version, modpack, address, rules, question and requirement (`entry`, jsonb) |
 | `game_series_members` | One row per person and series: Decatron account, Minecraft account, answer and status |
 | `game_series_blocks` | The streamer's blocks; an empty `series_id` means all their series |
+| `game_series_news` | The series' news (migration `Add_Series_News.sql`). Sponsors live in `game_series.sponsors` (jsonb) |
 | `game_series_gates` | Server gate: key hash and last signal (migration `Add_Series_Gate.sql`). Custom messages live in `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
 
 ## Important rules
@@ -69,6 +72,24 @@ Edited in the Look tab (migration `Add_Series_Look.sql`).
 The launcher remembers the last look it saw for each series. Offline it keeps the name, color and links; images need internet.
 
 In short windows the launcher trims a little from the top and bottom: the editor marks the area that is always visible (from 72 to 408 px).
+
+## News and sponsors
+
+The launcher shows them on the series page. Never inside Minecraft.
+
+**News** (News tab): a title of 3 to 80 letters, text of up to 1500 and an optional image, reduced to 1280×720 at most. Posts are published right away, without the “Save” button. At most one is pinned: pinning another unpins the previous one. The date is the publishing date and doesn't change when editing. Up to 30 per series, the same on every plan.
+
+**Sponsors** (Look tab): name, website and logo, in the order the streamer chooses. Only the name is required; the website must be a public address and the logo is reduced to 512×512 at most. They are saved with the “Save” button.
+
+| Plan | Sponsors per series |
+|---|---|
+| Free | 5 |
+| Supporter | 10 |
+| Premium | 20 |
+| Patrocinador | 30 |
+| Fundador | 40 |
+
+Someone who moves to a lower plan keeps the ones they had but can't add more.
 
 ## API
 

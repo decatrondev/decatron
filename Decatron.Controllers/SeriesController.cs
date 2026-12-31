@@ -105,7 +105,7 @@ namespace Decatron.Controllers
         private static object DetailDto(GameSeries s, bool owner) => new
         {
             s.Id, s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, bannerDesign = SeriesBanner.Read(s.BannerDesign, s.Id),
-            s.LogoUrl, s.BackgroundUrl, accent = s.Accent ?? "", links = SeriesLook.Read(s.Links),
+            s.LogoUrl, s.BackgroundUrl, accent = s.Accent ?? "", links = SeriesLook.Read(s.Links), sponsors = SeriesSponsors.Read(s.Sponsors, s.Id),
             s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
             s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
             entry = SeriesRules.ReadEntry(s.Entry), gateMessages = SeriesGateMessages.Read(s.GateMessages),
@@ -115,6 +115,8 @@ namespace Decatron.Controllers
         {
             m.Id, m.Platform, m.Login, m.DisplayName, m.McName, m.Answer, m.NeedsCheck, m.Status, requestedAt = Utc(m.RequestedAt), decidedAt = Utc(m.DecidedAt),
         };
+
+        private static object NewsDto(GameSeriesNews n) => new { n.Id, n.Title, n.Body, n.ImageUrl, n.Pinned, createdAt = Utc(n.CreatedAt) };
 
         private static object? GateDto(GameSeriesGate? g, DateTime now) => g == null ? null : new
         {
@@ -143,7 +145,7 @@ namespace Decatron.Controllers
                 {
                     success = true,
                     channel = account.Principal.Login, hasTwitch = account.HasTwitch, hasKick = account.HasKick,
-                    limits = new { c.Limits.Tier, c.Limits.MaxActive, c.Limits.MaxSaved, maxPlayers = SeriesTierLimits.MaxPlayers },
+                    limits = new { c.Limits.Tier, c.Limits.MaxActive, c.Limits.MaxSaved, c.Limits.MaxSponsors, maxPlayers = SeriesTierLimits.MaxPlayers, maxNews = SeriesNews.Max },
                     twitchLevels = new { tokenValid = levels.TokenValid, missing = levels.Missing.Where(m => m.Value.Length > 0).Select(m => m.Key) },
                     series = list.Select(s => SummaryDto(s, counts)),
                     blocks = blocks.Select(b => new { b.Id, b.SeriesId, b.Login, b.McName, b.Note, createdAt = Utc(b.CreatedAt) }),
@@ -153,7 +155,8 @@ namespace Decatron.Controllers
 
         [HttpGet("{id:long}")]
         public Task<IActionResult> Get(long id) => WithSeries(id, async (a, c, s) =>
-            Ok(new { success = true, series = DetailDto(s, IsOwner(a)), members = (await SeriesStore.MembersAsync(c.Db, s.Id)).Select(MemberDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
+            Ok(new { success = true, series = DetailDto(s, IsOwner(a)), members = (await SeriesStore.MembersAsync(c.Db, s.Id)).Select(MemberDto),
+                news = (await SeriesNews.ListAsync(c.Db, s.Id)).Select(NewsDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
 
         // ── Serie ──
 
@@ -194,7 +197,17 @@ namespace Decatron.Controllers
                     if (!pack.McVersions.Contains(body.McVersion ?? "")) body.McVersion = pack.McVersions[^1];
                     body.Loader = pack.Loader;
                 }
+                if (body.Sponsors != null)
+                {
+                    var next = SeriesSponsors.Clean(body.Sponsors, s.Id, out _);
+                    if (SeriesSponsors.Over(next.Count, SeriesSponsors.Read(s.Sponsors, s.Id).Count, c.Limits)) return Fail("sponsors_limit");
+                }
                 var code = await SeriesStore.UpdateAsync(c.Db, s, body, pack, c.Now);
+                if (code == "ok" && body.Sponsors != null)
+                {
+                    var used = SeriesSponsors.Files(SeriesSponsors.Read(s.Sponsors, s.Id));
+                    DeleteImages(s.Id, f => f.Name.StartsWith("sponsor-") && !used.Contains(f.Name));
+                }
                 return code == "ok" ? Ok(new { success = true, series = DetailDto(s, IsOwner(a)) }) : Fail(code);
             });
         }
@@ -312,6 +325,70 @@ namespace Decatron.Controllers
             await c.Db.SaveChangesAsync();
             DeleteImage(s.Id, previous);
         }
+
+        // ── Patrocinadores (pestaña «Aspecto») ──
+
+        /// <summary>Sube el logo de un patrocinador. Queda en la serie al pulsar «Guardar».</summary>
+        [HttpPost("{id:long}/sponsors/images"), Consumes("multipart/form-data"), RequestSizeLimit(MaxImageBytes + 64 * 1024)]
+        public async Task<IActionResult> UploadSponsorImage(long id, IFormFile file)
+        {
+            var (error, image) = await ReadImageAsync(file);
+            if (image == null) return Fail(error);
+            using (image)
+                return await WithSeries(id, async (_, c, s) =>
+                {
+                    var used = SeriesSponsors.Files(SeriesSponsors.Read(s.Sponsors, s.Id));
+                    DeleteImages(s.Id, f => f.Name.StartsWith("sponsor-") && !used.Contains(f.Name) && f.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-1));
+                    if (Images(s.Id).Count(f => f.Name.StartsWith("sponsor-")) >= used.Count + c.Limits.MaxSponsors + 10) return Fail("too_many_images");
+                    Fit(image, 512, 512);
+                    return Ok(new { success = true, imageUrl = await SaveImageAsync(s.Id, "sponsor", image) });
+                });
+        }
+
+        // ── Noticias ──
+
+        public sealed class NewsForm
+        {
+            public string? Title { get; set; }
+            public string? Body { get; set; }
+            public bool Pinned { get; set; }
+            public bool RemoveImage { get; set; }
+            public IFormFile? File { get; set; }
+        }
+
+        [HttpPost("{id:long}/news"), Consumes("multipart/form-data"), RequestSizeLimit(MaxImageBytes + 64 * 1024)]
+        public Task<IActionResult> AddNews(long id, [FromForm] NewsForm form) => SaveNewsAsync(id, null, form);
+
+        [HttpPut("{id:long}/news/{newsId:long}"), Consumes("multipart/form-data"), RequestSizeLimit(MaxImageBytes + 64 * 1024)]
+        public Task<IActionResult> EditNews(long id, long newsId, [FromForm] NewsForm form) => SaveNewsAsync(id, newsId, form);
+
+        private async Task<IActionResult> SaveNewsAsync(long id, long? newsId, NewsForm form)
+        {
+            Image? image = null;
+            if (form.File != null)
+            {
+                (var error, image) = await ReadImageAsync(form.File);
+                if (image == null) return Fail(error);
+            }
+            using (image)
+                return await WithSeries(id, async (_, c, s) =>
+                {
+                    string? url = null;
+                    if (image != null) { Fit(image, 1280, 720); url = await SaveImageAsync(s.Id, "news", image); }
+                    var (code, _, old) = await SeriesNews.SaveAsync(c.Db, s.Id, newsId, new SeriesNewsInput(form.Title, form.Body, form.Pinned, url, form.RemoveImage), c.Now);
+                    DeleteImage(s.Id, code == "ok" ? old : url);
+                    return code == "ok" ? Ok(new { success = true, news = (await SeriesNews.ListAsync(c.Db, s.Id)).Select(NewsDto) }) : Fail(code);
+                });
+        }
+
+        [HttpDelete("{id:long}/news/{newsId:long}")]
+        public Task<IActionResult> DeleteNews(long id, long newsId) => WithSeries(id, async (_, c, s) =>
+        {
+            var gone = await SeriesNews.DeleteAsync(c.Db, s.Id, newsId);
+            if (gone == null) return Fail("not_found");
+            DeleteImage(s.Id, gone.ImageUrl);
+            return Ok(new { success = true, news = (await SeriesNews.ListAsync(c.Db, s.Id)).Select(NewsDto) });
+        });
 
         // ── Banner (pestaña «Aspecto») ──
 

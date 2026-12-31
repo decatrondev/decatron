@@ -20,7 +20,7 @@ namespace Decatron.Services.Series
         /// <summary>En este orden se muestran. Una de cada una.</summary>
         public static readonly string[] Kinds = { "twitch", "kick", "youtube", "discord", "tiktok", "instagram", "x", "web" };
 
-        private static readonly Regex AssetRx = new("^(cover|banner|layer|logo|background)-[0-9a-f]{32}\\.webp$", RegexOptions.Compiled);
+        private static readonly Regex AssetRx = new("^(cover|banner|layer|logo|background|news|sponsor)-[0-9a-f]{32}\\.webp$", RegexOptions.Compiled);
         private static readonly Regex HexRx = new("^#[0-9a-fA-F]{6}$", RegexOptions.Compiled);
         private static readonly Regex HandleRx = new("^@?[A-Za-z0-9_-]{1,60}$", RegexOptions.Compiled);
         private static readonly Regex DottedHandleRx = new("^@?[A-Za-z0-9_.-]{1,60}$", RegexOptions.Compiled);
@@ -39,6 +39,13 @@ namespace Decatron.Services.Series
         };
 
         public static bool IsAsset(string? file) => file != null && AssetRx.IsMatch(file);
+
+        /// <summary>La dirección, solo si es una imagen de ese tipo subida a esa misma serie.</summary>
+        public static string? OwnAsset(string? url, long seriesId, string kind)
+        {
+            var file = url?.Split('/')[^1];
+            return IsAsset(file) && file!.StartsWith(kind + "-") && url == SeriesBanner.AssetUrl(seriesId, file) ? url : null;
+        }
 
         /// <summary>El color en minúsculas, o null (el del launcher) si está vacío o no es un color.</summary>
         public static string? Accent(string? c) => c != null && HexRx.IsMatch(c) ? c.ToLowerInvariant() : null;
