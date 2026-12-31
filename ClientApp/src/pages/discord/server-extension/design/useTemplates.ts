@@ -4,8 +4,10 @@ import { errorCode } from '../types';
 import type { Preview } from './templates';
 
 export const TEMPLATE_NAME = 60, TEMPLATE_DESCRIPTION = 300;
-/** code: enlace activo; sin él es privada. */
-export interface MyTemplate { id: number; name: string; description?: string | null; categories: number; channels: number; roles: number; code?: string | null }
+/** code: enlace activo. live: está en la galería. review: qué pasó con el último envío. */
+export type Review = 'pending' | 'rejected' | 'removed';
+export interface MyTemplate { id: number; name: string; description?: string | null; categories: number; channels: number; roles: number; code?: string | null; live: boolean; review?: Review | null; note?: string | null }
+export interface GalleryItem { id: number; name: string; description?: string | null; author: string; uses: number; mine: boolean; categories: number; channels: number; roles: number }
 /** Lo que añadiría una plantilla guardada, calculado en el servidor. problem: por qué no se puede añadir. */
 export interface TemplatePlan extends Preview {
     name: string; description?: string | null; own: boolean; problem?: string | null;
@@ -32,7 +34,7 @@ export function useTemplatePlan(guildId: string, settle: () => Promise<number | 
     const [error, setError] = useState<string | null>(null);
     const last = useRef(0);
     const clear = useCallback(() => { last.current++; setPlan(null); setError(null); setBusy(false); }, []);
-    const open = useCallback(async (params: { id: number } | { code: string }) => {
+    const open = useCallback(async (params: { id: number } | { code: string } | { gallery: number }) => {
         const n = ++last.current;
         setPlan(null); setError(null); setBusy(true);
         try {

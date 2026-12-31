@@ -2,15 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Field, Input, Segmented, Select, Spinner } from '../../../../components/ds';
 import Dialog from '../Dialog';
+import api from '../../../../services/api';
+import Gallery from './Gallery';
 import type { Design } from './model';
 import MyTemplates, { Failure } from './MyTemplates';
 import ProposalPreview from './ProposalPreview';
 import { add, build, fits, TEAMS, TEMPLATES, type TemplateId } from './templates';
 import { linkCode, useMyTemplates, useTemplatePlan } from './useTemplates';
 
-type From = 'decatron' | 'mine' | 'link';
+type From = 'decatron' | 'mine' | 'gallery' | 'link';
 
-/** Elegir una plantilla (de Decatron, propia o recibida por enlace) y ver lo que añade antes de añadirlo al borrador. */
+/** Elegir una plantilla (de Decatron, propia, de la galería o recibida por enlace) y ver lo que añade antes de añadirlo al borrador. */
 export default function TemplateDialog({ design, guildId, settle, code, onAdd, onClose }: { design: Design; guildId: string; settle: () => Promise<number | null>; /** Código de un enlace recibido. */ code?: string | null; onAdd: (d: Design) => void; onClose: () => void }) {
     const { t } = useTranslation('discordmanage');
     const [from, setFrom] = useState<From>(code ? 'link' : 'decatron');
@@ -33,11 +35,11 @@ export default function TemplateDialog({ design, guildId, settle, code, onAdd, o
     return (
         <Dialog wide title={t('templates.title')} onClose={onClose} actions={<>
             <Button variant="secondary" onClick={onClose}>{t('design.cancel')}</Button>
-            <Button disabled={!plan || !room || !!problem} onClick={() => plan && onAdd(add(design, plan))}>{t('templates.add')}</Button>
+            <Button disabled={!plan || !room || !!problem} onClick={() => { if (!plan) return; if (from === 'gallery' && picked) api.post(`/discord/templates/gallery/${picked}/use`).catch(() => { /* solo cuenta usos */ }); onAdd(add(design, plan)); }}>{t('templates.add')}</Button>
         </>}>
             <div className="space-y-5">
                 <p className="text-ds-soft">{t('templates.intro')}</p>
-                <div className="overflow-x-auto"><Segmented value={from} onChange={x => go(x as From)} items={(['decatron', 'mine', 'link'] as const).map(x => ({ id: x, label: t(`templates.from.${x}`) }))} /></div>
+                <div className="max-sm:[&>.ds-seg]:grid max-sm:[&>.ds-seg]:grid-cols-2"><Segmented value={from} onChange={x => go(x as From)} items={(['decatron', 'mine', 'gallery', 'link'] as const).map(x => ({ id: x, label: t(`templates.from.${x}`) }))} /></div>
                 {from === 'decatron' && <>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {TEMPLATES.map(x => (
@@ -54,6 +56,7 @@ export default function TemplateDialog({ design, guildId, settle, code, onAdd, o
                     {id === 'streamer' && <Alert tone="info">{own.roles.some(r => r.permissions === '0') && `${t('templates.streamer.subsNote')} `}{t('templates.streamer.note')}</Alert>}
                 </>}
                 {from === 'mine' && <MyTemplates mine={mine} picked={picked} onPick={x => { setPicked(x); if (x === null) clear(); else open({ id: x }); }} />}
+                {from === 'gallery' && <Gallery picked={picked} onPick={x => { setPicked(x); if (x === null) clear(); else open({ gallery: x }); }} />}
                 {from === 'link' && <form className="flex flex-wrap items-end gap-3" onSubmit={e => { e.preventDefault(); if (received) open({ code: received }); }}>
                     <div className="flex-1 min-w-[12rem]"><Field label={t('templates.link.paste')} error={link.trim() && !received ? t('templates.link.bad') : undefined}><Input value={link} data-paste onChange={e => { setLink(e.target.value); clear(); }} /></Field></div>
                     <Button type="submit" variant="secondary" disabled={!received || remote.busy}>{t('templates.link.see')}</Button>

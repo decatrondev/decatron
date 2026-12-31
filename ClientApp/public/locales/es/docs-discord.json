@@ -411,6 +411,26 @@
         ]
       },
       {
+        "id": "galeria-plantillas",
+        "title": "Galería de plantillas",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "En «Plantillas», «Galería» reúne las plantillas que otras personas publicaron. Puedes buscarlas por nombre, descripción o autor y ordenarlas por más usadas o más recientes. Se usan como las demás: ves qué añaden, solo se suman al borrador y nunca dan administrador."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Para publicar una tuya, elígela en «Mis plantillas», pulsa «Galería» y envíala a revisión. Saldrá con tu nombre.",
+              "Decatron revisa cada plantilla antes de publicarla. Si no se aprueba o se retira, ves el motivo en la misma plantilla y puedes volver a enviarla.",
+              "Si cambias una publicada, la versión nueva se revisa y hasta entonces sigue la anterior.",
+              "Puedes quitarla de la galería cuando quieras. Quien ya la usó conserva lo que añadió.",
+              "Si una plantilla es ofensiva, engañosa o copiada, elígela y pulsa «Reportar»."
+            ]
+          }
+        ]
+      },
+      {
         "id": "ia",
         "title": "Crear con IA",
         "blocks": [

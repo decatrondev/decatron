@@ -411,6 +411,26 @@
         ]
       },
       {
+        "id": "galeria-plantillas",
+        "title": "Template gallery",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "In “Templates”, “Gallery” brings together the templates that other people published. You can search them by name, description or author and order them by most used or most recent. They are used like the others: you see what they add, they are only added to the draft and they never give administrator."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "To publish one of yours, choose it in “My templates”, click “Gallery” and submit it for review. It is shown with your name.",
+              "Decatron reviews each template before publishing it. If it is not approved or is removed, you see the reason on the template itself and you can submit it again.",
+              "If you change a published one, the new version is reviewed and the previous one stays until then.",
+              "You can remove it from the gallery at any time. Anyone who already used it keeps what they added.",
+              "If a template is offensive, misleading or copied, choose it and click “Report”."
+            ]
+          }
+        ]
+      },
+      {
         "id": "ia",
         "title": "Create with AI",
         "blocks": [

@@ -2671,6 +2671,114 @@ ALTER SEQUENCE public.discord_template_bindings_id_seq OWNED BY public.discord_t
 
 
 --
+-- Name: discord_template_publications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discord_template_publications (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    template_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    status character varying(10) DEFAULT 'pending'::character varying NOT NULL,
+    name character varying(60) NOT NULL,
+    description character varying(300),
+    design text NOT NULL,
+    categories integer DEFAULT 0 NOT NULL,
+    channels integer DEFAULT 0 NOT NULL,
+    roles integer DEFAULT 0 NOT NULL,
+    note character varying(300),
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    reviewed_at timestamp with time zone,
+    CONSTRAINT discord_template_publications_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying, 'removed'::character varying])::text[])))
+);
+
+
+--
+-- Name: discord_template_publications_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.discord_template_publications_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: discord_template_publications_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.discord_template_publications_id_seq OWNED BY public.discord_template_publications.id;
+
+
+--
+-- Name: discord_template_reports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discord_template_reports (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    template_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    reason character varying(20) NOT NULL,
+    detail character varying(500),
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: discord_template_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.discord_template_reports_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: discord_template_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.discord_template_reports_id_seq OWNED BY public.discord_template_reports.id;
+
+
+--
+-- Name: discord_template_uses; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discord_template_uses (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    template_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: discord_template_uses_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.discord_template_uses_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: discord_template_uses_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.discord_template_uses_id_seq OWNED BY public.discord_template_uses.id;
+
+
+--
 -- Name: discord_welcome_configs; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -14134,6 +14242,27 @@ ALTER TABLE ONLY public.discord_template_bindings ALTER COLUMN id SET DEFAULT ne
 
 
 --
+-- Name: discord_template_publications id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_publications ALTER COLUMN id SET DEFAULT nextval('public.discord_template_publications_id_seq'::regclass);
+
+
+--
+-- Name: discord_template_reports id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_reports ALTER COLUMN id SET DEFAULT nextval('public.discord_template_reports_id_seq'::regclass);
+
+
+--
+-- Name: discord_template_uses id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_uses ALTER COLUMN id SET DEFAULT nextval('public.discord_template_uses_id_seq'::regclass);
+
+
+--
 -- Name: discord_welcome_configs id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15869,6 +15998,54 @@ ALTER TABLE ONLY public.custom_commands
 
 ALTER TABLE ONLY public.discord_design_templates
     ADD CONSTRAINT discord_design_templates_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discord_template_publications discord_template_publications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_publications
+    ADD CONSTRAINT discord_template_publications_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discord_template_reports discord_template_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_reports
+    ADD CONSTRAINT discord_template_reports_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discord_template_uses discord_template_uses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_uses
+    ADD CONSTRAINT discord_template_uses_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discord_template_publications uq_discord_template_publications; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_publications
+    ADD CONSTRAINT uq_discord_template_publications UNIQUE (template_id, status);
+
+
+--
+-- Name: discord_template_reports uq_discord_template_reports; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_reports
+    ADD CONSTRAINT uq_discord_template_reports UNIQUE (template_id, user_id);
+
+
+--
+-- Name: discord_template_uses uq_discord_template_uses; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_uses
+    ADD CONSTRAINT uq_discord_template_uses UNIQUE (template_id, user_id);
 
 
 --
@@ -21955,6 +22132,13 @@ CREATE INDEX ix_discord_design_templates_user ON public.discord_design_templates
 
 
 --
+-- Name: ix_discord_template_publications_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_discord_template_publications_status ON public.discord_template_publications USING btree (tenant_id, status);
+
+
+--
 -- Name: ix_discord_member_actions_guild; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -23914,6 +24098,54 @@ ALTER TABLE ONLY public.command_settings
 
 ALTER TABLE ONLY public.discord_design_templates
     ADD CONSTRAINT discord_design_templates_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: discord_template_publications discord_template_publications_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_publications
+    ADD CONSTRAINT discord_template_publications_template_id_fkey FOREIGN KEY (template_id) REFERENCES public.discord_design_templates(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discord_template_publications discord_template_publications_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_publications
+    ADD CONSTRAINT discord_template_publications_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: discord_template_reports discord_template_reports_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_reports
+    ADD CONSTRAINT discord_template_reports_template_id_fkey FOREIGN KEY (template_id) REFERENCES public.discord_design_templates(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discord_template_reports discord_template_reports_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_reports
+    ADD CONSTRAINT discord_template_reports_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: discord_template_uses discord_template_uses_template_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_uses
+    ADD CONSTRAINT discord_template_uses_template_id_fkey FOREIGN KEY (template_id) REFERENCES public.discord_design_templates(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discord_template_uses discord_template_uses_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_template_uses
+    ADD CONSTRAINT discord_template_uses_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --
@@ -27543,6 +27775,24 @@ ALTER TABLE public.discord_server_drafts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.discord_template_bindings ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: discord_template_publications; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.discord_template_publications ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: discord_template_reports; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.discord_template_reports ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: discord_template_uses; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.discord_template_uses ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: discord_welcome_configs; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28797,6 +29047,27 @@ CREATE POLICY tenant_isolation ON public.discord_server_drafts USING ((tenant_id
 --
 
 CREATE POLICY tenant_isolation ON public.discord_template_bindings USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: discord_template_publications tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.discord_template_publications USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: discord_template_reports tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.discord_template_reports USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: discord_template_uses tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.discord_template_uses USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --

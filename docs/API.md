@@ -562,6 +562,16 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/discord/server/{guildId}/draft` | JWT |
 | `PUT` | `/api/discord/server/{guildId}/draft` | JWT |
 
+### Discord Template Gallery
+
+| Method | Route | Access |
+|---|---|---|
+| `GET` | `/api/discord/templates/gallery` | JWT |
+| `POST` | `/api/discord/templates/gallery/{id}/report` | JWT |
+| `POST` | `/api/discord/templates/gallery/{id}/use` | JWT |
+| `DELETE` | `/api/discord/templates/{id}/public` | JWT |
+| `POST` | `/api/discord/templates/{id}/public` | JWT |
+
 ### Discord Templates
 
 | Method | Route | Access |

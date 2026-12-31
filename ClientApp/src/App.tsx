@@ -21,6 +21,7 @@ import ClipCommandConfig from './pages/commands/ClipCommandConfig';
 import ClipCommandAdmin from './pages/admin/ClipCommandAdmin';
 import MercadoPagoTestAdmin from './pages/admin/MercadoPagoTestAdmin';
 import DiscordServerAdmin from './pages/admin/DiscordServerAdmin';
+import DiscordTemplatesAdmin from './pages/admin/DiscordTemplatesAdmin';
 import PublicCommandsConfig from './pages/commands/PublicCommandsConfig';
 import FeaturesHub from './pages/features/FeaturesHub';
 import ModerationHub from './pages/features/ModerationHub';
@@ -475,6 +476,7 @@ function App() {
                     <Route path="admin/clip-command" element={<SafeRoute name="Clip Admin"><ClipCommandAdmin /></SafeRoute>} />
                     <Route path="admin/mercadopago-test" element={<SafeRoute name="MP Test Admin"><MercadoPagoTestAdmin /></SafeRoute>} />
                     <Route path="admin/discord-server" element={<SafeRoute name="Discord Server"><DiscordServerAdmin /></SafeRoute>} />
+                    <Route path="admin/plantillas-discord" element={<SafeRoute name="Discord Templates"><DiscordTemplatesAdmin /></SafeRoute>} />
                     <Route path="admin/tts-credits" element={<SafeRoute name="TTS Credits"><TtsCreditsAdmin /></SafeRoute>} />
                     <Route path="admin/fish-voices" element={<SafeRoute name="Fish Voices"><FishVoicesAdmin /></SafeRoute>} />
                     <Route path="admin/live-translation" element={<SafeRoute name="Live Translation Admin"><LiveTranslationAdmin /></SafeRoute>} />

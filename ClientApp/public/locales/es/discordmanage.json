@@ -565,6 +565,7 @@
     "from": {
       "decatron": "De Decatron",
       "mine": "Mis plantillas",
+      "gallery": "Galería",
       "link": "Con enlace"
     },
     "delicate": "Esta plantilla da permisos delicados",
@@ -580,7 +581,7 @@
       "edit": "Nombre y descripción",
       "delete": "Borrar",
       "editHint": "Para cambiar sus canales o roles, usa «Guardar como plantilla» y elige sustituirla.",
-      "deleteText": "La plantilla se borra y su enlace deja de funcionar. Lo que ya se añadió con ella no cambia.",
+      "deleteText": "La plantilla se borra y su enlace deja de funcionar. Lo que ya se añadió con ella no cambia. También sale de la galería.",
       "deleteYes": "Borrar plantilla"
     },
     "link": {
@@ -632,7 +633,55 @@
       "template_items": "Algo de lo que elegiste cambió. Cierra esta ventana y vuelve a abrirla.",
       "template_empty": "Elige al menos un canal, una categoría o un rol.",
       "template_limit": "Ya tienes el máximo de plantillas de tu plan.",
-      "unexpected": "No se pudo completar. Inténtalo de nuevo."
+      "unexpected": "No se pudo completar. Inténtalo de nuevo.",
+      "report_reason": "Elige un motivo y, si es otro, explícalo.",
+      "report_own": "No puedes reportar tu propia plantilla."
+    },
+    "public": {
+      "button": "Galería",
+      "live": "En la galería",
+      "pending": "En revisión",
+      "rejected": "No aprobada",
+      "removed": "Retirada",
+      "intro": "En la galería, cualquiera que administre un servidor en Decatron podrá ver y usar esta plantilla. Saldrá con tu nombre. Decatron la revisa antes.",
+      "send": "Enviar a revisión",
+      "again": "Volver a enviar",
+      "cancel": "Cancelar el envío",
+      "withdraw": "Quitar de la galería",
+      "liveText": "Esta plantilla está en la galería. Si la cambias, la versión nueva se revisa y hasta entonces sigue la actual.",
+      "pendingText": "La estamos revisando. Aquí verás el resultado.",
+      "stillLive": "Mientras tanto, en la galería sigue la versión anterior.",
+      "rejectedText": "No se aprobó. Puedes cambiarla y volver a enviarla.",
+      "removedText": "Se retiró de la galería. Puedes cambiarla y volver a enviarla.",
+      "note": "Motivo: {{note}}",
+      "editHint": "Al guardar, la versión nueva se envía a revisión para la galería."
+    },
+    "gallery": {
+      "search": "Buscar por nombre, descripción o autor",
+      "sort": "Orden",
+      "uses": "Más usadas",
+      "recent": "Más recientes",
+      "by": "De {{name}}",
+      "mine": "Tuya",
+      "used_one": "La usó {{count}} persona",
+      "used_other": "La usaron {{count}} personas",
+      "more": "Ver más",
+      "empty": "Todavía no hay plantillas en la galería",
+      "emptyText": "Puedes enviar la primera desde «Mis plantillas».",
+      "nothing": "Ninguna plantilla coincide",
+      "nothingText": "Prueba con otras palabras."
+    },
+    "report": {
+      "button": "Reportar",
+      "why": "Motivo",
+      "offensive": "Contenido ofensivo",
+      "misleading": "Engañosa o publicidad",
+      "copied": "Copiada sin permiso",
+      "other": "Otro motivo",
+      "detail": "Detalles (opcional)",
+      "detailNeeded": "Explica el motivo",
+      "send": "Enviar reporte",
+      "done": "Gracias. Vamos a revisarla."
     }
   },
   "actions": {
@@ -811,6 +860,40 @@
       "saved": "Guardado. Al elegir un canal, el bot publica en él un mensaje de confirmación.",
       "savedOff": "Guardado. Ya no se publica en ningún canal.",
       "failed": "No se pudo publicar en el canal de registro: comprueba que existe y que el bot puede escribir en él."
+    }
+  },
+  "review": {
+    "title": "Plantillas de Discord",
+    "subtitle": "Revisa lo que entra en la galería y atiende los reportes",
+    "pending": "Por revisar ({{n}})",
+    "reported": "Con reportes ({{n}})",
+    "live": "Publicadas",
+    "by": "De {{name}} · {{date}}",
+    "update": "Cambia una ya publicada",
+    "reports_one": "{{count}} reporte",
+    "reports_other": "{{count}} reportes",
+    "adminRemoved": "Estos roles eran administradores; a los demás les llegan sin ese permiso: {{roles}}.",
+    "note": "Motivo",
+    "noteHint": "Hace falta para rechazar o retirar. Lo lee el autor.",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "remove": "Retirar de la galería",
+    "dismiss": "Descartar reportes",
+    "empty": {
+      "pending": "No hay plantillas por revisar",
+      "reported": "No hay reportes",
+      "live": "No hay plantillas publicadas"
+    },
+    "done": {
+      "approve": "Aprobada. Ya está en la galería.",
+      "reject": "Rechazada. El autor verá el motivo.",
+      "remove": "Retirada. El autor verá el motivo.",
+      "dismiss": "Reportes descartados."
+    },
+    "errors": {
+      "template_changed": "El autor la cambió o la retiró. La lista ya está actualizada.",
+      "review_note": "Escribe un motivo de 300 caracteres como máximo.",
+      "unexpected": "No se pudo completar. Inténtalo de nuevo."
     }
   }
 }

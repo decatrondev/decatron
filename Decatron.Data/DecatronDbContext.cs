@@ -96,6 +96,9 @@ namespace Decatron.Data
         public DbSet<Decatron.Discord.Models.DiscordMemberAction> DiscordMemberActions { get; set; }
         public DbSet<Decatron.Discord.Models.DiscordMemberLog> DiscordMemberLogs { get; set; }
         public DbSet<Decatron.Discord.Models.DiscordDesignTemplate> DiscordDesignTemplates { get; set; }
+        public DbSet<Decatron.Discord.Models.DiscordTemplatePublication> DiscordTemplatePublications { get; set; }
+        public DbSet<Decatron.Discord.Models.DiscordTemplateUse> DiscordTemplateUses { get; set; }
+        public DbSet<Decatron.Discord.Models.DiscordTemplateReport> DiscordTemplateReports { get; set; }
         public DbSet<CommandCounter> CommandCounters { get; set; }
         public DbSet<CommandUses> CommandUses { get; set; }
         public DbSet<ShoutoutConfig> ShoutoutConfigs { get; set; }

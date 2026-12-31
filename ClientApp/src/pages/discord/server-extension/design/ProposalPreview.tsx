@@ -5,7 +5,7 @@ import { accessOf, has, type DCategory, type DChannel, type Design } from './mod
 import type { Preview } from './templates';
 
 /** Lo que se añadiría al borrador, con quién ve o escribe en cada categoría. */
-export default function ProposalPreview({ design, plan }: { design: Design; plan: Preview }) {
+export default function ProposalPreview({ design, plan, topics }: { design: Design; plan: Preview; /** Enseña también los temas (revisión de plantillas). */ topics?: boolean }) {
     const { t } = useTranslation('discordmanage');
     const everyone = design.roles[design.roles.length - 1].key;
     const names = new Map([...design.roles, ...plan.roles].map(r => [r.key, r.name]));
@@ -14,7 +14,7 @@ export default function ProposalPreview({ design, plan }: { design: Design; plan
         const roles = c.overwrites.filter(o => o.target !== everyone && has(o.allow, kind === 'private' ? 'VIEW_CHANNEL' : 'SEND_MESSAGES')).map(o => names.get(o.target)).filter(Boolean);
         return kind === 'public' ? t('ai.public') : t(`ai.${kind}${roles.length ? '' : 'Nobody'}`, { roles: roles.join(', ') });
     };
-    const list = (channels: DChannel[]) => <ul className="mt-1 space-y-1 text-ds-soft">{channels.map(x => { const [Icon, kind] = KIND[x.type] ?? KIND[0]; return <li key={x.key} className="flex items-center gap-2"><Icon className="w-4 h-4 shrink-0" aria-label={t(`channels.kind.${kind}`)} /><span className="break-all">{x.name}</span></li>; })}</ul>;
+    const list = (channels: DChannel[]) => <ul className="mt-1 space-y-1 text-ds-soft">{channels.map(x => { const [Icon, kind] = KIND[x.type] ?? KIND[0]; return <li key={x.key} className="flex items-center gap-2"><Icon className="w-4 h-4 shrink-0" aria-label={t(`channels.kind.${kind}`)} /><span className="break-words min-w-0">{x.name}{topics && x.topic && <span className="block text-xs">{x.topic}</span>}</span></li>; })}</ul>;
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start text-sm" data-preview>
             <div className="space-y-3">

@@ -565,6 +565,7 @@
     "from": {
       "decatron": "Decatron's",
       "mine": "My templates",
+      "gallery": "Gallery",
       "link": "From a link"
     },
     "delicate": "This template gives sensitive permissions",
@@ -580,7 +581,7 @@
       "edit": "Name and description",
       "delete": "Delete",
       "editHint": "To change its channels or roles, use “Save as template” and choose to replace it.",
-      "deleteText": "The template is deleted and its link stops working. What was already added with it does not change.",
+      "deleteText": "The template is deleted and its link stops working. What was already added with it does not change. It also leaves the gallery.",
       "deleteYes": "Delete template"
     },
     "link": {
@@ -632,7 +633,55 @@
       "template_items": "Something you chose has changed. Close this window and open it again.",
       "template_empty": "Choose at least one channel, category or role.",
       "template_limit": "You already have the maximum number of templates for your plan.",
-      "unexpected": "It could not be completed. Try again."
+      "unexpected": "It could not be completed. Try again.",
+      "report_reason": "Choose a reason and, if it is another one, explain it.",
+      "report_own": "You cannot report your own template."
+    },
+    "public": {
+      "button": "Gallery",
+      "live": "In the gallery",
+      "pending": "Under review",
+      "rejected": "Not approved",
+      "removed": "Removed",
+      "intro": "In the gallery, anyone who manages a server in Decatron can see and use this template. It is shown with your name. Decatron reviews it first.",
+      "send": "Submit for review",
+      "again": "Submit again",
+      "cancel": "Cancel submission",
+      "withdraw": "Remove from the gallery",
+      "liveText": "This template is in the gallery. If you change it, the new version is reviewed and the current one stays until then.",
+      "pendingText": "We are reviewing it. You will see the result here.",
+      "stillLive": "Meanwhile, the previous version stays in the gallery.",
+      "rejectedText": "It was not approved. You can change it and submit it again.",
+      "removedText": "It was removed from the gallery. You can change it and submit it again.",
+      "note": "Reason: {{note}}",
+      "editHint": "When you save, the new version is submitted for review for the gallery."
+    },
+    "gallery": {
+      "search": "Search by name, description or author",
+      "sort": "Order",
+      "uses": "Most used",
+      "recent": "Most recent",
+      "by": "By {{name}}",
+      "mine": "Yours",
+      "used_one": "Used by {{count}} person",
+      "used_other": "Used by {{count}} people",
+      "more": "Show more",
+      "empty": "There are no templates in the gallery yet",
+      "emptyText": "You can submit the first one from “My templates”.",
+      "nothing": "No template matches",
+      "nothingText": "Try other words."
+    },
+    "report": {
+      "button": "Report",
+      "why": "Reason",
+      "offensive": "Offensive content",
+      "misleading": "Misleading or advertising",
+      "copied": "Copied without permission",
+      "other": "Another reason",
+      "detail": "Details (optional)",
+      "detailNeeded": "Explain the reason",
+      "send": "Send report",
+      "done": "Thank you. We will review it."
     }
   },
   "actions": {
@@ -811,6 +860,40 @@
       "saved": "Saved. When you choose a channel, the bot posts a confirmation message in it.",
       "savedOff": "Saved. Nothing is posted in any channel now.",
       "failed": "It could not be posted in the log channel: check that it exists and that the bot can write in it."
+    }
+  },
+  "review": {
+    "title": "Discord templates",
+    "subtitle": "Review what goes into the gallery and handle reports",
+    "pending": "To review ({{n}})",
+    "reported": "Reported ({{n}})",
+    "live": "Published",
+    "by": "By {{name}} · {{date}}",
+    "update": "Changes a published one",
+    "reports_one": "{{count}} report",
+    "reports_other": "{{count}} reports",
+    "adminRemoved": "These roles were administrators; other people get them without that permission: {{roles}}.",
+    "note": "Reason",
+    "noteHint": "Required to reject or remove. The author can read it.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "remove": "Remove from the gallery",
+    "dismiss": "Dismiss reports",
+    "empty": {
+      "pending": "There are no templates to review",
+      "reported": "There are no reports",
+      "live": "There are no published templates"
+    },
+    "done": {
+      "approve": "Approved. It is now in the gallery.",
+      "reject": "Rejected. The author will see the reason.",
+      "remove": "Removed. The author will see the reason.",
+      "dismiss": "Reports dismissed."
+    },
+    "errors": {
+      "template_changed": "The author changed or withdrew it. The list is already up to date.",
+      "review_note": "Enter a reason of up to 300 characters.",
+      "unexpected": "It could not be completed. Try again."
     }
   }
 }

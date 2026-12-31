@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link2, Pencil, Trash2 } from 'lucide-react';
+import { Globe, Link2, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Badge, Button, Empty, Field, Input, Spinner, Textarea } from '../../../../components/ds';
@@ -7,7 +7,7 @@ import api from '../../../../services/api';
 import { errorCode } from '../types';
 import { TEMPLATE_DESCRIPTION, TEMPLATE_NAME, templateLink, type MyTemplate, type useMyTemplates } from './useTemplates';
 
-type Panel = 'link' | 'edit' | 'delete' | null;
+type Panel = 'link' | 'public' | 'edit' | 'delete' | null;
 
 /** Las plantillas guardadas: elegir una para verla y compartirla, cambiarle el nombre o borrarla. */
 export default function MyTemplates({ mine, picked, onPick }: { mine: ReturnType<typeof useMyTemplates>; picked: number | null; onPick: (id: number | null) => void }) {
@@ -26,13 +26,14 @@ export default function MyTemplates({ mine, picked, onPick }: { mine: ReturnType
                         className={`flex flex-col justify-start min-w-0 p-3 rounded-lg border bg-ds-bg text-left ${picked === x.id ? 'border-ds-accent' : 'border-ds-border hover:border-ds-accent'}`}>
                         <span className="block font-semibold text-ds-text break-words max-w-full">{x.name}</span>
                         {x.description && <span className="block mt-1 text-sm text-ds-soft break-words max-w-full">{x.description}</span>}
-                        <span className="flex flex-wrap items-center gap-2 mt-2 text-xs text-ds-soft">{t('templates.mine.size', { categories: x.categories, channels: x.channels, roles: x.roles })}<Badge tone={x.code ? 'accent' : undefined}>{t(x.code ? 'templates.mine.linked' : 'templates.mine.private')}</Badge></span>
+                        <span className="flex flex-wrap items-center gap-2 mt-2 text-xs text-ds-soft">{t('templates.mine.size', { categories: x.categories, channels: x.channels, roles: x.roles })}{(x.code || !x.live) && <Badge tone={x.code ? 'accent' : undefined}>{t(x.code ? 'templates.mine.linked' : 'templates.mine.private')}</Badge>}{x.live && <Badge tone="ok">{t('templates.public.live')}</Badge>}{x.review && <Badge tone={x.review === 'pending' ? 'warn' : 'danger'}>{t(`templates.public.${x.review}`)}</Badge>}</span>
                     </button>
                 ))}
             </div>
             {item && <div className="space-y-4" data-manage>
                 <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="secondary" icon={<Link2 />} aria-expanded={panel === 'link'} onClick={() => setPanel(panel === 'link' ? null : 'link')}>{t('templates.mine.share')}</Button>
+                    <Button size="sm" variant="secondary" icon={<Globe />} aria-expanded={panel === 'public'} onClick={() => setPanel(panel === 'public' ? null : 'public')}>{t('templates.public.button')}</Button>
                     <Button size="sm" variant="secondary" icon={<Pencil />} aria-expanded={panel === 'edit'} onClick={() => setPanel(panel === 'edit' ? null : 'edit')}>{t('templates.mine.edit')}</Button>
                     <Button size="sm" variant="ghost" icon={<Trash2 />} aria-expanded={panel === 'delete'} onClick={() => setPanel(panel === 'delete' ? null : 'delete')}>{t('templates.mine.delete')}</Button>
                 </div>
@@ -76,10 +77,19 @@ function Manage({ item, panel, onChanged, onClose, onDeleted }: { item: MyTempla
                 <p className="text-sm text-ds-soft">{t('templates.link.intro')}</p>
                 <Button size="sm" icon={<Link2 />} loading={busy} disabled={busy} onClick={() => run(() => api.post(`${url}/link`))}>{t('templates.link.create')}</Button>
             </>)}
+            {panel === 'public' && <>
+                {item.review && <Alert tone={item.review === 'pending' ? 'info' : 'warn'}>{t(`templates.public.${item.review}Text`)}{item.live && ` ${t('templates.public.stillLive')}`}{item.note && <span className="block mt-1 break-words" data-note>{t('templates.public.note', { note: item.note })}</span>}</Alert>}
+                {!item.review && item.live && <p className="text-sm text-ds-text">{t('templates.public.liveText')}</p>}
+                {item.review !== 'pending' && !item.live && <p className="text-sm text-ds-soft">{t('templates.public.intro')}</p>}
+                <div className="flex flex-wrap gap-2">
+                    {item.review !== 'pending' && (!item.live || !!item.review) && <Button size="sm" icon={<Globe />} loading={busy} disabled={busy} onClick={() => run(() => api.post(`${url}/public`))}>{t(item.review ? 'templates.public.again' : 'templates.public.send')}</Button>}
+                    {(item.live || item.review === 'pending') && <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api.delete(`${url}/public`))}>{t(item.live ? 'templates.public.withdraw' : 'templates.public.cancel')}</Button>}
+                </div>
+            </>}
             {panel === 'edit' && <>
                 <Field label={t('design.name')}><Input value={name} maxLength={TEMPLATE_NAME} onChange={e => setName(e.target.value)} /></Field>
                 <Field label={t('templates.save.description')} hint={`${description.length} / ${TEMPLATE_DESCRIPTION}`}><Textarea rows={2} value={description} maxLength={TEMPLATE_DESCRIPTION} onChange={e => setDescription(e.target.value)} /></Field>
-                <p className="text-sm text-ds-soft">{t('templates.mine.editHint')}</p>
+                <p className="text-sm text-ds-soft">{t('templates.mine.editHint')}{(item.live || item.review === 'pending') && ` ${t('templates.public.editHint')}`}</p>
                 <Button size="sm" loading={busy} disabled={busy || !name.trim()} onClick={() => run(() => api.put(url, { name, description }), onClose)}>{t('templates.save.button')}</Button>
             </>}
             {panel === 'delete' && <>
