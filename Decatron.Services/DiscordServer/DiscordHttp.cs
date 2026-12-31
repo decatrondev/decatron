@@ -10,13 +10,15 @@ namespace Decatron.Services.DiscordServer;
 public sealed class DiscordHttp
 {
     private const string Base = "https://discord.com/api/v10";
+    /// <summary>Más que esto no se espera: se avisa y se deja para después.</summary>
+    private const double MaxWait = 60;
     private readonly IHttpClientFactory _http;
     private readonly string _token;
     private readonly ILogger _logger;
 
     public DiscordHttp(IHttpClientFactory http, string token, ILogger logger) { _http = http; _token = token; _logger = logger; }
 
-    public async Task<JsonDocument> SendAsync(HttpMethod method, string path, object? body = null)
+    public async Task<JsonDocument> SendAsync(HttpMethod method, string path, object? body = null, string? reason = null)
     {
         for (var attempt = 0; attempt < 5; attempt++)
         {
@@ -24,6 +26,7 @@ public sealed class DiscordHttp
             var req = new HttpRequestMessage(method, Base + path);
             req.Headers.Authorization = new AuthenticationHeaderValue("Bot", _token);
             req.Headers.UserAgent.ParseAdd("DiscordBot (https://decatron.net, 1.0)");
+            if (reason != null) req.Headers.TryAddWithoutValidation("X-Audit-Log-Reason", Uri.EscapeDataString(reason)); // sale en el registro de auditoría del servidor
             if (body != null) req.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
             var resp = await client.SendAsync(req);
@@ -33,8 +36,9 @@ public sealed class DiscordHttp
             {
                 var wait = 1.0;
                 try { wait = JsonDocument.Parse(text).RootElement.GetProperty("retry_after").GetDouble(); } catch { /* 1 s */ }
+                if (wait > MaxWait) throw new DiscordApiException(429, 0, $"Discord pide esperar {wait:F0} s"); // p. ej. el tope diario de roles nuevos
                 _logger.LogWarning("[Discord] Límite de ritmo en {Path}: se espera {Wait:F1} s", path, wait);
-                await Task.Delay(TimeSpan.FromSeconds(Math.Min(wait, 30) + 0.2));
+                await Task.Delay(TimeSpan.FromSeconds(wait + 0.2));
                 continue;
             }
             if (!resp.IsSuccessStatusCode)

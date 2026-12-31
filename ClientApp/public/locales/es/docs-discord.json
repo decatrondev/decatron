@@ -187,7 +187,7 @@
   },
   "server": {
     "title": "Discord: servidor",
-    "subtitle": "Ver los canales, roles y miembros de tu servidor y preparar cambios",
+    "subtitle": "Ver los canales, roles y miembros de tu servidor, diseñar cambios y aplicarlos",
     "sections": [
       {
         "id": "que-es",
@@ -218,7 +218,7 @@
               ],
               [
                 "Diseñar",
-                "Un borrador donde preparas cambios de canales, roles y permisos sin tocar Discord."
+                "Un borrador donde preparas cambios de canales, roles y permisos. Discord no cambia hasta que lo aplicas."
               ],
               [
                 "Bot y canal principal",
@@ -229,7 +229,7 @@
           {
             "t": "note",
             "kind": "info",
-            "x": "Esta página no cambia nada en Discord. Lo que prepares en «Diseñar» se queda en un borrador; pasarlo a Discord llegará más adelante."
+            "x": "Mirar no cambia nada en Discord. Lo que prepares en «Diseñar» se queda en un borrador hasta que lo revises y lo apliques."
           }
         ]
       },
@@ -294,8 +294,31 @@
               "Los roles a la altura del bot o por encima no se pueden cambiar. Si no eres el dueño del servidor, tampoco los de tu altura o por encima. Los roles de integraciones solo se pueden mover.",
               "Los canales de anuncios, escenarios y foros necesitan activar Comunidad en Discord.",
               "Lo que ya existe en Discord todavía no se puede quitar desde el borrador; lo nuevo sí.",
-              "Si el servidor cambia en Discord después de empezar, el borrador lo avisa pero no incluye esos cambios: descártalo y empieza de nuevo."
+              "Si el servidor cambia en Discord después de empezar, el borrador lo avisa y puedes traer esos cambios sin perder lo que diseñaste."
             ]
+          }
+        ]
+      },
+      {
+        "id": "aplicar",
+        "title": "Aplicar en Discord",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Pulsa «Aplicar en Discord». Primero ves la lista exacta de pasos y, si hay algo delicado, un aviso que debes confirmar: por ejemplo, dar Administrador a un rol o abrir un canal que era privado."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "Si alguien cambió el servidor en Discord mientras diseñabas, antes se traen esos cambios. Si tocó lo mismo que tú, eliges con cuál te quedas.",
+              "Verás cada paso mientras se hace. Puedes cerrar la página: sigue solo, aunque el bot se reinicie. Mientras tanto el borrador no se puede editar.",
+              "Al terminar se comprueba el servidor. Lo que no se pudo hacer sigue en el borrador, con el motivo, para volver a intentarlo.",
+              "Nunca se borra nada: ni canales, ni categorías, ni roles."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Antes de aplicar se guarda una copia de cómo estaban los canales, roles y permisos. En «Historial» ves quién aplicó cada borrador, cuándo, qué pasos se hicieron y cómo estaba antes. La copia es para consultarla: no hay un botón para volver atrás. En Discord, cada cambio sale en el registro de auditoría con el nombre de quien lo aplicó."
           }
         ]
       },

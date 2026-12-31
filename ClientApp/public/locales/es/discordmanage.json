@@ -1,6 +1,6 @@
 {
   "title": "Servidor",
-  "subtitle": "Mira tu servidor de Discord y prepara cambios",
+  "subtitle": "Mira tu servidor de Discord, diseña cambios y aplícalos",
   "refresh": "Actualizar",
   "retry": "Reintentar",
   "choose": "Elegir servidor",
@@ -52,9 +52,9 @@
     "tab_roles": "los roles del más alto al más bajo, con sus permisos y cuántas personas los tienen.",
     "tab_members": "la lista completa, con buscador y filtro por rol. Pulsa a una persona para ver su ficha.",
     "tab_access": "los permisos del bot y qué canal manda si el servidor está vinculado a varios.",
-    "readOnly": "Nada de lo que hagas en esta página cambia algo en Discord. Los cambios de «Diseñar» se quedan en un borrador; pasarlos a Discord llegará más adelante.",
+    "readOnly": "Mirar no cambia nada en Discord. Lo de «Diseñar» se queda en un borrador hasta que lo revises y lo apliques.",
     "docs": "Ver la documentación",
-    "tab_design": "prepara cambios en un borrador: arrastra canales, crea roles y ajusta permisos sin tocar Discord."
+    "tab_design": "prepara cambios en un borrador (canales, roles y permisos) y, cuando los hayas revisado, aplícalos en Discord."
   },
   "channels": {
     "total": "Canales: {{channels}} · Categorías: {{categories}}",
@@ -200,8 +200,8 @@
     "intro3": "Se guarda solo. Lo comparten todas las personas que pueden administrar este servidor desde el panel.",
     "start": "Empezar a diseñar",
     "onlyPrimary": "Tu canal es secundario en este servidor: solo el canal principal o el dueño del servidor pueden diseñarlo.",
-    "notApplied": "Esto es un borrador: Discord no cambia. Todavía no se puede pasar a Discord desde aquí ni marcar cosas para borrar; las dos opciones llegarán más adelante.",
-    "outdated": "El servidor cambió en Discord después de empezar este borrador. El borrador no incluye esos cambios; para partir del servidor actual, descártalo y empieza de nuevo.",
+    "notApplied": "Esto es un borrador: Discord no cambia hasta que pulses «Aplicar en Discord» y lo confirmes. Todavía no se puede marcar cosas para borrar.",
+    "outdated": "El servidor cambió en Discord después de empezar este borrador. Puedes traer esos cambios sin perder lo que diseñaste.",
     "conflictTitle": "Otra persona cambió el borrador",
     "conflict": "Tus últimos cambios no se guardaron para no borrar los suyos. Al cargar su versión se pierden los que no se guardaron.",
     "reload": "Cargar la versión guardada",
@@ -321,7 +321,9 @@
       "permissions": "permisos",
       "type": "tipo",
       "topic": "tema",
-      "slowmode": "modo lento"
+      "slowmode": "modo lento",
+      "inherits": "permisos de su categoría",
+      "parent": "categoría"
     },
     "errors": {
       "missing_item": "Al borrador le falta algo que existe en tu servidor. Deshaz el último cambio.",
@@ -336,7 +338,95 @@
       "too_many_channels": "Un servidor admite 500 canales como máximo, contando las categorías.",
       "too_many_roles": "Un servidor admite 250 roles como máximo.",
       "unknown_role": "Usa un rol que ya no está en el borrador.",
-      "unexpected": "No se pudo guardar el borrador. Inténtalo de nuevo."
+      "unexpected": "No se pudo guardar el borrador. Inténtalo de nuevo.",
+      "applying": "Se está aplicando un borrador en este servidor. Espera a que termine.",
+      "server_changed": "El servidor acaba de cambiar en Discord. Vuelve a revisar antes de aplicar.",
+      "draft_changed": "Otra persona cambió el borrador. Cierra esta ventana y carga su versión.",
+      "no_draft": "Este borrador ya no existe.",
+      "nothing_to_apply": "No hay nada que aplicar.",
+      "bot_permissions": "Al bot le faltan permisos en Discord.",
+      "not_saved": "El borrador tiene cambios sin guardar. Cierra esta ventana y revisa el aviso.",
+      "not_found": "Ese registro ya no existe."
     }
+  },
+  "apply": {
+    "button": "Aplicar en Discord",
+    "reviewTitle": "Revisa antes de aplicar",
+    "intro_one": "Esto es lo que se va a hacer en tu servidor de Discord: {{count}} paso. No se borra nada.",
+    "intro_other": "Esto es lo que se va a hacer en tu servidor de Discord: {{count}} pasos. No se borra nada.",
+    "nothing": "No hay nada que aplicar: tu servidor ya está como el borrador.",
+    "now": "Aplicar ahora",
+    "blocked": "Al bot le faltan permisos en Discord:",
+    "warnTitle": "Mira esto dos veces",
+    "sure": "Lo he revisado y quiero aplicarlo",
+    "warn": {
+      "role_admin": "«{{name}}» pasa a ser administrador: podrá hacer todo en el servidor.",
+      "everyone_power": "@everyone gana permisos de gestión o moderación: los tendría todo el mundo.",
+      "channel_opened": "«{{name}}» era privado y pasa a verlo @everyone.",
+      "bot_not_admin": "El bot no es administrador: algunos pasos pueden fallar y no ve todos los canales."
+    },
+    "changedTitle": "El servidor cambió en Discord",
+    "changed": "Alguien cambió el servidor en Discord después de empezar el borrador. Trae esos cambios para seguir: lo que diseñaste se conserva.",
+    "changedConflicts": "Alguien cambió en Discord cosas que tú también cambiaste. Elige con cuál te quedas en cada una; lo demás se junta solo.",
+    "bring": "Ver qué cambió",
+    "merge": "Traer los cambios",
+    "merged": "Cambios de Discord incorporados. Esto es lo que queda por aplicar.",
+    "mineValue": "En tu borrador: {{value}}",
+    "theirsValue": "En Discord: {{value}}",
+    "keepMine": "Lo de mi borrador",
+    "keepDiscord": "Lo de Discord",
+    "goneTitle": "Ya no aparece en Discord y se quitará del borrador:",
+    "running": "Aplicando en Discord",
+    "runningHint": "Lo empezó {{name}}. Puedes cerrar esta página: sigue solo, y el borrador no se puede editar hasta que termine.",
+    "count": "{{done}} de {{total}} pasos",
+    "steps": "Pasos",
+    "offline": "No se puede consultar el progreso ahora mismo. Se vuelve a intentar solo.",
+    "continue": "Volver al borrador",
+    "continueDone": "Seguir diseñando",
+    "left": "Al comprobarlo, esto no quedó como se pidió:",
+    "result": {
+      "done": "Listo: tu servidor ya está así",
+      "partial": "Se aplicó una parte",
+      "stopped": "No se pudo terminar"
+    },
+    "resultText": {
+      "done": "Todo se comprobó en Discord después de aplicarlo.",
+      "partial": "Lo que no se pudo hacer sigue en el borrador: puedes revisarlo y volver a aplicarlo.",
+      "stopped": "Lo que falta sigue en el borrador. Revisa los pasos para ver qué se llegó a hacer."
+    },
+    "status": {
+      "running": "En marcha",
+      "done": "Completo",
+      "partial": "Una parte",
+      "stopped": "Sin terminar"
+    },
+    "step": {
+      "ok": "Hecho",
+      "failed": "Falló",
+      "skipped": "Sin hacer",
+      "pending": "Pendiente",
+      "running": "Haciendo"
+    },
+    "why": {
+      "no_permission": "Discord no lo permite: al bot le falta permiso o su rol está demasiado abajo.",
+      "rejected": "Discord no lo aceptó.",
+      "network": "Discord no respondió.",
+      "gone": "Ya no existe en Discord.",
+      "limit": "El servidor llegó al máximo que permite Discord.",
+      "wait": "Discord pide esperar antes de hacer más cambios. Vuelve a aplicarlo más tarde.",
+      "category_missing": "No se pudo crear su categoría.",
+      "no_access": "Quien lo empezó ya no puede administrar este servidor."
+    },
+    "kind": {
+      "role": "Rol",
+      "category": "Categoría",
+      "channel": "Canal"
+    },
+    "history": "Historial",
+    "noHistory": "Todavía no se ha aplicado ningún borrador.",
+    "back": "Volver al historial",
+    "by": "Aplicado por {{name}}",
+    "before": "Cómo estaba antes",
+    "beforeHint": "Copia guardada justo antes de aplicar. Sirve para consultarla."
   }
 }

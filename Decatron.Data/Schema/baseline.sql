@@ -2443,6 +2443,46 @@ ALTER SEQUENCE public.discord_live_alerts_id_seq OWNED BY public.discord_live_al
 
 
 --
+-- Name: discord_server_applies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discord_server_applies (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    guild_id character varying(32) NOT NULL,
+    user_id bigint NOT NULL,
+    channel_owner_id bigint NOT NULL,
+    user_name character varying(100) NOT NULL,
+    status character varying(16) DEFAULT 'running'::character varying NOT NULL,
+    before jsonb NOT NULL,
+    design jsonb NOT NULL,
+    state jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone,
+    CONSTRAINT discord_server_applies_status_check CHECK (((status)::text = ANY ((ARRAY['running'::character varying, 'done'::character varying, 'partial'::character varying, 'stopped'::character varying])::text[])))
+);
+
+
+--
+-- Name: discord_server_applies_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.discord_server_applies_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: discord_server_applies_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.discord_server_applies_id_seq OWNED BY public.discord_server_applies.id;
+
+
+--
 -- Name: discord_server_drafts; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -13934,6 +13974,13 @@ ALTER TABLE ONLY public.discord_live_alerts ALTER COLUMN id SET DEFAULT nextval(
 
 
 --
+-- Name: discord_server_applies id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_server_applies ALTER COLUMN id SET DEFAULT nextval('public.discord_server_applies_id_seq'::regclass);
+
+
+--
 -- Name: discord_server_drafts id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15675,6 +15722,14 @@ ALTER TABLE ONLY public.command_uses
 
 ALTER TABLE ONLY public.custom_commands
     ADD CONSTRAINT "PK_custom_commands" PRIMARY KEY ("Id");
+
+
+--
+-- Name: discord_server_applies discord_server_applies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_server_applies
+    ADD CONSTRAINT discord_server_applies_pkey PRIMARY KEY (id);
 
 
 --
@@ -21714,6 +21769,13 @@ CREATE INDEX ix_desktop_devices_user ON public.desktop_devices USING btree (user
 
 
 --
+-- Name: ix_discord_server_applies_guild; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_discord_server_applies_guild ON public.discord_server_applies USING btree (tenant_id, guild_id, id DESC);
+
+
+--
 -- Name: ix_entitlement_events_tenant_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -22551,6 +22613,13 @@ CREATE UNIQUE INDEX uq_decatron_ai_config_userid_t ON public.decatron_ai_channel
 --
 
 CREATE UNIQUE INDEX uq_decatron_ai_permissions_userid_t ON public.decatron_ai_channel_permissions USING btree (tenant_id, user_id);
+
+
+--
+-- Name: uq_discord_server_applies_running; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_discord_server_applies_running ON public.discord_server_applies USING btree (tenant_id, guild_id) WHERE ((status)::text = 'running'::text);
 
 
 --
@@ -23630,6 +23699,14 @@ CREATE TRIGGER trg_timer_state_updated_at BEFORE UPDATE ON public.timer_states F
 
 ALTER TABLE ONLY public.command_settings
     ADD CONSTRAINT "FK_command_settings_users_user_id" FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discord_server_applies discord_server_applies_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_server_applies
+    ADD CONSTRAINT discord_server_applies_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --
@@ -27191,6 +27268,12 @@ ALTER TABLE public.discord_guild_configs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.discord_live_alerts ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: discord_server_applies; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.discord_server_applies ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: discord_server_drafts; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28415,6 +28498,13 @@ CREATE POLICY tenant_isolation ON public.discord_guild_configs USING ((tenant_id
 --
 
 CREATE POLICY tenant_isolation ON public.discord_live_alerts USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: discord_server_applies tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.discord_server_applies USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --

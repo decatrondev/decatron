@@ -609,6 +609,9 @@ try
     builder.Services.AddSingleton<Decatron.Services.DiscordServer.IDiscordGuildReader, Decatron.Services.DiscordServer.DiscordGuildReader>();
     builder.Services.AddSingleton<Decatron.Discord.IGuildOwnerLookup, Decatron.Discord.GatewayGuildOwnerLookup>();
     builder.Services.AddScoped<Decatron.Discord.DiscordServerAccess>();
+    builder.Services.AddSingleton<Decatron.Services.DiscordServer.IDiscordGuildWriter, Decatron.Services.DiscordServer.DiscordGuildWriter>();
+    builder.Services.AddSingleton<Decatron.Discord.DiscordApplyQueue>();
+    builder.Services.AddHostedService<Decatron.Discord.DiscordServerApplyWorker>(); // pasa los borradores a Discord y retoma los que quedaron a medias
     builder.Services.AddSingleton<Decatron.Services.Platforms.Kick.KickTitleCategoryHandler>();
     builder.Services.AddScoped<ISoundAlertTriggerService, Decatron.Services.SoundAlertTriggerService>();
     builder.Services.AddSingleton<Decatron.Services.Platforms.Kick.KickOAuthClient>();

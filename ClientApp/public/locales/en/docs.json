@@ -422,7 +422,7 @@
     },
     "discord-server": {
       "title": "Server",
-      "description": "See channels, roles and members, and design changes in a draft"
+      "description": "See channels, roles and members, design changes and apply them to Discord"
     },
     "discord-alerts": {
       "title": "Live alerts",

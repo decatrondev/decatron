@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Decatron.Discord;
 
-/// <summary>Borrador del diseñador de servidores (.dev/plans/DISCORD_SERVIDORES_PLAN.md, parte 2). Se guarda en Decatron; no escribe en Discord.</summary>
+/// <summary>Borrador del diseñador de servidores (.dev/plans/DISCORD_SERVIDORES_PLAN.md, parte 2). Se guarda en Decatron; quien escribe en Discord es DiscordServerApplyController.</summary>
 [ApiController]
 [Route("api/discord/server/{guildId}/draft")]
 [Authorize]
@@ -24,6 +24,9 @@ public class DiscordServerDraftController : ControllerBase
     [HttpGet("")]
     public async Task<IActionResult> Get(string guildId)
     {
+        // Mientras se aplica no se edita: la página enseña el progreso de esa aplicación.
+        var applying = await _db.DiscordServerApplies.Where(a => a.GuildId == guildId && a.Status == "running").Select(a => (long?)a.Id).FirstOrDefaultAsync();
+        if (applying != null) return Ok(new { success = true, exists = false, applying });
         var draft = await _db.DiscordServerDrafts.AsNoTracking().FirstOrDefaultAsync(d => d.GuildId == guildId);
         return draft == null ? Ok(new { success = true, exists = false }) : await ViewAsync(draft);
     }
@@ -32,6 +35,7 @@ public class DiscordServerDraftController : ControllerBase
     [HttpPost("")]
     public async Task<IActionResult> Start(string guildId)
     {
+        if (await ApplyingAsync(guildId)) return Conflict(new { success = false, code = "applying" });
         var draft = await _db.DiscordServerDrafts.AsNoTracking().FirstOrDefaultAsync(d => d.GuildId == guildId);
         if (draft != null) return await ViewAsync(draft);
 
@@ -53,6 +57,7 @@ public class DiscordServerDraftController : ControllerBase
     public async Task<IActionResult> Save(string guildId, [FromBody] SaveDraftRequest request)
     {
         if (request?.Design == null) return BadRequest(new { success = false, code = "invalid" });
+        if (await ApplyingAsync(guildId)) return Conflict(new { success = false, code = "applying" });
         var draft = await _db.DiscordServerDrafts.AsNoTracking().FirstOrDefaultAsync(d => d.GuildId == guildId);
         if (draft == null) return NotFound(new { success = false, code = "no_draft" });
         if (draft.Revision != request.Revision) return Conflict(new { success = false, code = "draft_changed" });
@@ -70,6 +75,7 @@ public class DiscordServerDraftController : ControllerBase
     [HttpDelete("")]
     public async Task<IActionResult> Discard(string guildId)
     {
+        if (await ApplyingAsync(guildId)) return Conflict(new { success = false, code = "applying" });
         await _db.DiscordServerDrafts.Where(d => d.GuildId == guildId).ExecuteDeleteAsync();
         return Ok(new { success = true });
     }
@@ -86,18 +92,9 @@ public class DiscordServerDraftController : ControllerBase
         });
     }
 
-    private async Task<ServerDesign> CurrentAsync(string guildId, bool fresh)
-        => ServerDesignRules.FromGuild(await _reader.GetGuildAsync(guildId, fresh), await _reader.GetRolesAsync(guildId, fresh), await _reader.GetChannelsAsync(guildId, fresh));
-
-    private async Task<HashSet<string>> LockedAsync(string guildId)
-    {
-        var guild = await _reader.GetGuildAsync(guildId);
-        var roles = await _reader.GetRolesAsync(guildId);
-        var bot = GuildPerson.From(guild, roles, await _reader.GetBotAsync(guildId));
-        var person = ((GuildAccessResult)HttpContext.Items[RequireGuildManagerAttribute.ItemKey]!).Person!;
-        return ServerDesignRules.LockedRoles(guild, roles, person.TopPosition, person.IsOwner, bot.TopPosition);
-    }
-
+    private Task<ServerDesign> CurrentAsync(string guildId, bool fresh) => DiscordServerDrafts.CurrentAsync(_reader, guildId, fresh);
+    private Task<HashSet<string>> LockedAsync(string guildId) => DiscordServerDrafts.LockedAsync(_reader, guildId, HttpContext);
+    private Task<bool> ApplyingAsync(string guildId) => DiscordServerDrafts.ApplyingAsync(_db, guildId);
     private long UserId => DiscordGuildAccess.UserId(User)!.Value;
 }
 

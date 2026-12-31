@@ -187,7 +187,7 @@
   },
   "server": {
     "title": "Discord: server",
-    "subtitle": "See your server's channels, roles and members and prepare changes",
+    "subtitle": "See your server's channels, roles and members, design changes and apply them",
     "sections": [
       {
         "id": "que-es",
@@ -218,7 +218,7 @@
               ],
               [
                 "Design",
-                "A draft where you prepare channel, role and permission changes without touching Discord."
+                "A draft where you prepare channel, role and permission changes. Discord does not change until you apply it."
               ],
               [
                 "Bot and primary channel",
@@ -229,7 +229,7 @@
           {
             "t": "note",
             "kind": "info",
-            "x": "This page changes nothing on Discord. What you prepare in “Design” stays in a draft; sending it to Discord will come later."
+            "x": "Looking changes nothing on Discord. What you prepare in “Design” stays in a draft until you review and apply it."
           }
         ]
       },
@@ -294,8 +294,31 @@
               "Roles level with or above the bot cannot be changed. If you are not the server owner, neither can those level with or above yours. Integration roles can only be moved.",
               "Announcement, stage and forum channels need Community enabled on Discord.",
               "What already exists on Discord cannot be removed from the draft yet; new items can.",
-              "If the server changes on Discord after you start, the draft warns you but does not include those changes: discard it and start again."
+              "If the server changes on Discord after you start, the draft warns you and you can bring those changes in without losing what you designed."
             ]
+          }
+        ]
+      },
+      {
+        "id": "aplicar",
+        "title": "Apply to Discord",
+        "blocks": [
+          {
+            "t": "p",
+            "x": "Press “Apply to Discord”. You first see the exact list of steps and, if something is sensitive, a warning you must confirm: for example, giving Administrator to a role or opening a channel that was private."
+          },
+          {
+            "t": "ul",
+            "items": [
+              "If someone changed the server on Discord while you were designing, those changes are brought in first. If they touched the same thing as you, you choose which one to keep.",
+              "You see each step as it is done. You can close the page: it goes on by itself, even if the bot restarts. Meanwhile the draft cannot be edited.",
+              "When it finishes, the server is checked. What could not be done stays in the draft, with the reason, so you can try again.",
+              "Nothing is ever deleted: no channels, categories or roles."
+            ]
+          },
+          {
+            "t": "p",
+            "x": "Before applying, a copy of how channels, roles and permissions were is saved. In “History” you see who applied each draft, when, which steps were done and how it was before. The copy is for reference: there is no button to go back. On Discord, every change appears in the audit log with the name of whoever applied it."
           }
         ]
       },

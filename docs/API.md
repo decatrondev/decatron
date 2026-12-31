@@ -525,6 +525,11 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/discord/server/{guildId}/draft` | JWT |
 | `PUT` | `/api/discord/server/{guildId}/draft` | JWT |
 | `DELETE` | `/api/discord/server/{guildId}/draft` | JWT |
+| `POST` | `/api/discord/server/{guildId}/draft/review` | JWT |
+| `POST` | `/api/discord/server/{guildId}/draft/rebase` | JWT |
+| `POST` | `/api/discord/server/{guildId}/apply` | JWT |
+| `GET` | `/api/discord/server/{guildId}/apply` | JWT |
+| `GET` | `/api/discord/server/{guildId}/apply/{id}` | JWT |
 | `GET` | `/api/discord/server/{guildId}/members` | JWT |
 | `PUT` | `/api/discord/server/{guildId}/primary` | JWT |
 

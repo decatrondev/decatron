@@ -422,7 +422,7 @@
     },
     "discord-server": {
       "title": "Servidor",
-      "description": "Ver canales, roles y miembros, y diseñar cambios en un borrador"
+      "description": "Ver canales, roles y miembros, diseñar cambios y aplicarlos en Discord"
     },
     "discord-alerts": {
       "title": "Alertas de directo",

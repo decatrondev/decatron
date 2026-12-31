@@ -150,13 +150,14 @@ public static class ServerDesignRules
         }
 
         var targets = d.Roles.Select(r => r.Key).ToHashSet();
+        var people = People(baseDesign);
         foreach (var c in d.Categories)
         {
             if (c.Key == ServerDesign.Loose) { if (c.Overwrites.Count > 0) return new("invalid", c.Key); }
             else
             {
                 if (Name(c.Name) is { } e) return new(e, c.Key);
-                if (Overwrites(c.Overwrites, baseCategories.GetValueOrDefault(c.Key)?.Overwrites) is { } bad) return new(bad, c.Key);
+                if (Overwrites(c.Overwrites) is { } bad) return new(bad, c.Key);
                 if (c.Channels.Count > MaxPerCategory) return new("category_full", c.Key);
             }
             foreach (var ch in c.Channels)
@@ -168,20 +169,22 @@ public static class ServerDesignRules
                 if (ch.Topic?.Length > (ch.Type is 15 or 16 ? MaxForumTopic : MaxTopic)) return new("topic_long", ch.Key);
                 if (ch.Slowmode is < 0 or > MaxSlowmode) return new("invalid", ch.Key);
                 if (ch.Sync && (c.Key == ServerDesign.Loose || ch.Overwrites.Count > 0)) return new("invalid", ch.Key);
-                if (Overwrites(ch.Overwrites, was?.Overwrites, baseCategories.Values.SelectMany(x => x.Overwrites)) is { } bad) return new(bad, ch.Key);
+                if (Overwrites(ch.Overwrites) is { } bad) return new(bad, ch.Key);
             }
         }
         return null;
 
         // Permisos para una persona concreta (o para algo que Discord aún nombra pero ya no lista) solo se conservan: el diseñador no los crea.
-        string? Overwrites(List<DesignOverwrite> list, List<DesignOverwrite>? before, IEnumerable<DesignOverwrite>? inherited = null)
+        string? Overwrites(List<DesignOverwrite> list)
         {
-            var kept = (before ?? new()).Concat(inherited ?? Enumerable.Empty<DesignOverwrite>()).Select(o => o.Target).ToHashSet();
             if (list.Any(o => o == null || !Bits(o.Allow, out var a) || !Bits(o.Deny, out var x) || (a & x) != 0)) return "invalid";
-            if (list.Any(o => !targets.Contains(o.Target ?? "") && !kept.Contains(o.Target ?? ""))) return "unknown_role";
+            if (list.Any(o => !targets.Contains(o.Target ?? "") && !people.Contains(o.Target ?? ""))) return "unknown_role";
             return list.Select(o => o.Target).Distinct().Count() == list.Count ? null : "invalid";
         }
     }
+
+    /// <summary>Todo lo que ya se nombra en algún permiso del servidor.</summary>
+    internal static HashSet<string> People(ServerDesign d) => d.Categories.SelectMany(c => c.Channels.SelectMany(x => x.Overwrites).Concat(c.Overwrites)).Select(o => o.Target).ToHashSet();
 
     private static string? Name(string? name) => string.IsNullOrWhiteSpace(name) ? "name_empty" : name.Length > MaxName ? "name_long" : null;
     private static bool Bits(string? value, out ulong bits) => ulong.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out bits);

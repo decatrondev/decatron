@@ -1,6 +1,6 @@
 {
   "title": "Server",
-  "subtitle": "See your Discord server and prepare changes",
+  "subtitle": "See your Discord server, design changes and apply them",
   "refresh": "Refresh",
   "retry": "Try again",
   "choose": "Choose server",
@@ -52,9 +52,9 @@
     "tab_roles": "roles from highest to lowest, with their permissions and how many people have them.",
     "tab_members": "the full list, with search and a role filter. Select a person to see their details.",
     "tab_access": "the bot's permissions and which channel is in charge if the server is linked to several.",
-    "readOnly": "Nothing you do on this page changes anything on Discord. “Design” changes stay in a draft; sending them to Discord will come later.",
+    "readOnly": "Looking changes nothing on Discord. “Design” changes stay in a draft until you review and apply them.",
     "docs": "Read the documentation",
-    "tab_design": "prepare changes in a draft: drag channels, create roles and set permissions without touching Discord."
+    "tab_design": "prepare changes in a draft (channels, roles and permissions) and, once reviewed, apply them to Discord."
   },
   "channels": {
     "total": "Channels: {{channels}} · Categories: {{categories}}",
@@ -200,8 +200,8 @@
     "intro3": "It saves by itself. Everyone who can manage this server from the panel shares it.",
     "start": "Start designing",
     "onlyPrimary": "Your channel is secondary on this server: only the primary channel or the server owner can design it.",
-    "notApplied": "This is a draft: Discord does not change. You cannot send it to Discord from here yet, or mark things for deletion; both options will come later.",
-    "outdated": "The server changed on Discord after this draft was started. The draft does not include those changes; to start from the current server, discard it and begin again.",
+    "notApplied": "This is a draft: Discord does not change until you press “Apply to Discord” and confirm. You cannot mark things for deletion yet.",
+    "outdated": "The server changed on Discord after this draft was started. You can bring those changes in without losing what you designed.",
     "conflictTitle": "Someone else changed the draft",
     "conflict": "Your latest changes were not saved so as not to erase theirs. Loading their version loses the ones that were not saved.",
     "reload": "Load the saved version",
@@ -321,7 +321,9 @@
       "permissions": "permissions",
       "type": "type",
       "topic": "topic",
-      "slowmode": "slow mode"
+      "slowmode": "slow mode",
+      "inherits": "its category's permissions",
+      "parent": "category"
     },
     "errors": {
       "missing_item": "The draft is missing something that exists on your server. Undo the last change.",
@@ -336,7 +338,95 @@
       "too_many_channels": "A server can hold 500 channels at most, counting categories.",
       "too_many_roles": "A server can hold 250 roles at most.",
       "unknown_role": "It uses a role that is no longer in the draft.",
-      "unexpected": "The draft could not be saved. Try again."
+      "unexpected": "The draft could not be saved. Try again.",
+      "applying": "A draft is being applied to this server. Wait for it to finish.",
+      "server_changed": "The server has just changed on Discord. Review again before applying.",
+      "draft_changed": "Someone else changed the draft. Close this window and load their version.",
+      "no_draft": "This draft no longer exists.",
+      "nothing_to_apply": "There is nothing to apply.",
+      "bot_permissions": "The bot is missing permissions on Discord.",
+      "not_saved": "The draft has unsaved changes. Close this window and check the notice.",
+      "not_found": "That record no longer exists."
     }
+  },
+  "apply": {
+    "button": "Apply to Discord",
+    "reviewTitle": "Review before applying",
+    "intro_one": "This is what will be done on your Discord server: {{count}} step. Nothing is deleted.",
+    "intro_other": "This is what will be done on your Discord server: {{count}} steps. Nothing is deleted.",
+    "nothing": "There is nothing to apply: your server already matches the draft.",
+    "now": "Apply now",
+    "blocked": "The bot is missing permissions on Discord:",
+    "warnTitle": "Look twice at this",
+    "sure": "I have reviewed it and want to apply it",
+    "warn": {
+      "role_admin": "“{{name}}” becomes an administrator: it will be able to do everything on the server.",
+      "everyone_power": "@everyone gains management or moderation permissions: everybody would have them.",
+      "channel_opened": "“{{name}}” was private and @everyone will see it.",
+      "bot_not_admin": "The bot is not an administrator: some steps may fail and it does not see every channel."
+    },
+    "changedTitle": "The server changed on Discord",
+    "changed": "Someone changed the server on Discord after the draft was started. Bring those changes in to go on: what you designed is kept.",
+    "changedConflicts": "Someone changed things on Discord that you also changed. Choose which one to keep for each; the rest is combined automatically.",
+    "bring": "See what changed",
+    "merge": "Bring the changes in",
+    "merged": "Discord changes included. This is what is left to apply.",
+    "mineValue": "In your draft: {{value}}",
+    "theirsValue": "On Discord: {{value}}",
+    "keepMine": "My draft's",
+    "keepDiscord": "Discord's",
+    "goneTitle": "No longer on Discord and will be removed from the draft:",
+    "running": "Applying to Discord",
+    "runningHint": "Started by {{name}}. You can close this page: it goes on by itself, and the draft cannot be edited until it finishes.",
+    "count": "{{done}} of {{total}} steps",
+    "steps": "Steps",
+    "offline": "Progress cannot be checked right now. It will retry by itself.",
+    "continue": "Back to the draft",
+    "continueDone": "Keep designing",
+    "left": "When checked, this did not end up as requested:",
+    "result": {
+      "done": "Done: your server is now like this",
+      "partial": "Part of it was applied",
+      "stopped": "It could not be finished"
+    },
+    "resultText": {
+      "done": "Everything was checked on Discord after applying it.",
+      "partial": "What could not be done is still in the draft: you can review it and apply it again.",
+      "stopped": "What is missing is still in the draft. Check the steps to see what was done."
+    },
+    "status": {
+      "running": "Running",
+      "done": "Complete",
+      "partial": "Part of it",
+      "stopped": "Unfinished"
+    },
+    "step": {
+      "ok": "Done",
+      "failed": "Failed",
+      "skipped": "Not done",
+      "pending": "Pending",
+      "running": "Running"
+    },
+    "why": {
+      "no_permission": "Discord does not allow it: the bot lacks a permission or its role is too low.",
+      "rejected": "Discord did not accept it.",
+      "network": "Discord did not respond.",
+      "gone": "It no longer exists on Discord.",
+      "limit": "The server reached the maximum Discord allows.",
+      "wait": "Discord asks to wait before making more changes. Apply it again later.",
+      "category_missing": "Its category could not be created.",
+      "no_access": "Whoever started it can no longer manage this server."
+    },
+    "kind": {
+      "role": "Role",
+      "category": "Category",
+      "channel": "Channel"
+    },
+    "history": "History",
+    "noHistory": "No draft has been applied yet.",
+    "back": "Back to history",
+    "by": "Applied by {{name}}",
+    "before": "How it was before",
+    "beforeHint": "Copy saved right before applying. It is there for you to consult."
   }
 }

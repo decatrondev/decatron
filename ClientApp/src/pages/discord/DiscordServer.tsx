@@ -109,7 +109,7 @@ export default function DiscordServer() {
                             {tab === 'channels' && <ChannelsTab data={data} />}
                             {tab === 'roles' && <RolesTab data={data} onMembers={id => { setRole(id); setTab('members'); }} />}
                             {tab === 'members' && <MembersTab data={data} role={role} setRole={setRole} />}
-                            {tab === 'design' && <DesignTab data={data} />}
+                            {tab === 'design' && <DesignTab data={data} onApplied={() => load(guildId)} />}
                             {tab === 'access' && <AccessTab data={data} onChanged={() => load(guildId)} />}
                         </>
                     )}
