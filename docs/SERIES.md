@@ -69,6 +69,7 @@ Routes under `/api/launcher/series` (`LauncherSeriesController`), with the perso
 | `GET` | `/api/launcher/series` | `mine` (the person's) and `open` (public ones taking requests) |
 | `GET` | `/api/launcher/series/{code}` | Details and the person's situation. Carries `hasAddress`, never the address |
 | `POST` | `/api/launcher/series/{code}/play` | Gives a pass for the gate and `serverAddress`, only to an accepted player while the series is active. Repeated every `renewSeconds` while the game is open |
+| `POST` | `/api/launcher/series/{code}/stop` | Returns the pass when the game closes |
 | `POST` | `/api/launcher/series/minecraft-proof` | Gives a single-use `serverId`, valid for five minutes |
 | `POST` | `/api/launcher/series/{code}/join` | `mcName`, `answer`, `acceptRules`: asks to join |
 | `POST` | `/api/launcher/series/{code}/leave` | Leaves the series or withdraws the request |
@@ -88,7 +89,7 @@ An add-on for the streamer's Minecraft server. Its code is in `server-gate/` in 
 3. The server calls `POST /api/series-gate/sync` every 10 seconds with `Authorization: Bearer dsg_…` and gets the accepted Minecraft accounts (`players`) and those holding a pass (`passes`). It sends its Minecraft version, the add-on version and how many are playing. The call goes out from the server: no ports to open.
 4. `server.properties` needs `white-list=false`: in newer versions Minecraft's own whitelist comes turned on and also rejects accepted players.
 
-**The pass.** It is given when pressing “Play” in the launcher, lasts 10 minutes and is renewed while the game is open (`SeriesPasses.cs`, in memory). Since add-on 0.2.0 an accepted player without a pass can't join; those already playing aren't cut off if the pass expires. Add-on 0.1.0 doesn't know about passes and lets any accepted player in. Someone who opened the game with the launcher could also connect from another program with the same account while the pass lasts.
+**The pass.** It is given when pressing “Play” in the launcher, lasts 10 minutes; it is renewed while the game is open and removed when it closes (`SeriesPasses.cs`, in memory). Since add-on 0.2.0 an accepted player without a pass can't join; those already playing aren't cut off if the pass expires. Add-on 0.1.0 doesn't know about passes and lets any accepted player in. Someone who opened the game with the launcher could also connect from another program with the same account while the pass lasts.
 
 | Situation | Who gets in |
 |---|---|

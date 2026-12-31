@@ -32,6 +32,11 @@ public class SeriesGateTests
         p.Give(1, "expulsado");
         Assert.Equal(new[] { "ana" }, p.Among(1, new[] { "ana", "beto" }));
         Assert.Empty(p.Among(2, new[] { "ana", "beto" }));
+        // Cerrar el juego devuelve solo ese pase; devolverlo dos veces no falla
+        p.Give(1, "beto");
+        p.Drop(1, "ana");
+        p.Drop(1, "ana");
+        Assert.Equal(new[] { "beto" }, p.Among(1, new[] { "ana", "beto" }));
         Assert.True(SeriesPasses.Ttl.TotalSeconds > SeriesPasses.RenewSeconds * 3);
     }
 

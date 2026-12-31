@@ -175,6 +175,19 @@ namespace Decatron.Controllers
             return Ok(new { success = true, serverAddress = s.ServerAddress, renewSeconds = SeriesPasses.RenewSeconds });
         }
 
+        /// <summary>Cerró el juego: devuelve el pase. Responde bien aunque no tuviera.</summary>
+        [HttpPost("{code}/stop")]
+        public async Task<IActionResult> Stop(string code)
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var s = await SeriesStore.FindByCodeAsync(_db, code);
+            var uuid = s == null ? null : await _db.GameSeriesMembers.AsNoTracking()
+                .Where(m => m.SeriesId == s.Id && m.PersonId == person.Principal.UserId).Select(m => m.McUuid).FirstOrDefaultAsync();
+            if (uuid != null) _passes.Drop(s!.Id, uuid);
+            return Ok(new { success = true });
+        }
+
         /// <summary>Paso 1 para pedir entrar: un número para demostrar ante Mojang que la cuenta de Minecraft es suya.</summary>
         [HttpPost("minecraft-proof")]
         public async Task<IActionResult> Proof()

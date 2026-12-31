@@ -69,6 +69,7 @@ Rutas en `/api/launcher/series` (`LauncherSeriesController`), con la sesión OAu
 | `GET` | `/api/launcher/series` | `mine` (las de la persona) y `open` (públicas que reciben solicitudes) |
 | `GET` | `/api/launcher/series/{code}` | Detalle y situación de la persona. Lleva `hasAddress`, nunca la dirección |
 | `POST` | `/api/launcher/series/{code}/play` | Da un pase para la puerta y `serverAddress`, solo a un aceptado con la serie activa. Se repite cada `renewSeconds` mientras el juego está abierto |
+| `POST` | `/api/launcher/series/{code}/stop` | Devuelve el pase al cerrar el juego |
 | `POST` | `/api/launcher/series/minecraft-proof` | Da un `serverId` de un solo uso, válido cinco minutos |
 | `POST` | `/api/launcher/series/{code}/join` | `mcName`, `answer`, `acceptRules`: pide entrar |
 | `POST` | `/api/launcher/series/{code}/leave` | Sale de la serie o retira la solicitud |
@@ -89,7 +90,7 @@ Complemento para el servidor de Minecraft del streamer. Su código está en `ser
 
 4. En `server.properties` hay que poner `white-list=false`: desde las versiones nuevas la lista blanca de Minecraft viene encendida y rechaza también a los aceptados.
 
-**El pase.** Se da al pulsar «Jugar» en el launcher, dura 10 minutos y se renueva mientras el juego está abierto (`SeriesPasses.cs`, en memoria). Desde el complemento 0.2.0 un aceptado sin pase no entra; a quien ya juega no se le corta si el pase vence. El complemento 0.1.0 no conoce los pases y deja entrar a cualquier aceptado. Quien abrió el juego con el launcher podría conectarse también desde otro programa con la misma cuenta mientras dure el pase.
+**El pase.** Se da al pulsar «Jugar» en el launcher, dura 10 minutos; se renueva mientras el juego está abierto y se borra al cerrarlo (`SeriesPasses.cs`, en memoria). Desde el complemento 0.2.0 un aceptado sin pase no entra; a quien ya juega no se le corta si el pase vence. El complemento 0.1.0 no conoce los pases y deja entrar a cualquier aceptado. Quien abrió el juego con el launcher podría conectarse también desde otro programa con la misma cuenta mientras dure el pase.
 
 | Situación | Quién entra |
 |---|---|
