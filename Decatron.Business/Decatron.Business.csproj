@@ -72,11 +72,11 @@
       TwitchLib 3.5.3 trae TwitchLib.EventSub.Websockets 0.0.3 y
       TwitchLib.EventSub.Core 2.0.0 de forma transitiva — versiones muy
       tempranas de un paquete pre-1.0. Se fijan explícitas en las últimas
-      estables publicadas (0.8.0 / 3.0.0) para el cliente WebSocket de
+      estables publicadas (0.9.0 / 3.1.0; la 3.0.0 descartaba los Hype Train compartidos) para el cliente WebSocket de
       EventSub que procesa el chat en producción.
     -->
-    <PackageReference Include="TwitchLib.EventSub.Websockets" Version="0.8.0" />
-    <PackageReference Include="TwitchLib.EventSub.Core" Version="3.0.0" />
+    <PackageReference Include="TwitchLib.EventSub.Websockets" Version="0.9.0" />
+    <PackageReference Include="TwitchLib.EventSub.Core" Version="3.1.0" />
   </ItemGroup>
 
   <ItemGroup>
