@@ -40,6 +40,31 @@ public class SeriesGateTests
         Assert.True(SeriesPasses.Ttl.TotalSeconds > SeriesPasses.RenewSeconds * 3);
     }
 
+    [Fact(DisplayName = "Puerta: mensajes propios, limpios, con datos y colores; los vacíos quedan de fábrica")]
+    public void Messages()
+    {
+        Assert.Null(SeriesGateMessages.Write(null));
+        Assert.Null(SeriesGateMessages.Write(new() { NoPass = "  \n " }));
+        Assert.Null(SeriesGateMessages.ForGate(null, "Islas", "ana", "abc"));
+        Assert.Null(SeriesGateMessages.ForGate("{roto", "Islas", "ana", "abc"));
+        var json = SeriesGateMessages.Write(new() { NoPass = "§lEntra a &a{serie}\n{jugador}, usa {launcher}", NotMember = "{canal}: {CODIGO} {otro} R&B", Removed = string.Join('\n', Enumerable.Repeat("x", 20)) });
+        Assert.Equal("&lEntra a &a{serie}\n{jugador}, usa {launcher}", SeriesGateMessages.Read(json).NoPass);
+        Assert.Equal(SeriesGateMessages.MaxLines, SeriesGateMessages.Read(json).Removed.Split('\n').Length);
+        Assert.Equal(SeriesGateMessages.MaxLength, SeriesGateMessages.Read(SeriesGateMessages.Write(new() { Inactive = new string('a', 900) })).Inactive.Length);
+        // Un nombre con «&c» o «§c» no cambia el color; el color sigue en la línea siguiente
+        var m = SeriesGateMessages.ForGate(json, "Is&clas§c", "ana", "abc")!;
+        Assert.Equal("§lEntra a §aIs&clasc\n§a{player}, usa {launcher}", m["noPass"]);
+        Assert.Equal("ana: abc {otro} R&B", m["notMember"]);
+        Assert.False(m.ContainsKey("inactive"));
+        Assert.Equal("§a§lx\n§a§ly§r\nz", SeriesGateMessages.ForGate(SeriesGateMessages.Write(new() { Removed = "&a&lx\ny&r\nz" }), "", "", "")!["removed"]);
+        // Un panel abierto desde antes no los manda: se conservan
+        var s = new Decatron.Core.Models.GameSeries { GateMessages = json };
+        Assert.Null(SeriesRules.Apply(s, new SeriesInput { Name = "Islas" }));
+        Assert.Equal(json, s.GateMessages);
+        Assert.Null(SeriesRules.Apply(s, new SeriesInput { Name = "Islas", GateMessages = new() }));
+        Assert.Null(s.GateMessages);
+    }
+
     [Fact(DisplayName = "Puerta S4: lista de jugadores, cambio de clave y aislamiento, sobre la base")]
     public async Task Flow()
     {
@@ -78,6 +103,11 @@ public class SeriesGateTests
         await SeriesStore.DecideAsync(db, s, ana.Member.Id, "accept", 9, T0);
         await SeriesStore.MoveAsync(db, s, "ended", free, T0);
         Assert.Empty(await SeriesGate.PlayersAsync(db, s));
+
+        // Los mensajes propios sobreviven a cambiar la clave: son de la serie
+        Assert.Equal("ok", await SeriesStore.UpdateAsync(db, s, new SeriesInput { Name = "Puerta", MaxPlayers = 5, McVersion = "26.4.1", GateMessages = new() { NoPass = "&aHola" } }, null, T0));
+        db.ChangeTracker.Clear();
+        Assert.Equal("§aHola", SeriesGateMessages.ForGate((await SeriesGate.FindSeriesAsync(db, k2))!.GateMessages, "", "", "")!["noPass"]);
 
         // Señal del servidor: se guarda limpia y caduca
         Assert.Equal(1, await SeriesGate.SeenAsync(db, s.Id, new SeriesGateReport("0.1.0", "26.4.1<script>", "fabric", 99999), T0));

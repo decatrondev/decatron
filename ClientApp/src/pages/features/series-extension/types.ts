@@ -21,8 +21,11 @@ export interface SeriesSummary {
 export interface SeriesDetail {
     id: number; code: string; name: string; description: string; imageUrl: string | null; bannerUrl: string | null; bannerDesign: BannerDesign | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     startsAt: string | null; endsAt: string | null; mcVersion: string; loader: Loader; packProjectId: string | null; packVersionId: string | null;
-    packTitle: string | null; packVersionName: string | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry;
+    packTitle: string | null; packVersionName: string | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry; gateMessages: GateMessages;
 }
+
+/** Lo que lee quien no puede entrar al servidor; vacío = el texto de fábrica. */
+export interface GateMessages { noPass: string; notMember: string; inactive: string; removed: string }
 
 /** Quien pide entrar. El rol no viaja nunca: solo needsCheck, cuando el requisito no se pudo comprobar. */
 export interface SeriesMember {

@@ -4,7 +4,7 @@
 
 El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie en el panel (modpack o versión, dirección de su servidor, reglas y requisito para entrar) y su comunidad pide entrar desde Decatron Launcher. Sirve igual para Twitch y Kick.
 
-**Estado: en prueba.** Solo la ven los canales de prueba (ver [Configuración](#configuración)). El panel, el launcher y la puerta del servidor (Fabric) ya funcionan juntos.
+**Estado: en prueba.** Solo la ven los canales de prueba (ver [Configuración](#configuración)). El panel, el launcher y la puerta del servidor ya funcionan juntos.
 
 ## Cómo está hecha
 
@@ -30,7 +30,7 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 | `game_series` | La serie: código público, datos, estado, fechas, versión, modpack, dirección, reglas, pregunta y requisito (`entry`, jsonb) |
 | `game_series_members` | Una fila por persona y serie: cuenta de Decatron, cuenta de Minecraft, respuesta y estado |
 | `game_series_blocks` | Bloqueos del streamer; `series_id` vacío = en todas sus series |
-| `game_series_gates` | Puerta del servidor: huella de la clave y última señal (migración `Add_Series_Gate.sql`) |
+| `game_series_gates` | Puerta del servidor: huella de la clave y última señal (migración `Add_Series_Gate.sql`). Los mensajes propios están en `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
 
 ## Reglas importantes
 
@@ -82,15 +82,16 @@ Rutas en `/api/launcher/series` (`LauncherSeriesController`), con la sesión OAu
 
 ## Puerta del servidor
 
-Complemento para el servidor de Minecraft del streamer. Su código está en `server-gate/` del repositorio de Decatron Launcher. Hoy existe para Fabric en 26.4.1, 1.21.1 y 1.20.1; no necesita Fabric API y los jugadores no instalan nada.
+Complemento para el servidor de Minecraft del streamer. Su código está en `server-gate/` del repositorio de Decatron Launcher. Existe para Paper, Purpur y Spigot (un solo archivo, desde la 1.20.1), Fabric (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1). Los jugadores no instalan nada.
 
 1. El streamer crea la clave en «Juego y servidor». Se ve una sola vez: la base guarda su SHA-256. Una clave por serie; crear otra anula la anterior.
-2. La clave va en `config/decatron-gate.properties` del servidor (`key`, `language`).
+2. La clave va en `decatron-gate.properties` (`key`, `language`), en `config/` del servidor o, en Paper, en `plugins/DecatronGate/`.
 3. El servidor llama a `POST /api/series-gate/sync` cada 10 segundos con `Authorization: Bearer dsg_…` y recibe las cuentas de Minecraft aceptadas (`players`) y las que tienen pase (`passes`). Manda su versión de Minecraft, la del complemento y cuántos juegan. La llamada sale del servidor: no hay que abrir puertos.
-
 4. En `server.properties` hay que poner `white-list=false`: desde las versiones nuevas la lista blanca de Minecraft viene encendida y rechaza también a los aceptados.
 
 **El pase.** Se da al pulsar «Jugar» en el launcher, dura 10 minutos; se renueva mientras el juego está abierto y se borra al cerrarlo (`SeriesPasses.cs`, en memoria). Desde el complemento 0.2.0 un aceptado sin pase no entra; a quien ya juega no se le corta si el pase vence. El complemento 0.1.0 no conoce los pases y deja entrar a cualquier aceptado. Quien abrió el juego con el launcher podría conectarse también desde otro programa con la misma cuenta mientras dure el pase.
+
+**Los mensajes.** El streamer escribe en el panel lo que lee quien no puede entrar (`SeriesGateMessages.cs`, columna `gate_messages`): sin «Jugar» (`noPass`), no está en la serie (`notMember`), expulsado mientras jugaba (`removed`) y serie no activa (`inactive`). Hasta 400 letras y 8 líneas cada uno, igual en todos los planes. Los colores se escriben con `&` (`&a`, `&l`, `&r`) y los datos entre llaves: `{serie}`, `{canal}`, `{codigo}`, `{launcher}` y `{jugador}`. Viajan en `messages` de la misma llamada, así que el servidor no se reinicia; los vacíos salen de fábrica, en el idioma del servidor. Hace falta el complemento 0.3.0.
 
 | Situación | Quién entra |
 |---|---|
@@ -101,7 +102,7 @@ Complemento para el servidor de Minecraft del streamer. Su código está en `ser
 | Clave cambiada o quitada (401) | Solo administradores; a quien ya juega no se le corta |
 | `online-mode=false` | Nadie: Minecraft no comprueba quién es cada uno |
 
-La respuesta no lleva nombres de Decatron, roles ni la dirección del servidor, y el código de la serie solo si es pública.
+La respuesta no lleva nombres de Decatron, roles ni la dirección del servidor, y el código de la serie solo si es pública o si el streamer lo puso en un mensaje.
 
 ## Límites por plan
 

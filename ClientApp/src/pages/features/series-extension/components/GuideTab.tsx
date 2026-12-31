@@ -27,7 +27,7 @@ export default function GuideTab({ server, onStart }: { server: SeriesServer; on
             <Card title={t('guide.exampleTitle')}>{list(['example1', 'example2', 'example3'])}</Card>
             <Card title={t('guide.lookTitle')}>{list(['look1', 'look2', 'look3', 'look4'])}</Card>
             <Card title={t('guide.serverTitle')}>{list(['server1', 'server2', 'server3', 'server4'])}</Card>
-            <Card title={t('guide.gateTitle')}>{list(['gate1', 'gate2', 'gate3', 'gate4', 'gate5', 'gate6'])}</Card>
+            <Card title={t('guide.gateTitle')}>{list(['gate1', 'gate2', 'gate3', 'gate4', 'gate5', 'gate6', 'gate7'])}</Card>
             <Card title={t('guide.entryTitle')}>{list(['entry1', 'entry2', 'entry3', ...(server.hasKick ? ['entryKick'] : [])])}</Card>
             <Card title={t('guide.privacyTitle')}>{list(['privacy1', 'privacy2', 'privacy3'])}</Card>
             <Card title={t('guide.planTitle')} description={t('guide.planDesc')}>

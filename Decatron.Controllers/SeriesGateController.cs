@@ -50,6 +50,8 @@ namespace Decatron.Controllers
                 players,
                 // Quién pulsó «Jugar» en el launcher. El complemento 0.1.0 no lo conoce y deja entrar a cualquier aceptado
                 passes = _passes.Among(s.Id, players),
+                // Textos propios del streamer. El complemento 0.2.0 y anteriores usan siempre los suyos
+                messages = SeriesGateMessages.ForGate(s.GateMessages, s.Name, owner.Principal.Login, s.Code),
             });
         }
     }

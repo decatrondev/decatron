@@ -6,6 +6,7 @@ import { Card, Field, Select, inputClass } from '../../../../components/overlay-
 import { errorCode, type SeriesEdit } from '../hooks';
 import type { Loader, PackHit, PackVersion } from '../types';
 import GateCard from './GateCard';
+import MessagesCard from './MessagesCard';
 import { Grid2, Notice, muted } from './ui';
 
 const LOADERS: Loader[] = ['vanilla', 'fabric', 'quilt', 'forge', 'neoforge'];
@@ -140,6 +141,7 @@ export default function GameTab({ edit }: { edit: SeriesEdit }) {
             </Card>
 
             <GateCard edit={edit} />
+            <MessagesCard edit={edit} />
         </div>
     );
 }

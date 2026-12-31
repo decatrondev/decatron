@@ -37,6 +37,8 @@ namespace Decatron.Core.Models
         public string Question { get; set; } = string.Empty;
         /// <summary>JSON: quién entra (SeriesEntry).</summary>
         public string Entry { get; set; } = "{}";
+        /// <summary>JSON: mensajes propios de la puerta (SeriesGateMessages); null = los de fábrica.</summary>
+        public string? GateMessages { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }

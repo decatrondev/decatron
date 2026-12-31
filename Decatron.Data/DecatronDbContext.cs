@@ -2239,6 +2239,7 @@ namespace Decatron.Data
                 entity.Property(e => e.Rules).HasMaxLength(3000).HasColumnName("rules");
                 entity.Property(e => e.Question).HasMaxLength(200).HasColumnName("question");
                 entity.Property(e => e.Entry).HasColumnName("entry").HasColumnType("jsonb");
+                entity.Property(e => e.GateMessages).HasColumnName("gate_messages").HasColumnType("jsonb");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });

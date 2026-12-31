@@ -6,11 +6,16 @@ import { Card } from '../../../../components/overlay-editor/ui';
 import { errorCode, run, type SeriesEdit } from '../hooks';
 import { ConfirmButton, Notice, muted, useDates } from './ui';
 
-/** El complemento publicado y para qué Minecraft existe. */
-const GATE = {
-    minecraft: ['26.4.1', '1.21.1', '1.20.1'],
-    file: (mc: string) => `https://github.com/decatrondev/decatron-launcher/releases/download/gate-v0.2.0/decatron-gate-fabric-${mc}-0.2.0.jar`,
+/** El complemento publicado: qué servidores hay y para qué Minecraft. El de Paper es un solo archivo para todas. */
+const VERSION = '0.3.0';
+const SERVERS = {
+    paper: { name: 'Paper · Purpur · Spigot', minecraft: null, folder: 'plugins', config: 'plugins/DecatronGate' },
+    fabric: { name: 'Fabric', minecraft: ['26.4.1', '1.21.1', '1.20.1'], folder: 'mods', config: 'config' },
+    neoforge: { name: 'NeoForge', minecraft: ['26.4.1', '1.21.1'], folder: 'mods', config: 'config' },
+    forge: { name: 'Forge', minecraft: ['1.20.1'], folder: 'mods', config: 'config' },
 };
+type Server = keyof typeof SERVERS;
+const link = (file: string) => `https://github.com/decatrondev/decatron-launcher/releases/download/gate-v${VERSION}/decatron-gate-${file}-${VERSION}.jar`;
 const FILE = 'decatron-gate.properties';
 
 export default function GateCard({ edit }: { edit: SeriesEdit }) {
@@ -21,8 +26,15 @@ export default function GateCard({ edit }: { edit: SeriesEdit }) {
     const [copied, setCopied] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const s = edit.draft!, gate = edit.gate;
-    const hasFile = GATE.minecraft.includes(s.mcVersion);
-    const fits = s.loader === 'vanilla' || s.loader === 'fabric';
+    // Sin elegir: el que ya está conectado o el que pide la serie; sin mods, Paper
+    const reported = gate?.loader && (gate.loader in SERVERS ? gate.loader : ['purpur', 'spigot'].includes(gate.loader) ? 'paper' : null);
+    const [picked, setPicked] = useState<Server | null>(null);
+    const server = picked ?? ((reported ?? (s.loader in SERVERS ? s.loader : s.loader === 'quilt' ? 'fabric' : 'paper')) as Server);
+    const { name, minecraft, folder, config } = SERVERS[server];
+    const noVersion = !!minecraft && !!s.mcVersion && !minecraft.includes(s.mcVersion);
+    // Un servidor de plugins no carga los mods del modpack
+    const noMods = server === 'paper' && s.loader !== 'vanilla';
+    const otherLoader = server !== 'paper' && s.loader !== 'vanilla' && s.loader !== server;
 
     const renew = async () => {
         setBusy(true); setError(null); setCopied(false);
@@ -54,22 +66,29 @@ export default function GateCard({ edit }: { edit: SeriesEdit }) {
                         : <Notice tone="info"><p className="font-bold">{t('gate.waiting')}</p><p>{t('gate.waitingInfo')}</p></Notice>)}
                 {gate?.connected && gate.mcVersion && s.mcVersion && gate.mcVersion !== s.mcVersion && <Notice tone="warn"><p>{t('gate.otherVersion', { server: gate.mcVersion, series: s.mcVersion })}</p></Notice>}
                 {gate?.modVersion === '0.1.0' && <Notice tone="warn"><p>{t('gate.oldMod')}</p></Notice>}
-                {!fits && <Notice tone="warn"><p>{t('gate.onlyFabric')}</p></Notice>}
 
                 <div>
                     <h4 className="font-bold text-ds-text text-sm 3xl:text-base">{t('gate.step1')}</h4>
-                    <p className={`mt-1 ${muted}`}>{t('gate.step1Body')}</p>
-                    <div className="flex flex-wrap gap-2 mt-3">
-                        {GATE.minecraft.map(mc => (
-                            <a key={mc} className={`ds-btn ds-btn--sm ${mc === s.mcVersion ? 'ds-btn--primary' : 'ds-btn--secondary'}`} href={GATE.file(mc)}><Download className="w-4 h-4" />Fabric · {mc}</a>
+                    <p className={`mt-1 ${muted}`}>{t('gate.pickServer')}</p>
+                    <div className="flex flex-wrap gap-2 mt-3" role="group" aria-label={t('gate.pickServer')}>
+                        {(Object.keys(SERVERS) as Server[]).map(k => (
+                            <button key={k} type="button" aria-pressed={k === server} className={`ds-btn ds-btn--sm ${k === server ? 'ds-btn--primary' : 'ds-btn--secondary'}`} onClick={() => setPicked(k)}>{SERVERS[k].name}</button>
                         ))}
                     </div>
-                    {s.mcVersion && !hasFile && <p className="mt-2 text-xs 3xl:text-sm text-ds-warn">{t('gate.noVersion', { version: s.mcVersion })}</p>}
+                    <p className={`mt-3 ${muted}`}>{t(server === 'paper' ? 'gate.step1Paper' : 'gate.step1Body', { server: name, folder })}</p>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                        {(minecraft ?? [null]).map(mc => (
+                            <a key={mc ?? server} className={`ds-btn ds-btn--sm ${!mc || mc === s.mcVersion ? 'ds-btn--primary' : 'ds-btn--secondary'}`} href={link(mc ? `${server}-${mc}` : server)}><Download className="w-4 h-4" />{mc ? `${name} · ${mc}` : t('gate.download')}</a>
+                        ))}
+                    </div>
+                    {noVersion && <p className="mt-2 text-xs 3xl:text-sm text-ds-warn">{t('gate.noVersion', { version: s.mcVersion, server: name })}</p>}
+                    {noMods && <p className="mt-2 text-xs 3xl:text-sm text-ds-warn">{t('gate.noMods', { loader: t(`loaders.${s.loader}`) })}</p>}
+                    {otherLoader && <p className="mt-2 text-xs 3xl:text-sm text-ds-warn">{t('gate.otherLoader', { loader: t(`loaders.${s.loader}`), server: name })}</p>}
                 </div>
 
                 <div>
                     <h4 className="font-bold text-ds-text text-sm 3xl:text-base">{t('gate.step2')}</h4>
-                    <p className={`mt-1 ${muted}`}>{t('gate.step2Body', { file: `config/${FILE}` })}</p>
+                    <p className={`mt-1 ${muted}`}>{t('gate.step2Body', { file: `${config}/${FILE}` })}</p>
                     {key && (
                         <div className="mt-3 p-3 border border-ds-border rounded-lg space-y-3">
                             <code className="block break-all text-ds-text text-sm 3xl:text-base">{key}</code>

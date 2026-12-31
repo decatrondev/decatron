@@ -4,7 +4,7 @@
 
 The streamer organizes a Minecraft series and decides who plays. They create it in the dashboard (modpack or version, their server address, rules and entry requirement) and their community asks to join from Decatron Launcher. It works the same for Twitch and Kick.
 
-**Status: being tested.** Only pilot channels can see it (see [Configuration](#configuration)). The dashboard, the launcher and the server gate (Fabric) already work together.
+**Status: being tested.** Only pilot channels can see it (see [Configuration](#configuration)). The dashboard, the launcher and the server gate already work together.
 
 ## How it is built
 
@@ -30,7 +30,7 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 | `game_series` | The series: public code, details, status, dates, version, modpack, address, rules, question and requirement (`entry`, jsonb) |
 | `game_series_members` | One row per person and series: Decatron account, Minecraft account, answer and status |
 | `game_series_blocks` | The streamer's blocks; an empty `series_id` means all their series |
-| `game_series_gates` | Server gate: key hash and last signal (migration `Add_Series_Gate.sql`) |
+| `game_series_gates` | Server gate: key hash and last signal (migration `Add_Series_Gate.sql`). Custom messages live in `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
 
 ## Important rules
 
@@ -82,14 +82,16 @@ Routes under `/api/launcher/series` (`LauncherSeriesController`), with the perso
 
 ## Server gate
 
-An add-on for the streamer's Minecraft server. Its code is in `server-gate/` in the Decatron Launcher repository. Today it exists for Fabric on 26.4.1, 1.21.1 and 1.20.1; it doesn't need Fabric API and players don't install anything.
+An add-on for the streamer's Minecraft server. Its code is in `server-gate/` in the Decatron Launcher repository. It exists for Paper, Purpur and Spigot (a single file, 1.20.1 and later), Fabric (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1). Players don't install anything.
 
 1. The streamer creates the key in “Game and server”. It is shown only once: the database stores its SHA-256. One key per series; creating another cancels the previous one.
-2. The key goes in the server's `config/decatron-gate.properties` (`key`, `language`).
+2. The key goes in `decatron-gate.properties` (`key`, `language`), in the server's `config/` or, on Paper, in `plugins/DecatronGate/`.
 3. The server calls `POST /api/series-gate/sync` every 10 seconds with `Authorization: Bearer dsg_…` and gets the accepted Minecraft accounts (`players`) and those holding a pass (`passes`). It sends its Minecraft version, the add-on version and how many are playing. The call goes out from the server: no ports to open.
 4. `server.properties` needs `white-list=false`: in newer versions Minecraft's own whitelist comes turned on and also rejects accepted players.
 
 **The pass.** It is given when pressing “Play” in the launcher, lasts 10 minutes; it is renewed while the game is open and removed when it closes (`SeriesPasses.cs`, in memory). Since add-on 0.2.0 an accepted player without a pass can't join; those already playing aren't cut off if the pass expires. Add-on 0.1.0 doesn't know about passes and lets any accepted player in. Someone who opened the game with the launcher could also connect from another program with the same account while the pass lasts.
+
+**The messages.** The streamer writes in the dashboard what people who can't join read (`SeriesGateMessages.cs`, `gate_messages` column): without “Play” (`noPass`), not in the series (`notMember`), kicked while playing (`removed`) and series not active (`inactive`). Up to 400 characters and 8 lines each, the same on every plan. Colors are written with `&` (`&a`, `&l`, `&r`) and details in braces: `{series}`, `{channel}`, `{code}`, `{launcher}` and `{player}`. They travel in `messages` of the same call, so the server isn't restarted; empty ones use the default text, in the server's language. Add-on 0.3.0 is needed.
 
 | Situation | Who gets in |
 |---|---|
@@ -100,7 +102,7 @@ An add-on for the streamer's Minecraft server. Its code is in `server-gate/` in 
 | Key changed or removed (401) | Operators only; those already playing aren't cut off |
 | `online-mode=false` | Nobody: Minecraft doesn't verify who each player is |
 
-The response carries no Decatron names, roles or server address, and the series code only if it is public.
+The response carries no Decatron names, roles or server address, and the series code only if it is public or the streamer put it in a message.
 
 ## Plan limits
 

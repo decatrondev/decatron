@@ -40,6 +40,8 @@ namespace Decatron.Services.Series
         public string? Rules { get; set; }
         public string? Question { get; set; }
         public SeriesEntry? Entry { get; set; }
+        /// <summary>null = no se tocan (un panel abierto desde antes no los manda).</summary>
+        public SeriesGateMessages? GateMessages { get; set; }
     }
 
     /// <summary>La persona que pide entrar: su cuenta de Decatron (con todos sus nombres) y su cuenta de Minecraft.</summary>
@@ -134,6 +136,7 @@ namespace Decatron.Services.Series
             s.Rules = Text(input.Rules, 3000);
             s.Question = Line(input.Question, 200);
             s.Entry = WriteEntry(NormalizeEntry(input.Entry));
+            if (input.GateMessages != null) s.GateMessages = SeriesGateMessages.Write(input.GateMessages);
             return null;
         }
 

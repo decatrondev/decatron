@@ -109,7 +109,7 @@ namespace Decatron.Controllers
             s.Id, s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, bannerDesign = SeriesBanner.Read(s.BannerDesign, s.Id),
             s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
             s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
-            entry = SeriesRules.ReadEntry(s.Entry),
+            entry = SeriesRules.ReadEntry(s.Entry), gateMessages = SeriesGateMessages.Read(s.GateMessages),
         };
 
         private static object MemberDto(GameSeriesMember m) => new
