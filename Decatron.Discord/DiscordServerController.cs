@@ -94,6 +94,23 @@ public class DiscordServerController : ControllerBase
         });
     }
 
+    /// <summary>Personas vetadas, por páginas. q busca en nombre, usuario, id y motivo.</summary>
+    [HttpGet("{guildId}/bans")]
+    [RequireGuildManager]
+    public async Task<IActionResult> Bans(string guildId, [FromQuery] string? q = null, [FromQuery] int page = 1)
+    {
+        const int size = 25;
+        var bot = GuildPerson.From(await _reader.GetGuildAsync(guildId), await _reader.GetRolesAsync(guildId), await _reader.GetBotAsync(guildId));
+        if (!DiscordMemberRules.Can(bot, "BAN_MEMBERS")) return Conflict(new { success = false, code = "bot_permission" });
+        var list = await _reader.GetBansAsync(guildId);
+        var text = q?.Trim() ?? "";
+        var found = list.Items.Where(b => text == "" || b.Id == text || new[] { b.Name, b.Username, b.Reason }.Any(x => x?.Contains(text, StringComparison.OrdinalIgnoreCase) == true))
+            .OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ThenBy(b => b.Id, StringComparer.Ordinal).ToList();
+        var pages = Math.Max(1, (found.Count + size - 1) / size);
+        page = Math.Clamp(page, 1, pages);
+        return Ok(new { success = true, total = found.Count, page, pages, partial = list.Partial, items = found.Skip((page - 1) * size).Take(size).Select(b => new { b.Id, b.Name, b.Username, avatar = b.AvatarUrl, b.Reason }) });
+    }
+
     /// <summary>Miembros por páginas. role filtra por rol; q busca en nombre, apodo e id.</summary>
     [HttpGet("{guildId}/members")]
     [RequireGuildManager]

@@ -508,6 +508,8 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 |---|---|---|
 | `GET` | `/api/discord/server/{guildId}/members/actions` | JWT |
 | `POST` | `/api/discord/server/{guildId}/members/actions` | JWT |
+| `GET` | `/api/discord/server/{guildId}/members/actions/log` | JWT |
+| `PUT` | `/api/discord/server/{guildId}/members/actions/log` | JWT |
 | `GET` | `/api/discord/server/{guildId}/members/actions/{id}` | JWT |
 | `POST` | `/api/discord/server/{guildId}/members/actions/{id}/undo` | JWT |
 
@@ -547,6 +549,7 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 |---|---|---|
 | `GET` | `/api/discord/server` | JWT |
 | `GET` | `/api/discord/server/{guildId}` | JWT |
+| `GET` | `/api/discord/server/{guildId}/bans` | JWT |
 | `GET` | `/api/discord/server/{guildId}/members` | JWT |
 | `PUT` | `/api/discord/server/{guildId}/primary` | JWT |
 

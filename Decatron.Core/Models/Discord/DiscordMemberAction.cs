@@ -22,7 +22,7 @@ public class DiscordMemberAction
     [Column("user_name"), MaxLength(100)]
     public string UserName { get; set; } = "";
 
-    /// <summary>role_add, role_remove, nick, timeout o untimeout (expulsar y vetar llegan con la entrega 7B).</summary>
+    /// <summary>role_add, role_remove, nick, timeout, untimeout, kick, ban o unban.</summary>
     [Column("action"), MaxLength(16)]
     public string Action { get; set; } = "";
 

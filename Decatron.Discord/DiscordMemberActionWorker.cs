@@ -20,10 +20,15 @@ public class MemberActionParams
     public string? Nick { get; set; }
     public DateTimeOffset? Until { get; set; }
     public bool Notify { get; set; }
+    /// <summary>Al vetar: de cuántos días se borran los mensajes (0, 1 o 7).</summary>
+    public int DeleteDays { get; set; }
+    public int Minutes { get; set; }
+    /// <summary>No se pudo publicar en el canal de registro.</summary>
+    public bool LogFailed { get; set; }
     public string? Lang { get; set; }
 }
 
-/// <summary>Status: pending, ok, same (ya estaba así), skipped o failed. Before: el apodo que tenía.</summary>
+/// <summary>Status: pending, ok, same (ya estaba así), skipped o failed. Before: el apodo que tenía. Told: ya se le avisó.</summary>
 public class MemberActionTarget
 {
     public string Id { get; set; } = "";
@@ -31,6 +36,7 @@ public class MemberActionTarget
     public string Status { get; set; } = "pending";
     public string? Error { get; set; }
     public string? Before { get; set; }
+    public bool Told { get; set; }
 }
 
 public static class DiscordMemberRules
@@ -38,7 +44,8 @@ public static class DiscordMemberRules
     public const int MaxTargets = 50, MaxNick = 32, MaxReason = 300, MaxMinutes = 28 * 24 * 60;
     public static readonly Dictionary<string, string> Needs = new()
     {
-        ["role_add"] = "MANAGE_ROLES", ["role_remove"] = "MANAGE_ROLES", ["nick"] = "MANAGE_NICKNAMES", ["timeout"] = "MODERATE_MEMBERS", ["untimeout"] = "MODERATE_MEMBERS"
+        ["role_add"] = "MANAGE_ROLES", ["role_remove"] = "MANAGE_ROLES", ["nick"] = "MANAGE_NICKNAMES", ["timeout"] = "MODERATE_MEMBERS", ["untimeout"] = "MODERATE_MEMBERS",
+        ["kick"] = "KICK_MEMBERS", ["ban"] = "BAN_MEMBERS", ["unban"] = "BAN_MEMBERS"
     };
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
     public static string ToJson<T>(T value) => JsonSerializer.Serialize(value, Json);
@@ -179,7 +186,24 @@ public sealed class DiscordMemberActionWorker : BackgroundService
 
             async Task<(string, string?)> OneAsync(MemberActionTarget t)
             {
-                if (await reader.GetMemberAsync(job.GuildId, t.Id, true) is not { } m) return ("skipped", "left");
+                if (job.Action == "unban")
+                {
+                    if (!await reader.IsBannedAsync(job.GuildId, t.Id)) return ("same", null);
+                    await writer.UnbanAsync(job.GuildId, t.Id, reason);
+                    reader.Forget(job.GuildId, t.Id);
+                    return ("ok", null);
+                }
+                if (await reader.GetMemberAsync(job.GuildId, t.Id, true) is not { } m)
+                {
+                    if (job.Action == "kick") return ("same", "left");
+                    if (job.Action != "ban") return ("skipped", "left");
+                    // Si se fue antes, el veto sigue teniendo sentido: es lo que le impide volver.
+                    if (self.Contains(t.Id)) return ("skipped", "self");
+                    if (await reader.IsBannedAsync(job.GuildId, t.Id)) return ("same", null);
+                    await writer.BanAsync(job.GuildId, t.Id, p.DeleteDays, reason);
+                    reader.Forget(job.GuildId, t.Id);
+                    return ("ok", null);
+                }
                 t.Name = m.DisplayName;
                 if (DiscordMemberRules.Locked(guild, roles, m, allowed.Person!, bot, self) is { } no) return ("skipped", no);
                 var now = DateTimeOffset.UtcNow;
@@ -210,6 +234,13 @@ public sealed class DiscordMemberActionWorker : BackgroundService
                         m = m with { TimeoutUntil = p.Until };
                         if (p.Notify) await NotifyAsync(m);
                         break;
+                    case "kick" or "ban":
+                        // El aviso va antes: después ya no comparten servidor y Discord no lo entrega.
+                        if (p.Notify && !t.Told) { t.Told = true; await Save(); await NotifyAsync(m); }
+                        if (job.Action == "kick") await writer.KickAsync(job.GuildId, m.Id, reason);
+                        else await writer.BanAsync(job.GuildId, m.Id, p.DeleteDays, reason);
+                        reader.Forget(job.GuildId, m.Id);
+                        return ("ok", null);
                     default:
                         if (muted == null) return ("same", null);
                         if (p.Until != null && !Same(muted, p.Until)) return ("skipped", "changed");
@@ -224,9 +255,14 @@ public sealed class DiscordMemberActionWorker : BackgroundService
             // Un aviso que no llega (mensajes cerrados) no cambia el resultado.
             async Task NotifyAsync(GuildMember m)
             {
-                var until = $"<t:{p.Until!.Value.ToUnixTimeSeconds()}:f>"; // Discord lo enseña en la hora de cada persona
-                var text = p.Lang == "en" ? $"You have been timed out in **{guild.Name}** until {until}." + (job.Reason == null ? "" : $"\nReason: {job.Reason}")
-                    : $"Te aislaron temporalmente en **{guild.Name}** hasta el {until}." + (job.Reason == null ? "" : $"\nMotivo: {job.Reason}");
+                var until = $"<t:{p.Until?.ToUnixTimeSeconds()}:f>"; // Discord lo enseña en la hora de cada persona
+                var en = p.Lang == "en";
+                var text = job.Action switch
+                {
+                    "kick" => en ? $"You have been kicked from **{guild.Name}**." : $"Te expulsaron de **{guild.Name}**.",
+                    "ban" => en ? $"You have been banned from **{guild.Name}**." : $"Te vetaron de **{guild.Name}**.",
+                    _ => en ? $"You have been timed out in **{guild.Name}** until {until}." : $"Te aislaron temporalmente en **{guild.Name}** hasta el {until}."
+                } + (job.Reason == null ? "" : $"\n{(en ? "Reason" : "Motivo")}: {job.Reason}");
                 try { await dm(m.Id, text); } catch (Exception ex) { logger.LogInformation("[Discord] No se pudo avisar por mensaje directo: {Error}", ex.Message); }
             }
         }
@@ -237,6 +273,20 @@ public sealed class DiscordMemberActionWorker : BackgroundService
         var end = DateTime.UtcNow;
         await db.DiscordMemberActions.Where(a => a.Id == id).ExecuteUpdateAsync(s => s.SetProperty(a => a.Status, status).SetProperty(a => a.FinishedAt, end), CancellationToken.None);
         logger.LogInformation("[Discord] Acción {Action} {Id} en {Guild}: {Status}, {Ok} de {Total}", job.Action, id, job.GuildId, status, targets.Count(t => t.Status == "ok"), targets.Count);
+
+        // Después de cerrarla: si el bot se reinicia justo aquí se pierde el mensaje, pero nunca sale dos veces.
+        try
+        {
+            if (await db.DiscordMemberLogs.AsNoTracking().FirstOrDefaultAsync(l => l.GuildId == job.GuildId, CancellationToken.None) is { } log && DiscordMemberLogText.Of(job, p, targets, log) is { } text)
+                await writer.PostAsync(log.ChannelId, text);
+        }
+        catch (Exception ex) when (ex is DiscordApiException or HttpRequestException or TaskCanceledException)
+        {
+            logger.LogWarning("[Discord] No se pudo publicar la acción {Id} en el canal de registro: {Error}", id, ex.Message);
+            p.LogFailed = true;
+            var json = DiscordMemberRules.ToJson(p);
+            await db.DiscordMemberActions.Where(a => a.Id == id).ExecuteUpdateAsync(s => s.SetProperty(a => a.Params, json), CancellationToken.None);
+        }
     }
 
     // Discord guarda la fecha con menos precisión que la que se le manda.

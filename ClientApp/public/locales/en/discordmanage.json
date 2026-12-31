@@ -50,7 +50,7 @@
     "tabsTitle": "What is in each tab",
     "tab_channels": "every category and channel, in the same order as on Discord.",
     "tab_roles": "roles from highest to lowest, with their permissions and how many people have them.",
-    "tab_members": "the full list, with search and a role filter. Select a person to see their details, change their roles or nickname, or time them out; you can also pick several.",
+    "tab_members": "the full list, with search and a role filter. Select a person to see their details and change their roles or nickname, time them out, kick them or ban them; you can also pick several.",
     "tab_access": "the bot's permissions and which channel is in charge if the server is linked to several.",
     "readOnly": "Looking changes nothing on Discord. “Design” changes stay in a draft until you apply them; member actions happen right away.",
     "docs": "Read the documentation",
@@ -392,7 +392,8 @@
       "uses_levels": "Level or achievement notices are posted in “{{name}}”: they will stop until you choose another channel.",
       "uses_level_role": "“{{name}}” is a Decatron level role.",
       "uses_store": "The XP store uses “{{name}}” in some item.",
-      "uses_welcome_role": "Decatron posts welcome messages in “{{name}}”: they will stop, and the automatic role will not be given either, until you choose another channel."
+      "uses_welcome_role": "Decatron posts welcome messages in “{{name}}”: they will stop, and the automatic role will not be given either, until you choose another channel.",
+      "uses_member_log": "Member actions are posted in “{{name}}”: they will stop until you choose another channel."
     },
     "changedTitle": "The server changed on Discord",
     "changed": "Someone changed the server on Discord after the draft was started. Bring those changes in to go on: what you designed is kept.",
@@ -579,7 +580,10 @@
       "role_remove": "Remove role",
       "nick": "Save nickname",
       "timeout": "Time out",
-      "untimeout": "Remove timeout"
+      "untimeout": "Remove timeout",
+      "kick": "Kick",
+      "ban": "Ban",
+      "unban": "Remove ban"
     },
     "people_one": "Applies to {{count}} person",
     "people_other": "Applies to {{count}} people",
@@ -661,7 +665,12 @@
       "nick": "Change nickname to “{{nick}}”",
       "nick_clear": "Remove nickname",
       "timeout": "Time out until {{date}}",
-      "untimeout": "Remove timeout"
+      "untimeout": "Remove timeout",
+      "kick": "Kick from the server",
+      "ban": "Ban from the server",
+      "ban_1": "Ban and delete their messages from the last day",
+      "ban_7": "Ban and delete their messages from the last 7 days",
+      "unban": "Remove the ban"
     },
     "undoing": "Undo",
     "undo": "Undo this action",
@@ -688,7 +697,48 @@
       "action_running": "Another action is already in progress in this server. Wait for it to finish.",
       "cannot_undo": "This action can no longer be undone.",
       "not_found": "That action no longer exists.",
-      "unexpected": "It could not be done. Try again."
+      "unexpected": "It could not be done. Try again.",
+      "confirm_count": "Type the exact number of people to confirm.",
+      "delete_days": "Choose to delete nothing, or messages from 1 or 7 days.",
+      "log_channel": "That channel no longer exists or is not a text channel.",
+      "log_public": "Everyone can see that channel: confirm that you want to use it.",
+      "log_no_access": "The bot cannot write in that channel. Allow it to view it, send messages and embed links, and try again."
+    },
+    "kick": "Kick",
+    "ban": "Ban",
+    "unban": "Remove ban",
+    "bans": "Banned",
+    "bansSearch": "Name, ID or reason",
+    "noBans": "Nobody is banned from this server",
+    "bansPartial": "A great many people are banned and the first 10,000 are shown.",
+    "deleteMessages": "Delete their messages",
+    "deleteDays": {
+      "0": "Delete nothing",
+      "1": "From the last day",
+      "7": "From the last 7 days"
+    },
+    "deleteHint": "Deleted messages cannot be recovered, even if the ban is removed later.",
+    "typeCount_one": "To confirm, type the number of people: {{count}}",
+    "typeCount_other": "To confirm, type the number of people: {{count}}",
+    "warn": {
+      "kick": "They will leave the server and lose their roles. They can come back if someone gives them an invite. This cannot be undone.",
+      "ban": "They will leave the server and cannot come back until the ban is removed. Removing it does not bring them back: they need an invite."
+    },
+    "log": {
+      "title": "Log channel",
+      "intro": "Choose a Discord channel and Decatron will post every member action there: who did it, to whom and why. Only what is done from Decatron counts.",
+      "channel": "Channel",
+      "off": "Do not post in any channel",
+      "unknown": "Channel that no longer exists",
+      "gone": "The chosen channel no longer exists or the bot cannot see it. Choose another.",
+      "private": "private",
+      "public": "Everyone can see this channel, so anyone will see the sanctions and their reasons. A private staff channel is the usual choice.",
+      "sure": "I understand and want to use this channel",
+      "everything": "Also post role and nickname changes",
+      "save": "Save",
+      "saved": "Saved. When you choose a channel, the bot posts a confirmation message in it.",
+      "savedOff": "Saved. Nothing is posted in any channel now.",
+      "failed": "It could not be posted in the log channel: check that it exists and that the bot can write in it."
     }
   }
 }

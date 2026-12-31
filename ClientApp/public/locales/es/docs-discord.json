@@ -290,6 +290,18 @@
               [
                 "Quitar aislamiento",
                 "Termina el aislamiento antes de tiempo."
+              ],
+              [
+                "Expulsar",
+                "Saca a la persona del servidor. Pierde sus roles y puede volver con una invitación. No se puede deshacer."
+              ],
+              [
+                "Vetar",
+                "La saca y le impide volver. Puedes borrar también sus mensajes del último día o de los últimos 7; por defecto no se borra nada."
+              ],
+              [
+                "Quitar veto",
+                "Desde «Vetados», donde están todas las personas vetadas del servidor con su motivo. Quitarlo no la devuelve al servidor: necesita una invitación."
               ]
             ]
           },
@@ -299,12 +311,17 @@
               "Pueden hacerlo el dueño del servidor y quien administra el canal principal. Desde un canal secundario solo se puede mirar.",
               "No se puede actuar sobre el dueño, los bots, tu propia cuenta ni quien tenga un rol igual o superior al tuyo o al del bot.",
               "El motivo es opcional: se guarda en el historial y en el registro de auditoría de Discord.",
-              "Al aislar puedes marcar que se avise por mensaje directo. Si la persona los tiene cerrados, el aviso no llega, pero el aislamiento se aplica igual."
+              "Al aislar, expulsar o vetar puedes marcar que se avise por mensaje directo. Al expulsar o vetar, el aviso se manda justo antes. Si la persona los tiene cerrados no llega, pero la acción se hace igual.",
+              "Para expulsar o vetar a varias personas a la vez hay que escribir cuántas son."
             ]
           },
           {
             "t": "p",
-            "x": "«Historial» guarda quién hizo qué, a quién, cuándo y por qué. Los cambios de rol y los aislamientos se pueden deshacer una vez, solo en las personas en las que cambió algo. Si alguien modificó el aislamiento después en Discord, no se toca."
+            "x": "«Historial» guarda quién hizo qué, a quién, cuándo y por qué. Los cambios de rol, los aislamientos y los vetos se pueden deshacer una vez, solo en las personas en las que cambió algo. Si alguien modificó el aislamiento después en Discord, no se toca. Los mensajes borrados al vetar no se recuperan."
+          },
+          {
+            "t": "p",
+            "x": "«Canal de registro» publica cada acción en el canal de Discord que elijas: quién la hizo, a quién y por qué. Viene apagado, y pueden configurarlo el dueño del servidor y el canal principal. Incluye aislar, expulsar, vetar y quitarlos; los roles y apodos se pueden sumar aparte. Solo cuenta lo que se haga desde Decatron. Conviene un canal privado: si eliges uno público, se avisa antes de guardar."
           },
           {
             "t": "note",

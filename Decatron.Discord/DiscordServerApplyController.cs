@@ -146,6 +146,7 @@ public class DiscordServerApplyController : ControllerBase
             if (w.WelcomeEnabled) { Uses(string.IsNullOrEmpty(w.WelcomeAutoRoleId) ? "welcome" : "welcome_role", w.WelcomeChannelId); Uses("autorole", w.WelcomeAutoRoleId); }
             if (w.GoodbyeEnabled) Uses("goodbye", w.GoodbyeChannelId);
         }
+        Uses("member_log", (await _db.DiscordMemberLogs.AsNoTracking().Where(l => l.GuildId == guildId).Select(l => l.ChannelId).ToListAsync()).ToArray());
         Uses("live", (await _db.DiscordLiveAlerts.AsNoTracking().Where(a => a.GuildId == guildId && a.Enabled).Select(a => a.DiscordChannelId).ToListAsync()).ToArray());
         foreach (var x in await _db.XpConfigs.AsNoTracking().Where(x => x.GuildId == guildId && x.Enabled).ToListAsync()) Uses("levels", x.LevelupChannelId, x.AchievementChannelId);
         Uses("level_role", (await _db.XpRoles.AsNoTracking().Where(r => r.GuildId == guildId).Select(r => r.DiscordRoleId).ToListAsync()).ToArray());

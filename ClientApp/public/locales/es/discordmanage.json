@@ -50,7 +50,7 @@
     "tabsTitle": "Qué hay en cada pestaña",
     "tab_channels": "todas las categorías y canales, en el mismo orden que en Discord.",
     "tab_roles": "los roles del más alto al más bajo, con sus permisos y cuántas personas los tienen.",
-    "tab_members": "la lista completa, con buscador y filtro por rol. Pulsa a una persona para ver su ficha, cambiar sus roles o su apodo, o aislarla un tiempo; también puedes elegir a varias.",
+    "tab_members": "la lista completa, con buscador y filtro por rol. Pulsa a una persona para ver su ficha y cambiar sus roles o su apodo, aislarla un tiempo, expulsarla o vetarla; también puedes elegir a varias.",
     "tab_access": "los permisos del bot y qué canal manda si el servidor está vinculado a varios.",
     "readOnly": "Mirar no cambia nada en Discord. Lo de «Diseñar» se queda en un borrador hasta que lo apliques; las acciones sobre miembros se hacen en el momento.",
     "docs": "Ver la documentación",
@@ -392,7 +392,8 @@
       "uses_levels": "Los avisos de niveles o logros se publican en «{{name}}»: dejarán de salir hasta que elijas otro canal.",
       "uses_level_role": "«{{name}}» es un rol de niveles de Decatron.",
       "uses_store": "La tienda de XP usa «{{name}}» en algún artículo.",
-      "uses_welcome_role": "La bienvenida de Decatron se publica en «{{name}}»: dejará de salir, y tampoco se dará el rol automático, hasta que elijas otro canal."
+      "uses_welcome_role": "La bienvenida de Decatron se publica en «{{name}}»: dejará de salir, y tampoco se dará el rol automático, hasta que elijas otro canal.",
+      "uses_member_log": "Las acciones sobre miembros se publican en «{{name}}»: dejarán de salir hasta que elijas otro canal."
     },
     "changedTitle": "El servidor cambió en Discord",
     "changed": "Alguien cambió el servidor en Discord después de empezar el borrador. Trae esos cambios para seguir: lo que diseñaste se conserva.",
@@ -579,7 +580,10 @@
       "role_remove": "Quitar rol",
       "nick": "Guardar apodo",
       "timeout": "Aislar",
-      "untimeout": "Quitar aislamiento"
+      "untimeout": "Quitar aislamiento",
+      "kick": "Expulsar",
+      "ban": "Vetar",
+      "unban": "Quitar veto"
     },
     "people_one": "Se aplica a {{count}} persona",
     "people_other": "Se aplica a {{count}} personas",
@@ -661,7 +665,12 @@
       "nick": "Cambiar el apodo a «{{nick}}»",
       "nick_clear": "Quitar el apodo",
       "timeout": "Aislar hasta el {{date}}",
-      "untimeout": "Quitar el aislamiento"
+      "untimeout": "Quitar el aislamiento",
+      "kick": "Expulsar del servidor",
+      "ban": "Vetar del servidor",
+      "ban_1": "Vetar y borrar sus mensajes del último día",
+      "ban_7": "Vetar y borrar sus mensajes de los últimos 7 días",
+      "unban": "Quitar el veto"
     },
     "undoing": "Deshacer",
     "undo": "Deshacer esta acción",
@@ -688,7 +697,48 @@
       "action_running": "Ya hay otra acción en curso en este servidor. Espera a que termine.",
       "cannot_undo": "Esta acción ya no se puede deshacer.",
       "not_found": "Esa acción ya no existe.",
-      "unexpected": "No se pudo hacer. Inténtalo de nuevo."
+      "unexpected": "No se pudo hacer. Inténtalo de nuevo.",
+      "confirm_count": "Escribe el número exacto de personas para confirmar.",
+      "delete_days": "Elige no borrar mensajes, o borrar los de 1 o 7 días.",
+      "log_channel": "Ese canal ya no existe o no es de texto.",
+      "log_public": "Ese canal lo ve todo el mundo: confirma que quieres usarlo.",
+      "log_no_access": "El bot no puede escribir en ese canal. Dale permiso para verlo y enviar mensajes e insertar enlaces, y vuelve a intentarlo."
+    },
+    "kick": "Expulsar",
+    "ban": "Vetar",
+    "unban": "Quitar veto",
+    "bans": "Vetados",
+    "bansSearch": "Nombre, ID o motivo",
+    "noBans": "No hay nadie vetado en este servidor",
+    "bansPartial": "Hay muchísimas personas vetadas y se muestran las primeras 10.000.",
+    "deleteMessages": "Borrar sus mensajes",
+    "deleteDays": {
+      "0": "No borrar nada",
+      "1": "Los del último día",
+      "7": "Los de los últimos 7 días"
+    },
+    "deleteHint": "Los mensajes borrados no se recuperan, aunque después se quite el veto.",
+    "typeCount_one": "Para confirmar, escribe el número de personas: {{count}}",
+    "typeCount_other": "Para confirmar, escribe el número de personas: {{count}}",
+    "warn": {
+      "kick": "Saldrá del servidor y perderá sus roles. Puede volver si alguien le da una invitación. No se puede deshacer.",
+      "ban": "Saldrá del servidor y no podrá volver hasta que se le quite el veto. Al quitarlo no vuelve solo: necesita una invitación."
+    },
+    "log": {
+      "title": "Canal de registro",
+      "intro": "Elige un canal de Discord y Decatron publicará ahí cada acción sobre miembros: quién la hizo, a quién y por qué. Solo cuenta lo que se haga desde Decatron.",
+      "channel": "Canal",
+      "off": "No publicar en ningún canal",
+      "unknown": "Canal que ya no existe",
+      "gone": "El canal elegido ya no existe o el bot no lo ve. Elige otro.",
+      "private": "privado",
+      "public": "Este canal lo puede ver todo el mundo, así que cualquiera verá las sanciones y sus motivos. Lo habitual es usar un canal privado del equipo.",
+      "sure": "Lo entiendo y quiero usar este canal",
+      "everything": "Publicar también los cambios de roles y apodos",
+      "save": "Guardar",
+      "saved": "Guardado. Al elegir un canal, el bot publica en él un mensaje de confirmación.",
+      "savedOff": "Guardado. Ya no se publica en ningún canal.",
+      "failed": "No se pudo publicar en el canal de registro: comprueba que existe y que el bot puede escribir en él."
     }
   }
 }

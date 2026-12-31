@@ -290,6 +290,18 @@
               [
                 "Remove timeout",
                 "Ends the timeout early."
+              ],
+              [
+                "Kick",
+                "Takes the person out of the server. They lose their roles and can come back with an invite. This cannot be undone."
+              ],
+              [
+                "Ban",
+                "Takes them out and stops them coming back. You can also delete their messages from the last day or the last 7; by default nothing is deleted."
+              ],
+              [
+                "Remove ban",
+                "From “Banned”, where everyone banned from the server is listed with the reason. Removing it does not bring them back: they need an invite."
               ]
             ]
           },
@@ -299,12 +311,17 @@
               "The server owner and whoever manages the primary channel can do it. From a secondary channel you can only look.",
               "You cannot act on the owner, bots, your own account or anyone with a role equal to or above yours or the bot's.",
               "The reason is optional: it is kept in the history and in Discord's audit log.",
-              "When timing someone out you can choose to tell them by direct message. If they have them closed the message does not arrive, but the timeout still applies."
+              "When timing out, kicking or banning you can choose to tell them by direct message. For a kick or a ban it is sent just before. If they have them closed the message does not arrive, but the action still happens.",
+              "To kick or ban several people at once you have to type how many they are."
             ]
           },
           {
             "t": "p",
-            "x": "“History” keeps who did what, to whom, when and why. Role changes and timeouts can be undone once, only for the people for whom something changed. If someone changed the timeout later on Discord, it is left alone."
+            "x": "“History” keeps who did what, to whom, when and why. Role changes, timeouts and bans can be undone once, only for the people for whom something changed. If someone changed the timeout later on Discord, it is left alone. Messages deleted by a ban are not recovered."
+          },
+          {
+            "t": "p",
+            "x": "“Log channel” posts every action in the Discord channel you choose: who did it, to whom and why. It is off by default, and the server owner and the primary channel can set it up. It covers timeouts, kicks, bans and lifting them; roles and nicknames can be added separately. Only what is done from Decatron counts. A private channel is best: if you pick a public one, you are warned before saving."
           },
           {
             "t": "note",

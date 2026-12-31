@@ -31,6 +31,9 @@ public record GuildMember(string Id, string Username, string? GlobalName, string
 /// <summary>Partial: el servidor tiene más miembros de los que se leen de una vez.</summary>
 public record GuildMemberList(List<GuildMember> Items, bool Partial);
 
+public record GuildBan(string Id, string Name, string Username, string AvatarUrl, string? Reason);
+public record GuildBanList(List<GuildBan> Items, bool Partial);
+
 public interface IDiscordGuildReader
 {
     Task<GuildSummary> GetGuildAsync(string guildId, bool fresh = false);
@@ -46,6 +49,11 @@ public interface IDiscordGuildReader
     Task<List<GuildMember>> SearchMembersAsync(string guildId, string query);
     /// <summary>Decatron acaba de cambiar a esta persona: la lista guardada se pone al día sin volver a leer el servidor entero.</summary>
     void Remember(string guildId, GuildMember member) { }
+    /// <summary>Decatron acaba de expulsar, vetar o quitar el veto a esta persona.</summary>
+    void Forget(string guildId, string userId) { }
+    Task<GuildBanList> GetBansAsync(string guildId, bool fresh = false) => throw new NotSupportedException();
+    /// <summary>Se pregunta a Discord en el momento.</summary>
+    Task<bool> IsBannedAsync(string guildId, string userId) => throw new NotSupportedException();
 }
 
 public class DiscordGuildReader : IDiscordGuildReader
@@ -150,6 +158,42 @@ public class DiscordGuildReader : IDiscordGuildReader
         }
     }
 
+    public void Forget(string guildId, string userId)
+    {
+        lock (_gate)
+        {
+            foreach (var key in new[] { $"member:{guildId}:{userId}", $"counts:{guildId}", $"guild:{guildId}", $"bans:{guildId}" }) _cache.Remove("discord_guild_reader:" + key);
+            var list = $"discord_guild_reader:members:{guildId}";
+            if (_cache.TryGetValue(list, out Task<GuildMemberList>? members) && members is { IsCompletedSuccessfully: true } && members.Result.Items.Any(m => m.Id == userId))
+                _cache.Set(list, Task.FromResult(members.Result with { Items = members.Result.Items.Where(m => m.Id != userId).ToList() }), Long);
+        }
+    }
+
+    public Task<GuildBanList> GetBansAsync(string guildId, bool fresh = false) => Cached($"bans:{guildId}", Long, fresh, async () =>
+    {
+        var all = new List<GuildBan>();
+        var after = "0";
+        for (var page = 0; page < MaxPages; page++)
+        {
+            using var d = await _discord.SendAsync(HttpMethod.Get, $"/guilds/{guildId}/bans?limit={PageSize}&after={after}");
+            var items = d.RootElement.EnumerateArray().Select(b =>
+            {
+                var u = b.GetProperty("user");
+                return new GuildBan(Str(u, "id")!, Str(u, "global_name") ?? Str(u, "username") ?? "", Str(u, "username") ?? "", Avatar(u), Str(b, "reason"));
+            }).ToList();
+            all.AddRange(items);
+            if (items.Count < PageSize) return new GuildBanList(all, false);
+            after = items.MaxBy(b => ulong.Parse(b.Id))!.Id;
+        }
+        return new GuildBanList(all, true);
+    });
+
+    public async Task<bool> IsBannedAsync(string guildId, string userId)
+    {
+        try { using var _ = await _discord.SendAsync(HttpMethod.Get, $"/guilds/{guildId}/bans/{userId}"); return true; }
+        catch (DiscordApiException ex) when (ex.Code is 10026 or 10013) { return false; } // sin veto / esa cuenta no existe
+    }
+
     // Se guarda la tarea y no el resultado: dos personas mirando el mismo servidor comparten la lectura. Un fallo no se guarda.
     private async Task<T> Cached<T>(string key, TimeSpan ttl, bool fresh, Func<Task<T>> load)
     {
@@ -176,13 +220,17 @@ public class DiscordGuildReader : IDiscordGuildReader
         if (!m.TryGetProperty("user", out var u)) return null;
         var id = Str(u, "id")!;
         var own = Str(m, "avatar");
-        var avatar = Str(u, "avatar");
-        var url = own != null ? $"https://cdn.discordapp.com/guilds/{guildId}/users/{id}/avatars/{own}.png?size=64"
-            : avatar != null ? $"https://cdn.discordapp.com/avatars/{id}/{avatar}.png?size=64"
-            : $"https://cdn.discordapp.com/embed/avatars/{(ulong.TryParse(id, out var n) ? (n >> 22) % 6 : 0)}.png";
+        var url = own != null ? $"https://cdn.discordapp.com/guilds/{guildId}/users/{id}/avatars/{own}.png?size=64" : Avatar(u);
         return new GuildMember(id, Str(u, "username") ?? "", Str(u, "global_name"), Str(m, "nick"), url,
             m.TryGetProperty("roles", out var r) ? r.EnumerateArray().Select(x => x.GetString()!).ToList() : new(),
             Date(m, "joined_at"), Bool(u, "bot"), Date(m, "communication_disabled_until"));
+    }
+
+    private static string Avatar(JsonElement user)
+    {
+        var id = Str(user, "id")!;
+        return Str(user, "avatar") is { } avatar ? $"https://cdn.discordapp.com/avatars/{id}/{avatar}.png?size=64"
+            : $"https://cdn.discordapp.com/embed/avatars/{(ulong.TryParse(id, out var n) ? (n >> 22) % 6 : 0)}.png";
     }
 
     private static bool HiddenFromEveryone(JsonElement channel, string guildId)

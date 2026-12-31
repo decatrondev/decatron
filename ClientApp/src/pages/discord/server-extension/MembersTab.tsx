@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckSquare, Clock, Users } from 'lucide-react';
+import { CheckSquare, Clock, Megaphone, ShieldOff, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Badge, Button, Checkbox, Empty, Field, Input, Select, Spinner } from '../../../components/ds';
 import { ConfigCard } from '../../../components/dashboard/config';
 import api from '../../../services/api';
+import BansDialog from './BansDialog';
 import Dialog from './Dialog';
-import { ActionDialog, MAX_MEMBERS, MemberHistoryDialog, type MemberActionKind } from './MemberActions';
+import LogDialog from './LogDialog';
+import { ActionDialog, MAX_MEMBERS, MemberHistoryDialog, type MemberActionKind, type Person } from './MemberActions';
 import { RoleDot } from './RolesTab';
 import { errorCode, type MemberPage, type ServerMember, type ServerOverview } from './types';
 
@@ -22,8 +24,10 @@ export default function MembersTab({ data, role, setRole }: { data: ServerOvervi
     const [attempt, setAttempt] = useState(0);
     const [picking, setPicking] = useState(false);
     const [picked, setPicked] = useState<ServerMember[]>([]); // se conserva al cambiar de página o de búsqueda
-    const [action, setAction] = useState<{ kind: MemberActionKind; members: ServerMember[] } | null>(null);
+    const [action, setAction] = useState<{ kind: MemberActionKind; members: Person[] } | null>(null);
+    const [bans, setBans] = useState(false);
     const [history, setHistory] = useState(false);
+    const [log, setLog] = useState(false);
     const canEdit = data.you.canEdit, full = picked.length >= MAX_MEMBERS;
     const stop = () => { setPicking(false); setPicked([]); };
     const toggle = (m: ServerMember) => setPicked(l => l.some(x => x.id === m.id) ? l.filter(x => x.id !== m.id) : [...l, m]);
@@ -59,6 +63,8 @@ export default function MembersTab({ data, role, setRole }: { data: ServerOvervi
             <div className="flex flex-wrap gap-2 mb-4">
                 {canEdit && !picking && <Button variant="secondary" size="sm" icon={<CheckSquare />} onClick={() => setPicking(true)}>{t('actions.pick')}</Button>}
                 <Button variant="secondary" size="sm" icon={<Clock />} onClick={() => setHistory(true)}>{t('actions.history')}</Button>
+                <Button variant="secondary" size="sm" icon={<ShieldOff />} onClick={() => setBans(true)}>{t('actions.bans')}</Button>
+                {canEdit && <Button variant="secondary" size="sm" icon={<Megaphone />} onClick={() => setLog(true)}>{t('actions.log.title')}</Button>}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 <div className="lg:col-span-2"><Field label={t('members.search')}><Input type="search" value={text} maxLength={100} placeholder={t('members.searchPlaceholder')} onChange={e => setText(e.target.value)} /></Field></div>
@@ -84,7 +90,7 @@ export default function MembersTab({ data, role, setRole }: { data: ServerOvervi
                 <div data-picking className="sticky top-0 z-10 mb-4 p-3 rounded-lg bg-ds-raised border border-ds-accent space-y-3">
                     <p className="text-sm text-ds-text">{picked.length === 0 ? t('actions.pickHint', { max: MAX_MEMBERS }) : t('actions.picked', { count: picked.length })}{full && ` ${t('actions.pickFull', { max: MAX_MEMBERS })}`}</p>
                     <div className="flex flex-wrap gap-2">
-                        {(['role_add', 'role_remove', 'timeout', 'untimeout'] as const).map(k => <Button key={k} size="sm" variant="secondary" disabled={picked.length === 0} onClick={() => act(k, picked)}>{t(`actions.${k}`)}</Button>)}
+                        {(['role_add', 'role_remove', 'timeout', 'untimeout', 'kick', 'ban'] as const).map(k => <Button key={k} size="sm" variant={k === 'kick' || k === 'ban' ? 'danger' : 'secondary'} disabled={picked.length === 0} onClick={() => act(k, picked)}>{t(`actions.${k}`)}</Button>)}
                         <Button size="sm" variant="ghost" onClick={stop}>{t('design.cancel')}</Button>
                     </div>
                 </div>
@@ -139,12 +145,14 @@ export default function MembersTab({ data, role, setRole }: { data: ServerOvervi
                                 {canEdit && <div data-member-actions>
                                     <p className="text-sm font-semibold text-ds-text mb-2">{t('actions.title')}</p>
                                     {selected.locked ? <p className="text-sm text-ds-soft">{t(`actions.why.${selected.locked}`, { defaultValue: t('actions.why.rejected') })}</p>
-                                        : <div className="flex flex-wrap gap-2">{(['role_add', 'role_remove', 'nick', selected.timeoutUntil ? 'untimeout' : 'timeout'] as const).map(k => <Button key={k} size="sm" variant="secondary" onClick={() => act(k, [selected])}>{t(`actions.${k}`)}</Button>)}</div>}
+                                        : <div className="flex flex-wrap gap-2">{(['role_add', 'role_remove', 'nick', selected.timeoutUntil ? 'untimeout' : 'timeout', 'kick', 'ban'] as const).map(k => <Button key={k} size="sm" variant={k === 'kick' || k === 'ban' ? 'danger' : 'secondary'} onClick={() => act(k, [selected])}>{t(`actions.${k}`)}</Button>)}</div>}
                                 </div>}
                             </div>
                         </Dialog>
             )}
             {action && <ActionDialog data={data} action={action.kind} members={action.members} onDone={changed} onClose={() => setAction(null)} />}
+            {bans && !action && <BansDialog guildId={data.guild.id} canEdit={canEdit} onUnban={b => setAction({ kind: 'unban', members: [{ id: b.id, name: b.name, roles: [] }] })} onClose={() => setBans(false)} />}
+            {log && <LogDialog data={data} onClose={() => setLog(false)} />}
             {history && <MemberHistoryDialog guildId={data.guild.id} onDone={changed} onClose={() => setHistory(false)} />}
         </ConfigCard>
     );

@@ -48,6 +48,7 @@ public static class TenantTables
         "discord_guild_configs",
         "discord_live_alerts",
         "discord_member_actions",
+        "discord_member_logs",
         "discord_server_applies",
         "discord_server_drafts",
         "discord_template_bindings",

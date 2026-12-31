@@ -7,15 +7,16 @@ import Dialog from './Dialog';
 import { errorCode, type ServerMember, type ServerOverview } from './types';
 
 // Acciones sobre miembros: el formulario, el resultado persona por persona y el historial (parte 7).
-export type MemberActionKind = 'role_add' | 'role_remove' | 'nick' | 'timeout' | 'untimeout';
+export type MemberActionKind = 'role_add' | 'role_remove' | 'nick' | 'timeout' | 'untimeout' | 'kick' | 'ban' | 'unban';
+export type Person = Pick<ServerMember, 'id' | 'name' | 'nick' | 'roles'>;
 export const MAX_MEMBERS = 50; // el mismo tope que el servidor
-const NEEDS: Record<MemberActionKind, string> = { role_add: 'MANAGE_ROLES', role_remove: 'MANAGE_ROLES', nick: 'MANAGE_NICKNAMES', timeout: 'MODERATE_MEMBERS', untimeout: 'MODERATE_MEMBERS' };
+const NEEDS: Record<MemberActionKind, string> = { role_add: 'MANAGE_ROLES', role_remove: 'MANAGE_ROLES', nick: 'MANAGE_NICKNAMES', timeout: 'MODERATE_MEMBERS', untimeout: 'MODERATE_MEMBERS', kick: 'KICK_MEMBERS', ban: 'BAN_MEMBERS', unban: 'BAN_MEMBERS' };
 const TIMES = [5, 10, 60, 1440, 10080, 40320];
 const UNITS = { minutes: 1, hours: 60, days: 1440 };
 
 interface Target { id: string; name: string; status: string; error?: string | null }
 interface Action {
-    id: number; action: MemberActionKind; userName: string; reason?: string | null; status: string; undoOf?: number | null; undone: boolean; canUndo: boolean; role?: string | null; nick?: string | null; until?: string | null;
+    id: number; action: MemberActionKind; userName: string; reason?: string | null; status: string; undoOf?: number | null; undone: boolean; canUndo: boolean; role?: string | null; nick?: string | null; until?: string | null; deleteDays: number; logFailed: boolean;
     createdAt: string; total: number; done: number; left: number; targets: Target[];
 }
 
@@ -29,7 +30,7 @@ const useMessages = () => {
 };
 
 /** Pide los datos de la acción, la empieza y enseña el resultado en la misma ventana. */
-export function ActionDialog({ data, action, members, onDone, onClose }: { data: ServerOverview; action: MemberActionKind; members: ServerMember[]; onDone: () => void; onClose: () => void }) {
+export function ActionDialog({ data, action, members, onDone, onClose }: { data: ServerOverview; action: MemberActionKind; members: Person[]; onDone: () => void; onClose: () => void }) {
     const { t, error: message } = useMessages();
     const { i18n } = useTranslation();
     const [role, setRole] = useState('');
@@ -39,24 +40,26 @@ export function ActionDialog({ data, action, members, onDone, onClose }: { data:
     const [unit, setUnit] = useState<keyof typeof UNITS>('minutes');
     const [reason, setReason] = useState('');
     const [notify, setNotify] = useState(false);
+    const [days, setDays] = useState('0');
+    const [typed, setTyped] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const [id, setId] = useState<number | null>(null);
 
-    const give = action === 'role_add';
+    const give = action === 'role_add', out = action === 'kick' || action === 'ban', count = out && members.length > 1; // con varias personas se escribe cuántas son
     // Al dar, los que a alguien le faltan; al quitar, los que alguien tiene.
     const roles = data.roles.filter(r => !r.everyone && !r.managed && !r.aboveBot && !r.aboveYou && !(give && r.admin) && members.some(m => m.roles.includes(r.id) !== give));
     const minutes = time === 'custom' ? Math.round(Number(amount) * UNITS[unit]) : Number(time);
     const badTime = action === 'timeout' && !(minutes >= 1 && minutes <= 40320);
     const noPermission = !data.bot.isAdmin && data.bot.permissions.some(p => p.name === NEEDS[action] && !p.ok);
-    const ready = !noPermission && !badTime && (!action.startsWith('role') || roles.some(r => r.id === role)) && (action !== 'nick' || nick.trim() !== (members[0]?.nick ?? ''));
+    const ready = !noPermission && !badTime && (!count || typed.trim() === String(members.length)) && (!action.startsWith('role') || roles.some(r => r.id === role)) && (action !== 'nick' || nick.trim() !== (members[0]?.nick ?? ''));
 
     const start = async () => {
         setBusy(true); setError('');
         try {
             const r = await api.post(`/discord/server/${data.guild.id}/members/actions`, {
                 action, members: members.map(m => m.id), roleId: role || undefined, nick: action === 'nick' ? nick : undefined, minutes: action === 'timeout' ? minutes : undefined,
-                reason: reason.trim() || undefined, notify: action === 'timeout' && notify, lang: i18n.language.slice(0, 2),
+                reason: reason.trim() || undefined, notify, deleteDays: action === 'ban' ? Number(days) : undefined, confirm: count ? Number(typed) : undefined, lang: i18n.language.slice(0, 2),
             });
             setId(r.data.id);
         } catch (e) { setError(errorCode(e)); }
@@ -66,7 +69,7 @@ export function ActionDialog({ data, action, members, onDone, onClose }: { data:
     return (
         <Dialog title={t(`actions.${action}`)} onClose={() => { if (!busy) onClose(); }} actions={id != null ? <Button onClick={onClose}>{t('actions.close')}</Button> : <>
             <Button variant="secondary" disabled={busy} onClick={onClose}>{t('design.cancel')}</Button>
-            <Button loading={busy} disabled={busy || !ready} onClick={start}>{t(`actions.do.${action}`)}</Button>
+            <Button variant={out ? 'danger' : 'primary'} loading={busy} disabled={busy || !ready} onClick={start}>{t(`actions.do.${action}`)}</Button>
         </>}>
             {id != null ? <ActionView guildId={data.guild.id} id={id} started onDone={onDone} /> : (
                 <div className="space-y-4">
@@ -76,6 +79,7 @@ export function ActionDialog({ data, action, members, onDone, onClose }: { data:
                         <p className="text-sm font-semibold text-ds-text mb-2">{t('actions.people', { count: members.length })}</p>
                         <ul data-people className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto text-sm">{members.map(m => <li key={m.id} className="px-2 py-1 rounded bg-ds-bg border border-ds-border text-ds-text break-all">{m.name}</li>)}</ul>
                     </div>
+                    {out && <Alert tone="warn">{t(`actions.warn.${action}`)}</Alert>}
                     {action.startsWith('role') && (roles.length === 0 ? <Alert tone="info">{t(give ? 'actions.noRolesToGive' : 'actions.noRolesToRemove')}</Alert> : (
                         <Field label={t('members.role')} hint={give ? t('actions.roleHint') : undefined}>
                             <Select value={role} onChange={e => setRole(e.target.value)}><option value="">{t('actions.chooseRole')}</option>{roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
@@ -90,8 +94,10 @@ export function ActionDialog({ data, action, members, onDone, onClose }: { data:
                         </div>}
                         {badTime && <p className="text-sm text-ds-danger">{t('actions.errors.minutes')}</p>}
                     </>}
+                    {action === 'ban' && <Field label={t('actions.deleteMessages')} hint={days === '0' ? undefined : t('actions.deleteHint')}><Select value={days} onChange={e => setDays(e.target.value)}>{['0', '1', '7'].map(d => <option key={d} value={d}>{t(`actions.deleteDays.${d}`)}</option>)}</Select></Field>}
                     <Field label={t('actions.reason')} hint={t('actions.reasonHint')}><Textarea rows={2} value={reason} maxLength={300} onChange={e => setReason(e.target.value)} /></Field>
-                    {action === 'timeout' && <Checkbox label={t('actions.notify')} checked={notify} onChange={e => setNotify(e.target.checked)} />}
+                    {(out || action === 'timeout') && <Checkbox label={t('actions.notify')} checked={notify} onChange={e => setNotify(e.target.checked)} />}
+                    {count && <Field label={t('actions.typeCount', { count: members.length })}><Input data-confirm inputMode="numeric" autoComplete="off" value={typed} maxLength={3} onChange={e => setTyped(e.target.value)} /></Field>}
                 </div>
             )}
         </Dialog>
@@ -157,6 +163,7 @@ function ActionView({ guildId, id, started, onDone, onUndo }: { guildId: string;
                     );
                 })}
             </ul>
+            {data.logFailed && <Alert tone="warn">{t('actions.log.failed')}</Alert>}
             {data.undone && <p className="text-sm text-ds-soft">{t('actions.undone')}</p>}
             {onUndo && data.canUndo && <Button variant="secondary" icon={<Undo2 />} loading={busy} disabled={busy} onClick={undo}>{t('actions.undo')}</Button>}
         </div>
@@ -166,7 +173,7 @@ function ActionView({ guildId, id, started, onDone, onUndo }: { guildId: string;
 /** Qué se hizo, en una línea. */
 function Summary({ a }: { a: Action }) {
     const { t, date } = useMessages();
-    const key = a.action === 'nick' && a.nick == null ? 'nick_clear' : a.action;
+    const key = a.action === 'nick' && a.nick == null ? 'nick_clear' : a.action === 'ban' && a.deleteDays > 0 ? `ban_${a.deleteDays}` : a.action;
     return <p className="font-semibold text-ds-text break-words">{a.undoOf != null && `${t('actions.undoing')}: `}{t(`actions.summary.${key}`, { role: a.role, nick: a.nick, date: a.action === 'timeout' && a.until ? date(a.until) : '' })}</p>;
 }
 

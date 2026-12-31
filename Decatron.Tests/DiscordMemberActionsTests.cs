@@ -77,11 +77,11 @@ public class DiscordMemberActionsTests
         var ctx = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, "987654"), new Claim("ChannelOwnerId", "1") }, "test")) };
         ctx.Features.Set<Microsoft.AspNetCore.Http.Features.ISessionFeature>(new SessionFeature { Session = new NoSession() });
         ctx.Items[RequireGuildManagerAttribute.ItemKey] = access;
-        var api = new DiscordMemberActionsController(d, db, new DiscordMemberActionQueue()) { ControllerContext = new ControllerContext { HttpContext = ctx } };
+        var api = new DiscordMemberActionsController(d, db, new DiscordMemberActionQueue(), d) { ControllerContext = new ControllerContext { HttpContext = ctx } };
         static JsonElement Json(IActionResult r) => JsonSerializer.SerializeToElement(((ObjectResult)r).Value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         static string? Code(IActionResult r) => Json(r).TryGetProperty("code", out var v) ? v.GetString() : null;
-        Task<IActionResult> Ask(string action, string[] members, string? role = null, string? nick = null, int? minutes = null, string? reason = null, bool notify = false)
-            => api.Start(G, new() { Action = action, Members = members.ToList(), RoleId = role, Nick = nick, Minutes = minutes, Reason = reason, Notify = notify });
+        Task<IActionResult> Ask(string action, string[] members, string? role = null, string? nick = null, int? minutes = null, string? reason = null, bool notify = false, int days = 0, int? confirm = null)
+            => api.Start(G, new() { Action = action, Members = members.ToList(), RoleId = role, Nick = nick, Minutes = minutes, Reason = reason, Notify = notify, DeleteDays = days, Confirm = confirm });
         var sent = new List<(string To, string Text)>();
         Task Work(long id, GuildAccessResult? now = null, CancellationToken stop = default) => DiscordMemberActionWorker.RunAsync(id, db, d, d, (_, _, _, _) => Task.FromResult(now ?? access), _ => Task.FromResult(new List<string> { Actor, "6" }),
             (to, text) => { sent.Add((to, text)); return Task.FromResult(true); }, NullLogger.Instance, stop, _ => Task.CompletedTask);
@@ -91,7 +91,7 @@ public class DiscordMemberActionsTests
         static string Results(JsonElement i) => string.Join(" ", i.GetProperty("targets").EnumerateArray().Select(t => t.GetProperty("id").GetString() + ":" + t.GetProperty("status").GetString() + (t.GetProperty("error").GetString() is { } e ? "/" + e : "")));
 
         // Lo que se rechaza antes de empezar
-        Assert.Equal("invalid", Code(await Ask("kick", new[] { "10" })));
+        Assert.Equal("invalid", Code(await Ask("borrar", new[] { "10" })));
         Assert.Equal("invalid", Code(await Ask("nick", new[] { "no-es-un-id" })));
         Assert.Equal("too_many", Code(await Ask("untimeout", Enumerable.Range(1000, 51).Select(x => x.ToString()).ToArray())));
         Assert.Equal("nick_one", Code(await Ask("nick", new[] { "10", "11" }, nick: "x")));
@@ -141,6 +141,32 @@ public class DiscordMemberActionsTests
         await Run(Ask("timeout", new[] { "10" }, minutes: 1));
         Assert.Single(sent);
 
+        // Expulsar y vetar: con varias personas hay que escribir cuántas son
+        foreach (var x in new int?[] { null, 1 }) Assert.Equal("confirm_count", Code(await Ask("kick", new[] { "20", "21" }, confirm: x)));
+        Assert.Equal("confirm_count", Code(await Ask("ban", new[] { "20", "21" })));
+        Assert.Equal("delete_days", Code(await Ask("ban", new[] { "20" }, days: 3)));
+        sent.Clear();
+        var inside = true;
+        d.Before = () => inside = d.Members.ContainsKey("20") && sent.Count == 1; // el aviso sale antes de que se vaya
+        var kick = await Run(Ask("kick", new[] { "20", "404", "1", "7", "98" }, reason: "Insultos", notify: true, confirm: 5));
+        d.Before = null;
+        Assert.True(inside);
+        Assert.Equal("20:ok 404:same/left 1:skipped/owner 7:skipped/above_you 98:skipped/bot", Results(kick));
+        Assert.False(kick.GetProperty("canUndo").GetBoolean());
+        Assert.False(d.Members.ContainsKey("20"));
+        Assert.Contains("Te expulsaron de **Prueba**", Assert.Single(sent).Text);
+        // Un corte después de avisar no manda el aviso dos veces, y a quien ya se fue también se le puede vetar
+        d.Fail = u => u == "21" && d.Fails++ < 4 ? new HttpRequestException("corte") : null; d.Fails = 3;
+        var ban = await Run(Ask("ban", new[] { "21", "20", "8", "6" }, notify: true, days: 7, confirm: 4));
+        d.Fail = null; d.Fails = 0;
+        Assert.Equal("21:ok 20:ok 8:skipped/above_bot 6:skipped/self", Results(ban));
+        Assert.Equal((7, 2, 7), (d.Bans["21"], sent.Count, ban.GetProperty("deleteDays").GetInt32()));
+        Assert.Equal("20:same", Results(await Run(Ask("ban", new[] { "20" }))));
+        Assert.True(ban.GetProperty("canUndo").GetBoolean());
+        Assert.Equal("20:ok", Results(await Run(Ask("unban", new[] { "20" }))));
+        Assert.Equal("21:ok 20:same", Results(await Run(api.Undo(G, ban.GetProperty("id").GetInt64())))); // a quien ya se le quitó no se le toca
+        Assert.Empty(d.Bans);
+
         // Discord falla: un error suyo se reintenta, uno definitivo se apunta y se sigue con la siguiente persona
         foreach (var x in new[] { "10", "13" }) d.Members[x] = d.Members[x] with { RoleIds = new() { "10" } };
         d.Fail = u => u == "10" && d.Fails++ < 2 ? new HttpRequestException("corte") : u == "11" ? new DiscordApiException(403, 50013, "jerarquía") : null;
@@ -168,6 +194,41 @@ public class DiscordMemberActionsTests
         await Work(lost, new GuildAccessResult("no_control"));
         Assert.Equal((writes + 1, "10:skipped/no_access", "stopped"), (d.Writes, Results(await Item(lost)), (await Item(lost)).GetProperty("status").GetString()));
 
+        // Canal de registro
+        async Task<string?> Log(string? channel, bool everything = false, bool confirm = false, string lang = "es") => Code(await api.SetLog(G, new() { ChannelId = channel, Everything = everything, ConfirmPublic = confirm, Lang = lang }));
+        Assert.Empty(d.Posts); // apagado, no se publica nada
+        Assert.Equal("log_channel", await Log("202")); // de voz
+        Assert.Equal("log_channel", await Log("999"));
+        Assert.Equal("log_public", await Log("201"));
+        d.PostFail = new DiscordApiException(403, 50001, "sin acceso");
+        Assert.Equal("log_no_access", await Log("200"));
+        Assert.False(Json(await api.Log(G)).GetProperty("channelId").ValueKind == JsonValueKind.String); // no se guarda lo que no funciona
+        d.PostFail = null;
+        Assert.Null(await Log("200"));
+        Assert.Contains("eligió este canal", Assert.Single(d.Posts).Text);
+        d.Members["10"] = d.Members["10"] with { Nick = "A*na" };
+        var logged = await Run(Ask("timeout", new[] { "10", "12" }, minutes: 120, reason: "[spam](x)"));
+        Assert.False(logged.GetProperty("logFailed").GetBoolean());
+        Assert.Equal(("200", "**987654** aisló a **A\\*na** (<@10>) durante 2 horas.\nMotivo: \\[spam\\]\\(x\\)"), d.Posts[^1]);
+        await Run(api.Undo(G, logged.GetProperty("id").GetInt64()));
+        Assert.Contains("quitó el aislamiento a", d.Posts[^1].Text);
+        await Run(Ask("role_add", new[] { "10" }, "10"));
+        await Run(Ask("untimeout", new[] { "10" })); // no cambió nada
+        Assert.Equal(3, d.Posts.Count);
+        Assert.Null(await Log("201", everything: true, confirm: true, lang: "en"));
+        await Run(Ask("role_remove", new[] { "10", "11", "13" }, "10"));
+        Assert.StartsWith("**987654** removed the role **Miembro** from ", d.Posts[^1].Text);
+        Assert.Null(await Log("201", confirm: true)); // mismo canal: no se repite el mensaje
+        Assert.Equal(5, d.Posts.Count);
+        d.PostFail = new DiscordApiException(404, 10003, "canal borrado");
+        var broken = await Run(Ask("timeout", new[] { "10" }, minutes: 1)); // la acción vale aunque el registro falle
+        Assert.Equal(("done", true), (broken.GetProperty("status").GetString(), broken.GetProperty("logFailed").GetBoolean()));
+        Assert.Null(await Log(null));
+        Assert.False(Json(await api.Log(G)).GetProperty("channelId").ValueKind == JsonValueKind.String);
+        d.PostFail = null;
+        lost = (await Run(Ask("untimeout", new[] { "10" }))).GetProperty("id").GetInt64();
+        Assert.Equal(5, d.Posts.Count);
+
         // El bot sin permiso
         d.Roles[d.Roles.FindIndex(r => r.Id == "40")] = d.Roles.First(r => r.Id == "40") with { Permissions = 1UL << 28 };
         Assert.Equal("bot_permission", Code(await Ask("timeout", new[] { "10" }, minutes: 5)));
@@ -194,9 +255,10 @@ public class DiscordMemberActionsTests
         public readonly Dictionary<string, GuildMember> Members = new[]
         {
             M("1", "dueño"), M(Actor, "actúa", false, "30"), M("6", "su otra cuenta"), M("7", "igual", false, "30"), M("8", "por encima", false, "50"), M("10", "ana"), M("11", "beto", false, "10"),
-            M("12", "carla", false, "20"), M("13", "dani", false), M("98", "otro bot", true), M("99", "bot", true, "40")
+            M("12", "carla", false, "20"), M("13", "dani", false), M("20", "eva"), M("21", "fran"), M("98", "otro bot", true), M("99", "bot", true, "40")
         }.ToDictionary(m => m.Id);
-        public int Writes, Fails; public string LastReason = ""; public Func<string, Exception?>? Fail; public Action? After;
+        public int Writes, Fails; public string LastReason = ""; public Func<string, Exception?>? Fail; public Action? After, Before;
+        public readonly Dictionary<string, int> Bans = new();
 
         private Task Write(string user, string reason, Func<GuildMember, GuildMember> change)
         {
@@ -209,12 +271,27 @@ public class DiscordMemberActionsTests
         public Task SetNickAsync(string g, string u, string? nick, string reason) => Write(u, reason, m => m with { Nick = nick });
         public Task SetTimeoutAsync(string g, string u, DateTimeOffset? until, string reason) => Write(u, reason, m => m with { TimeoutUntil = until });
 
+        private Task Leave(string user, string reason, Action done)
+        {
+            Before?.Invoke();
+            if (Fail?.Invoke(user) is { } no) return Task.FromException(no);
+            Writes++; LastReason = reason; done();
+            return Task.CompletedTask;
+        }
+        public Task KickAsync(string g, string u, string reason) => Leave(u, reason, () => Members.Remove(u));
+        public Task BanAsync(string g, string u, int days, string reason) => Leave(u, reason, () => { Members.Remove(u); Bans[u] = days; });
+        public Task UnbanAsync(string g, string u, string reason) => Leave(u, reason, () => Bans.Remove(u));
+        public Task<bool> IsBannedAsync(string g, string u) => Task.FromResult(Bans.ContainsKey(u));
+        public Task<GuildBanList> GetBansAsync(string g, bool fresh) => Task.FromResult(new GuildBanList(Bans.Keys.Select(k => new GuildBan(k, "vetada " + k, "", "", null)).ToList(), false));
+
         public Task<GuildSummary> GetGuildAsync(string g, bool fresh) => Task.FromResult(Guild);
         public Task<List<GuildRole>> GetRolesAsync(string g, bool fresh) => Task.FromResult(Roles);
         public Task<GuildMember?> GetMemberAsync(string g, string u, bool fresh) => Task.FromResult(Members.GetValueOrDefault(u));
         public Task<GuildMember> GetBotAsync(string g, bool fresh) => Task.FromResult(Members["99"]);
         public Task<GuildMemberList> GetMembersAsync(string g, bool fresh) => Task.FromResult(new GuildMemberList(Members.Values.ToList(), false));
-        public Task<List<GuildChannel>> GetChannelsAsync(string g, bool fresh) => throw new NotSupportedException();
+        public readonly List<(string Channel, string Text)> Posts = new(); public Exception? PostFail;
+        public Task PostAsync(string channel, string text) { if (PostFail != null) return Task.FromException(PostFail); Posts.Add((channel, text)); return Task.CompletedTask; }
+        public Task<List<GuildChannel>> GetChannelsAsync(string g, bool fresh) => Task.FromResult(new List<GuildChannel> { new("200", "registro", 0, null, 0, null, true), new("201", "general", 0, null, 1, null, false), new("202", "voz", 2, null, 2, null, true) });
         public Task<Dictionary<string, int>> GetRoleCountsAsync(string g, bool fresh) => throw new NotSupportedException();
         public Task<List<GuildMember>> SearchMembersAsync(string g, string q) => throw new NotSupportedException();
     }

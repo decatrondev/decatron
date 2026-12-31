@@ -17,13 +17,14 @@ namespace Decatron.Discord;
 public class DiscordMemberActionsController : ControllerBase
 {
     private const int PageSize = 20;
-    private static readonly Dictionary<string, string> Undoes = new() { ["role_add"] = "role_remove", ["role_remove"] = "role_add", ["timeout"] = "untimeout" };
+    private static readonly Dictionary<string, string> Undoes = new() { ["role_add"] = "role_remove", ["role_remove"] = "role_add", ["timeout"] = "untimeout", ["ban"] = "unban" };
 
     private readonly IDiscordGuildReader _reader;
     private readonly DecatronDbContext _db;
     private readonly DiscordMemberActionQueue _queue;
+    private readonly IDiscordMemberWriter _writer;
 
-    public DiscordMemberActionsController(IDiscordGuildReader reader, DecatronDbContext db, DiscordMemberActionQueue queue) { _reader = reader; _db = db; _queue = queue; }
+    public DiscordMemberActionsController(IDiscordGuildReader reader, DecatronDbContext db, DiscordMemberActionQueue queue, IDiscordMemberWriter writer) { _reader = reader; _db = db; _queue = queue; _writer = writer; }
 
     /// <summary>Historial, de lo más reciente a lo más antiguo. before: id desde el que seguir.</summary>
     [HttpGet("")]
@@ -33,6 +34,38 @@ public class DiscordMemberActionsController : ControllerBase
         var page = rows.Take(PageSize).ToList();
         var undone = await UndoneAsync(page.Select(a => a.Id).ToList());
         return Ok(new { success = true, more = rows.Count > PageSize, items = page.Select(a => View(a, undone.Contains(a.Id), 3)) });
+    }
+
+    /// <summary>Canal donde se publican las acciones; sin channelId, está apagado.</summary>
+    [HttpGet("log")]
+    public async Task<IActionResult> Log(string guildId)
+    {
+        var log = await _db.DiscordMemberLogs.AsNoTracking().FirstOrDefaultAsync(l => l.GuildId == guildId);
+        return Ok(new { success = true, log?.ChannelId, everything = log?.Everything == true });
+    }
+
+    /// <summary>Elige el canal (o lo apaga, sin channelId). Al cambiarlo se publica un mensaje: así se comprueba que el bot puede escribir ahí.</summary>
+    [HttpPut("log")]
+    public async Task<IActionResult> SetLog(string guildId, [FromBody] MemberLogRequest r)
+    {
+        var rows = _db.DiscordMemberLogs.Where(l => l.GuildId == guildId);
+        if (string.IsNullOrEmpty(r?.ChannelId)) { await rows.ExecuteDeleteAsync(); return Ok(new { success = true }); }
+        var channel = (await _reader.GetChannelsAsync(guildId, true)).FirstOrDefault(c => c.Id == r.ChannelId && c.Type is (0 or 5));
+        if (channel == null) return Bad("log_channel");
+        if (!channel.Private && !r.ConfirmPublic) return Bad("log_public");
+
+        var user = DiscordGuildAccess.UserId(User)!.Value;
+        var lang = r.Lang == "en" ? "en" : "es";
+        var log = await rows.FirstOrDefaultAsync();
+        if (log?.ChannelId != channel.Id)
+        {
+            try { await _writer.PostAsync(channel.Id, DiscordMemberLogText.Welcome(await NameAsync(user), lang == "en")); }
+            catch (DiscordApiException ex) when (ex.Status is 403 or 404) { return Conflict(new { success = false, code = "log_no_access" }); }
+        }
+        if (log == null) _db.DiscordMemberLogs.Add(log = new DiscordMemberLog { GuildId = guildId });
+        (log.ChannelId, log.Everything, log.Lang, log.UpdatedByUserId, log.UpdatedAt) = (channel.Id, r.Everything, lang, user, DateTime.UtcNow);
+        await _db.SaveChangesAsync();
+        return Ok(new { success = true });
     }
 
     [HttpGet("{id:long}")]
@@ -63,15 +96,26 @@ public class DiscordMemberActionsController : ControllerBase
             case "timeout":
                 if (r.Minutes is not (>= 1 and <= DiscordMemberRules.MaxMinutes)) return Bad("minutes");
                 // Unos segundos menos en el máximo: Discord rechaza lo que pase de 28 días según su reloj.
+                p.Minutes = r.Minutes.Value;
                 p.Until = DateTimeOffset.UtcNow.AddMinutes(r.Minutes.Value).AddSeconds(r.Minutes == DiscordMemberRules.MaxMinutes ? -30 : 0);
-                (p.Notify, p.Lang) = (r.Notify, r.Lang == "en" ? "en" : "es");
+                break;
+            case "kick" or "ban":
+                if (ids.Count > 1 && r.Confirm != ids.Count) return Bad("confirm_count"); // con varias personas se escribe cuántas son
+                if (r.Action == "ban" && r.DeleteDays is not (0 or 1 or 7)) return Bad("delete_days");
+                p.DeleteDays = r.Action == "ban" ? r.DeleteDays : 0;
                 break;
         }
-        var known = (await _reader.GetMembersAsync(guildId)).Items.Where(m => ids.Contains(m.Id)).ToDictionary(m => m.Id, m => m.DisplayName);
+        if (r.Action is "timeout" or "kick" or "ban") (p.Notify, p.Lang) = (r.Notify, r.Lang == "en" ? "en" : "es");
+        var known = r.Action == "unban" ? new() : (await _reader.GetMembersAsync(guildId)).Items.Where(m => ids.Contains(m.Id)).ToDictionary(m => m.Id, m => m.DisplayName);
+        if (r.Action == "unban")
+        {
+            try { known = (await _reader.GetBansAsync(guildId)).Items.Where(b => ids.Contains(b.Id)).ToDictionary(b => b.Id, b => b.Name); }
+            catch (DiscordApiException ex) when (ex.Status == 403) { return Conflict(new { success = false, code = "bot_permission" }); }
+        }
         return await CreateAsync(guildId, r.Action!, p, reason, ids.Select(x => new MemberActionTarget { Id = x, Name = known.GetValueOrDefault(x, x) }).ToList(), null);
     }
 
-    /// <summary>Deshace un cambio de rol o un silencio, solo en las personas en las que cambió algo.</summary>
+    /// <summary>Deshace un cambio de rol, un silencio o un veto, solo en las personas en las que cambió algo.</summary>
     [HttpPost("{id:long}/undo")]
     public async Task<IActionResult> Undo(string guildId, long id)
     {
@@ -101,7 +145,7 @@ public class DiscordMemberActionsController : ControllerBase
         }
 
         var user = DiscordGuildAccess.UserId(User)!.Value;
-        var name = await _db.Users.Where(u => u.Id == user).Select(u => u.DisplayName ?? u.Login).FirstOrDefaultAsync() ?? user.ToString();
+        var name = await NameAsync(user);
         var job = new DiscordMemberAction
         {
             GuildId = guildId, UserId = user, ChannelOwnerId = DiscordGuildAccess.ChannelOwnerId(HttpContext) ?? user, UserName = name.Length > 100 ? name[..100] : name,
@@ -114,6 +158,8 @@ public class DiscordMemberActionsController : ControllerBase
         _queue.Add(job.Id);
         return Ok(new { success = true, id = job.Id });
     }
+
+    private async Task<string> NameAsync(long user) => await _db.Users.Where(u => u.Id == user).Select(u => u.DisplayName ?? u.Login).FirstOrDefaultAsync() ?? user.ToString();
 
     private async Task<HashSet<long>> UndoneAsync(List<long> ids) => (await _db.DiscordMemberActions.Where(a => a.UndoOf != null && ids.Contains(a.UndoOf.Value)).Select(a => a.UndoOf!.Value).ToListAsync()).ToHashSet();
 
@@ -128,13 +174,23 @@ public class DiscordMemberActionsController : ControllerBase
         var edit = ((GuildAccessResult)HttpContext.Items[RequireGuildManagerAttribute.ItemKey]!).CanEdit;
         return new
         {
-            a.Id, a.Action, a.UserName, a.Reason, a.Status, a.UndoOf, undone, canUndo = edit && CanUndo(a, undone), role = p.RoleName, p.Nick, p.Until, createdAt = Utc(a.CreatedAt), finishedAt = Utc(a.FinishedAt),
+            a.Id, a.Action, a.UserName, a.Reason, a.Status, a.UndoOf, undone, canUndo = edit && CanUndo(a, undone), role = p.RoleName, p.Nick, p.Until, p.DeleteDays, p.LogFailed, createdAt = Utc(a.CreatedAt), finishedAt = Utc(a.FinishedAt),
             total = targets.Count, done = targets.Count(t => t.Status is "ok" or "same"), left = targets.Count(t => t.Status == "pending"), targets = targets.Take(show)
         };
     }
 
     private IActionResult Bad(string code) => BadRequest(new { success = false, code });
     private static DateTime? Utc(DateTime? d) => d == null ? null : DateTime.SpecifyKind(d.Value, DateTimeKind.Utc);
+}
+
+public class MemberLogRequest
+{
+    public string? ChannelId { get; set; }
+    /// <summary>También roles y apodos.</summary>
+    public bool Everything { get; set; }
+    /// <summary>La persona sabe que ese canal lo ve todo el mundo.</summary>
+    public bool ConfirmPublic { get; set; }
+    public string? Lang { get; set; }
 }
 
 public class MemberActionRequest
@@ -145,7 +201,11 @@ public class MemberActionRequest
     public string? Nick { get; set; }
     public int? Minutes { get; set; }
     public string? Reason { get; set; }
-    /// <summary>Avisar por mensaje directo (solo al silenciar).</summary>
+    /// <summary>Al vetar: 0, 1 o 7.</summary>
+    public int DeleteDays { get; set; }
+    /// <summary>Al expulsar o vetar a varias personas: cuántas son.</summary>
+    public int? Confirm { get; set; }
+    /// <summary>Avisar por mensaje directo (al silenciar, expulsar o vetar).</summary>
     public bool Notify { get; set; }
     public string? Lang { get; set; }
 }

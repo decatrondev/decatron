@@ -20,5 +20,8 @@ export interface ServerMember {
 }
 export interface MemberPage { total: number; page: number; pages: number; partial: boolean; read: number; items: ServerMember[] }
 
+export interface ServerBan { id: string; name: string; username: string; avatar: string; reason?: string | null }
+export interface BanPage { total: number; page: number; pages: number; partial: boolean; items: ServerBan[] }
+
 /** Código de error que devuelve el backend (textos en discordmanage.json → errors). */
 export const errorCode = (e: unknown): string => (e as { response?: { data?: { code?: string } } }).response?.data?.code ?? 'unexpected';

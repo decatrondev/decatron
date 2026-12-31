@@ -2487,6 +2487,41 @@ ALTER SEQUENCE public.discord_member_actions_id_seq OWNED BY public.discord_memb
 
 
 --
+-- Name: discord_member_logs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discord_member_logs (
+    id bigint NOT NULL,
+    tenant_id bigint DEFAULT public.app_tenant_id() NOT NULL,
+    guild_id character varying(32) NOT NULL,
+    channel_id character varying(32) NOT NULL,
+    everything boolean DEFAULT false NOT NULL,
+    lang character varying(2) DEFAULT 'es'::character varying NOT NULL,
+    updated_by_user_id bigint NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: discord_member_logs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.discord_member_logs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: discord_member_logs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.discord_member_logs_id_seq OWNED BY public.discord_member_logs.id;
+
+
+--
 -- Name: discord_server_applies; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -14025,6 +14060,13 @@ ALTER TABLE ONLY public.discord_member_actions ALTER COLUMN id SET DEFAULT nextv
 
 
 --
+-- Name: discord_member_logs id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_member_logs ALTER COLUMN id SET DEFAULT nextval('public.discord_member_logs_id_seq'::regclass);
+
+
+--
 -- Name: discord_server_applies id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -15784,6 +15826,14 @@ ALTER TABLE ONLY public.discord_member_actions
 
 
 --
+-- Name: discord_member_logs discord_member_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_member_logs
+    ADD CONSTRAINT discord_member_logs_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: discord_server_applies discord_server_applies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -15797,6 +15847,14 @@ ALTER TABLE ONLY public.discord_server_applies
 
 ALTER TABLE ONLY public.discord_server_drafts
     ADD CONSTRAINT discord_server_drafts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discord_member_logs uq_discord_member_logs; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_member_logs
+    ADD CONSTRAINT uq_discord_member_logs UNIQUE (tenant_id, guild_id);
 
 
 --
@@ -23798,6 +23856,14 @@ ALTER TABLE ONLY public.discord_member_actions
 
 
 --
+-- Name: discord_member_logs discord_member_logs_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discord_member_logs
+    ADD CONSTRAINT discord_member_logs_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
 -- Name: discord_server_applies discord_server_applies_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -27370,6 +27436,12 @@ ALTER TABLE public.discord_live_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.discord_member_actions ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: discord_member_logs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.discord_member_logs ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: discord_server_applies; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28607,6 +28679,13 @@ CREATE POLICY tenant_isolation ON public.discord_live_alerts USING ((tenant_id =
 --
 
 CREATE POLICY tenant_isolation ON public.discord_member_actions USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
+
+
+--
+-- Name: discord_member_logs tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.discord_member_logs USING ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id))) WITH CHECK ((tenant_id = ( SELECT public.app_tenant_id() AS app_tenant_id)));
 
 
 --
