@@ -1299,6 +1299,8 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `GET` | `/api/series/available` | JWT + `moderation` |
 | `POST` | `/api/series/blocks` | JWT + `moderation` |
 | `DELETE` | `/api/series/blocks/{blockId}` | JWT + `moderation` |
+| `GET` | `/api/series/game-templates` | JWT + `moderation` |
+| `DELETE` | `/api/series/game-templates/{templateId}` | JWT + `moderation` |
 | `GET` | `/api/series/packs` | JWT + `moderation` |
 | `GET` | `/api/series/packs/{projectId}/versions` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}` | JWT + `moderation` |
@@ -1309,6 +1311,11 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `POST` | `/api/series/{id}/banner/images` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/gate` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/gate` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}/game-look` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/game-look` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/game-look/images` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/game-templates` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/game-templates/{templateId}/use` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/image` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/members/{memberId}/{decision:regex(^(accept|reject|remove)$)}` | JWT + `moderation` |

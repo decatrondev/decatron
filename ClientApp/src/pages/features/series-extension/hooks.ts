@@ -89,11 +89,20 @@ export function useSeriesDetail(id: number | null) {
         });
     }, [saved, setSavedPart]);
 
+    /** El diseño de Minecraft también viaja aparte. */
+    const saveGameLook = useCallback(async (s: SeriesDetail): Promise<string | null> => {
+        if (JSON.stringify(s.gameLook ?? null) === JSON.stringify((saved && (JSON.parse(saved) as SeriesDetail).gameLook) || null)) return null;
+        return run(async () => {
+            const { data } = s.gameLook ? await api.put(`/series/${s.id}/game-look`, s.gameLook) : await api.delete(`/series/${s.id}/game-look`);
+            setSavedPart({ gameLook: data.gameLook ?? null });
+        });
+    }, [saved, setSavedPart]);
+
     const save = useCallback(async (): Promise<string | null> => {
         if (!draft) return 'failed';
         setSaving(true);
         try {
-            const failed = await saveBanner(draft);
+            const failed = await saveBanner(draft) ?? await saveGameLook(draft);
             if (failed) return failed;
             const { data } = await api.put(`/series/${draft.id}`, draft);
             accept(data.series);
@@ -101,7 +110,7 @@ export function useSeriesDetail(id: number | null) {
         }
         catch (e) { return errorCode(e); }
         finally { setSaving(false); }
-    }, [draft, accept, saveBanner]);
+    }, [draft, accept, saveBanner, saveGameLook]);
 
     const move = useCallback(async (status: SeriesStatus): Promise<string | null> => {
         const code = await run(() => api.post(`/series/${id}/status`, { status }));

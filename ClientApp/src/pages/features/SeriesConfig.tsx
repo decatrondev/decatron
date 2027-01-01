@@ -13,6 +13,7 @@ import IdentityCards from './series-extension/components/IdentityCards';
 import LookTab from './series-extension/components/LookTab';
 import NewsTab from './series-extension/components/NewsTab';
 import SponsorsCard from './series-extension/components/SponsorsCard';
+import GameLookTab from './series-extension/components/GameLookTab';
 import GameTab from './series-extension/components/GameTab';
 import EntryTab from './series-extension/components/EntryTab';
 import { BlocksTab, PlayersTab, RequestsTab } from './series-extension/components/PeopleTabs';
@@ -22,7 +23,7 @@ import { ConfirmButton, Notice, StatusTag } from './series-extension/components/
 
 const MAIN: { id: MainTab; icon: string }[] = [{ id: 'guide', icon: '📚' }, { id: 'series', icon: '🎮' }, { id: 'blocks', icon: '⛔' }];
 const DETAIL: { id: SeriesTab; icon: string }[] = [
-    { id: 'general', icon: '📋' }, { id: 'look', icon: '🎨' }, { id: 'news', icon: '📢' }, { id: 'game', icon: '🎮' }, { id: 'entry', icon: '🛡️' }, { id: 'requests', icon: '💬' }, { id: 'players', icon: '👥' },
+    { id: 'general', icon: '📋' }, { id: 'look', icon: '🎨' }, { id: 'news', icon: '📢' }, { id: 'inside', icon: '🖥️' }, { id: 'game', icon: '🎮' }, { id: 'entry', icon: '🛡️' }, { id: 'requests', icon: '💬' }, { id: 'players', icon: '👥' },
 ];
 
 export default function SeriesConfig() {
@@ -125,6 +126,7 @@ export default function SeriesConfig() {
                             {detailTab === 'general' && <GeneralTab edit={edit} maxPlayers={server.limits.maxPlayers} onError={fail} />}
                             {detailTab === 'look' && <><IdentityCards edit={edit} onError={fail} /><SponsorsCard edit={edit} max={server.limits.maxSponsors} onError={fail} /><LookTab edit={edit} channel={server.channel} onError={fail} /></>}
                             {detailTab === 'news' && <NewsTab edit={edit} max={server.limits.maxNews} onDone={done} />}
+                            {detailTab === 'inside' && <GameLookTab edit={edit} onDone={done} />}
                             {detailTab === 'game' && <GameTab edit={edit} />}
                             {detailTab === 'entry' && <EntryTab edit={edit} server={server} />}
                             {detailTab === 'requests' && <RequestsTab edit={edit} onDone={done} />}

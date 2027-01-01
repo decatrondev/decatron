@@ -16,6 +16,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 | Patrocinadores | `SeriesSponsors.cs` | Qué se guarda de cada uno, su orden y el límite del plan |
 | Noticias | `SeriesNews.cs` | Publicar, editar, fijar y borrar |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | Qué se guarda del diseño, y la función que lo dibuja en el navegador |
+| Dentro de Minecraft | `SeriesGameLook.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs` + `series-extension/game/` | Qué se guarda del diseño, las imágenes y GIF, las plantillas propias y el dibujo en el navegador |
 | Servicio | `SeriesService.cs` (singleton) | Puerta de entrada: contexto de la base, dueño, límites del plan e imágenes |
 | Modpacks | `ModrinthPacks.cs` | Busca modpacks en Modrinth y comprueba la versión elegida al guardar |
 | Puerta del servidor | `SeriesGate.cs` + `SeriesGateController.cs` | Clave de la serie y lista de cuentas de Minecraft que pueden entrar |
@@ -35,6 +36,7 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 | `game_series_blocks` | Bloqueos del streamer; `series_id` vacío = en todas sus series |
 | `game_series_news` | Noticias de la serie (migración `Add_Series_News.sql`). Los patrocinadores están en `game_series.sponsors` (jsonb) |
 | `game_series_gates` | Puerta del servidor: huella de la clave y última señal (migración `Add_Series_Gate.sql`). Los mensajes propios están en `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
+| `game_series_templates` | Plantillas propias de «Dentro de Minecraft» (migración `Add_Series_Game_Look.sql`). El diseño de cada serie está en `game_series.game_look` (jsonb) |
 
 ## Reglas importantes
 
@@ -72,6 +74,19 @@ Se editan en la pestaña Aspecto (migración `Add_Series_Look.sql`).
 El launcher recuerda el último aspecto que vio de cada serie. Sin conexión conserva el nombre, el color y las redes; las imágenes necesitan internet.
 
 En ventanas bajas el launcher recorta un poco arriba y abajo: el editor marca la zona que siempre se ve (de 72 a 408 px).
+
+## Dentro de Minecraft
+
+Pestaña del mismo nombre: cómo se ven cinco pantallas del juego (carga, entrando, menú principal, pausa y desconectado). Gratis en todos los planes. **Por ahora solo se diseña y se guarda:** los jugadores lo verán cuando salga la versión del launcher que lo lleva a Minecraft.
+
+- El lienzo mide 1920×1080. Partes: texto, imagen o GIF, botón, recuadro con texto y redes; hasta 60 por pantalla. Textos en español e inglés; `{name}` y `{NAME}` ponen el nombre de la serie.
+- Lo que el juego necesita (logo de Mojang, barra, estado, motivo, versión, Cancelar, Opciones, Salir, Desconectarse e Ir al menú) se mueve y cambia de estilo, pero no se quita: si falta, el servidor lo repone.
+- El fondo es común a todas las pantallas o propio de cada una. En la pausa se ve el mundo.
+- Las imágenes se guardan en PNG. Un GIF se convierte en una hoja de hasta 60 cuadros. Cada pantalla puede ocupar hasta 64 MB de memoria; el panel muestra el medidor.
+- Plantillas de fábrica: Cine, Aventura, Terror y En blanco. Cada streamer guarda hasta 20 propias y las usa en cualquiera de sus series; las imágenes se copian.
+- El diseño se guarda con el botón «Guardar». Las imágenes sin usar se borran al día siguiente.
+
+`game/draw.ts` dibuja igual que el mod `game-look` del repositorio del launcher (`Stage.java`, `Lines.java`, `Motion.java`), y `SeriesGameLook.cs` limpia los mismos campos que lee `Design.java`. Si cambia uno, cambian los tres.
 
 ## Noticias y patrocinadores
 

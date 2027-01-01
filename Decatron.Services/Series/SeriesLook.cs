@@ -38,7 +38,7 @@ namespace Decatron.Services.Series
             ["x"] = (new[] { "x.com", "twitter.com" }, "https://x.com/{0}"),
         };
 
-        public static bool IsAsset(string? file) => file != null && AssetRx.IsMatch(file);
+        public static bool IsAsset(string? file) => file != null && (AssetRx.IsMatch(file) || SeriesGameLook.IsUpload(file));
 
         /// <summary>La dirección, solo si es una imagen de ese tipo subida a esa misma serie.</summary>
         public static string? OwnAsset(string? url, long seriesId, string kind)

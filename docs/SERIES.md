@@ -16,6 +16,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Sponsors | `SeriesSponsors.cs` | What is stored for each one, their order and the plan limit |
 | News | `SeriesNews.cs` | Publish, edit, pin and delete |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
+| Inside Minecraft | `SeriesGameLook.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs` + `series-extension/game/` | What is stored of the design, images and GIFs, own templates, and the drawing in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
 | Modpacks | `ModrinthPacks.cs` | Searches Modrinth modpacks and checks the chosen version when saving |
 | Server gate | `SeriesGate.cs` + `SeriesGateController.cs` | The series key and the list of Minecraft accounts that can join |
@@ -35,6 +36,7 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 | `game_series_blocks` | The streamer's blocks; an empty `series_id` means all their series |
 | `game_series_news` | The series' news (migration `Add_Series_News.sql`). Sponsors live in `game_series.sponsors` (jsonb) |
 | `game_series_gates` | Server gate: key hash and last signal (migration `Add_Series_Gate.sql`). Custom messages live in `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
+| `game_series_templates` | Own “Inside Minecraft” templates (migration `Add_Series_Game_Look.sql`). Each series' design lives in `game_series.game_look` (jsonb) |
 
 ## Important rules
 
@@ -72,6 +74,19 @@ Edited in the Look tab (migration `Add_Series_Look.sql`).
 The launcher remembers the last look it saw for each series. Offline it keeps the name, color and links; images need internet.
 
 In short windows the launcher trims a little from the top and bottom: the editor marks the area that is always visible (from 72 to 408 px).
+
+## Inside Minecraft
+
+The tab of the same name sets how five game screens look (loading, joining, main menu, pause and disconnected). Free on every plan. **For now it can only be designed and saved:** players will see it once the launcher version that brings it to Minecraft is out.
+
+- The canvas is 1920×1080. Parts: text, image or GIF, button, text box and social links; up to 60 per screen. Texts in Spanish and English; `{name}` and `{NAME}` insert the series name.
+- What the game needs (Mojang logo, bar, status, reason, version, Cancel, Options, Quit, Disconnect and Go to menu) can be moved and restyled but not removed: if it is missing, the server puts it back.
+- The background is shared by all screens or specific to one. The pause screen shows the world.
+- Images are stored as PNG. A GIF becomes a sheet of up to 60 frames. Each screen can take up to 64 MB of memory; the dashboard shows the meter.
+- Factory templates: Cinema, Adventure, Horror and Blank. Each streamer can save up to 20 of their own and use them in any of their series; images are copied.
+- The design is saved with the “Save” button. Unused images are deleted the next day.
+
+`game/draw.ts` draws the same way as the `game-look` mod in the launcher repository (`Stage.java`, `Lines.java`, `Motion.java`), and `SeriesGameLook.cs` cleans the same fields that `Design.java` reads. If one changes, all three change.
 
 ## News and sponsors
 

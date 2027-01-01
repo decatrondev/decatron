@@ -296,6 +296,7 @@ namespace Decatron.Data
         public DbSet<GameSeriesBlock> GameSeriesBlocks { get; set; }
         public DbSet<GameSeriesGate> GameSeriesGates { get; set; }
         public DbSet<GameSeriesNews> GameSeriesNews { get; set; }
+        public DbSet<GameSeriesTemplate> GameSeriesTemplates { get; set; }
         public DbSet<TwitchLeadModeratorSeen> TwitchLeadModeratorsSeen { get; set; }
         public DbSet<ViewerRoleChannel> ViewerRoleChannels { get; set; }
         public DbSet<ViewerRoleEntry> ViewerRoles { get; set; }
@@ -2246,6 +2247,7 @@ namespace Decatron.Data
                 entity.Property(e => e.Question).HasMaxLength(200).HasColumnName("question");
                 entity.Property(e => e.Entry).HasColumnName("entry").HasColumnType("jsonb");
                 entity.Property(e => e.GateMessages).HasColumnName("gate_messages").HasColumnType("jsonb");
+                entity.Property(e => e.GameLook).HasColumnName("game_look").HasColumnType("jsonb");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
@@ -2299,6 +2301,17 @@ namespace Decatron.Data
                 entity.Property(e => e.Pinned).HasColumnName("pinned");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<GameSeriesTemplate>(entity =>
+            {
+                entity.ToTable("game_series_templates");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.ChannelOwnerId).HasColumnName("channel_owner_id");
+                entity.Property(e => e.Name).HasMaxLength(40).HasColumnName("name");
+                entity.Property(e => e.Design).HasColumnType("jsonb").HasColumnName("design");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             });
 
             modelBuilder.Entity<GameSeriesGate>(entity =>

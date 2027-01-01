@@ -11,11 +11,11 @@ export const BANNER_FONTS = [
 ];
 /** Solo tienen un grosor: pedirles negrita haría que el navegador la invente. */
 const SINGLE = ['Bebas Neue', 'Anton', 'Bangers', 'Press Start 2P', 'Russo One', 'Permanent Marker'];
-const weight = (l: BannerLayer) => (SINGLE.includes(l.font) ? 400 : l.bold ? 700 : 400);
-const fontOf = (l: BannerLayer, size: number) => `${weight(l)} ${size}px "${l.font}", sans-serif`;
+export const weightOf = (font: string, bold: boolean) => (SINGLE.includes(font) || !bold ? 400 : 700);
+const fontOf = (l: BannerLayer, size: number) => `${weightOf(l.font, l.bold)} ${size}px "${l.font}", sans-serif`;
 
 const images = new Map<string, Promise<HTMLImageElement | null>>();
-function loadImage(url: string) {
+export function loadImage(url: string) {
     let p = images.get(url);
     if (!p) {
         p = new Promise(done => {
@@ -31,7 +31,7 @@ function loadImage(url: string) {
 
 let fontCss: Promise<unknown> | null = null;
 /** Hoja con las letras del editor; si no carga, se dibuja con la letra del sistema. */
-function loadFontCss() {
+export function loadFontCss() {
     return (fontCss ??= new Promise(done => {
         const link = document.createElement('link');
         link.rel = 'stylesheet';

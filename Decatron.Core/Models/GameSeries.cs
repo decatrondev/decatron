@@ -49,6 +49,8 @@ namespace Decatron.Core.Models
         public string Entry { get; set; } = "{}";
         /// <summary>JSON: mensajes propios de la puerta (SeriesGateMessages); null = los de fábrica.</summary>
         public string? GateMessages { get; set; }
+        /// <summary>JSON: pantallas de Minecraft con el aspecto de la serie (SeriesGameLook); null = sin diseño.</summary>
+        public string? GameLook { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
@@ -64,6 +66,17 @@ namespace Decatron.Core.Models
         public bool Pinned { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>Plantilla propia del canal para las pantallas de Minecraft (Add_Series_Game_Look.sql).</summary>
+    public class GameSeriesTemplate
+    {
+        public long Id { get; set; }
+        public long ChannelOwnerId { get; set; }
+        public string Name { get; set; } = string.Empty;
+        /// <summary>JSON: SeriesGameLook.</summary>
+        public string Design { get; set; } = "{}";
+        public DateTime CreatedAt { get; set; }
     }
 
     /// <summary>Una persona en una serie. Status: pending | accepted | rejected | removed | left.</summary>

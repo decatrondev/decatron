@@ -1,0 +1,690 @@
+{
+ "v": 1,
+ "background": {
+  "color": "#2c3f9e",
+  "layers": [
+   {
+    "src": "cine-bg0.png"
+   },
+   {
+    "src": "cine-bg1.png",
+    "x": -64,
+    "y": 264,
+    "w": 2048,
+    "h": 816,
+    "depth": 17
+   },
+   {
+    "src": "cine-bg2.png",
+    "x": -64,
+    "y": 540,
+    "w": 2048,
+    "h": 540,
+    "depth": 34
+   },
+   {
+    "src": "cine-bg3.png",
+    "x": -64,
+    "y": 832,
+    "w": 2048,
+    "h": 248,
+    "depth": 51
+   }
+  ]
+ },
+ "screens": {
+  "loading": {
+   "background": {
+    "shade": 45
+   },
+   "parts": [
+    {
+     "type": "image",
+     "x": 820,
+     "y": 120,
+     "w": 280,
+     "h": 370,
+     "anim": "fade",
+     "src": "logo.png"
+    },
+    {
+     "type": "text",
+     "x": 360,
+     "y": 510,
+     "w": 1200,
+     "h": 150,
+     "anim": "fade",
+     "text": {
+      "es": "{NAME}",
+      "en": "{NAME}"
+     },
+     "font": "Anton",
+     "size": 120,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "x": 360,
+     "y": 690,
+     "w": 1200,
+     "h": 60,
+     "anim": "fade",
+     "size": 36,
+     "text": {
+      "es": "Consejo: lee las reglas de la serie antes de construir.",
+      "en": "Tip: read the series rules before you build."
+     },
+     "align": "center"
+    },
+    {
+     "type": "bar",
+     "x": 460,
+     "y": 800,
+     "w": 1000,
+     "h": 26,
+     "fill": "#4d7dff"
+    },
+    {
+     "type": "mojang",
+     "x": 700,
+     "y": 880,
+     "w": 520,
+     "h": 130
+    }
+   ]
+  },
+  "connecting": {
+   "background": {
+    "shade": 35,
+    "move": "zoom",
+    "particles": "dust"
+   },
+   "parts": [
+    {
+     "type": "image",
+     "x": 820,
+     "y": 190,
+     "w": 280,
+     "h": 370,
+     "anim": "fade",
+     "src": "logo.png"
+    },
+    {
+     "type": "text",
+     "x": 360,
+     "y": 600,
+     "w": 1200,
+     "h": 110,
+     "anim": "fade",
+     "text": {
+      "es": "Entrando a {name}",
+      "en": "Joining {name}"
+     },
+     "font": "Anton",
+     "size": 72,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "x": 360,
+     "y": 730,
+     "w": 1200,
+     "h": 60,
+     "anim": "fade",
+     "size": 38,
+     "bind": "status",
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "x": 760,
+     "y": 900,
+     "w": 400,
+     "h": 80,
+     "anim": "slide",
+     "act": "cancel",
+     "text": {
+      "es": "Cancelar",
+      "en": "Cancel"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "center"
+    }
+   ]
+  },
+  "menu": {
+   "background": {
+    "shade": 20,
+    "move": "parallax",
+    "particles": "dust"
+   },
+   "parts": [
+    {
+     "type": "image",
+     "x": 1090,
+     "y": 90,
+     "w": 490,
+     "h": 650,
+     "anim": "fade",
+     "src": "logo.png"
+    },
+    {
+     "type": "text",
+     "x": 125,
+     "y": 120,
+     "w": 900,
+     "h": 190,
+     "anim": "fade",
+     "text": {
+      "es": "{NAME}",
+      "en": "{NAME}"
+     },
+     "font": "Anton",
+     "size": 190,
+     "align": "left"
+    },
+    {
+     "type": "text",
+     "x": 135,
+     "y": 305,
+     "w": 700,
+     "h": 56,
+     "anim": "fade",
+     "size": 36,
+     "text": {
+      "es": "Te damos la bienvenida",
+      "en": "Welcome to the series"
+     },
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 420,
+     "w": 520,
+     "h": 124,
+     "anim": "slide",
+     "act": "play",
+     "text": {
+      "es": "Jugar",
+      "en": "Play"
+     },
+     "fill": "#4d7dff",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 54,
+     "font": "Anton",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 568,
+     "w": 520,
+     "h": 76,
+     "anim": "slide",
+     "act": "singleplayer",
+     "text": {
+      "es": "Un jugador",
+      "en": "Singleplayer"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 656,
+     "w": 520,
+     "h": 76,
+     "anim": "slide",
+     "act": "multiplayer",
+     "text": {
+      "es": "Multijugador",
+      "en": "Multiplayer"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 744,
+     "w": 252,
+     "h": 76,
+     "anim": "slide",
+     "act": "options",
+     "text": {
+      "es": "Opciones",
+      "en": "Options"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 398,
+     "y": 744,
+     "w": 252,
+     "h": 76,
+     "anim": "slide",
+     "act": "quit",
+     "text": {
+      "es": "Salir",
+      "en": "Quit"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "panel",
+     "x": 1370,
+     "y": 770,
+     "w": 430,
+     "h": 210,
+     "anim": "fade",
+     "fill": "#0d1224",
+     "radius": 6,
+     "items": [
+      {
+       "text": {
+        "es": "Hoy",
+        "en": "Today"
+       },
+       "size": 24
+      },
+      {
+       "text": {
+        "es": "Empieza el episodio 3",
+        "en": "Episode 3 starts"
+       },
+       "size": 34,
+       "bold": true
+      },
+      {
+       "text": {
+        "es": "Nos vemos a las 20:00 en el pueblo.",
+        "en": "See you at 8 PM in the village."
+       },
+       "size": 26,
+       "color": "#d5dbea"
+      }
+     ]
+    },
+    {
+     "type": "social",
+     "x": 130,
+     "y": 880,
+     "w": 520,
+     "h": 68,
+     "anim": "fade",
+     "fill": "#0d1224",
+     "radius": 6,
+     "items": [
+      {
+       "text": {
+        "es": "Twitch",
+        "en": "Twitch"
+       },
+       "url": "https://www.twitch.tv/"
+      },
+      {
+       "text": {
+        "es": "Discord",
+        "en": "Discord"
+       },
+       "url": "https://discord.com/"
+      },
+      {
+       "text": {
+        "es": "YouTube",
+        "en": "YouTube"
+       },
+       "url": "https://www.youtube.com/"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 1020,
+     "w": 1000,
+     "h": 44,
+     "anim": "none",
+     "bind": "version",
+     "size": 26
+    }
+   ]
+  },
+  "pause": {
+   "background": {
+    "shade": 50
+   },
+   "parts": [
+    {
+     "type": "image",
+     "x": 130,
+     "y": 90,
+     "w": 150,
+     "h": 190,
+     "anim": "fade",
+     "src": "logo.png"
+    },
+    {
+     "type": "text",
+     "x": 310,
+     "y": 120,
+     "w": 700,
+     "h": 120,
+     "anim": "fade",
+     "text": {
+      "es": "Pausa",
+      "en": "Paused"
+     },
+     "font": "Anton",
+     "size": 90
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 330,
+     "w": 560,
+     "h": 110,
+     "anim": "slide",
+     "act": "resume",
+     "text": {
+      "es": "Seguir jugando",
+      "en": "Keep playing"
+     },
+     "fill": "#4d7dff",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 44,
+     "font": "Anton",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 466,
+     "w": 272,
+     "h": 76,
+     "anim": "slide",
+     "act": "advancements",
+     "text": {
+      "es": "Progresos",
+      "en": "Advancements"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 418,
+     "y": 466,
+     "w": 272,
+     "h": 76,
+     "anim": "slide",
+     "act": "stats",
+     "text": {
+      "es": "Estadísticas",
+      "en": "Statistics"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 556,
+     "w": 560,
+     "h": 76,
+     "anim": "slide",
+     "act": "options",
+     "text": {
+      "es": "Opciones",
+      "en": "Options"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 646,
+     "w": 560,
+     "h": 76,
+     "anim": "slide",
+     "act": "disconnect",
+     "text": {
+      "es": "Desconectarse",
+      "en": "Disconnect"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "left"
+    },
+    {
+     "type": "panel",
+     "x": 1180,
+     "y": 330,
+     "w": 580,
+     "h": 392,
+     "anim": "fade",
+     "fill": "#0d1224",
+     "radius": 6,
+     "items": [
+      {
+       "text": {
+        "es": "Reglas",
+        "en": "Rules"
+       },
+       "size": 34,
+       "bold": true
+      },
+      {
+       "text": {
+        "es": "No rompas lo que no es tuyo.",
+        "en": "Don't break what isn't yours."
+       },
+       "size": 26,
+       "color": "#d5dbea"
+      },
+      {
+       "text": {
+        "es": "Sin trampas ni mods de ventaja.",
+        "en": "No cheats or unfair mods."
+       },
+       "size": 26,
+       "color": "#d5dbea"
+      },
+      {
+       "text": {
+        "es": "Avisa antes de un combate.",
+        "en": "Give notice before a fight."
+       },
+       "size": 26,
+       "color": "#d5dbea"
+      }
+     ]
+    },
+    {
+     "type": "social",
+     "x": 130,
+     "y": 780,
+     "w": 560,
+     "h": 68,
+     "anim": "fade",
+     "fill": "#0d1224",
+     "radius": 6,
+     "items": [
+      {
+       "text": {
+        "es": "Twitch",
+        "en": "Twitch"
+       },
+       "url": "https://www.twitch.tv/"
+      },
+      {
+       "text": {
+        "es": "Discord",
+        "en": "Discord"
+       },
+       "url": "https://discord.com/"
+      },
+      {
+       "text": {
+        "es": "YouTube",
+        "en": "YouTube"
+       },
+       "url": "https://www.youtube.com/"
+      }
+     ]
+    }
+   ]
+  },
+  "disconnected": {
+   "background": {
+    "shade": 55,
+    "move": "zoom",
+    "particles": "dust"
+   },
+   "parts": [
+    {
+     "type": "image",
+     "x": 840,
+     "y": 110,
+     "w": 240,
+     "h": 310,
+     "anim": "fade",
+     "src": "logo.png"
+    },
+    {
+     "type": "text",
+     "x": 360,
+     "y": 440,
+     "w": 1200,
+     "h": 120,
+     "anim": "fade",
+     "text": {
+      "es": "Fuera de la serie",
+      "en": "Out of the series"
+     },
+     "font": "Anton",
+     "size": 80,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "x": 360,
+     "y": 570,
+     "w": 1200,
+     "h": 140,
+     "anim": "fade",
+     "size": 38,
+     "bind": "reason",
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "x": 660,
+     "y": 740,
+     "w": 600,
+     "h": 110,
+     "anim": "slide",
+     "act": "reconnect",
+     "text": {
+      "es": "Volver a entrar",
+      "en": "Join again"
+     },
+     "fill": "#4d7dff",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 46,
+     "font": "Anton",
+     "radius": 6,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "x": 660,
+     "y": 872,
+     "w": 600,
+     "h": 80,
+     "anim": "slide",
+     "act": "back",
+     "text": {
+      "es": "Ir al menú",
+      "en": "Go to menu"
+     },
+     "fill": "#0d1224",
+     "line": "#4d7dff",
+     "color": "#ffffff",
+     "style": "fill",
+     "size": 36,
+     "font": "Inter",
+     "radius": 6,
+     "align": "center"
+    }
+   ]
+  }
+ }
+}

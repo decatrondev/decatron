@@ -1,3 +1,5 @@
+import type { GameDesign } from './game/model';
+
 export type SeriesStatus = 'draft' | 'open' | 'closed' | 'ended';
 export type EntryMode = 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list';
 export type Loader = 'vanilla' | 'fabric' | 'quilt' | 'forge' | 'neoforge';
@@ -32,6 +34,8 @@ export interface SeriesDetail {
     logoUrl: string | null; backgroundUrl: string | null; /** #rrggbb; vacío = el color del launcher. */ accent: string; links: SeriesLink[]; sponsors: SeriesSponsor[]; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     startsAt: string | null; endsAt: string | null; mcVersion: string; loader: Loader; packProjectId: string | null; packVersionId: string | null;
     packTitle: string | null; packVersionName: string | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry; gateMessages: GateMessages;
+    /** Pantallas de Minecraft con el aspecto de la serie; null = sin diseño. */
+    gameLook: GameDesign | null;
 }
 
 /** Lo que lee quien no puede entrar al servidor; vacío = el texto de fábrica. */
@@ -62,4 +66,4 @@ export interface PackHit { projectId: string; title: string; description: string
 export interface PackVersion { id: string; name: string; channel: string; published: string; mcVersions: string[]; loader: Loader }
 
 export type MainTab = 'guide' | 'series' | 'blocks';
-export type SeriesTab = 'general' | 'look' | 'news' | 'game' | 'entry' | 'requests' | 'players';
+export type SeriesTab = 'general' | 'look' | 'news' | 'inside' | 'game' | 'entry' | 'requests' | 'players';

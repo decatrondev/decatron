@@ -32,7 +32,7 @@ namespace Decatron.Controllers
     [Route("api/series")]
     [RequiresModule("module.series")]
     [RequirePermission("moderation")]
-    public class SeriesController : ControllerBase
+    public partial class SeriesController : ControllerBase
     {
         private const long MaxImageBytes = 8 * 1024 * 1024;
 
@@ -108,7 +108,7 @@ namespace Decatron.Controllers
             s.LogoUrl, s.BackgroundUrl, accent = s.Accent ?? "", links = SeriesLook.Read(s.Links), sponsors = SeriesSponsors.Read(s.Sponsors, s.Id),
             s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
             s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
-            entry = SeriesRules.ReadEntry(s.Entry), gateMessages = SeriesGateMessages.Read(s.GateMessages),
+            entry = SeriesRules.ReadEntry(s.Entry), gateMessages = SeriesGateMessages.Read(s.GateMessages), gameLook = SeriesGameLook.Read(s.GameLook),
         };
 
         private static object MemberDto(GameSeriesMember m) => new
@@ -451,7 +451,7 @@ namespace Decatron.Controllers
         private List<FileInfo> Images(long id)
         {
             var dir = new DirectoryInfo(Path.Combine(AssetsPath, id.ToString()));
-            return dir.Exists ? dir.GetFiles("*.webp").Where(f => SeriesLook.IsAsset(f.Name)).ToList() : new();
+            return dir.Exists ? dir.GetFiles().Where(f => SeriesLook.IsAsset(f.Name)).ToList() : new();
         }
 
         private void DeleteImages(long id, Func<FileInfo, bool> which)
@@ -539,7 +539,7 @@ namespace Decatron.Controllers
             var path = Path.Combine(_config["Series:AssetsPath"] ?? "/var/www/html/decatron/series-assets", seriesId.ToString(), file);
             if (!System.IO.File.Exists(path)) return NotFound();
             Response.Headers.CacheControl = "public, max-age=31536000, immutable";
-            return PhysicalFile(path, "image/webp");
+            return PhysicalFile(path, file.EndsWith(".png") ? "image/png" : "image/webp");
         }
     }
 }
