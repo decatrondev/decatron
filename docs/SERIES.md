@@ -77,7 +77,7 @@ In short windows the launcher trims a little from the top and bottom: the editor
 
 ## Inside Minecraft
 
-The tab of the same name sets how five game screens look (loading, joining, main menu, pause and disconnected). Free on every plan. It shows with Decatron Launcher 0.2.11 or later, in Minecraft 26.4.1 with Fabric or without mods; in other versions the game looks the same as always and the dashboard says so.
+The tab of the same name sets how five game screens look (loading, joining, main menu, pause and disconnected). Free on every plan. It shows with Decatron Launcher 0.2.13 or later, in series with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1); in other versions the game looks the same as always and the dashboard says so.
 
 The launcher asks for the design when playing (`GET /api/launcher/series/{code}/game-look`) and downloads only the images it is missing.
 

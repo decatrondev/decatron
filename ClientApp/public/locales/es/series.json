@@ -535,7 +535,7 @@
     "inside3": "«Ver como jugador» muestra el movimiento, las partículas y los GIF.",
     "inside4": "Lo que el juego necesita (logo de Mojang, versión, motivo, Opciones, Salir) se mueve pero no se oculta. Los botones que no pongas quedan en «Más».",
     "inside5": "Guarda tu diseño como plantilla para usarlo en otra de tus series.",
-    "inside6": "Por ahora se ve en Minecraft 26.4.1, con Fabric o sin mods, a quienes juegan con Decatron Launcher 0.2.11 o posterior. En las demás versiones Minecraft se ve como siempre."
+    "inside6": "Se ve en series con Fabric o sin mods (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1), a quienes juegan con Decatron Launcher 0.2.13 o posterior. En las demás versiones Minecraft se ve como siempre. Con Forge y NeoForge, al abrir sale primero su propia pantalla de carga y después la tuya."
   },
   "inside": {
     "title": "Dentro de Minecraft",
@@ -664,7 +664,7 @@
     "restoreDesc": "Trae esta pantalla de una plantilla. Las demás quedan como están.",
     "restoreDo": "Rehacer «{{screen}}»",
     "restoreConfirm": "Sí, rehacer",
-    "where": "Lo ven los jugadores que entran con Decatron Launcher 0.2.11 o posterior.",
-    "whereNot": "Puedes diseñarlo y guardarlo, pero en esta serie no se verá: por ahora funciona con Minecraft 26.4.1, con Fabric o sin mods. No es un error; en las demás versiones Minecraft se ve como siempre."
+    "where": "Lo ven los jugadores que entran con Decatron Launcher 0.2.13 o posterior.",
+    "whereNot": "Puedes diseñarlo y guardarlo, pero en esta serie no se verá: funciona con Fabric o sin mods (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1). No es un error; en las demás versiones Minecraft se ve como siempre."
   }
 }

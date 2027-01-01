@@ -535,7 +535,7 @@
     "inside3": "“View as a player” shows motion, particles and GIFs.",
     "inside4": "What the game needs (Mojang logo, version, reason, Options, Quit) can be moved but not hidden. Buttons you leave out stay under “More”.",
     "inside5": "Save your design as a template to use it in another of your series.",
-    "inside6": "For now it shows in Minecraft 26.4.1, with Fabric or without mods, for people playing with Decatron Launcher 0.2.11 or later. In other versions Minecraft looks the same as always."
+    "inside6": "It shows in series with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1), for people playing with Decatron Launcher 0.2.13 or later. In other versions Minecraft looks the same as always. With Forge and NeoForge, their own loading screen comes first, then yours."
   },
   "inside": {
     "title": "Inside Minecraft",
@@ -664,7 +664,7 @@
     "restoreDesc": "Brings this screen from a template. The others stay as they are.",
     "restoreDo": "Redo “{{screen}}”",
     "restoreConfirm": "Yes, redo it",
-    "where": "Players who join with Decatron Launcher 0.2.11 or later see it.",
-    "whereNot": "You can design and save it, but it will not show in this series: for now it works with Minecraft 26.4.1, with Fabric or without mods. This is not an error; in other versions Minecraft looks the same as always."
+    "where": "Players who join with Decatron Launcher 0.2.13 or later see it.",
+    "whereNot": "You can design and save it, but it will not show in this series: it works with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1). This is not an error; in other versions Minecraft looks the same as always."
   }
 }

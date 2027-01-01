@@ -77,7 +77,7 @@ En ventanas bajas el launcher recorta un poco arriba y abajo: el editor marca la
 
 ## Dentro de Minecraft
 
-Pestaña del mismo nombre: cómo se ven cinco pantallas del juego (carga, entrando, menú principal, pausa y desconectado). Gratis en todos los planes. Se ve con Decatron Launcher 0.2.11 o posterior, en Minecraft 26.4.1 con Fabric o sin mods; en las demás versiones el juego se ve como siempre y el panel lo avisa.
+Pestaña del mismo nombre: cómo se ven cinco pantallas del juego (carga, entrando, menú principal, pausa y desconectado). Gratis en todos los planes. Se ve con Decatron Launcher 0.2.13 o posterior, en series con Fabric o sin mods (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1); en las demás versiones el juego se ve como siempre y el panel lo avisa.
 
 El launcher pide el diseño al jugar (`GET /api/launcher/series/{code}/game-look`) y baja solo las imágenes que le faltan.
 

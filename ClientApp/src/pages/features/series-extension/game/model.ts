@@ -38,7 +38,9 @@ export const SCENES = ['cine', 'aventura', 'terror'] as const;
 const FACTORY = { cine, aventura, terror } as unknown as Record<(typeof SCENES)[number], GameDesign>;
 
 /** Dónde lo muestra el launcher (look_works en crates/core/src/series.rs de su repositorio). Con modpack, la versión y el loader son los suyos. */
-export const lookWorks = (s: SeriesDetail) => s.mcVersion === '26.4.1' && (s.loader === 'fabric' || (s.loader === 'vanilla' && !s.packProjectId));
+const LOOK_VERSIONS: Record<string, string[]> = { fabric: ['1.20.1', '1.21.1', '26.4.1'], neoforge: ['1.21.1', '26.4.1'], forge: ['1.20.1'] };
+export const lookWorks = (s: SeriesDetail) =>
+    !(s.loader === 'vanilla' && s.packProjectId) && !!LOOK_VERSIONS[s.loader === 'vanilla' ? 'fabric' : s.loader]?.includes(s.mcVersion);
 
 export const newId = () => Math.random().toString(36).slice(2, 12) || 'parte';
 
