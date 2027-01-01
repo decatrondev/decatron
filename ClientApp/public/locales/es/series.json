@@ -535,7 +535,8 @@
     "inside3": "«Ver como jugador» muestra el movimiento, las partículas y los GIF.",
     "inside4": "Lo que el juego necesita (logo de Mojang, versión, motivo, Opciones, Salir) se mueve pero no se oculta. Los botones que no pongas quedan en «Más».",
     "inside5": "Guarda tu diseño como plantilla para usarlo en otra de tus series.",
-    "inside6": "Se ve en series con Fabric o sin mods (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1), a quienes juegan con Decatron Launcher 0.2.13 o posterior. En las demás versiones Minecraft se ve como siempre. Con Forge y NeoForge, al abrir sale primero su propia pantalla de carga y después la tuya."
+    "inside6": "Se ve en series con Fabric o sin mods (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1), a quienes juegan con Decatron Launcher 0.2.13 o posterior. En las demás versiones Minecraft se ve como siempre. Con Forge y NeoForge, al abrir sale primero su propia pantalla de carga y después la tuya.",
+    "inside7": "Las noticias, las reglas, las redes y el estado del servidor pueden ir en vivo: elige la parte y mira «Qué muestra». Se actualizan solos, sin volver a guardar."
   },
   "inside": {
     "title": "Dentro de Minecraft",
@@ -665,6 +666,27 @@
     "restoreDo": "Rehacer «{{screen}}»",
     "restoreConfirm": "Sí, rehacer",
     "where": "Lo ven los jugadores que entran con Decatron Launcher 0.2.13 o posterior.",
-    "whereNot": "Puedes diseñarlo y guardarlo, pero en esta serie no se verá: funciona con Fabric o sin mods (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1). No es un error; en las demás versiones Minecraft se ve como siempre."
+    "whereNot": "Puedes diseñarlo y guardarlo, pero en esta serie no se verá: funciona con Fabric o sin mods (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1). No es un error; en las demás versiones Minecraft se ve como siempre.",
+    "shows": "Qué muestra",
+    "shows_fixed": "Texto fijo",
+    "shows_fixedLinks": "Enlaces fijos",
+    "shows_server": "Estado del servidor",
+    "shows_news": "Noticias",
+    "shows_rules": "Reglas",
+    "shows_links": "Redes de la serie",
+    "liveHelp": "Se actualiza solo, también con Minecraft abierto. Con un launcher anterior al 0.2.15, al abrir el juego.",
+    "liveHelp_server": "Dice si el servidor está encendido y cuántos juegan. Hace falta la puerta de la serie en tu servidor.",
+    "liveHelp_news": "La noticia fijada o, si no hay, la última: título y comienzo del texto.",
+    "liveHelp_rules": "Las reglas de la serie, una por renglón: hasta 11.",
+    "liveHelp_links": "Las redes de la pestaña Aspecto.",
+    "liveNone_server": "Tu servidor todavía no se conectó con la puerta: por ahora se ve el texto de abajo. No es un error.",
+    "liveNone_news": "Todavía no hay noticias: este recuadro no se ve en el juego hasta que publiques una. No es un error.",
+    "liveNone_rules": "La serie todavía no tiene reglas: este recuadro no se ve en el juego hasta que las escribas. No es un error.",
+    "liveNone_links": "La serie todavía no tiene redes: esta parte no se ve en el juego hasta que las agregues en Aspecto. No es un error.",
+    "serverNone": "Qué dice si no hay dato del servidor",
+    "line_head": "Encabezado",
+    "line_title": "Título de la noticia",
+    "line_body": "Texto de la noticia",
+    "line_rules": "Cada regla"
   }
 }

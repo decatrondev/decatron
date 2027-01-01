@@ -121,20 +121,44 @@ namespace Decatron.Controllers
             return s == null || owner == null ? Fail("not_found") : await DetailAsync(s, owner, person);
         }
 
-        /// <summary>El aspecto de la serie dentro de Minecraft: el launcher lo pide al jugar y baja solo las imágenes que le faltan. Sin diseño, o apagado, «design» va vacío.</summary>
-        [HttpGet("{code}/game-look")]
-        public async Task<IActionResult> GameLook(string code)
+        /// <summary>La serie, si esta persona la puede ver.</summary>
+        private async Task<(string? Error, GameSeries? Series)> SeenAsync(string code)
         {
             var person = await PersonAsync();
-            if (person == null) return Fail("no_account");
+            if (person == null) return ("no_account", null);
             var s = await SeriesStore.FindByCodeAsync(_db, code);
             var owner = s == null ? null : await OwnerAsync(s);
-            if (s == null || owner == null) return Fail("not_found");
+            if (s == null || owner == null) return ("not_found", null);
             var id = person.Principal.UserId;
             var me = await _db.GameSeriesMembers.AsNoTracking().FirstOrDefaultAsync(m => m.SeriesId == s.Id && m.PersonId == id);
-            if (!SeriesRules.CanSee(s, id == owner.Principal.UserId, me?.Status)) return Fail("not_found");
+            return SeriesRules.CanSee(s, id == owner.Principal.UserId, me?.Status) ? (null, s) : ("not_found", null);
+        }
+
+        private async Task<Dictionary<string, List<GameLookItem>>> LiveAsync(GameSeries s) =>
+            SeriesGameLive.Read(s, await SeriesGate.FindAsync(_db, s.Id), (await SeriesNews.ListAsync(_db, s.Id)).FirstOrDefault(), DateTime.UtcNow);
+
+        /// <summary>
+        /// El aspecto de la serie dentro de Minecraft: el launcher lo pide al jugar y baja solo las imágenes que le faltan. Sin diseño, o apagado, «design» va vacío.
+        /// live: el launcher conoce los datos en vivo y los recibe aparte; a los demás les va el diseño con esos datos ya puestos.
+        /// </summary>
+        [HttpGet("{code}/game-look")]
+        public async Task<IActionResult> GameLook(string code, [FromQuery] bool live = false)
+        {
+            var (error, s) = await SeenAsync(code);
+            if (s == null) return Fail(error!);
             var d = SeriesGameLook.Read(s.GameLook);
-            return Ok(new { success = true, s.Name, s.Accent, s.LogoUrl, images = $"/api/public/series/assets/{s.Id}/", design = d?.Enabled == true ? d : null });
+            if (d?.Enabled != true) d = null;
+            var now = d == null ? null : await LiveAsync(s);
+            if (d != null && !live) d = SeriesGameLive.Fill(d, now!);
+            return Ok(new { success = true, s.Name, s.Accent, s.LogoUrl, images = $"/api/public/series/assets/{s.Id}/", design = d, live = live ? now : null });
+        }
+
+        /// <summary>Solo los datos en vivo: el launcher los vuelve a pedir con el juego abierto.</summary>
+        [HttpGet("{code}/game-look/live")]
+        public async Task<IActionResult> GameLive(string code)
+        {
+            var (error, s) = await SeenAsync(code);
+            return s == null ? Fail(error!) : Ok(new { success = true, live = await LiveAsync(s) });
         }
 
         private async Task<IActionResult> DetailAsync(GameSeries s, AccountChannels owner, AccountChannels person)

@@ -1,4 +1,4 @@
-import type { SeriesDetail, SeriesNews } from '../types';
+import type { SeriesDetail, SeriesGate, SeriesNews } from '../types';
 import cine from './cine.json';
 import aventura from './aventura.json';
 import terror from './terror.json';
@@ -26,9 +26,15 @@ export interface GameBackground { color?: string; layers?: GameLayer[]; shade?: 
 export interface GameItem { text: Words; size?: number; color?: string; bold?: boolean; url?: string }
 export interface GamePart {
     id: string; type: 'text' | 'image' | 'button' | 'bar' | 'panel' | 'social' | 'mojang'; on?: boolean; x: number; y: number; w: number; h: number; anim?: (typeof ANIMS)[number];
-    text?: Words; bind?: 'status' | 'reason' | 'version'; act?: string; font?: string; bold?: boolean; size?: number; color?: string; align?: 'left' | 'center' | 'right'; shadow?: boolean;
+    text?: Words; /** Dato del juego (status, reason, version) o de la serie, en vivo. */ bind?: 'status' | 'reason' | 'version' | LiveBind; act?: string; font?: string; bold?: boolean; size?: number; color?: string; align?: 'left' | 'center' | 'right'; shadow?: boolean;
     fill?: string; line?: string; radius?: number; style?: (typeof STYLES)[number]; src?: string; frames?: number; columns?: number; frameMs?: number; items?: GameItem[];
 }
+/** Datos de la serie que el juego mantiene al día. */
+export type LiveBind = 'server' | 'news' | 'rules' | 'links';
+export type Live = Partial<Record<LiveBind, GameItem[]>>;
+/** Qué puede mostrar en vivo cada tipo de parte. */
+export const LIVE: Partial<Record<GamePart['type'], readonly LiveBind[]>> = { text: ['server'], panel: ['news', 'rules'], social: ['links'] };
+export const liveBind = (p: GamePart) => LIVE[p.type]?.find(b => b === p.bind);
 export interface GamePage { background: GameBackground; parts: GamePart[] }
 export interface GameDesign { v: 1; enabled: boolean; background: GameBackground; screens: Record<GameScreen, GamePage> }
 
@@ -45,7 +51,7 @@ export const lookWorks = (s: SeriesDetail) =>
 export const newId = () => Math.random().toString(36).slice(2, 12) || 'parte';
 
 /** Se mueven y cambian de estilo, pero no se ocultan ni se quitan: el juego las necesita. */
-export const isFixed = (p: GamePart) => p.type === 'mojang' || p.type === 'bar' || !!p.bind || ['cancel', 'options', 'quit', 'disconnect', 'back'].includes(p.act ?? '');
+export const isFixed = (p: GamePart) => p.type === 'mojang' || p.type === 'bar' || ['status', 'reason', 'version'].includes(p.bind ?? '') || ['cancel', 'options', 'quit', 'disconnect', 'back'].includes(p.act ?? '');
 
 /** La misma cuenta del mod: ninguna parte queda fuera de la pantalla. */
 export function inside(p: GamePart): GamePart {
@@ -62,28 +68,51 @@ const both = (t: string): Words => ({ es: t, en: t });
 /** Las redes guardadas en «Aspecto», listas para un botón cada una. */
 export const seriesLinks = (s: SeriesDetail): GameItem[] => s.links.filter(l => l.url.startsWith('https://')).map(l => ({ text: both(LINK_NAMES[l.kind]), url: l.url }));
 
-/** Plantilla de fábrica con las redes, la noticia y las reglas de la serie en vez de los ejemplos. */
-export function template(k: TemplateId, s: SeriesDetail, news: SeriesNews[]): GameDesign {
-    const d = copy(FACTORY[k === 'blank' ? 'cine' : k]), links = seriesLinks(s).slice(0, 4), rules = s.rules.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8), n = news[0];
+const cut = (t: string, max: number) => { const c = t.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/, ''); return t.length > max ? c.trimEnd() + '…' : t; };
+
+/** Lo que recibe el juego ahora mismo: la misma cuenta que SeriesGameLive.cs. Lo que no hay, no va. */
+export function live(s: SeriesDetail, news: SeriesNews[], gate: SeriesGate | null): Live {
+    const l: Live = {}, n = news.find(x => x.pinned) ?? news[0], say = (es: string, en: string): GameItem => ({ text: { es, en } });
+    if (gate?.lastSeenAt) l.server = [!gate.connected ? say('El servidor no responde', 'The server is not responding') : gate.online > 0 ? say(`Servidor encendido. ${gate.online} jugando`, `Server online. ${gate.online} playing`) : say('Servidor encendido', 'Server online')];
+    if (n) l.news = [n.title, cut(n.body, 160)].filter(Boolean).map(t => ({ text: both(t) }));
+    const rules = s.rules.split('\n').map(x => cut(x.trim(), 200)).filter(Boolean).slice(0, MAX_ITEMS - 1), links = seriesLinks(s);
+    if (rules.length) l.rules = rules.map(t => ({ text: both(t) }));
+    if (links.length) l.links = links;
+    return l;
+}
+
+/** La parte como se ve en el juego, con sus datos puestos; null si no hay nada que mostrar. Hace lo mismo que live() en Design.java. */
+export function shown(p: GamePart, l: Live): GamePart | null {
+    const b = liveBind(p);
+    if (!b) return p;
+    const lines = l[b] ?? [], own = p.items ?? [];
+    if (b === 'server') return { ...p, bind: undefined, text: lines[0]?.text ?? p.text };
+    if (!lines.length) return null;
+    if (b === 'links') return { ...p, bind: undefined, items: lines };
+    return { ...p, bind: undefined, items: [...own.slice(0, 1).filter(i => i.text.es?.trim() || i.text.en?.trim()), ...lines.map((x, i) => ({ ...own[Math.min(i + 1, own.length - 1)], text: x.text }))] };
+}
+
+const HEADS = { news: { es: 'Noticias', en: 'News' }, rules: { es: 'Reglas', en: 'Rules' } };
+/** Pasa una parte a en vivo, o a texto fijo con lo que se ve ahora. */
+export function setLive(p: GamePart, to: LiveBind | undefined, l: Live): Partial<GamePart> {
+    if (!to) { const now = shown(p, l); return { bind: undefined, text: now?.text ?? p.text, items: copy(now?.items ?? p.items ?? []) }; }
+    if (to !== 'news' && to !== 'rules') return { bind: to };
+    const [a, b, c] = p.items ?? [], head = { size: 34, color: '#ffffff', bold: true, ...a, text: HEADS[to] }, line = { text: {}, size: 26, color: '#d5dbea', bold: false };
+    return { bind: to, items: to === 'rules' ? [head, { ...line, ...(c ?? b), text: {} }] : [head, { ...line, size: 34, color: '#ffffff', bold: true, ...(c && b), text: {} }, { ...line, ...(c ?? b), text: {} }] };
+}
+
+/** Plantilla de fábrica, con el servidor, la noticia, las reglas y las redes en vivo. */
+export function template(k: TemplateId): GameDesign {
+    const d = copy(FACTORY[k === 'blank' ? 'cine' : k]);
     d.enabled = true;
     for (const name of SCREENS) {
         const page = d.screens[name];
-        page.parts = page.parts.filter(p => p.type !== 'social' || links.length > 0);
         for (const p of page.parts) {
             p.id = newId();
-            if (p.type === 'social') p.items = copy(links);
-            if (p.type === 'panel' && p.items) {
-                const [a, b, c] = p.items;
-                if (name === 'pause') {
-                    if (rules.length) p.items = [a, ...rules.map(r => ({ ...b, text: both(r.slice(0, 200)) }))];
-                    else p.on = false;
-                } else {
-                    a.text = n ? { es: 'Noticias', en: 'News' } : { es: 'Aviso', en: 'Notice' };
-                    b.text = n ? both(n.title) : { es: 'Bienvenido a {name}', en: 'Welcome to {name}' };
-                    c.text = n ? both(n.body.length > 160 ? n.body.slice(0, 157).trimEnd() + '…' : n.body) : { es: 'Lee las reglas antes de empezar.', en: 'Read the rules before you start.' };
-                    p.items = [a, b, c].filter(i => i.text.es);
-                }
-            }
+            if (p.type === 'social') Object.assign(p, { bind: 'links', items: [] });
+            if (p.type === 'panel') Object.assign(p, setLive(p, name === 'pause' ? 'rules' : 'news', {}));
+            // La línea de bienvenida, debajo del nombre
+            if (name === 'menu' && p.type === 'text' && !p.bind && p.text?.es !== '{NAME}') p.bind = 'server';
         }
         if (k === 'blank') { page.parts = page.parts.filter(isFixed); page.background = { shade: 0, move: 'none', particles: 'none' }; }
     }
@@ -114,7 +143,7 @@ export function newButton(page: GamePage, act: string): GamePart {
     return { anim: 'fade', font: 'Inter', size: 36, color: '#ffffff', fill: '#0d1224', line: '#ffffff', style: 'fill', radius: 6, align: 'center', bold: false, ...like, on: undefined, id: newId(), type: 'button', act, text, x: 740, y: 500, w: 440, h: 80 };
 }
 export const newPanel = (es: string, en: string): GamePart => ({ id: newId(), type: 'panel', x: 1300, y: 600, w: 480, h: 240, anim: 'fade', fill: '#0d1224', radius: 6, items: [{ text: { es, en }, size: 34, color: '#ffffff', bold: true }, { text: { es: '', en: '' }, size: 26, color: '#d5dbea', bold: false }] });
-export const newSocial = (items: GameItem[]): GamePart => ({ id: newId(), type: 'social', x: 660, y: 940, w: 600, h: 68, anim: 'fade', fill: '#0d1224', radius: 6, items: items.slice(0, 4) });
+export const newSocial = (): GamePart => ({ id: newId(), type: 'social', bind: 'links', x: 660, y: 940, w: 600, h: 68, anim: 'fade', fill: '#0d1224', radius: 6, items: [] });
 
 /** Capas que se ven detrás de una pantalla; en la pausa, el mundo. */
 export const layersOf = (d: GameDesign, s: GameScreen): GameLayer[] => (s === 'pause' ? [] : d.screens[s].background.layers ?? d.background.layers ?? []);

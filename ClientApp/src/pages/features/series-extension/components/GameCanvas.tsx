@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScaledCanvas } from '../../../../components/overlay-editor/ui';
 import { drawGame, prepare, socialBoxes, type GameEnv } from '../game/draw';
-import { GAME, type GameDesign, type GameScreen } from '../game/model';
+import { GAME, shown, type GameDesign, type GameScreen } from '../game/model';
 import { muted } from './ui';
 
 const style = { display: 'block', width: GAME.width, height: GAME.height };
@@ -53,8 +53,9 @@ export function GamePlay({ design, screen, env, onGo }: { design: GameDesign; sc
     const at = (e: React.MouseEvent) => {
         const r = ref.current!.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * GAME.width, y = (e.clientY - r.top) / r.height * GAME.height;
         const hit = (b: { x: number; y: number; w: number; h: number }) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
-        for (const p of [...design.screens[screen].parts].reverse()) {
-            if (p.on === false) continue;
+        for (const part of [...design.screens[screen].parts].reverse()) {
+            const p = part.on === false ? null : shown(part, env.live);
+            if (!p) continue;
             if (p.type === 'button' && hit(p)) return { x, id: p.id, act: p.act };
             if (p.type === 'social') { const i = socialBoxes(p).findIndex(hit); if (i >= 0) return { x, id: `${p.id}:${i}` }; }
         }

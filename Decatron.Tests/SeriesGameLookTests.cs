@@ -91,6 +91,53 @@ public class SeriesGameLookTests
         Assert.Equal(SeriesGameLook.MaxParts, Read(d).Screens!["pause"]!.Parts!.Count);
     }
 
+    [Fact(DisplayName = "Dentro de Minecraft: los datos en vivo salen de la serie y a un launcher anterior le llegan ya puestos")]
+    public void Live()
+    {
+        var now = new DateTime(2027, 1, 1, 20, 0, 0, DateTimeKind.Utc);
+        var s = new Decatron.Core.Models.GameSeries { Rules = "No romper\n\n  Sin trampas  ", Links = """[{"kind":"discord","url":"https://discord.gg/abc"},{"kind":"twitch","url":"https://www.twitch.tv/ana"}]""" };
+        var gate = new Decatron.Core.Models.GameSeriesGate { LastSeenAt = now.AddSeconds(-20), Online = 24 };
+        var news = new Decatron.Core.Models.GameSeriesNews { Title = "Episodio 3", Body = new string('a', 158) + "😀😀😀" };
+        string[] Es(Dictionary<string, List<GameLookItem>> l, string k) => l[k].Select(i => i.Text!["es"]!).ToArray();
+        string Server() => SeriesGameLive.Read(s, gate, null, now)["server"][0].Text!["es"]!;
+        var live = SeriesGameLive.Read(s, gate, news, now);
+        Assert.Equal(new[] { "No romper", "Sin trampas" }, Es(live, "rules"));
+        Assert.Equal(new[] { "Episodio 3", new string('a', 158) + "…" }, Es(live, "news"));
+        Assert.Equal(new[] { ("Twitch", "https://www.twitch.tv/ana"), ("Discord", "https://discord.gg/abc") }, live["links"].Select(i => (i.Text!["en"], i.Url)));
+        Assert.Equal("Server online. 24 playing", live["server"][0].Text!["en"]);
+        Assert.Equal("Servidor encendido. 24 jugando", Server());
+        gate.Online = 0;
+        Assert.Equal("Servidor encendido", Server());
+        gate.LastSeenAt = now.AddMinutes(-5);
+        Assert.Equal("El servidor no responde", Server());
+        // Lo que no hay, no va
+        gate.LastSeenAt = null;
+        Assert.Empty(SeriesGameLive.Read(new() { Rules = " \n " }, gate, null, now));
+        s.Rules = string.Join('\n', Enumerable.Range(1, 40).Select(i => $"Regla {i}"));
+        Assert.Equal(11, SeriesGameLive.Read(s, null, null, now)["rules"].Count);
+
+        var d = Template("cine");
+        void Bind(string screen, int n, string bind) => Parts(d, screen).Where(p => p!["bind"] == null && p["type"]!.GetValue<string>() == (bind switch { "server" => "text", "links" => "social", _ => "panel" })).ElementAt(n)!["bind"] = bind;
+        Bind("menu", 1, "server"); Bind("menu", 0, "news"); Bind("menu", 0, "links"); Bind("pause", 0, "rules");
+        Parts(d, "pause").Add(JsonNode.Parse("""{"id":"mal","type":"panel","bind":"server","items":[{"text":{"es":"fijo"}}]}"""));
+        var clean = Read(d);
+        // En vivo no es fijo: se puede ocultar; un dato que no es de ese tipo de parte se quita
+        Assert.Equal(new[] { "server", "news", "links", "version" }, clean.Screens!["menu"]!.Parts!.Select(p => p!.Bind).Where(b => b != null));
+        Assert.Equal("Te damos la bienvenida", clean.Screens["menu"]!.Parts!.Single(p => p!.Bind == "server")!.Text!["es"]);
+        Assert.Null(clean.Screens["pause"]!.Parts!.Single(p => p!.Id == "mal")!.Bind);
+
+        var old = SeriesGameLive.Fill(Read(d), live);
+        var parts = old.Screens!["menu"]!.Parts!;
+        Assert.Equal(new[] { "version" }, parts.Select(p => p!.Bind).Where(b => b != null));
+        var panel = parts.Single(p => p!.Type == "panel")!.Items!;
+        Assert.Equal(new[] { "Hoy", "Episodio 3" }, panel.Take(2).Select(i => i!.Text!["es"]));
+        Assert.Equal((34d, true, 26d, "#d5dbea"), (panel[1]!.Size, panel[1]!.Bold, panel[2]!.Size, panel[2]!.Color));
+        Assert.Equal(2, parts.Single(p => p!.Type == "social")!.Items!.Count);
+        var empty = SeriesGameLive.Fill(Read(d), new Dictionary<string, List<GameLookItem>>());
+        Assert.DoesNotContain(empty.Screens!["menu"]!.Parts!, p => p!.Type is "panel" or "social");
+        Assert.Equal(new[] { "mal" }, empty.Screens["pause"]!.Parts!.Where(p => p!.Type == "panel").Select(p => p!.Id));
+    }
+
     [Fact(DisplayName = "Dentro de Minecraft: un fondo propio pesa solo en su pantalla y una imagen repetida cuenta una vez")]
     public void Weight()
     {

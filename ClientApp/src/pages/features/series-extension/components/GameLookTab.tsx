@@ -5,7 +5,7 @@ import api from '../../../../services/api';
 import OverlayCanvasEditor, { type EditorElement, type Rect } from '../../../../components/overlay-editor/OverlayCanvasEditor';
 import { Card, Field, Select, Toggle, inputClass, labelClass } from '../../../../components/overlay-editor/ui';
 import { MORE, prepare, type GameEnv } from '../game/draw';
-import { ACTS, GAME, LOGO, MAX_MB, MAX_PARTS, SCREENS, TEMPLATES, inside, isFixed, lookWorks, newButton, newId, newImage, newPanel, newSocial, newText, seriesLinks, takeScreen, template, type GameBackground, type GameDesign, type GamePart, type GameScreen, type TemplateId } from '../game/model';
+import { ACTS, GAME, LOGO, MAX_MB, MAX_PARTS, SCREENS, TEMPLATES, inside, isFixed, live, liveBind, lookWorks, newButton, newId, newImage, newPanel, newSocial, newText, seriesLinks, takeScreen, template, type GameBackground, type GameDesign, type GamePart, type GameScreen, type TemplateId } from '../game/model';
 import { run, type SeriesEdit } from '../hooks';
 import { BackgroundFields, PartFields } from './GameFields';
 import { GameCanvas, GamePlay } from './GameCanvas';
@@ -30,7 +30,9 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
     const [info, setInfo] = useState<{ mb: Record<GameScreen, number>; missing: string[] } | null>(null);
     const file = useRef<HTMLInputElement>(null);
     const target = useRef<Upload>({ to: 'new' });
-    const env = useMemo<GameEnv>(() => ({ seriesId: s.id, name: s.name || 'Minecraft', logoUrl: s.logoUrl, version: s.mcVersion || '26.4.1', lang }), [s.id, s.name, s.logoUrl, s.mcVersion, lang]);
+    // La puerta se vuelve a pedir cada 20 segundos: si no cambió nada, no se empieza a dibujar de nuevo
+    const data = JSON.stringify(live(s, edit.news, edit.gate));
+    const env = useMemo<GameEnv>(() => ({ live: JSON.parse(data), seriesId: s.id, name: s.name || 'Minecraft', logoUrl: s.logoUrl, version: s.mcVersion || '26.4.1', lang }), [s.id, s.name, s.logoUrl, s.mcVersion, lang, data]);
 
     // Se parte siempre del diseño más reciente: arrastrar cambia muchas veces por segundo y cuenta como un solo paso de «Deshacer»
     const latest = useRef(design);
@@ -80,7 +82,7 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
         if (code || ok) onDone(code, ok);
     };
     const load = async (id: string): Promise<GameDesign> => {
-        if ((TEMPLATES as readonly string[]).includes(id)) return template(id as TemplateId, s, edit.news);
+        if ((TEMPLATES as readonly string[]).includes(id)) return template(id as TemplateId);
         const { data } = await api.post(`/series/${s.id}/game-templates/${id}/use`);
         return data.design;
     };
@@ -152,6 +154,8 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
 
     const page = design.screens[screen], full = page.parts.length >= MAX_PARTS;
     const label = (p: GamePart) => {
+        const b = liveBind(p);
+        if (b) return t(`inside.shows_${b}`);
         if (p.bind) return t(`inside.bind_${p.bind}`);
         if (p.type === 'image') return p.src === LOGO ? t('inside.logo') : t(p.frames ? 'inside.part_movie' : 'inside.part_image');
         const w = p.type === 'text' || p.type === 'button' ? (p.text?.[lang] || p.text?.en || p.text?.es || '').replaceAll('{name}', env.name).replaceAll('{NAME}', env.name.toUpperCase()).split('\n')[0].slice(0, 40) : '';
@@ -162,7 +166,7 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
     const acts = ACTS[screen].filter(a => !page.parts.some(p => p.act === a));
     const extra = (id: string) => {
         const p = page.parts.find(x => x.id === id);
-        return p ? <PartFields part={p} canCopy={!full} busy={busy} links={seriesLinks(s).slice(0, 4)} patch={v => patch(id, v)} shift={by => shift(id, by)} changeImage={() => pick({ to: 'part', id })}
+        return p ? <PartFields part={p} canCopy={!full} busy={busy} links={seriesLinks(s)} live={env.live} patch={v => patch(id, v)} shift={by => shift(id, by)} changeImage={() => pick({ to: 'part', id })}
             remove={() => { step(); parts(l => l.filter(x => x.id !== id)); step(); }} duplicate={() => add(inside({ ...p, id: newId(), x: p.x + 40, y: p.y + 40 }))} /> : null;
     };
     const mb = info?.mb[screen] ?? 0, heavy = SCREENS.filter(x => (info?.mb[x] ?? 0) > MAX_MB);
@@ -203,7 +207,7 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
                                     <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={full || busy} onClick={() => pick({ to: 'new' })}><Plus className="w-4 h-4" />{t(busy ? 'general.uploading' : 'inside.addImage')}</button>
                                     {!page.parts.some(p => p.src === LOGO) && <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={full} onClick={() => add(newImage(LOGO, 512, 512))}><Plus className="w-4 h-4" />{t('inside.logo')}</button>}
                                     <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={full} onClick={() => add(newPanel('Título', 'Title'))}><Plus className="w-4 h-4" />{t('inside.part_panel')}</button>
-                                    {(screen === 'menu' || screen === 'pause' || screen === 'disconnected') && !page.parts.some(p => p.type === 'social') && <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={full} onClick={() => add(newSocial(seriesLinks(s)))}><Plus className="w-4 h-4" />{t('inside.part_social')}</button>}
+                                    {(screen === 'menu' || screen === 'pause' || screen === 'disconnected') && !page.parts.some(p => p.type === 'social') && <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={full} onClick={() => add(newSocial())}><Plus className="w-4 h-4" />{t('inside.part_social')}</button>}
                                     {acts.map(a => <button key={a} type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={full} onClick={() => add(newButton(page, a))}><Plus className="w-4 h-4" />{t('inside.addButton', { name: t(`inside.act_${a}`) })}</button>)}
                                 </div>
                             )}

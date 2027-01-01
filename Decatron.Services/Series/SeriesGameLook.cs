@@ -49,7 +49,7 @@ namespace Decatron.Services.Series
         public string? Anim { get; set; }
         /// <summary>Por idioma: es y en.</summary>
         public Dictionary<string, string?>? Text { get; set; }
-        /// <summary>Dato que pone el juego: status, reason o version.</summary>
+        /// <summary>Dato que pone el juego (status, reason o version) o la serie, en vivo (SeriesGameLive).</summary>
         public string? Bind { get; set; }
         public string? Act { get; set; }
         public string? Font { get; set; }
@@ -205,8 +205,9 @@ namespace Decatron.Services.Series
             switch (p.Type)
             {
                 case "text":
-                    r.Bind = (screen, p.Bind) is ("connecting", "status") or ("menu", "version") or ("disconnected", "reason") ? p.Bind : null;
-                    if (r.Bind == null) r.Text = Words(p.Text, MaxText); else if (!used.Add(key = r.Bind)) return null;
+                    r.Bind = (screen, p.Bind) is ("connecting", "status") or ("menu", "version") or ("disconnected", "reason") ? p.Bind : SeriesGameLive.Bind(p.Type, p.Bind);
+                    // Con el dato del servidor, el texto escrito es lo que se ve cuando no hay dato
+                    if (r.Bind is null or SeriesGameLive.Server) r.Text = Words(p.Text, MaxText); else if (!used.Add(key = r.Bind)) return null;
                     Letters(r, p);
                     r.Shadow = p.Shadow ?? true;
                     break;
@@ -233,6 +234,7 @@ namespace Decatron.Services.Series
                 case "panel":
                 case "social":
                     Box(r, p);
+                    r.Bind = SeriesGameLive.Bind(p.Type, p.Bind);
                     r.Items = (p.Items ?? new()).Where(i => i != null).Take(MaxItems).Select(i => Item(p.Type, i!)).Where(i => i != null).ToList();
                     break;
             }

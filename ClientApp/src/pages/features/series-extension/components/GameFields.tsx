@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Copy, ImageUp, Plus, Trash2 } from 'lucide-react';
 import { Field, NumberInput, Select, Slider, Toggle, inputClass, labelClass } from '../../../../components/overlay-editor/ui';
 import { BANNER_FONTS } from '../banner';
-import { ANIMS, LOGO, MAX_ITEMS, MOVES, PARTICLES, SCENES, STYLES, isFixed, sceneLayers, type GameBackground, type GameDesign, type GameItem, type GamePart, type GameScreen, type Words } from '../game/model';
+import { ANIMS, LIVE, LOGO, MAX_ITEMS, MOVES, PARTICLES, SCENES, STYLES, isFixed, liveBind, sceneLayers, setLive, type GameBackground, type GameDesign, type GameItem, type GamePart, type GameScreen, type Live, type LiveBind, type Words } from '../game/model';
 import { Grid2, Notice, area } from './ui';
 
 export function Color({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -33,22 +33,33 @@ function TwoWords({ value, onChange, lines, max }: { value: Words | undefined; o
 }
 
 interface PartProps {
-    part: GamePart; canCopy: boolean; busy: boolean; links: GameItem[];
+    part: GamePart; canCopy: boolean; busy: boolean; links: GameItem[]; live: Live;
     patch: (p: Partial<GamePart>) => void; shift: (by: number) => void; remove: () => void; duplicate: () => void; changeImage: () => void;
 }
 
 /** Controles de la parte elegida. */
-export function PartFields({ part: p, canCopy, busy, links, patch, shift, remove, duplicate, changeImage }: PartProps) {
+export function PartFields({ part: p, canCopy, busy, links, live, patch, shift, remove, duplicate, changeImage }: PartProps) {
     const { t } = useTranslation('series');
-    const letters = p.type === 'text' || p.type === 'button', filled = p.type === 'button' || p.type === 'panel' || p.type === 'social' || p.type === 'bar', fixed = isFixed(p);
+    const letters = p.type === 'text' || p.type === 'button', filled = p.type === 'button' || p.type === 'panel' || p.type === 'social' || p.type === 'bar', fixed = isFixed(p), bound = liveBind(p);
     const items = p.items ?? [], setItem = (i: number, v: Partial<GameItem>) => patch({ items: items.map((x, n) => (n === i ? { ...x, ...v } : x)) });
     return (
         <div className="space-y-4">
             {fixed && <Notice tone="info"><p>{t('inside.fixed')}</p></Notice>}
             {p.type === 'mojang' && <p className="text-xs 3xl:text-sm text-ds-soft">{t('inside.mojang')}</p>}
-            {p.type === 'text' && p.bind && <p className="text-xs 3xl:text-sm text-ds-soft">{t(`inside.bindHelp_${p.bind}`)}</p>}
-            {((p.type === 'text' && !p.bind) || p.type === 'button') && (
+            {LIVE[p.type] && !fixed && (
+                <div className="space-y-3">
+                    <Field label={t('inside.shows')}>
+                        <Select value={bound ?? 'fixed'} onChange={v => patch(setLive(p, v === 'fixed' ? undefined : v as LiveBind, live))}
+                            options={[{ value: 'fixed', label: t(p.type === 'social' ? 'inside.shows_fixedLinks' : 'inside.shows_fixed') }, ...LIVE[p.type]!.map(b => ({ value: b as string, label: t(`inside.shows_${b}`) }))]} />
+                    </Field>
+                    {bound && <p className="text-xs 3xl:text-sm text-ds-soft">{t(`inside.liveHelp_${bound}`)} {t('inside.liveHelp')}</p>}
+                    {bound && !live[bound] && <Notice tone="info"><p>{t(`inside.liveNone_${bound}`)}</p></Notice>}
+                </div>
+            )}
+            {p.type === 'text' && p.bind && !bound && <p className="text-xs 3xl:text-sm text-ds-soft">{t(`inside.bindHelp_${p.bind}`)}</p>}
+            {((p.type === 'text' && (!p.bind || bound)) || p.type === 'button') && (
                 <div>
+                    {bound && <p className={labelClass}>{t('inside.serverNone')}</p>}
                     <TwoWords value={p.text} onChange={text => patch({ text })} lines={p.type === 'text'} max={p.type === 'text' ? 400 : 80} />
                     <p className="text-xs 3xl:text-sm text-ds-soft mt-1">{t('inside.textHint')}</p>
                 </div>
@@ -79,21 +90,22 @@ export function PartFields({ part: p, canCopy, busy, links, patch, shift, remove
                 <div className="space-y-4">
                     {items.map((it, i) => (
                         <div key={i} className="border border-ds-border rounded-lg p-3 space-y-3" data-testid="panel-line">
-                            <TwoWords value={it.text} onChange={text => setItem(i, { text })} lines max={400} />
+                            {bound && <p className={labelClass}>{t(i === 0 ? 'inside.line_head' : bound === 'rules' ? 'inside.line_rules' : i === 1 ? 'inside.line_title' : 'inside.line_body')}</p>}
+                            {(!bound || i === 0) && <TwoWords value={it.text} onChange={text => setItem(i, { text })} lines max={400} />}
                             <Grid2>
                                 <Field label={t('look.size')}><NumberInput value={it.size ?? 26} min={8} max={300} onChange={v => setItem(i, { size: Math.round(v) })} /></Field>
                                 <Color label={t('inside.letterColor')} value={it.color ?? '#ffffff'} onChange={color => setItem(i, { color })} />
                             </Grid2>
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <Toggle checked={!!it.bold} onChange={bold => setItem(i, { bold })} label={t('look.bold')} />
-                                <button type="button" className="ds-btn ds-btn--ghost ds-btn--sm" onClick={() => patch({ items: items.filter((_, n) => n !== i) })}><Trash2 className="w-4 h-4" />{t('inside.removeLine')}</button>
+                                {!bound && <button type="button" className="ds-btn ds-btn--ghost ds-btn--sm" onClick={() => patch({ items: items.filter((_, n) => n !== i) })}><Trash2 className="w-4 h-4" />{t('inside.removeLine')}</button>}
                             </div>
                         </div>
                     ))}
-                    <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={items.length >= MAX_ITEMS} onClick={() => patch({ items: [...items, { text: { es: '', en: '' }, size: 26, color: '#d5dbea', bold: false }] })}><Plus className="w-4 h-4" />{t('inside.addLine')}</button>
+                    {!bound && <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={items.length >= MAX_ITEMS} onClick={() => patch({ items: [...items, { text: { es: '', en: '' }, size: 26, color: '#d5dbea', bold: false }] })}><Plus className="w-4 h-4" />{t('inside.addLine')}</button>}
                 </div>
             )}
-            {p.type === 'social' && (
+            {p.type === 'social' && !bound && (
                 <div className="space-y-3">
                     {items.map((it, i) => (
                         <div key={i} className="flex gap-2 items-end" data-testid="social-link">

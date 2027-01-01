@@ -16,7 +16,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 | Patrocinadores | `SeriesSponsors.cs` | Qué se guarda de cada uno, su orden y el límite del plan |
 | Noticias | `SeriesNews.cs` | Publicar, editar, fijar y borrar |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | Qué se guarda del diseño, y la función que lo dibuja en el navegador |
-| Dentro de Minecraft | `SeriesGameLook.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs` + `series-extension/game/` | Qué se guarda del diseño, las imágenes y GIF, las plantillas propias y el dibujo en el navegador |
+| Dentro de Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs` + `series-extension/game/` | Qué se guarda del diseño, los datos en vivo, las imágenes y GIF, las plantillas propias y el dibujo en el navegador |
 | Servicio | `SeriesService.cs` (singleton) | Puerta de entrada: contexto de la base, dueño, límites del plan e imágenes |
 | Modpacks | `ModrinthPacks.cs` | Busca modpacks en Modrinth y comprueba la versión elegida al guardar |
 | Puerta del servidor | `SeriesGate.cs` + `SeriesGateController.cs` | Clave de la serie y lista de cuentas de Minecraft que pueden entrar |
@@ -81,6 +81,17 @@ Pestaña del mismo nombre: cómo se ven cinco pantallas del juego (carga, entran
 
 El launcher pide el diseño al jugar (`GET /api/launcher/series/{code}/game-look`) y baja solo las imágenes que le faltan.
 
+**Datos en vivo.** Un texto puede mostrar el estado del servidor; un recuadro, las noticias o las reglas; y la parte de redes, las de la serie. En el editor se elige en «Qué muestra»; las plantillas de fábrica ya vienen así y los diseños guardados no cambian solos.
+
+| Dato | Qué sale | Si no hay |
+|---|---|---|
+| Servidor | Encendido y cuántos juegan, o que no responde (más de 75 segundos sin noticias de la puerta) | El texto que escribió el streamer |
+| Noticias | La fijada o la última: título y hasta 160 letras del texto | El recuadro no se ve |
+| Reglas | Una por renglón, hasta 11 | El recuadro no se ve |
+| Redes | Las de la pestaña Aspecto | La parte no se ve |
+
+Con el juego abierto, el launcher los vuelve a pedir cada minuto (`GET …/game-look/live`) y los deja en un archivo que el mod relee; el mod no se conecta a internet. Si pasan 5 minutos sin datos nuevos, deja de mostrar el servidor. Un launcher anterior al 0.2.15 recibe el diseño con los datos del momento ya puestos y sin el servidor (`SeriesGameLive.cs`).
+
 - El lienzo mide 1920×1080. Partes: texto, imagen o GIF, botón, recuadro con texto y redes; hasta 60 por pantalla. Textos en español e inglés; `{name}` y `{NAME}` ponen el nombre de la serie.
 - Lo que el juego necesita (logo de Mojang, barra, estado, motivo, versión, Cancelar, Opciones, Salir, Desconectarse e Ir al menú) se mueve y cambia de estilo, pero no se quita: si falta, el servidor lo repone.
 - El fondo es común a todas las pantallas o propio de cada una. En la pausa se ve el mundo.
@@ -92,7 +103,7 @@ El launcher pide el diseño al jugar (`GET /api/launcher/series/{code}/game-look
 
 ## Noticias y patrocinadores
 
-El launcher los muestra en la ficha de la serie. Nunca dentro de Minecraft.
+El launcher los muestra en la ficha de la serie. Los patrocinadores, nunca dentro de Minecraft; la noticia, solo si el diseño la incluye.
 
 **Noticias** (pestaña Noticias): título de 3 a 80 letras, texto de hasta 1500 y una imagen opcional que se reduce a 1280×720 como máximo. Se publican al momento, sin el botón «Guardar». Como mucho una fijada: fijar otra suelta la anterior. La fecha es la de publicación y no cambia al editar. Hasta 30 por serie, igual en todos los planes.
 
@@ -120,6 +131,8 @@ Rutas en `/api/launcher/series` (`LauncherSeriesController`), con la sesión OAu
 |---|---|---|
 | `GET` | `/api/launcher/series` | `mine` (las de la persona) y `open` (públicas que reciben solicitudes) |
 | `GET` | `/api/launcher/series/{code}` | Detalle y situación de la persona. Lleva `hasAddress`, nunca la dirección |
+| `GET` | `/api/launcher/series/{code}/game-look` | El diseño de las pantallas del juego. Con `?live=true`, los datos en vivo van aparte en `live` |
+| `GET` | `/api/launcher/series/{code}/game-look/live` | Solo los datos en vivo |
 | `POST` | `/api/launcher/series/{code}/play` | Da un pase para la puerta y `serverAddress`, solo a un aceptado con la serie activa. Se repite cada `renewSeconds` mientras el juego está abierto |
 | `POST` | `/api/launcher/series/{code}/stop` | Devuelve el pase al cerrar el juego |
 | `POST` | `/api/launcher/series/minecraft-proof` | Da un `serverId` de un solo uso, válido cinco minutos |

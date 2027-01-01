@@ -16,7 +16,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Sponsors | `SeriesSponsors.cs` | What is stored for each one, their order and the plan limit |
 | News | `SeriesNews.cs` | Publish, edit, pin and delete |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
-| Inside Minecraft | `SeriesGameLook.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs` + `series-extension/game/` | What is stored of the design, images and GIFs, own templates, and the drawing in the browser |
+| Inside Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs` + `series-extension/game/` | What is stored of the design, the live data, images and GIFs, own templates, and the drawing in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
 | Modpacks | `ModrinthPacks.cs` | Searches Modrinth modpacks and checks the chosen version when saving |
 | Server gate | `SeriesGate.cs` + `SeriesGateController.cs` | The series key and the list of Minecraft accounts that can join |
@@ -81,6 +81,17 @@ The tab of the same name sets how five game screens look (loading, joining, main
 
 The launcher asks for the design when playing (`GET /api/launcher/series/{code}/game-look`) and downloads only the images it is missing.
 
+**Live data.** A text can show the server status; a box, the news or the rules; and the social links part, the series' own. It is chosen in the editor under “What it shows”; the factory templates come that way and saved designs don't change by themselves.
+
+| Data | What it shows | If there is none |
+|---|---|---|
+| Server | Online and how many are playing, or not responding (over 75 seconds without hearing from the gate) | The text the streamer wrote |
+| News | The pinned post or the latest: title and up to 160 letters of the text | The box is not shown |
+| Rules | One per line, up to 11 | The box is not shown |
+| Networks | Those in the Look tab | The part is not shown |
+
+While the game is open, the launcher asks for them again every minute (`GET …/game-look/live`) and leaves them in a file the mod rereads; the mod never goes online. After 5 minutes without new data, it stops showing the server. A launcher older than 0.2.15 gets the design with the current data already in place and without the server (`SeriesGameLive.cs`).
+
 - The canvas is 1920×1080. Parts: text, image or GIF, button, text box and social links; up to 60 per screen. Texts in Spanish and English; `{name}` and `{NAME}` insert the series name.
 - What the game needs (Mojang logo, bar, status, reason, version, Cancel, Options, Quit, Disconnect and Go to menu) can be moved and restyled but not removed: if it is missing, the server puts it back.
 - The background is shared by all screens or specific to one. The pause screen shows the world.
@@ -92,7 +103,7 @@ The launcher asks for the design when playing (`GET /api/launcher/series/{code}/
 
 ## News and sponsors
 
-The launcher shows them on the series page. Never inside Minecraft.
+The launcher shows them on the series page. Sponsors, never inside Minecraft; the news post, only if the design includes it.
 
 **News** (News tab): a title of 3 to 80 letters, text of up to 1500 and an optional image, reduced to 1280×720 at most. Posts are published right away, without the “Save” button. At most one is pinned: pinning another unpins the previous one. The date is the publishing date and doesn't change when editing. Up to 30 per series, the same on every plan.
 
@@ -120,6 +131,8 @@ Routes under `/api/launcher/series` (`LauncherSeriesController`), with the perso
 |---|---|---|
 | `GET` | `/api/launcher/series` | `mine` (the person's) and `open` (public ones taking requests) |
 | `GET` | `/api/launcher/series/{code}` | Details and the person's situation. Carries `hasAddress`, never the address |
+| `GET` | `/api/launcher/series/{code}/game-look` | The design of the game screens. With `?live=true`, the live data comes separately in `live` |
+| `GET` | `/api/launcher/series/{code}/game-look/live` | Only the live data |
 | `POST` | `/api/launcher/series/{code}/play` | Gives a pass for the gate and `serverAddress`, only to an accepted player while the series is active. Repeated every `renewSeconds` while the game is open |
 | `POST` | `/api/launcher/series/{code}/stop` | Returns the pass when the game closes |
 | `POST` | `/api/launcher/series/minecraft-proof` | Gives a single-use `serverId`, valid for five minutes |

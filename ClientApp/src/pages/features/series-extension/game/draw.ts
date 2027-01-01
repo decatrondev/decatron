@@ -1,9 +1,9 @@
 import { loadFontCss, loadImage, weightOf } from '../banner';
-import { GAME, LOGO, SCREENS, layersOf, sourcesOf, type GameDesign, type GameItem, type GamePart, type GameScreen, type Words } from './model';
+import { GAME, LOGO, SCREENS, layersOf, shown, sourcesOf, type GameDesign, type GameItem, type GamePart, type GameScreen, type Live, type Words } from './model';
 
 // Dibuja una pantalla igual que el mod (Stage.java, Lines.java y Motion.java): si cambia uno, cambia el otro.
 
-export interface GameEnv { seriesId: number; name: string; logoUrl: string | null; version: string; lang: 'es' | 'en' }
+export interface GameEnv { seriesId: number; name: string; logoUrl: string | null; version: string; lang: 'es' | 'en'; /** Los datos de la serie que se ven ahora. */ live: Live }
 /** ms = tiempo desde que se abrió la pantalla; sin él, todo quieto y en su sitio. */
 export interface GameMoment { ms?: number; mouse?: number; hover?: string | null; progress?: number }
 
@@ -162,13 +162,14 @@ export function drawGame(canvas: HTMLCanvasElement, d: GameDesign, s: GameScreen
         ctx.globalAlpha = anim === 'fade' ? ease(at / 800) : anim === 'slide' ? ease(at / 700) : 1;
         return anim === 'slide' ? -90 * (1 - ease(at / 700)) : 0;
     };
-    for (const p of page.parts) {
-        if (p.on === false) continue;
+    for (const part of page.parts) {
+        const p = part.on === false ? null : shown(part, e.live);
+        if (!p) continue;
         ctx.save();
         const x = p.x + enter(p.anim), { y, w, h } = p;
         switch (p.type) {
             case 'text': {
-                const text = p.bind ? words[p.bind].replace('{v}', e.version) : say(p.text, e);
+                const text = p.bind ? words[p.bind as 'status'].replace('{v}', e.version) : say(p.text, e);
                 block(ctx, [{ text, font: p.font ?? 'Inter', bold: !!p.bold, size: p.size ?? 36, color: p.color ?? '#ffffff', height: 1.1, gap: 0 }], x, y, w, h, p.align, true, true, p.shadow !== false);
                 break;
             }

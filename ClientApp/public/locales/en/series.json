@@ -535,7 +535,8 @@
     "inside3": "“View as a player” shows motion, particles and GIFs.",
     "inside4": "What the game needs (Mojang logo, version, reason, Options, Quit) can be moved but not hidden. Buttons you leave out stay under “More”.",
     "inside5": "Save your design as a template to use it in another of your series.",
-    "inside6": "It shows in series with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1), for people playing with Decatron Launcher 0.2.13 or later. In other versions Minecraft looks the same as always. With Forge and NeoForge, their own loading screen comes first, then yours."
+    "inside6": "It shows in series with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1), for people playing with Decatron Launcher 0.2.13 or later. In other versions Minecraft looks the same as always. With Forge and NeoForge, their own loading screen comes first, then yours.",
+    "inside7": "News, rules, networks and the server status can be live: select the part and look at “What it shows”. They update by themselves, without saving again."
   },
   "inside": {
     "title": "Inside Minecraft",
@@ -665,6 +666,27 @@
     "restoreDo": "Redo “{{screen}}”",
     "restoreConfirm": "Yes, redo it",
     "where": "Players who join with Decatron Launcher 0.2.13 or later see it.",
-    "whereNot": "You can design and save it, but it will not show in this series: it works with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1). This is not an error; in other versions Minecraft looks the same as always."
+    "whereNot": "You can design and save it, but it will not show in this series: it works with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1). This is not an error; in other versions Minecraft looks the same as always.",
+    "shows": "What it shows",
+    "shows_fixed": "Fixed text",
+    "shows_fixedLinks": "Fixed links",
+    "shows_server": "Server status",
+    "shows_news": "News",
+    "shows_rules": "Rules",
+    "shows_links": "Series networks",
+    "liveHelp": "It updates by itself, even with Minecraft open. On launchers older than 0.2.15, when the game opens.",
+    "liveHelp_server": "Says whether the server is online and how many are playing. Your server needs the series gate.",
+    "liveHelp_news": "The pinned news post or, if there is none, the latest: title and start of the text.",
+    "liveHelp_rules": "The series rules, one per line: up to 11.",
+    "liveHelp_links": "The networks from the Look tab.",
+    "liveNone_server": "Your server has not connected through the gate yet: for now the text below is shown. This is not an error.",
+    "liveNone_news": "There is no news yet: this box is not shown in the game until you publish some. This is not an error.",
+    "liveNone_rules": "The series has no rules yet: this box is not shown in the game until you write them. This is not an error.",
+    "liveNone_links": "The series has no networks yet: this part is not shown in the game until you add them in Look. This is not an error.",
+    "serverNone": "What it says when there is no server data",
+    "line_head": "Heading",
+    "line_title": "News title",
+    "line_body": "News text",
+    "line_rules": "Each rule"
   }
 }
