@@ -535,12 +535,11 @@
     "inside3": "“View as a player” shows motion, particles and GIFs.",
     "inside4": "What the game needs (Mojang logo, version, reason, Options, Quit) can be moved but not hidden. Buttons you leave out stay under “More”.",
     "inside5": "Save your design as a template to use it in another of your series.",
-    "inside6": "In the works: players will see it once the launcher version that puts it into Minecraft is out."
+    "inside6": "For now it shows in Minecraft 26.4.1, with Fabric or without mods, for people playing with Decatron Launcher 0.2.11 or later. In other versions Minecraft looks the same as always."
   },
   "inside": {
     "title": "Inside Minecraft",
     "desc": "How loading, joining, the menu, pausing and leaving look in Minecraft while your series is being played.",
-    "soon": "In the works: you can build and save your design, but players cannot see it yet. The launcher version that puts it into Minecraft is still to come.",
     "none": "There is no design yet. This is not an error: until then, Minecraft looks the same as always.",
     "enabled": "Use this design",
     "enabledHint": "If you turn it off, Minecraft looks the same as always and your design is kept.",
@@ -664,6 +663,8 @@
     "restore": "Redo only this screen",
     "restoreDesc": "Brings this screen from a template. The others stay as they are.",
     "restoreDo": "Redo “{{screen}}”",
-    "restoreConfirm": "Yes, redo it"
+    "restoreConfirm": "Yes, redo it",
+    "where": "Players who join with Decatron Launcher 0.2.11 or later see it.",
+    "whereNot": "You can design and save it, but it will not show in this series: for now it works with Minecraft 26.4.1, with Fabric or without mods. This is not an error; in other versions Minecraft looks the same as always."
   }
 }

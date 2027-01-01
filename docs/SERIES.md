@@ -77,7 +77,9 @@ In short windows the launcher trims a little from the top and bottom: the editor
 
 ## Inside Minecraft
 
-The tab of the same name sets how five game screens look (loading, joining, main menu, pause and disconnected). Free on every plan. **For now it can only be designed and saved:** players will see it once the launcher version that brings it to Minecraft is out.
+The tab of the same name sets how five game screens look (loading, joining, main menu, pause and disconnected). Free on every plan. It shows with Decatron Launcher 0.2.11 or later, in Minecraft 26.4.1 with Fabric or without mods; in other versions the game looks the same as always and the dashboard says so.
+
+The launcher asks for the design when playing (`GET /api/launcher/series/{code}/game-look`) and downloads only the images it is missing.
 
 - The canvas is 1920×1080. Parts: text, image or GIF, button, text box and social links; up to 60 per screen. Texts in Spanish and English; `{name}` and `{NAME}` insert the series name.
 - What the game needs (Mojang logo, bar, status, reason, version, Cancel, Options, Quit, Disconnect and Go to menu) can be moved and restyled but not removed: if it is missing, the server puts it back.

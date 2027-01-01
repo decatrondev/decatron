@@ -37,6 +37,9 @@ export type TemplateId = (typeof TEMPLATES)[number];
 export const SCENES = ['cine', 'aventura', 'terror'] as const;
 const FACTORY = { cine, aventura, terror } as unknown as Record<(typeof SCENES)[number], GameDesign>;
 
+/** Dónde lo muestra el launcher (look_works en crates/core/src/series.rs de su repositorio). Con modpack, la versión y el loader son los suyos. */
+export const lookWorks = (s: SeriesDetail) => s.mcVersion === '26.4.1' && (s.loader === 'fabric' || (s.loader === 'vanilla' && !s.packProjectId));
+
 export const newId = () => Math.random().toString(36).slice(2, 12) || 'parte';
 
 /** Se mueven y cambian de estilo, pero no se ocultan ni se quitan: el juego las necesita. */

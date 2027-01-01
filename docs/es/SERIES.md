@@ -77,7 +77,9 @@ En ventanas bajas el launcher recorta un poco arriba y abajo: el editor marca la
 
 ## Dentro de Minecraft
 
-Pestaña del mismo nombre: cómo se ven cinco pantallas del juego (carga, entrando, menú principal, pausa y desconectado). Gratis en todos los planes. **Por ahora solo se diseña y se guarda:** los jugadores lo verán cuando salga la versión del launcher que lo lleva a Minecraft.
+Pestaña del mismo nombre: cómo se ven cinco pantallas del juego (carga, entrando, menú principal, pausa y desconectado). Gratis en todos los planes. Se ve con Decatron Launcher 0.2.11 o posterior, en Minecraft 26.4.1 con Fabric o sin mods; en las demás versiones el juego se ve como siempre y el panel lo avisa.
+
+El launcher pide el diseño al jugar (`GET /api/launcher/series/{code}/game-look`) y baja solo las imágenes que le faltan.
 
 - El lienzo mide 1920×1080. Partes: texto, imagen o GIF, botón, recuadro con texto y redes; hasta 60 por pantalla. Textos en español e inglés; `{name}` y `{NAME}` ponen el nombre de la serie.
 - Lo que el juego necesita (logo de Mojang, barra, estado, motivo, versión, Cancelar, Opciones, Salir, Desconectarse e Ir al menú) se mueve y cambia de estilo, pero no se quita: si falta, el servidor lo repone.

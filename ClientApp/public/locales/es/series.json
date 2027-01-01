@@ -535,12 +535,11 @@
     "inside3": "«Ver como jugador» muestra el movimiento, las partículas y los GIF.",
     "inside4": "Lo que el juego necesita (logo de Mojang, versión, motivo, Opciones, Salir) se mueve pero no se oculta. Los botones que no pongas quedan en «Más».",
     "inside5": "Guarda tu diseño como plantilla para usarlo en otra de tus series.",
-    "inside6": "En preparación: los jugadores lo verán cuando salga la versión del launcher que lo pone en Minecraft."
+    "inside6": "Por ahora se ve en Minecraft 26.4.1, con Fabric o sin mods, a quienes juegan con Decatron Launcher 0.2.11 o posterior. En las demás versiones Minecraft se ve como siempre."
   },
   "inside": {
     "title": "Dentro de Minecraft",
     "desc": "Cómo se ven la carga, la entrada, el menú, la pausa y la salida de Minecraft cuando se juega tu serie.",
-    "soon": "En preparación: ya puedes armar y guardar tu diseño, pero los jugadores todavía no lo ven. Falta la versión del launcher que lo pone en Minecraft.",
     "none": "Todavía no hay diseño. No es un error: mientras tanto, Minecraft se ve como siempre.",
     "enabled": "Usar este diseño",
     "enabledHint": "Si lo apagas, Minecraft se ve como siempre y tu diseño se conserva.",
@@ -664,6 +663,8 @@
     "restore": "Rehacer solo esta pantalla",
     "restoreDesc": "Trae esta pantalla de una plantilla. Las demás quedan como están.",
     "restoreDo": "Rehacer «{{screen}}»",
-    "restoreConfirm": "Sí, rehacer"
+    "restoreConfirm": "Sí, rehacer",
+    "where": "Lo ven los jugadores que entran con Decatron Launcher 0.2.11 o posterior.",
+    "whereNot": "Puedes diseñarlo y guardarlo, pero en esta serie no se verá: por ahora funciona con Minecraft 26.4.1, con Fabric o sin mods. No es un error; en las demás versiones Minecraft se ve como siempre."
   }
 }

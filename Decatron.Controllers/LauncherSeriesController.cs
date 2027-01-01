@@ -121,6 +121,22 @@ namespace Decatron.Controllers
             return s == null || owner == null ? Fail("not_found") : await DetailAsync(s, owner, person);
         }
 
+        /// <summary>El aspecto de la serie dentro de Minecraft: el launcher lo pide al jugar y baja solo las imágenes que le faltan. Sin diseño, o apagado, «design» va vacío.</summary>
+        [HttpGet("{code}/game-look")]
+        public async Task<IActionResult> GameLook(string code)
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var s = await SeriesStore.FindByCodeAsync(_db, code);
+            var owner = s == null ? null : await OwnerAsync(s);
+            if (s == null || owner == null) return Fail("not_found");
+            var id = person.Principal.UserId;
+            var me = await _db.GameSeriesMembers.AsNoTracking().FirstOrDefaultAsync(m => m.SeriesId == s.Id && m.PersonId == id);
+            if (!SeriesRules.CanSee(s, id == owner.Principal.UserId, me?.Status)) return Fail("not_found");
+            var d = SeriesGameLook.Read(s.GameLook);
+            return Ok(new { success = true, s.Name, s.Accent, s.LogoUrl, images = $"/api/public/series/assets/{s.Id}/", design = d?.Enabled == true ? d : null });
+        }
+
         private async Task<IActionResult> DetailAsync(GameSeries s, AccountChannels owner, AccountChannels person)
         {
             var id = person.Principal.UserId;
@@ -137,7 +153,7 @@ namespace Decatron.Controllers
                 success = true,
                 series = new
                 {
-                    s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, s.LogoUrl, s.BackgroundUrl, s.Accent, links = SeriesLook.Read(s.Links), sponsors = SeriesSponsors.Read(s.Sponsors, s.Id),
+                    s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, s.LogoUrl, s.BackgroundUrl, s.Accent, hasGameLook = SeriesGameLook.Read(s.GameLook)?.Enabled == true, links = SeriesLook.Read(s.Links), sponsors = SeriesSponsors.Read(s.Sponsors, s.Id),
                     news = news.Select(n => new { n.Id, n.Title, n.Body, n.ImageUrl, n.Pinned, createdAt = Utc(n.CreatedAt) }), s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
                     s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt), s.Rules, s.Question,
                     host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform },

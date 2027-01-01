@@ -5,7 +5,7 @@ import api from '../../../../services/api';
 import OverlayCanvasEditor, { type EditorElement, type Rect } from '../../../../components/overlay-editor/OverlayCanvasEditor';
 import { Card, Field, Select, Toggle, inputClass, labelClass } from '../../../../components/overlay-editor/ui';
 import { MORE, prepare, type GameEnv } from '../game/draw';
-import { ACTS, GAME, LOGO, MAX_MB, MAX_PARTS, SCREENS, TEMPLATES, inside, isFixed, newButton, newId, newImage, newPanel, newSocial, newText, seriesLinks, takeScreen, template, type GameBackground, type GameDesign, type GamePart, type GameScreen, type TemplateId } from '../game/model';
+import { ACTS, GAME, LOGO, MAX_MB, MAX_PARTS, SCREENS, TEMPLATES, inside, isFixed, lookWorks, newButton, newId, newImage, newPanel, newSocial, newText, seriesLinks, takeScreen, template, type GameBackground, type GameDesign, type GamePart, type GameScreen, type TemplateId } from '../game/model';
 import { run, type SeriesEdit } from '../hooks';
 import { BackgroundFields, PartFields } from './GameFields';
 import { GameCanvas, GamePlay } from './GameCanvas';
@@ -108,6 +108,8 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
         else parts(l => l.map(p => (p.id === to.id ? inside({ ...p, src: data.src, ...movie, h: p.w * data.height / data.width }) : p)));
     });
 
+    const works = lookWorks(s);
+    const where = <Notice tone={works ? 'info' : 'warn'}><p>{t(works ? 'inside.where' : 'inside.whereNot')}</p></Notice>;
     const templateName = (id: string) => ((TEMPLATES as readonly string[]).includes(id) ? t(`inside.template_${id}`) : own.find(o => String(o.id) === id)?.name ?? '');
     const all = [...TEMPLATES, ...own.map(o => String(o.id))];
     const templates = (
@@ -139,7 +141,7 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
         return (
             <Card title={t('inside.title')} description={t('inside.desc')}>
                 <div className="space-y-4">
-                    <Notice tone="warn"><p>{t('inside.soon')}</p></Notice>
+                    {where}
                     <Notice tone="info"><p>{t('inside.none')}</p></Notice>
                     <p className={labelClass}>{t('look.start')}</p>
                     {templates}
@@ -169,7 +171,7 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
     return (
         <div className="space-y-6">
             <input ref={file} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" data-testid="game-file" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) upload(f); }} />
-            <Notice tone="warn"><p>{t('inside.soon')}</p></Notice>
+            {where}
             <div className="bg-ds-surface rounded-lg border border-ds-border p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('inside.screens')}>
                     {SCREENS.map(x => <button key={x} type="button" role="tab" aria-selected={x === screen} className={`ds-btn ds-btn--sm whitespace-nowrap ${x === screen ? 'ds-btn--primary' : 'ds-btn--secondary'}`} onClick={() => { setScreen(x); setSelected(''); step(); }}>{t(`inside.screen_${x}`)}</button>)}
