@@ -1313,6 +1313,10 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `DELETE` | `/api/series/{id}/banner` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/banner` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/banner/images` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/events` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}/events/{eventId}` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/events/{eventId}` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/events/{eventId}/dates/{date}` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/gate` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/gate` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/game-look` | JWT + `moderation` |

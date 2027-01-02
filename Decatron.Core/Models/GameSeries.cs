@@ -70,6 +70,25 @@ namespace Decatron.Core.Models
         public DateTime UpdatedAt { get; set; }
     }
 
+    /// <summary>Un evento del calendario de la serie (Add_Series_Events.sql), una vez o cada semana. Las fechas se calculan en SeriesEvents.</summary>
+    public class GameSeriesEvent
+    {
+        public long Id { get; set; }
+        public long SeriesId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Note { get; set; } = string.Empty;
+        /// <summary>Primera fecha, en la hora de TimeZone (no en UTC).</summary>
+        public DateTime LocalStart { get; set; }
+        public string TimeZone { get; set; } = "UTC";
+        public int? Minutes { get; set; }
+        public bool Weekly { get; set; }
+        public DateOnly? UntilDay { get; set; }
+        /// <summary>JSON: fechas sueltas canceladas o movidas (EventChange).</summary>
+        public string Changes { get; set; } = "[]";
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
     /// <summary>Una versión del modpack propio de la serie (Add_Series_Packs.sql). El archivo vive en disco, en una carpeta privada.</summary>
     public class GameSeriesPack
     {

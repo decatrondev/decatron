@@ -15,6 +15,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 | Color y redes | `SeriesLook.cs` + `series-extension/accent.ts` | Qué enlaces valen para cada red, y el color ajustado para que se lea |
 | Patrocinadores | `SeriesSponsors.cs` | Qué se guarda de cada uno, su orden y el límite del plan |
 | Noticias | `SeriesNews.cs` | Publicar, editar, fijar y borrar |
+| Calendario | `SeriesEvents.cs` | Cálculo de fechas con su zona horaria, límites y cambios de una sola fecha |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | Qué se guarda del diseño, y la función que lo dibuja en el navegador |
 | Dentro de Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs`, `SoundMediaProcessor.cs` + `series-extension/game/` | Qué se guarda del diseño, los datos en vivo, las imágenes y GIF, la canción, las plantillas propias y el dibujo en el navegador |
 | Servicio | `SeriesService.cs` (singleton) | Puerta de entrada: contexto de la base, dueño, límites del plan e imágenes |
@@ -23,7 +24,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 | Puerta del servidor | `SeriesGate.cs` + `SeriesGateController.cs` | Clave de la serie y lista de cuentas de Minecraft que pueden entrar |
 | Límites por plan | `SeriesTierLimits.cs` | Series activas, guardadas, patrocinadores y jugadores |
 | Controlador | `Decatron.Controllers/SeriesController.cs` | API del panel e imágenes públicas |
-| Panel | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guía, Mis series y Bloqueados; cada serie tiene General, Aspecto, Noticias, Juego y servidor, Quién entra, Solicitudes y Jugadores |
+| Panel | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guía, Mis series y Bloqueados; cada serie tiene General, Aspecto, Noticias, Calendario, Juego y servidor, Quién entra, Solicitudes y Jugadores |
 | Textos | `ClientApp/public/locales/{es,en}/series.json` | Panel y mensajes de error |
 
 ## Modelo de datos
@@ -35,6 +36,7 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 | `game_series` | La serie: código público, datos, estado, fechas, versión, modpack, dirección, reglas, pregunta y requisito (`entry`, jsonb) |
 | `game_series_members` | Una fila por persona y serie: cuenta de Decatron, cuenta de Minecraft, respuesta y estado |
 | `game_series_blocks` | Bloqueos del streamer; `series_id` vacío = en todas sus series |
+| `game_series_events` | Eventos del calendario, en hora local con su zona, y las fechas canceladas o movidas (migración `Add_Series_Events.sql`) |
 | `game_series_news` | Noticias de la serie (migración `Add_Series_News.sql`). Los patrocinadores están en `game_series.sponsors` (jsonb) |
 | `game_series_packs` | Versiones del modpack propio: datos, mods, resultado de la revisión, prueba y publicación (migración `Add_Series_Packs.sql`). La publicada está en `game_series.own_pack_id`; el archivo, en disco |
 | `game_series_gates` | Puerta del servidor: huella de la clave y última señal (migración `Add_Series_Gate.sql`). Los mensajes propios están en `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
@@ -142,6 +144,15 @@ El launcher los muestra en la ficha de la serie. Los patrocinadores, nunca dentr
 
 Quien baja de plan conserva los que tenía, pero no puede agregar más.
 
+## Calendario
+
+Pestaña Calendario. Un evento lleva título (3 a 80 letras), día y hora, zona horaria, duración opcional (de 5 minutos a 24 horas), detalle opcional (hasta 300 letras) y puede repetirse cada semana, con o sin último día. Se publica al momento, sin el botón «Guardar».
+
+- Se guarda la hora del lugar del streamer, no la universal: un evento semanal sigue a la misma hora cuando cambia el horario de verano. Cada persona lo ve en la hora de su equipo.
+- Una sola fecha se puede cancelar o mover (hasta 60 días) sin tocar las demás, y devolverla a como estaba. Si se cambia el día del evento, se olvidan los cambios de las fechas que ya no le tocan.
+- El launcher recibe las 8 fechas más cercanas, también las canceladas y la que está en curso. Un evento sin duración se muestra dos horas desde que empieza. En una serie terminada no se envía ninguno.
+- Uno semanal cuenta como un evento. Los terminados no cuentan para el límite y se conservan los últimos 20.
+
 ## API
 
 Todo exige sesión, el módulo `module.series`, el nivel `moderation` en el canal y que el canal tenga las series disponibles. La lista de rutas está en [API.md](API.md#series). Las imágenes de la serie son públicas: `GET /api/public/series/assets/{seriesId}/{file}`.
@@ -200,6 +211,7 @@ La respuesta no lleva nombres de Decatron, roles ni la dirección del servidor, 
 | Series activas a la vez | 1 | 2 | 3 | 5 | 10 |
 | Series guardadas | 3 | 10 | 25 | 50 | 100 |
 | Modpack propio, MB por versión | 50 | 75 | 100 | 150 | 200 |
+| Eventos en el calendario, por serie | 10 | 20 | 30 | 50 | 100 |
 
 Lo que se descarga de Modrinth no cuenta en el peso del modpack.
 

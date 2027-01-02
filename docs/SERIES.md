@@ -15,6 +15,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Color and links | `SeriesLook.cs` + `series-extension/accent.ts` | Which links are valid for each network, and the color adjusted so it can be read |
 | Sponsors | `SeriesSponsors.cs` | What is stored for each one, their order and the plan limit |
 | News | `SeriesNews.cs` | Publish, edit, pin and delete |
+| Calendar | `SeriesEvents.cs` | Date calculation with its time zone, limits and changes to a single date |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
 | Inside Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs`, `SoundMediaProcessor.cs` + `series-extension/game/` | What is stored of the design, the live data, images and GIFs, the song, own templates, and the drawing in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
@@ -23,7 +24,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Server gate | `SeriesGate.cs` + `SeriesGateController.cs` | The series key and the list of Minecraft accounts that can join |
 | Plan limits | `SeriesTierLimits.cs` | Active series, saved series, sponsors and players |
 | Controller | `Decatron.Controllers/SeriesController.cs` | Dashboard API and public images |
-| Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Look, News, Game and server, Who gets in, Requests and Players |
+| Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Look, News, Calendar, Game and server, Who gets in, Requests and Players |
 | Texts | `ClientApp/public/locales/{es,en}/series.json` | Dashboard and error messages |
 
 ## Data model
@@ -35,6 +36,7 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 | `game_series` | The series: public code, details, status, dates, version, modpack, address, rules, question and requirement (`entry`, jsonb) |
 | `game_series_members` | One row per person and series: Decatron account, Minecraft account, answer and status |
 | `game_series_blocks` | The streamer's blocks; an empty `series_id` means all their series |
+| `game_series_events` | Calendar events, in local time with their zone, and the canceled or moved dates (migration `Add_Series_Events.sql`) |
 | `game_series_news` | The series' news (migration `Add_Series_News.sql`). Sponsors live in `game_series.sponsors` (jsonb) |
 | `game_series_packs` | Versions of the own modpack: details, mods, check results, test and publication (migration `Add_Series_Packs.sql`). The published one is in `game_series.own_pack_id`; the file is on disk |
 | `game_series_gates` | Server gate: key hash and last signal (migration `Add_Series_Gate.sql`). Custom messages live in `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
@@ -142,6 +144,15 @@ The launcher shows them on the series page. Sponsors, never inside Minecraft; th
 
 Someone who moves to a lower plan keeps the ones they had but can't add more.
 
+## Calendar
+
+Calendar tab. An event has a title (3 to 80 letters), day and time, time zone, an optional length (5 minutes to 24 hours), optional details (up to 300 letters) and can repeat every week, with or without a last day. It is published right away, without the “Save” button.
+
+- The streamer's local time is stored, not universal time: a weekly event stays at the same time when daylight saving changes. Each person sees it in their computer's time.
+- A single date can be canceled or moved (up to 60 days) without touching the others, and put back. If the event's day changes, changes to dates that no longer apply are forgotten.
+- The launcher receives the 8 closest dates, including canceled ones and the one in progress. An event without a length is shown for two hours from its start. An ended series sends none.
+- A weekly one counts as one event. Finished ones don't count toward the limit and the last 20 are kept.
+
 ## API
 
 Everything requires a session, the `module.series` module, the `moderation` level on the channel and a channel with series available. The route list is in [API.md](API.md#series). The series images are public: `GET /api/public/series/assets/{seriesId}/{file}`.
@@ -200,6 +211,7 @@ The response carries no Decatron names, roles or server address, and the series 
 | Active series at once | 1 | 2 | 3 | 5 | 10 |
 | Saved series | 3 | 10 | 25 | 50 | 100 |
 | Own modpack, MB per version | 50 | 75 | 100 | 150 | 200 |
+| Calendar events, per series | 10 | 20 | 30 | 50 | 100 |
 
 Anything downloaded from Modrinth doesn't count towards the modpack's size.
 

@@ -25,6 +25,11 @@ export interface SeriesLink { kind: LinkKind; url: string }
 export interface SeriesSponsor { name: string; url: string; logo: string | null }
 export interface SeriesNews { id: number; title: string; body: string; imageUrl: string | null; pinned: boolean; createdAt: string }
 
+/** Una fecha próxima. «date» es el día que tocaba, aunque se haya movido. */
+export interface SeriesEventDate { date: string; startsAt: string; canceled: boolean; moved: boolean }
+/** start, until: en la hora de timeZone. Sin fechas: ya terminó. */
+export interface SeriesEvent { id: number; title: string; note: string; start: string; timeZone: string; minutes?: number | null; weekly: boolean; until?: string | null; dates: SeriesEventDate[] }
+
 export interface SeriesSummary {
     id: number; code: string; name: string; imageUrl: string | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     mcVersion: string; loader: Loader; packTitle: string | null; startsAt: string | null; endsAt: string | null; hasAddress: boolean; accepted: number; pending: number;
@@ -58,7 +63,7 @@ export interface SeriesBlock { id: number; seriesId: number | null; login: strin
 
 export interface SeriesServer {
     channel: string; hasTwitch: boolean; hasKick: boolean;
-    limits: { tier: string; maxActive: number; maxSaved: number; maxPlayers: number; maxSponsors: number; maxPackMb: number; maxNews: number };
+    limits: { tier: string; maxActive: number; maxSaved: number; maxPlayers: number; maxSponsors: number; maxPackMb: number; maxNews: number; maxEvents: number };
     twitchLevels: { tokenValid: boolean; missing: string[] };
     series: SeriesSummary[]; blocks: SeriesBlock[];
 }
@@ -73,4 +78,4 @@ export interface OwnPack {
 }
 
 export type MainTab = 'guide' | 'series' | 'blocks';
-export type SeriesTab = 'general' | 'look' | 'news' | 'inside' | 'game' | 'entry' | 'requests' | 'players';
+export type SeriesTab = 'general' | 'look' | 'news' | 'calendar' | 'inside' | 'game' | 'entry' | 'requests' | 'players';

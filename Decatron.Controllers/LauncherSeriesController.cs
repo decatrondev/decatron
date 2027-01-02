@@ -31,6 +31,8 @@ namespace Decatron.Controllers
     {
         private const int MaxPublic = 60, MaxMine = 100;
 
+        /// <summary>Próximas fechas del calendario que recibe el launcher.</summary>
+        private const int MaxEvents = 8;
         private readonly DecatronDbContext _db;
         private readonly SeriesService _series;
         private readonly SeriesRoleChecker _roles;
@@ -174,6 +176,7 @@ namespace Decatron.Controllers
             var entry = SeriesRules.ReadEntry(s.Entry);
             var names = await NamesAsync(new[] { s.ChannelOwnerId });
             var news = await SeriesNews.ListAsync(_db, s.Id);
+            var events = s.Status == SeriesRules.Ended ? new() : SeriesEvents.Next(await SeriesEvents.ListAsync(_db, s.Id), DateTime.UtcNow, MaxEvents);
             // El borrador solo lo ve el dueño, para probarlo antes de publicarlo
             var packs = s.OwnPackId != null || isOwner ? await SeriesPacks.ListAsync(_db, s.Id) : new();
             var own = packs.FirstOrDefault(p => p.Id == s.OwnPackId);
@@ -186,7 +189,8 @@ namespace Decatron.Controllers
                 series = new
                 {
                     s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, s.LogoUrl, s.BackgroundUrl, s.Accent, hasGameLook = SeriesGameLook.Read(s.GameLook)?.Enabled == true, links = SeriesLook.Read(s.Links), sponsors = SeriesSponsors.Read(s.Sponsors, s.Id),
-                    news = news.Select(n => new { n.Id, n.Title, n.Body, n.ImageUrl, n.Pinned, createdAt = Utc(n.CreatedAt) }), s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
+                    news = news.Select(n => new { n.Id, n.Title, n.Body, n.ImageUrl, n.Pinned, createdAt = Utc(n.CreatedAt) }),
+                    events = events.Select(e => new { e.EventId, e.Date, e.Title, e.Note, startsAt = Utc(e.StartsAt), endsAt = Utc(e.EndsAt), e.Weekly, e.Canceled, e.Moved }), s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
                     s.McVersion, s.Loader, packProjectId = s.PackProjectId ?? oldId, packVersionId = s.PackVersionId ?? oldId, ownPack = OwnPackDto(own), ownDraft = OwnPackDto(draft), s.PackTitle, s.PackVersionName, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt), s.Rules, s.Question,
                     host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform },
                     requirement = new { entry.Mode, entry.MinSubTier, entry.MinFollowDays, entry.Approval },

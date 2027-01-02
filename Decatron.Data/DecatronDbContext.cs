@@ -296,6 +296,7 @@ namespace Decatron.Data
         public DbSet<GameSeriesBlock> GameSeriesBlocks { get; set; }
         public DbSet<GameSeriesGate> GameSeriesGates { get; set; }
         public DbSet<GameSeriesNews> GameSeriesNews { get; set; }
+        public DbSet<GameSeriesEvent> GameSeriesEvents { get; set; }
         public DbSet<GameSeriesTemplate> GameSeriesTemplates { get; set; }
         public DbSet<GameSeriesPack> GameSeriesPacks { get; set; }
         public DbSet<TwitchLeadModeratorSeen> TwitchLeadModeratorsSeen { get; set; }
@@ -2301,6 +2302,24 @@ namespace Decatron.Data
                 entity.Property(e => e.Body).HasMaxLength(1500).HasColumnName("body");
                 entity.Property(e => e.ImageUrl).HasMaxLength(200).HasColumnName("image_url");
                 entity.Property(e => e.Pinned).HasColumnName("pinned");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<GameSeriesEvent>(entity =>
+            {
+                entity.ToTable("game_series_events");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.SeriesId).HasColumnName("series_id");
+                entity.Property(e => e.Title).HasMaxLength(80).HasColumnName("title");
+                entity.Property(e => e.Note).HasMaxLength(300).HasColumnName("note");
+                entity.Property(e => e.LocalStart).HasColumnType("timestamp without time zone").HasColumnName("local_start");
+                entity.Property(e => e.TimeZone).HasMaxLength(64).HasColumnName("time_zone");
+                entity.Property(e => e.Minutes).HasColumnName("minutes");
+                entity.Property(e => e.Weekly).HasColumnName("weekly");
+                entity.Property(e => e.UntilDay).HasColumnName("until_day");
+                entity.Property(e => e.Changes).HasColumnType("jsonb").HasColumnName("changes");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });

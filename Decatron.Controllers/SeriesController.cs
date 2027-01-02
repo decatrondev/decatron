@@ -146,7 +146,7 @@ namespace Decatron.Controllers
                 {
                     success = true,
                     channel = account.Principal.Login, hasTwitch = account.HasTwitch, hasKick = account.HasKick,
-                    limits = new { c.Limits.Tier, c.Limits.MaxActive, c.Limits.MaxSaved, c.Limits.MaxSponsors, c.Limits.MaxPackMb, maxPlayers = SeriesTierLimits.MaxPlayers, maxNews = SeriesNews.Max },
+                    limits = new { c.Limits.Tier, c.Limits.MaxActive, c.Limits.MaxSaved, c.Limits.MaxSponsors, c.Limits.MaxPackMb, c.Limits.MaxEvents, maxPlayers = SeriesTierLimits.MaxPlayers, maxNews = SeriesNews.Max },
                     twitchLevels = new { tokenValid = levels.TokenValid, missing = levels.Missing.Where(m => m.Value.Length > 0).Select(m => m.Key) },
                     series = list.Select(s => SummaryDto(s, counts)),
                     blocks = blocks.Select(b => new { b.Id, b.SeriesId, b.Login, b.McName, b.Note, createdAt = Utc(b.CreatedAt) }),
@@ -157,7 +157,7 @@ namespace Decatron.Controllers
         [HttpGet("{id:long}")]
         public Task<IActionResult> Get(long id) => WithSeries(id, async (a, c, s) =>
             Ok(new { success = true, series = DetailDto(s, IsOwner(a)), members = (await SeriesStore.MembersAsync(c.Db, s.Id)).Select(MemberDto),
-                news = (await SeriesNews.ListAsync(c.Db, s.Id)).Select(NewsDto), packs = (await SeriesPacks.ListAsync(c.Db, s.Id)).Select(PackDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
+                news = (await SeriesNews.ListAsync(c.Db, s.Id)).Select(NewsDto), events = await EventsAsync(c, s.Id), packs = (await SeriesPacks.ListAsync(c.Db, s.Id)).Select(PackDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
 
         // ── Serie ──
 

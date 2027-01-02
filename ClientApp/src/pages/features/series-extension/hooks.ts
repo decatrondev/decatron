@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../../services/api';
 import { renderBanner } from './banner';
-import type { SeriesDetail, OwnPack, SeriesGate, SeriesMember, SeriesNews, SeriesServer, SeriesStatus } from './types';
+import type { SeriesDetail, OwnPack, SeriesGate, SeriesEvent, SeriesMember, SeriesNews, SeriesServer, SeriesStatus } from './types';
 
 type ApiError = { response?: { status?: number; data?: { error?: string } } };
 export const errorCode = (e: unknown): string => (e as ApiError)?.response?.data?.error ?? 'failed';
@@ -36,6 +36,7 @@ export function useSeriesDetail(id: number | null) {
     const [saved, setSaved] = useState('');
     const [members, setMembers] = useState<SeriesMember[]>([]);
     const [news, setNews] = useState<SeriesNews[]>([]);
+    const [events, setEvents] = useState<SeriesEvent[]>([]);
     const [gate, setGate] = useState<SeriesGate | null>(null);
     const [packs, setPacks] = useState<OwnPack[]>([]);
     const [failed, setFailed] = useState<string | null>(null);
@@ -44,11 +45,11 @@ export function useSeriesDetail(id: number | null) {
     const accept = useCallback((s: SeriesDetail) => { setDraft(s); setSaved(JSON.stringify(s)); }, []);
 
     useEffect(() => {
-        setDraft(null); setMembers([]); setNews([]); setGate(null); setPacks([]); setFailed(null);
+        setDraft(null); setMembers([]); setNews([]); setEvents([]); setGate(null); setPacks([]); setFailed(null);
         if (id == null) return;
         let alive = true;
         api.get(`/series/${id}`)
-            .then(({ data }) => { if (alive) { accept(data.series); setMembers(data.members ?? []); setNews(data.news ?? []); setGate(data.gate ?? null); setPacks(data.packs ?? []); } })
+            .then(({ data }) => { if (alive) { accept(data.series); setMembers(data.members ?? []); setNews(data.news ?? []); setEvents(data.events ?? []); setGate(data.gate ?? null); setPacks(data.packs ?? []); } })
             .catch(e => { if (alive) setFailed(errorCode(e)); });
         return () => { alive = false; };
     }, [id, accept]);
@@ -120,7 +121,7 @@ export function useSeriesDetail(id: number | null) {
     }, [id, setSavedPart]);
 
     const dirty = draft != null && JSON.stringify(draft) !== saved;
-    return { draft, set, setSavedPart, dirty, saving, save, move, members, refreshMembers, news, setNews, gate, setGate, packs, setPacks, failed };
+    return { draft, set, setSavedPart, dirty, saving, save, move, members, refreshMembers, news, setNews, events, setEvents, gate, setGate, packs, setPacks, failed };
 }
 
 export type SeriesEdit = ReturnType<typeof useSeriesDetail>;
