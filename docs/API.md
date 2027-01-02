@@ -928,6 +928,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | Method | Route | Access |
 |---|---|---|
 | `GET` | `/api/launcher/series` | JWT |
+| `GET` | `/api/launcher/series/event-notices` | JWT |
 | `POST` | `/api/launcher/series/minecraft-proof` | JWT |
 | `GET` | `/api/launcher/series/{code}` | JWT |
 | `GET` | `/api/launcher/series/{code}/game-look` | JWT |

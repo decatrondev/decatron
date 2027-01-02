@@ -115,6 +115,37 @@ namespace Decatron.Controllers
             });
         }
 
+        /// <summary>
+        /// Lo que el launcher tiene que avisar: los eventos de las próximas 24 horas de las series donde la persona juega y el streamer encendió el aviso.
+        /// El launcher lo pide cada pocos minutos mientras está abierto y decide cuándo mostrarlo.
+        /// </summary>
+        [HttpGet("event-notices")]
+        public async Task<IActionResult> EventNotices()
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var now = DateTime.UtcNow;
+            var list = new List<object>();
+            foreach (var (s, me) in await SeriesStore.MineAsync(_db, person.Principal.UserId, MaxMine))
+            {
+                var set = SeriesNotices.Read(s.Notices).Launcher;
+                if (!set.On || me.Status != SeriesRules.Accepted || !SeriesRules.IsActive(s.Status)) continue;
+                var due = SeriesNotices.Due(await SeriesEvents.ListAsync(_db, s.Id), 24 * 60, now).Take(MaxEvents).ToList();
+                if (due.Count == 0 || await OwnerAsync(s) is not { } owner || await IsBlockedAsync(s, person, me)) continue;
+                var channel = NameOf(owner.Principal, await NamesAsync(new[] { s.ChannelOwnerId }));
+                list.Add(new
+                {
+                    s.Code, s.Name, set.Minutes,
+                    events = due.Select(e =>
+                    {
+                        var (es, en) = SeriesNotices.LauncherTexts(set, s.Name, channel, e.Title);
+                        return new { key = SeriesNotices.BeforeKey(e), e.Title, startsAt = Utc(e.StartsAt), text = new { es, en } };
+                    }),
+                });
+            }
+            return Ok(new { success = true, series = list });
+        }
+
         [HttpGet("{code}")]
         public async Task<IActionResult> Get(string code)
         {
@@ -139,14 +170,17 @@ namespace Decatron.Controllers
         }
 
         private async Task<Dictionary<string, List<GameLookItem>>> LiveAsync(GameSeries s) =>
-            SeriesGameLive.Read(s, await SeriesGate.FindAsync(_db, s.Id), (await SeriesNews.ListAsync(_db, s.Id)).FirstOrDefault(), DateTime.UtcNow);
+            SeriesGameLive.Read(s, await SeriesGate.FindAsync(_db, s.Id), (await SeriesNews.ListAsync(_db, s.Id)).FirstOrDefault(), DateTime.UtcNow, await NextAsync(s));
+
+        private async Task<List<EventDate>> NextAsync(GameSeries s) =>
+            s.Status == SeriesRules.Ended ? new() : SeriesEvents.Next(await SeriesEvents.ListAsync(_db, s.Id), DateTime.UtcNow, MaxEvents);
 
         /// <summary>
         /// El aspecto de la serie dentro de Minecraft: el launcher lo pide al jugar y baja solo las imágenes que le faltan. Sin diseño, o apagado, «design» va vacío.
-        /// live: el launcher conoce los datos en vivo y los recibe aparte; a los demás les va el diseño con esos datos ya puestos.
+        /// live: el launcher conoce los datos en vivo y los recibe aparte; a los demás les va el diseño con esos datos ya puestos. events: además conoce el próximo evento.
         /// </summary>
         [HttpGet("{code}/game-look")]
-        public async Task<IActionResult> GameLook(string code, [FromQuery] bool live = false)
+        public async Task<IActionResult> GameLook(string code, [FromQuery] bool live = false, [FromQuery] bool events = false)
         {
             var (error, s) = await SeenAsync(code);
             if (s == null) return Fail(error!);
@@ -154,6 +188,7 @@ namespace Decatron.Controllers
             if (d?.Enabled != true) d = null;
             var now = d == null ? null : await LiveAsync(s);
             if (d != null && !live) d = SeriesGameLive.Fill(d, now!);
+            else if (d != null && !events) d = SeriesGameLive.WithoutEvents(d);
             return Ok(new { success = true, s.Name, s.Accent, s.LogoUrl, images = $"/api/public/series/assets/{s.Id}/", design = d, live = live ? now : null });
         }
 
@@ -176,7 +211,8 @@ namespace Decatron.Controllers
             var entry = SeriesRules.ReadEntry(s.Entry);
             var names = await NamesAsync(new[] { s.ChannelOwnerId });
             var news = await SeriesNews.ListAsync(_db, s.Id);
-            var events = s.Status == SeriesRules.Ended ? new() : SeriesEvents.Next(await SeriesEvents.ListAsync(_db, s.Id), DateTime.UtcNow, MaxEvents);
+            var events = await NextAsync(s);
+            var notice = SeriesNotices.Read(s.Notices).Launcher;
             // El borrador solo lo ve el dueño, para probarlo antes de publicarlo
             var packs = s.OwnPackId != null || isOwner ? await SeriesPacks.ListAsync(_db, s.Id) : new();
             var own = packs.FirstOrDefault(p => p.Id == s.OwnPackId);
@@ -190,7 +226,7 @@ namespace Decatron.Controllers
                 {
                     s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, s.LogoUrl, s.BackgroundUrl, s.Accent, hasGameLook = SeriesGameLook.Read(s.GameLook)?.Enabled == true, links = SeriesLook.Read(s.Links), sponsors = SeriesSponsors.Read(s.Sponsors, s.Id),
                     news = news.Select(n => new { n.Id, n.Title, n.Body, n.ImageUrl, n.Pinned, createdAt = Utc(n.CreatedAt) }),
-                    events = events.Select(e => new { e.EventId, e.Date, e.Title, e.Note, startsAt = Utc(e.StartsAt), endsAt = Utc(e.EndsAt), e.Weekly, e.Canceled, e.Moved }), s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
+                    events = events.Select(e => new { e.EventId, e.Date, e.Title, e.Note, startsAt = Utc(e.StartsAt), endsAt = Utc(e.EndsAt), e.Weekly, e.Canceled, e.Moved }), noticeMinutes = notice.On ? notice.Minutes : (int?)null, s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
                     s.McVersion, s.Loader, packProjectId = s.PackProjectId ?? oldId, packVersionId = s.PackVersionId ?? oldId, ownPack = OwnPackDto(own), ownDraft = OwnPackDto(draft), s.PackTitle, s.PackVersionName, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt), s.Rules, s.Question,
                     host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform },
                     requirement = new { entry.Mode, entry.MinSubTier, entry.MinFollowDays, entry.Approval },

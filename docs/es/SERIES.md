@@ -87,7 +87,7 @@ Pestaña del mismo nombre: cómo se ven cinco pantallas del juego (carga, entran
 
 El launcher pide el diseño al jugar (`GET /api/launcher/series/{code}/game-look`) y baja solo las imágenes y la canción que le faltan.
 
-**Datos en vivo.** Un texto puede mostrar el estado del servidor; un recuadro, las noticias o las reglas; y la parte de redes, las de la serie. En el editor se elige en «Qué muestra»; las plantillas de fábrica ya vienen así y los diseños guardados no cambian solos.
+**Datos en vivo.** Un texto puede mostrar el estado del servidor; un recuadro, las noticias, las reglas o el próximo evento; y la parte de redes, las de la serie. En el editor se elige en «Qué muestra»; las plantillas de fábrica ya vienen así y los diseños guardados no cambian solos.
 
 | Dato | Qué sale | Si no hay |
 |---|---|---|
@@ -95,8 +95,11 @@ El launcher pide el diseño al jugar (`GET /api/launcher/series/{code}/game-look
 | Noticias | La fijada o la última: título y hasta 160 letras del texto | El recuadro no se ve |
 | Reglas | Una por renglón, hasta 11 | El recuadro no se ve |
 | Redes | Las de la pestaña Aspecto | La parte no se ve |
+| Próximo evento | El siguiente del calendario que no esté cancelado: título, día, hora y, si faltan menos de 12 horas, cuánto falta. En la hora de cada jugador | El recuadro no se ve |
 
 Con el juego abierto, el launcher los vuelve a pedir cada minuto (`GET …/game-look/live`) y los deja en un archivo que el mod relee; el mod no se conecta a internet. Si pasan 5 minutos sin datos nuevos, deja de mostrar el servidor. Un launcher anterior al 0.2.15 recibe el diseño con los datos del momento ya puestos y sin el servidor (`SeriesGameLive.cs`).
+
+El próximo evento se ve con Decatron Launcher 0.2.19 o posterior, que lo pide con `events=true`; a uno anterior se le quita ese recuadro. El mod escribe la hora y lo que falta, así que sigue bien aunque se corte internet (`Soon.java` en el repositorio del launcher).
 
 **Música.** Una canción por serie, opcional. Se sube en la tarjeta «Música» (MP3, WAV, OGG, M4A o AAC, hasta 20 MB y 5 minutos) después de confirmar que se puede usar; el bot la convierte a OGG con el volumen igualado (`SoundMediaProcessor.ConvertSongAsync`). Suena con Decatron Launcher 0.2.16 o posterior.
 
@@ -162,11 +165,13 @@ Pestaña Avisos. Todo nace apagado y solo funciona con la serie abierta o cerrad
 | Aviso | Dónde | Cuándo |
 |---|---|---|
 | Antes de cada evento | Discord; chat de Twitch y de Kick | 10, 30 o 60 minutos antes de cada fecha. En el chat, solo si el canal está en directo en esa plataforma y el bot está encendido |
+| Antes de cada evento | Decatron Launcher | 10, 30 o 60 minutos antes, a los jugadores aceptados que lo tengan abierto |
 | Fecha cambiada o cancelada | Discord | Un minuto después del último cambio |
 | Noticia | Discord | Un minuto después de publicarla, con su texto y su imagen |
 
 - **Discord:** un servidor ya vinculado al canal, un canal donde el bot pueda escribir y, si se quiere, un rol para mencionar. Ninguna otra mención del texto notifica a nadie. Solo el dueño del canal o alguien con control total cambia esta parte; los moderadores la ven y pueden cambiar la del chat.
 - **Textos:** hasta 300 letras en Discord y en el chat. Uno vacío usa el de fábrica, en el idioma del canal. Datos, en cualquiera de los dos idiomas: `{evento}`, `{minutos}`, `{hora}`, `{fecha}`, `{noticia}`, `{serie}`, `{canal}`. Discord muestra a cada persona su hora; el chat usa la zona horaria del evento.
+- **Decatron Launcher:** desde la versión 0.2.19, con un texto en español y otro en inglés; cada persona lee el de su launcher, con su hora. Cada una puede apagar los avisos de una serie o todos. El launcher pregunta cada cinco minutos qué eventos hay en las próximas 24 horas y vuelve a preguntar antes de avisar, para no anunciar uno recién cancelado. Lo puede cambiar un moderador. Estos avisos no salen en «Último aviso», porque cada launcher muestra el suyo.
 - **Cambios:** deshacer uno dentro de ese minuto no manda nada. Una fecha movida vuelve a avisar antes de su hora nueva. Agregar o borrar un evento, cambiar solo su título o su detalle, o editar una noticia no avisa.
 - **Fallos:** si Discord no responde se reintenta cada minuto, hasta una hora o hasta que empiece el evento. Si falta el canal, el rol o el permiso, no se reintenta. La pestaña muestra el último aviso de cada sitio y, si falló, por qué.
 - **Prueba:** el botón manda el mensaje marcado como prueba, sin mencionar a nadie. En el chat sale aunque el canal no esté en directo.
@@ -183,8 +188,9 @@ Rutas en `/api/launcher/series` (`LauncherSeriesController`), con la sesión OAu
 |---|---|---|
 | `GET` | `/api/launcher/series` | `mine` (las de la persona) y `open` (públicas que reciben solicitudes) |
 | `GET` | `/api/launcher/series/{code}` | Detalle y situación de la persona. Lleva `hasAddress`, nunca la dirección |
-| `GET` | `/api/launcher/series/{code}/game-look` | El diseño de las pantallas del juego. Con `?live=true`, los datos en vivo van aparte en `live` |
+| `GET` | `/api/launcher/series/{code}/game-look` | El diseño de las pantallas del juego. Con `?live=true`, los datos en vivo van aparte en `live`; con `&events=true`, también los próximos eventos |
 | `GET` | `/api/launcher/series/{code}/game-look/live` | Solo los datos en vivo |
+| `GET` | `/api/launcher/series/event-notices` | Los eventos de las próximas 24 horas de las series donde la persona está aceptada y el aviso está encendido, con sus textos |
 | `POST` | `/api/launcher/series/{code}/play` | Da un pase para la puerta y `serverAddress`, solo a un aceptado con la serie activa. Se repite cada `renewSeconds` mientras el juego está abierto |
 | `POST` | `/api/launcher/series/{code}/stop` | Devuelve el pase al cerrar el juego |
 | `POST` | `/api/launcher/series/minecraft-proof` | Da un `serverId` de un solo uso, válido cinco minutos |

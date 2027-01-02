@@ -52,7 +52,7 @@ export function PartFields({ part: p, canCopy, busy, links, live, patch, shift, 
                         <Select value={bound ?? 'fixed'} onChange={v => patch(setLive(p, v === 'fixed' ? undefined : v as LiveBind, live))}
                             options={[{ value: 'fixed', label: t(p.type === 'social' ? 'inside.shows_fixedLinks' : 'inside.shows_fixed') }, ...LIVE[p.type]!.map(b => ({ value: b as string, label: t(`inside.shows_${b}`) }))]} />
                     </Field>
-                    {bound && <p className="text-xs 3xl:text-sm text-ds-soft">{t(`inside.liveHelp_${bound}`)} {t('inside.liveHelp')}</p>}
+                    {bound && <p className="text-xs 3xl:text-sm text-ds-soft">{t(`inside.liveHelp_${bound}`)} {bound !== 'event' && t('inside.liveHelp')}</p>}
                     {bound && !live[bound] && <Notice tone="info"><p>{t(`inside.liveNone_${bound}`)}</p></Notice>}
                 </div>
             )}
@@ -91,7 +91,7 @@ export function PartFields({ part: p, canCopy, busy, links, live, patch, shift, 
                 <div className="space-y-4">
                     {items.map((it, i) => (
                         <div key={i} className="border border-ds-border rounded-lg p-3 space-y-3" data-testid="panel-line">
-                            {bound && <p className={labelClass}>{t(i === 0 ? 'inside.line_head' : bound === 'rules' ? 'inside.line_rules' : i === 1 ? 'inside.line_title' : 'inside.line_body')}</p>}
+                            {bound && <p className={labelClass}>{t(i === 0 ? 'inside.line_head' : bound === 'rules' ? 'inside.line_rules' : bound === 'event' ? (i === 1 ? 'inside.line_event' : 'inside.line_when') : i === 1 ? 'inside.line_title' : 'inside.line_body')}</p>}
                             {(!bound || i === 0) && <TwoWords value={it.text} onChange={text => setItem(i, { text })} lines max={400} />}
                             <Grid2>
                                 <Field label={t('look.size')}><NumberInput value={it.size ?? 26} min={8} max={300} onChange={v => setItem(i, { size: Math.round(v) })} /></Field>

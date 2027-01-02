@@ -35,6 +35,9 @@ namespace Decatron.Services.Series
         public string? Color { get; set; }
         public bool? Bold { get; set; }
         public string? Url { get; set; }
+        /// <summary>Solo en el próximo evento (SeriesGameLive): cuándo empieza y termina, en UTC. El mod escribe la hora del equipo de cada persona.</summary>
+        public string? At { get; set; }
+        public string? End { get; set; }
     }
 
     public sealed class GameLookPart

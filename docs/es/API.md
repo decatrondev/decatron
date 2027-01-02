@@ -928,6 +928,7 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | Método | Ruta | Acceso |
 |---|---|---|
 | `GET` | `/api/launcher/series` | JWT |
+| `GET` | `/api/launcher/series/event-notices` | JWT |
 | `POST` | `/api/launcher/series/minecraft-proof` | JWT |
 | `GET` | `/api/launcher/series/{code}` | JWT |
 | `GET` | `/api/launcher/series/{code}/game-look` | JWT |

@@ -138,6 +138,25 @@ public class SeriesGameLookTests
         Assert.Equal(new[] { "mal" }, empty.Screens["pause"]!.Parts!.Where(p => p!.Type == "panel").Select(p => p!.Id));
     }
 
+    [Fact(DisplayName = "Dentro de Minecraft: el próximo evento va con su hora en UTC, sin los cancelados, y un launcher anterior no recibe el recuadro")]
+    public void NextEvent()
+    {
+        var at = new DateTime(2027, 1, 10, 1, 0, 0, DateTimeKind.Utc);
+        EventDate E(long id, int days, bool off = false, DateTime? ends = null) => new(id, "2027-01-09", $"Episodio {id}", "", at.AddDays(days), ends, false, off, false);
+        var live = SeriesGameLive.Read(new(), null, null, at, new[] { E(1, 0, true), E(2, 1), E(3, 2, false, at.AddDays(2).AddMinutes(30)), E(4, 3), E(5, 4) });
+        Assert.Equal(new[] { ("Episodio 2", "2027-01-11T01:00:00Z", "2027-01-11T03:00:00Z"), ("Episodio 3", "2027-01-12T01:00:00Z", "2027-01-12T01:30:00Z"), ("Episodio 4", "2027-01-13T01:00:00Z", "2027-01-13T03:00:00Z") },
+            live["event"].Select(i => (i.Text!["en"]!, i.At!, i.End!)));
+        Assert.Empty(SeriesGameLive.Read(new(), null, null, at, new[] { E(1, 0, true) }));
+
+        var d = Template("cine");
+        Parts(d, "menu").First(p => p!["type"]!.GetValue<string>() == "panel")!["bind"] = "event";
+        Assert.Equal("event", Read(d).Screens!["menu"]!.Parts!.Single(p => p!.Type == "panel")!.Bind);
+        Assert.DoesNotContain(SeriesGameLive.Fill(Read(d), live).Screens!["menu"]!.Parts!, p => p!.Type == "panel");
+        var before = SeriesGameLive.WithoutEvents(Read(d)).Screens!["menu"]!.Parts!;
+        Assert.DoesNotContain(before, p => p!.Type == "panel");
+        Assert.Contains(before, p => p!.Type == "button");
+    }
+
     [Fact(DisplayName = "Dentro de Minecraft: la canción lleva su botón, sin ella no queda, y un launcher anterior no la nota")]
     public void Music()
     {

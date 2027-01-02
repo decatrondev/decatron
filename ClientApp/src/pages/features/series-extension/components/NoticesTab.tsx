@@ -10,13 +10,16 @@ import { Grid2, Notice, area, muted, useDates } from './ui';
 
 const MAX = 300, MINUTES = [10, 30, 60];
 const VARS: Record<NoticeKind, string[]> = {
-    before: ['evento', 'minutos', 'hora', 'serie', 'canal'], moved: ['evento', 'fecha', 'serie', 'canal'], canceled: ['evento', 'fecha', 'serie', 'canal'], news: ['noticia', 'serie', 'canal'], chat: ['evento', 'minutos', 'hora', 'serie', 'canal'],
+    before: ['evento', 'minutos', 'hora', 'serie', 'canal'], moved: ['evento', 'fecha', 'serie', 'canal'], canceled: ['evento', 'fecha', 'serie', 'canal'], news: ['noticia', 'serie', 'canal'], chat: ['evento', 'minutos', 'hora', 'serie', 'canal'], launcher: ['evento', 'minutos', 'hora', 'serie', 'canal'],
 };
 type Discord = SeriesNotices['discord'];
 const FIELD = { before: 'beforeText', moved: 'movedText', canceled: 'canceledText', news: 'newsText' } as const;
 
+/** El bot acepta cada dato en los dos idiomas, sin importar el del panel. */
+const IN_ENGLISH: Record<string, string> = { evento: 'event', minutos: 'minutes', hora: 'time', fecha: 'date', noticia: 'news', serie: 'series', canal: 'channel' };
+
 /** Un texto con sus datos y cómo queda. Vacío = el de fábrica. */
-function Message({ kind, value, factory, sample, disabled, onChange }: { kind: NoticeKind; value: string; factory: string; sample: Record<string, string>; disabled?: boolean; onChange: (v: string) => void }) {
+function Message({ kind, title, value, factory, sample, disabled, onChange }: { kind: NoticeKind; title?: string; value: string; factory: string; sample: Record<string, string>; disabled?: boolean; onChange: (v: string) => void }) {
     const { t } = useTranslation('series');
     const box = useRef<HTMLTextAreaElement>(null);
     const text = value || factory;
@@ -27,13 +30,13 @@ function Message({ kind, value, factory, sample, disabled, onChange }: { kind: N
         requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(at + code.length, at + code.length); });
     };
     const label = (v: string) => `{${t(`notices.var_${v}`)}}`;
-    // Los textos de fábrica llegan en el idioma del canal, que puede no ser el del panel: se reemplazan los dos
-    const names = Object.fromEntries(VARS[kind].flatMap(v => [[v, sample[v]], [t(`notices.var_${v}`, { lng: 'en' }), sample[v]], [t(`notices.var_${v}`), sample[v]]]));
+    const names = Object.fromEntries(VARS[kind].flatMap(v => [[v, sample[v]], [IN_ENGLISH[v], sample[v]]]));
+    const name = title ?? t(`notices.text_${kind}`);
     const shown = text.replace(/\{(\w+)\}/g, (all, v: string) => names[v.toLowerCase()] ?? all);
     return (
         <div className="space-y-2" data-testid={`notice-${kind}`}>
-            <span className={labelClass}>{t(`notices.text_${kind}`)}</span>
-            <textarea ref={box} className={area} rows={2} maxLength={MAX} disabled={disabled} value={text} aria-label={t(`notices.text_${kind}`)} onChange={e => change(e.target.value)} />
+            <span className={labelClass}>{name}</span>
+            <textarea ref={box} className={area} rows={2} maxLength={MAX} disabled={disabled} value={text} aria-label={name} onChange={e => change(e.target.value)} />
             <div className="flex flex-wrap items-center gap-1.5">
                 {VARS[kind].map(v => <button key={v} type="button" disabled={disabled} className="ds-btn ds-btn--secondary ds-btn--sm font-mono" onClick={() => insert(label(v))}>{label(v)}</button>)}
                 {value && <button type="button" disabled={disabled} className="ds-btn ds-btn--ghost ds-btn--sm" onClick={() => onChange('')}><RotateCcw className="w-4 h-4" />{t('notices.restore')}</button>}
@@ -43,12 +46,12 @@ function Message({ kind, value, factory, sample, disabled, onChange }: { kind: N
     );
 }
 
-/** Avisos por Discord y por el chat. Los ajustes se guardan con la serie; el bot los manda solo. */
+/** Avisos por Discord, por el chat y en el launcher. Los ajustes se guardan con la serie; el bot los manda solo. */
 export default function NoticesTab({ edit, channel, onDone }: { edit: SeriesEdit; channel: string; onDone: (code: string | null, ok?: string) => void }) {
     const { t, i18n } = useTranslation('series');
     const navigate = useNavigate();
     const date = useDates();
-    const s = edit.draft!, n = s.notices, d = n.discord, c = n.chat;
+    const s = edit.draft!, n = s.notices, d = n.discord, c = n.chat, l = n.launcher;
     const [options, setOptions] = useState<NoticeOptions | null>(null);
     const [failed, setFailed] = useState(false);
     const [guild, setGuild] = useState<NoticeGuild | null>(null);
@@ -70,6 +73,7 @@ export default function NoticesTab({ edit, channel, onDone }: { edit: SeriesEdit
 
     const setDiscord = (patch: Partial<Discord>) => edit.set({ notices: { ...n, discord: { ...d, ...patch } } });
     const setChat = (patch: Partial<SeriesNotices['chat']>) => edit.set({ notices: { ...n, chat: { ...c, ...patch } } });
+    const setLauncher = (patch: Partial<SeriesNotices['launcher']>) => edit.set({ notices: { ...n, launcher: { ...l, ...patch } } });
     const test = async (target: 'discord' | 'twitch' | 'kick', kind: NoticeKind) => {
         setBusy(true);
         const code = await run(() => api.post(`/series/${s.id}/notices/test`, { target, kind, notices: n }));
@@ -178,6 +182,19 @@ export default function NoticesTab({ edit, channel, onDone }: { edit: SeriesEdit
                         <>
                             {minutes(c.minutes, v => setChat({ minutes: v }))}
                             <Message kind="chat" value={c.text} factory={options.defaults.chat} sample={sample(c.minutes, true)} onChange={v => setChat({ text: v })} />
+                        </>
+                    )}
+                </div>
+            </Card>
+            <Card title={t('notices.launcherTitle')} description={t('notices.launcherDesc')}>
+                <div className="space-y-5">
+                    <Toggle checked={l.on} onChange={on => setLauncher({ on })} label={t('notices.launcherOn')} hint={t('notices.launcherOnHint')} />
+                    {l.on && (
+                        <>
+                            {minutes(l.minutes, v => setLauncher({ minutes: v }))}
+                            <p className={muted}>{t('notices.launcherText')}</p>
+                            <Message kind="launcher" title={t('inside.text_es')} value={l.textEs} factory={options.launcher.es} sample={sample(l.minutes, false)} onChange={textEs => setLauncher({ textEs })} />
+                            <Message kind="launcher" title={t('inside.text_en')} value={l.textEn} factory={options.launcher.en} sample={sample(l.minutes, false)} onChange={textEn => setLauncher({ textEn })} />
                         </>
                     )}
                 </div>

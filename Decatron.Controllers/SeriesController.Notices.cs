@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Decatron.Controllers
 {
     /// <summary>
-    /// Avisos de la serie (pestaña «Avisos»). Los del chat, quien maneja la serie. Los de Discord, solo quien tiene control total en el canal, como las
+    /// Avisos de la serie (pestaña «Avisos»). Los del chat y del launcher, quien maneja la serie. Los de Discord, solo quien tiene control total en el canal, como las
     /// alertas de directo: eligen dónde escribe el bot y a quién menciona. A los demás se les conserva lo que hay.
     /// </summary>
     public partial class SeriesController
@@ -44,6 +44,7 @@ namespace Decatron.Controllers
                     success = true, canDiscord = can, guilds,
                     chats = chats.Select(x => new { x.Platform, x.BotEnabled }),
                     defaults = new[] { NoticeKinds.Before, NoticeKinds.Moved, NoticeKinds.Canceled, NoticeKinds.News, NoticeKinds.Chat }.ToDictionary(k => k, k => SeriesNotices.Default(k, lang)),
+                    launcher = new { es = SeriesNotices.Default(NoticeKinds.Launcher, "es"), en = SeriesNotices.Default(NoticeKinds.Launcher, "en") },
                     last = last.GroupBy(n => n.Target).Select(g => g.First()).Select(n => new { n.Target, n.Title, n.State, n.Error, at = Utc(n.DoneAt ?? n.DueAt) }),
                 });
             });

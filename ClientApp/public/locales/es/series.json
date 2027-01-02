@@ -676,7 +676,9 @@
     "notices2": "Para Discord, el servidor tiene que estar vinculado a tu canal. Ejemplo: un canal «anuncios» y el rol de tus jugadores.",
     "notices3": "En el chat de Twitch y Kick solo avisa antes de los eventos y solo si estás en directo.",
     "notices4": "Puedes cambiar cada texto y mandarte una prueba antes de guardar.",
-    "notices5": "Si un aviso no sale, la pestaña dice por qué y cómo arreglarlo."
+    "notices5": "Si un aviso no sale, la pestaña dice por qué y cómo arreglarlo.",
+    "notices6": "En el launcher avisa a los jugadores aceptados que lo tengan abierto, en su idioma y con su hora. Cada uno puede apagarlo.",
+    "inside9": "Un recuadro puede mostrar el próximo evento del calendario, con cuánto falta y en la hora de cada jugador: agrega «Recuadro con texto» y elige «Próximo evento»."
   },
   "inside": {
     "title": "Dentro de Minecraft",
@@ -847,7 +849,12 @@
     "musicRemoveConfirm": "Sí, quitarla",
     "musicFormats": "MP3, WAV, OGG, M4A o AAC, hasta {{mb}} MB y {{minutes}} minutos. Le igualamos el volumen.",
     "act_music": "Silenciar la música",
-    "musicButton": "El juego le agrega «sí» o «no». Con él, cada jugador apaga o enciende la canción, y se recuerda."
+    "musicButton": "El juego le agrega «sí» o «no». Con él, cada jugador apaga o enciende la canción, y se recuerda.",
+    "shows_event": "Próximo evento",
+    "liveHelp_event": "El próximo del calendario: título, día y cuánto falta, en la hora de cada jugador. Se actualiza solo, también con Minecraft abierto. Se ve con Decatron Launcher 0.2.19 o posterior.",
+    "liveNone_event": "No hay eventos por venir en el calendario: este recuadro no se ve en el juego hasta que agregues uno. No es un error.",
+    "line_event": "Título del evento",
+    "line_when": "Cuándo es"
   },
   "pack": {
     "title": "Tu propio modpack",
@@ -1008,6 +1015,11 @@
     "var_fecha": "fecha",
     "var_noticia": "noticia",
     "var_serie": "serie",
-    "var_canal": "canal"
+    "var_canal": "canal",
+    "launcherTitle": "Decatron Launcher",
+    "launcherDesc": "A los jugadores aceptados, mientras tienen el launcher abierto, aunque esté minimizado.",
+    "launcherOn": "Avisar antes de cada evento",
+    "launcherOnHint": "Cada persona puede apagarlo en su launcher. Hace falta la versión 0.2.19 o posterior.",
+    "launcherText": "Cada persona lo lee en el idioma de su launcher, con su hora. Arriba del texto salen la serie y el título del evento."
   }
 }

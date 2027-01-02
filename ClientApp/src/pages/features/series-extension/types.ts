@@ -30,7 +30,7 @@ export interface SeriesEventDate { date: string; startsAt: string; canceled: boo
 /** start, until: en la hora de timeZone. Sin fechas: ya terminó. */
 export interface SeriesEvent { id: number; title: string; note: string; start: string; timeZone: string; minutes?: number | null; weekly: boolean; until?: string | null; dates: SeriesEventDate[] }
 
-export type NoticeKind = 'before' | 'moved' | 'canceled' | 'news' | 'chat';
+export type NoticeKind = 'before' | 'moved' | 'canceled' | 'news' | 'chat' | 'launcher';
 /** Avisos de la serie. Un texto vacío es el de fábrica; sin roleId no se menciona a nadie. */
 export interface SeriesNotices {
     discord: {
@@ -38,10 +38,12 @@ export interface SeriesNotices {
         before: boolean; changes: boolean; news: boolean; minutes: number; beforeText: string; movedText: string; canceledText: string; newsText: string;
     };
     chat: { twitch: boolean; kick: boolean; minutes: number; text: string };
+    /** En el launcher de los aceptados, con un texto por idioma. */
+    launcher: { on: boolean; minutes: number; textEs: string; textEn: string };
 }
 /** Lo que hace falta para elegir. guilds: los vinculados al canal; defaults: en el idioma del canal; last: el último aviso de cada sitio. */
 export interface NoticeOptions {
-    canDiscord: boolean; guilds: { id: string; name: string }[]; chats: { platform: 'twitch' | 'kick'; botEnabled: boolean }[]; defaults: Record<NoticeKind, string>;
+    canDiscord: boolean; guilds: { id: string; name: string }[]; chats: { platform: 'twitch' | 'kick'; botEnabled: boolean }[]; defaults: Record<Exclude<NoticeKind, 'launcher'>, string>; /** Los de fábrica del launcher, en los dos idiomas. */ launcher: { es: string; en: string };
     last: { target: string; title: string; state: string; error?: string | null; at: string }[];
 }
 export interface NoticeGuild { channels: { id: string; name: string; group?: string | null; canPost: boolean }[]; roles: { id: string; name: string; canMention: boolean }[] }

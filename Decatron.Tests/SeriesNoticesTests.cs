@@ -71,6 +71,20 @@ public class SeriesNoticesTests
         Assert.Equal(Role, SeriesNotices.Read(SeriesNotices.Write(Set(s => s.Discord.RoleId = Role))).Discord.RoleId);
     }
 
+    [Fact(DisplayName = "Avisos en el launcher: nacen apagados, un texto por idioma, y los minutos y la hora los pone cada equipo")]
+    public void Launcher()
+    {
+        var off = SeriesNotices.Read("{}").Launcher;
+        Assert.Equal((false, 30, "", ""), (off.On, off.Minutes, off.TextEs, off.TextEn));
+        var own = SeriesNotices.Read("""{"launcher":{"on":true,"minutes":11,"textEs":"¡{evento} en {minutos}!\n{SERIE} de {channel} a las {hora} {otro}"}}""").Launcher;
+        Assert.Equal((true, 30), (own.On, own.Minutes));
+        var (es, en) = SeriesNotices.LauncherTexts(own, "Deca", "Ana", "Final");
+        Assert.Equal("¡Final en {minutes}! Deca de Ana a las {time} {otro}", es);
+        // El idioma sin texto propio usa el de fábrica
+        Assert.Equal("Starts in {minutes} min, at {time}.", en);
+        Assert.Equal(60, SeriesNotices.Read(SeriesNotices.Write(new() { Launcher = new() { Minutes = 60 } })).Launcher.Minutes);
+    }
+
     [Fact(DisplayName = "Avisos: textos con sus datos, hora de cada persona en Discord y la del evento en el chat")]
     public void Texts()
     {

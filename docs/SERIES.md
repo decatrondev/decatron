@@ -87,7 +87,7 @@ The tab of the same name sets how five game screens look (loading, joining, main
 
 The launcher asks for the design when playing (`GET /api/launcher/series/{code}/game-look`) and downloads only the images and the song it is missing.
 
-**Live data.** A text can show the server status; a box, the news or the rules; and the social links part, the series' own. It is chosen in the editor under “What it shows”; the factory templates come that way and saved designs don't change by themselves.
+**Live data.** A text can show the server status; a box, the news, the rules or the next event; and the social links part, the series' own. It is chosen in the editor under “What it shows”; the factory templates come that way and saved designs don't change by themselves.
 
 | Data | What it shows | If there is none |
 |---|---|---|
@@ -95,8 +95,11 @@ The launcher asks for the design when playing (`GET /api/launcher/series/{code}/
 | News | The pinned post or the latest: title and up to 160 letters of the text | The box is not shown |
 | Rules | One per line, up to 11 | The box is not shown |
 | Networks | Those in the Look tab | The part is not shown |
+| Next event | The next one in the calendar that isn't canceled: title, day, time and, when less than 12 hours are left, how long is left. In each player's time | The box is not shown |
 
 While the game is open, the launcher asks for them again every minute (`GET …/game-look/live`) and leaves them in a file the mod rereads; the mod never goes online. After 5 minutes without new data, it stops showing the server. A launcher older than 0.2.15 gets the design with the current data already in place and without the server (`SeriesGameLive.cs`).
+
+The next event shows with Decatron Launcher 0.2.19 or later, which asks for it with `events=true`; older ones get the design without that box. The mod writes the time and how long is left, so it stays right even if the connection drops (`Soon.java` in the launcher's repository).
 
 **Music.** One song per series, optional. It is uploaded in the “Music” card (MP3, WAV, OGG, M4A or AAC, up to 20 MB and 5 minutes) after confirming it can be used; the bot converts it to OGG with its volume evened out (`SoundMediaProcessor.ConvertSongAsync`). It plays with Decatron Launcher 0.2.16 or later.
 
@@ -162,11 +165,13 @@ Notices tab. Everything starts turned off and only works while the series is ope
 | Notice | Where | When |
 |---|---|---|
 | Before each event | Discord; Twitch and Kick chat | 10, 30 or 60 minutes before each date. In the chat, only if the channel is live on that platform and the bot is on |
+| Before each event | Decatron Launcher | 10, 30 or 60 minutes before, to accepted players who have it open |
 | Changed or canceled date | Discord | One minute after the last change |
 | News | Discord | One minute after publishing, with its text and image |
 
 - **Discord:** a server already linked to the channel, a channel where the bot can write and, optionally, a role to mention. No other mention in the text notifies anyone. Only the channel owner or someone with full control can change this part; moderators see it and can change the chat part.
 - **Texts:** up to 300 letters on Discord and in the chat. An empty one uses the default, in the channel's language. Data, in either language: `{event}`, `{minutes}`, `{time}`, `{date}`, `{news}`, `{series}`, `{channel}`. Discord shows each person their own time; the chat uses the event's time zone.
+- **Decatron Launcher:** from version 0.2.19, with one text in Spanish and another in English; each person reads the one for their launcher, in their own time. Each one can turn off the notices of one series or all of them. The launcher asks every five minutes which events are in the next 24 hours and asks again before notifying, so it doesn't announce one that was just canceled. A moderator can change it. These notices aren't listed under “Last notice”, because each launcher shows its own.
 - **Changes:** undoing one within that minute sends nothing. A moved date gets a new notice before its new time. Adding or deleting an event, changing only its title or details, or editing news isn't announced.
 - **Failures:** if Discord doesn't respond it is tried again every minute, for up to one hour or until the event starts. If the channel, the role or the permission is missing it isn't tried again. The tab shows the last notice for each place and, if it failed, why.
 - **Test:** the button sends the message marked as a test, without mentioning anyone. In the chat it is sent even if the channel isn't live.
@@ -183,8 +188,9 @@ Routes under `/api/launcher/series` (`LauncherSeriesController`), with the perso
 |---|---|---|
 | `GET` | `/api/launcher/series` | `mine` (the person's) and `open` (public ones taking requests) |
 | `GET` | `/api/launcher/series/{code}` | Details and the person's situation. Carries `hasAddress`, never the address |
-| `GET` | `/api/launcher/series/{code}/game-look` | The design of the game screens. With `?live=true`, the live data comes separately in `live` |
+| `GET` | `/api/launcher/series/{code}/game-look` | The design of the game screens. With `?live=true`, the live data comes separately in `live`; with `&events=true`, the next events too |
 | `GET` | `/api/launcher/series/{code}/game-look/live` | Only the live data |
+| `GET` | `/api/launcher/series/event-notices` | The events in the next 24 hours of the series where the person is accepted and the notice is on, with their texts |
 | `POST` | `/api/launcher/series/{code}/play` | Gives a pass for the gate and `serverAddress`, only to an accepted player while the series is active. Repeated every `renewSeconds` while the game is open |
 | `POST` | `/api/launcher/series/{code}/stop` | Returns the pass when the game closes |
 | `POST` | `/api/launcher/series/minecraft-proof` | Gives a single-use `serverId`, valid for five minutes |

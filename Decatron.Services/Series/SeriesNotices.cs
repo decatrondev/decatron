@@ -41,17 +41,27 @@ namespace Decatron.Services.Series
         public string Text { get; set; } = "";
     }
 
+    /// <summary>Aviso en el launcher de los aceptados antes de un evento, mientras lo tienen abierto. Un texto por idioma; vacío = el de fábrica.</summary>
+    public sealed class SeriesLauncherNotices
+    {
+        public bool On { get; set; }
+        public int Minutes { get; set; } = 30;
+        public string TextEs { get; set; } = "";
+        public string TextEn { get; set; } = "";
+    }
+
     /// <summary>Ajustes de los avisos de una serie (game_series.notices). Todo nace apagado.</summary>
     public sealed class SeriesNoticeSettings
     {
         public SeriesDiscordNotices Discord { get; set; } = new();
         public SeriesChatNotices Chat { get; set; } = new();
+        public SeriesLauncherNotices Launcher { get; set; } = new();
     }
 
     public static class NoticeTargets { public const string Discord = "discord", Twitch = "twitch", Kick = "kick"; }
 
     /// <summary>Qué mensaje es. En la cola, «moved» y «canceled» van juntos como Change: se decide al mandarlo.</summary>
-    public static class NoticeKinds { public const string Before = "before", Moved = "moved", Canceled = "canceled", News = "news", Chat = "chat", Change = "change"; }
+    public static class NoticeKinds { public const string Before = "before", Moved = "moved", Canceled = "canceled", News = "news", Chat = "chat", Launcher = "launcher", Change = "change"; }
 
     /// <summary>Lo que se pone en los textos. At: la hora del evento, en UTC.</summary>
     public sealed record NoticeData(string Series, string Channel, string Title, DateTime? At, string TimeZone, int Minutes);
@@ -78,6 +88,7 @@ namespace Decatron.Services.Series
             [NoticeKinds.Canceled] = ("❌ Se cancela «{evento}» ({fecha}).", "❌ “{event}” ({date}) is canceled."),
             [NoticeKinds.News] = ("📢 Hay una noticia de {serie}.", "📢 There is news from {series}."),
             [NoticeKinds.Chat] = ("⏰ «{evento}» empieza en {minutos} min. Es parte de la serie {serie}.", "⏰ “{event}” starts in {minutes} min. It is part of the {series} series."),
+            [NoticeKinds.Launcher] = ("Empieza en {minutos} min, a las {hora}.", "Starts in {minutes} min, at {time}."),
         };
 
         // ── Ajustes ──
@@ -97,6 +108,7 @@ namespace Decatron.Services.Series
             static int Minutes(int m) => MinuteOptions.Contains(m) ? m : 30;
             var d = s?.Discord ?? new();
             var c = s?.Chat ?? new();
+            var l = s?.Launcher ?? new();
             var guild = Id(d.GuildId);
             var channel = guild == null ? null : Id(d.ChannelId);
             var role = channel == null ? null : Id(d.RoleId);
@@ -111,6 +123,7 @@ namespace Decatron.Services.Series
                     BeforeText = Text(d.BeforeText), MovedText = Text(d.MovedText), CanceledText = Text(d.CanceledText), NewsText = Text(d.NewsText),
                 },
                 Chat = new() { Twitch = c.Twitch, Kick = c.Kick, Minutes = Minutes(c.Minutes), Text = SeriesRules.CleanLine(c.Text, MaxText) },
+                Launcher = new() { On = l.On, Minutes = Minutes(l.Minutes), TextEs = SeriesRules.CleanLine(l.TextEs, MaxText), TextEn = SeriesRules.CleanLine(l.TextEn, MaxText) },
             };
         }
 
@@ -129,6 +142,19 @@ namespace Decatron.Services.Series
                 NoticeKinds.News => s.Discord.NewsText, _ => s.Chat.Text,
             };
             return string.IsNullOrWhiteSpace(own) ? Default(kind, lang) : own;
+        }
+
+        /// <summary>
+        /// El texto del launcher en cada idioma, con {minutos} y {hora} sin poner: eso lo sabe el equipo de cada persona. El que el streamer no escribió es el de fábrica.
+        /// </summary>
+        public static (string Es, string En) LauncherTexts(SeriesLauncherNotices l, string series, string channel, string title)
+        {
+            string Put(string own, string lang) => TokenRx.Replace(own.Length > 0 ? own : Default(NoticeKinds.Launcher, lang), t => t.Groups[1].Value.ToLowerInvariant() switch
+            {
+                "serie" or "series" => series, "canal" or "channel" => channel, "evento" or "event" => title,
+                "minutos" or "minutes" => "{minutes}", "hora" or "time" => "{time}", _ => t.Value,
+            });
+            return (Put(l.TextEs, "es"), Put(l.TextEn, "en"));
         }
 
         private static long Unix(DateTime utc) => new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)).ToUnixTimeSeconds();

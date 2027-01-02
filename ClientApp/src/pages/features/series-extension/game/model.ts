@@ -1,4 +1,4 @@
-import type { SeriesDetail, SeriesGate, SeriesNews } from '../types';
+import type { SeriesDetail, SeriesEvent, SeriesGate, SeriesNews } from '../types';
 import cine from './cine.json';
 import aventura from './aventura.json';
 import terror from './terror.json';
@@ -30,10 +30,10 @@ export interface GamePart {
     fill?: string; line?: string; radius?: number; style?: (typeof STYLES)[number]; src?: string; frames?: number; columns?: number; frameMs?: number; items?: GameItem[];
 }
 /** Datos de la serie que el juego mantiene al día. */
-export type LiveBind = 'server' | 'news' | 'rules' | 'links';
+export type LiveBind = 'server' | 'news' | 'rules' | 'links' | 'event';
 export type Live = Partial<Record<LiveBind, GameItem[]>>;
 /** Qué puede mostrar en vivo cada tipo de parte. */
-export const LIVE: Partial<Record<GamePart['type'], readonly LiveBind[]>> = { text: ['server'], panel: ['news', 'rules'], social: ['links'] };
+export const LIVE: Partial<Record<GamePart['type'], readonly LiveBind[]>> = { text: ['server'], panel: ['news', 'rules', 'event'], social: ['links'] };
 export const liveBind = (p: GamePart) => LIVE[p.type]?.find(b => b === p.bind);
 export interface GamePage { background: GameBackground; parts: GamePart[] }
 /** Dónde puede sonar la canción. En la carga no: Minecraft enciende el sonido al terminarla. */
@@ -74,14 +74,36 @@ export const seriesLinks = (s: SeriesDetail): GameItem[] => s.links.filter(l => 
 
 const cut = (t: string, max: number) => { const c = t.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/, ''); return t.length > max ? c.trimEnd() + '…' : t; };
 
+/** Cuánto se muestra un evento que no dice cuánto dura. */
+const NO_LENGTH = 2 * 3600_000;
+/** «En curso», «Hoy, 20:00 · en 25 min», «Mañana, 20:00» o «Sábado 9 de enero, 20:00»: lo mismo que Soon.java en el mod, en la hora de este equipo. */
+export function soon(at: number, now: number, lang: 'es' | 'en'): string {
+    const es = lang === 'es';
+    if (at <= now) return es ? 'En curso' : 'Happening now';
+    const start = new Date(at), noon = (ms: number) => new Date(ms).setHours(12, 0, 0, 0), days = Math.round((noon(at) - noon(now)) / 864e5);
+    const hour = start.toLocaleTimeString(es ? 'es-ES' : 'en-US', { hour: 'numeric', minute: '2-digit' }), part = (o: Intl.DateTimeFormatOptions) => start.toLocaleDateString(lang, o);
+    const day = days === 0 ? (es ? 'Hoy' : 'Today') : days === 1 ? (es ? 'Mañana' : 'Tomorrow')
+        : es ? `${part({ weekday: 'long' })} ${start.getDate()} de ${part({ month: 'long' })}` : `${part({ weekday: 'long' })}, ${part({ month: 'long' })} ${start.getDate()}`;
+    const text = `${day[0].toUpperCase()}${day.slice(1)}, ${hour}`, minutes = Math.max(1, Math.round((at - now) / 60_000)), more = es ? ' · en ' : ' · in ';
+    return minutes < 60 ? `${text}${more}${minutes} min` : minutes < 720 ? `${text}${more}${Math.round(minutes / 60)} h` : text;
+}
+
+/** El primero que no ha terminado, sin los cancelados. */
+function nextEvent(events: SeriesEvent[], now: number) {
+    return events.flatMap(e => e.dates.filter(d => !d.canceled).map(d => ({ title: e.title, at: Date.parse(d.startsAt), length: e.minutes ? e.minutes * 60_000 : NO_LENGTH })))
+        .filter(e => e.at + e.length > now).sort((a, b) => a.at - b.at)[0];
+}
+
 /** Lo que recibe el juego ahora mismo: la misma cuenta que SeriesGameLive.cs. Lo que no hay, no va. */
-export function live(s: SeriesDetail, news: SeriesNews[], gate: SeriesGate | null): Live {
+export function live(s: SeriesDetail, news: SeriesNews[], gate: SeriesGate | null, events: SeriesEvent[], now: number): Live {
     const l: Live = {}, n = news.find(x => x.pinned) ?? news[0], say = (es: string, en: string): GameItem => ({ text: { es, en } });
     if (gate?.lastSeenAt) l.server = [!gate.connected ? say('El servidor no responde', 'The server is not responding') : gate.online > 0 ? say(`Servidor encendido. ${gate.online} jugando`, `Server online. ${gate.online} playing`) : say('Servidor encendido', 'Server online')];
     if (n) l.news = [n.title, cut(n.body, 160)].filter(Boolean).map(t => ({ text: both(t) }));
     const rules = s.rules.split('\n').map(x => cut(x.trim(), 200)).filter(Boolean).slice(0, MAX_ITEMS - 1), links = seriesLinks(s);
     if (rules.length) l.rules = rules.map(t => ({ text: both(t) }));
     if (links.length) l.links = links;
+    const e = nextEvent(events, now);
+    if (e) l.event = [{ text: both(e.title) }, say(soon(e.at, now, 'es'), soon(e.at, now, 'en'))];
     return l;
 }
 
@@ -96,11 +118,11 @@ export function shown(p: GamePart, l: Live): GamePart | null {
     return { ...p, bind: undefined, items: [...own.slice(0, 1).filter(i => i.text.es?.trim() || i.text.en?.trim()), ...lines.map((x, i) => ({ ...own[Math.min(i + 1, own.length - 1)], text: x.text }))] };
 }
 
-const HEADS = { news: { es: 'Noticias', en: 'News' }, rules: { es: 'Reglas', en: 'Rules' } };
+const HEADS = { news: { es: 'Noticias', en: 'News' }, rules: { es: 'Reglas', en: 'Rules' }, event: { es: 'Próximo evento', en: 'Next event' } };
 /** Pasa una parte a en vivo, o a texto fijo con lo que se ve ahora. */
 export function setLive(p: GamePart, to: LiveBind | undefined, l: Live): Partial<GamePart> {
     if (!to) { const now = shown(p, l); return { bind: undefined, text: now?.text ?? p.text, items: copy(now?.items ?? p.items ?? []) }; }
-    if (to !== 'news' && to !== 'rules') return { bind: to };
+    if (to !== 'news' && to !== 'rules' && to !== 'event') return { bind: to };
     const [a, b, c] = p.items ?? [], head = { size: 34, color: '#ffffff', bold: true, ...a, text: HEADS[to] }, line = { text: {}, size: 26, color: '#d5dbea', bold: false };
     return { bind: to, items: to === 'rules' ? [head, { ...line, ...(c ?? b), text: {} }] : [head, { ...line, size: 34, color: '#ffffff', bold: true, ...(c && b), text: {} }, { ...line, ...(c ?? b), text: {} }] };
 }

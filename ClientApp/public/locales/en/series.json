@@ -676,7 +676,9 @@
     "notices2": "For Discord, the server has to be linked to your channel. Example: an “announcements” channel and your players' role.",
     "notices3": "In the Twitch and Kick chat it only announces events before they start, and only if you are live.",
     "notices4": "You can change each text and send yourself a test before saving.",
-    "notices5": "If a notice isn't sent, the tab says why and how to fix it."
+    "notices5": "If a notice isn't sent, the tab says why and how to fix it.",
+    "notices6": "In the launcher it lets accepted players know while they have it open, in their language and their own time. Each one can turn it off.",
+    "inside9": "A box can show the next event in the calendar, with how long is left and in each player's time: add a “Text box” and choose “Next event”."
   },
   "inside": {
     "title": "Inside Minecraft",
@@ -847,7 +849,12 @@
     "musicRemoveConfirm": "Yes, remove it",
     "musicFormats": "MP3, WAV, OGG, M4A or AAC, up to {{mb}} MB and {{minutes}} minutes. We even out its volume.",
     "act_music": "Mute the music",
-    "musicButton": "The game adds “on” or “off” to it. Each player can turn the song off or on with it, and it is remembered."
+    "musicButton": "The game adds “on” or “off” to it. Each player can turn the song off or on with it, and it is remembered.",
+    "shows_event": "Next event",
+    "liveHelp_event": "The next one in the calendar: title, day and how long is left, in each player's time. It updates by itself, even with Minecraft open. It shows with Decatron Launcher 0.2.19 or later.",
+    "liveNone_event": "There are no upcoming events in the calendar: this box is not shown in the game until you add one. This is not an error.",
+    "line_event": "Event title",
+    "line_when": "When it is"
   },
   "pack": {
     "title": "Your own modpack",
@@ -1008,6 +1015,11 @@
     "var_fecha": "date",
     "var_noticia": "news",
     "var_serie": "series",
-    "var_canal": "channel"
+    "var_canal": "channel",
+    "launcherTitle": "Decatron Launcher",
+    "launcherDesc": "To accepted players, while they have the launcher open, even if minimized.",
+    "launcherOn": "Announce before each event",
+    "launcherOnHint": "Each person can turn it off in their launcher. It needs version 0.2.19 or later.",
+    "launcherText": "Each person reads it in their launcher's language, in their own time. The series and the event title are shown above the text."
   }
 }

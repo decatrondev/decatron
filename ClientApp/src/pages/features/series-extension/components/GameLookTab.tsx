@@ -31,8 +31,10 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
     const [info, setInfo] = useState<{ mb: Record<GameScreen, number>; missing: string[] } | null>(null);
     const file = useRef<HTMLInputElement>(null);
     const target = useRef<Upload>({ to: 'new' });
+    const [now, setNow] = useState(Date.now);
+    useEffect(() => { const h = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(h); }, []);
     // La puerta se vuelve a pedir cada 20 segundos: si no cambió nada, no se empieza a dibujar de nuevo
-    const data = JSON.stringify(live(s, edit.news, edit.gate));
+    const data = JSON.stringify(live(s, edit.news, edit.gate, edit.events, now));
     const env = useMemo<GameEnv>(() => ({ live: JSON.parse(data), seriesId: s.id, name: s.name || 'Minecraft', logoUrl: s.logoUrl, version: s.mcVersion || '26.4.1', lang }), [s.id, s.name, s.logoUrl, s.mcVersion, lang, data]);
 
     // Se parte siempre del diseño más reciente: arrastrar cambia muchas veces por segundo y cuenta como un solo paso de «Deshacer»
