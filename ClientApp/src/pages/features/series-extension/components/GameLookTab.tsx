@@ -5,9 +5,10 @@ import api from '../../../../services/api';
 import OverlayCanvasEditor, { type EditorElement, type Rect } from '../../../../components/overlay-editor/OverlayCanvasEditor';
 import { Card, Field, Select, Toggle, inputClass, labelClass } from '../../../../components/overlay-editor/ui';
 import { MORE, prepare, type GameEnv } from '../game/draw';
-import { ACTS, GAME, LOGO, MAX_MB, MAX_PARTS, SCREENS, TEMPLATES, inside, isFixed, live, liveBind, lookWorks, newButton, newId, newImage, newPanel, newSocial, newText, seriesLinks, takeScreen, template, type GameBackground, type GameDesign, type GamePart, type GameScreen, type TemplateId } from '../game/model';
+import { ACTS, GAME, LOGO, MAX_MB, MAX_PARTS, SCREENS, TEMPLATES, inside, isFixed, live, liveBind, lookWorks, newButton, newId, newImage, newPanel, newSocial, newText, seriesLinks, takeScreen, template, withMusic, type GameBackground, type GameDesign, type GamePart, type GameScreen, type TemplateId } from '../game/model';
 import { run, type SeriesEdit } from '../hooks';
 import { BackgroundFields, PartFields } from './GameFields';
+import { MusicCard } from './MusicCard';
 import { GameCanvas, GamePlay } from './GameCanvas';
 import { ConfirmButton, Notice, muted } from './ui';
 
@@ -86,8 +87,8 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
         const { data } = await api.post(`/series/${s.id}/game-templates/${id}/use`);
         return data.design;
     };
-    const start = (id: string) => act(async () => { const d = await load(id); step(); put({ ...d, enabled: latest.current?.enabled ?? true }); step(); setSelected(''); });
-    const restore = () => act(async () => { const d = await load(from); if (latest.current) { step(); put(takeScreen(latest.current, d, screen)); step(); setSelected(''); } });
+    const start = (id: string) => act(async () => { const d = await load(id); step(); put(withMusic({ ...d, enabled: latest.current?.enabled ?? true }, d.music ?? latest.current?.music)); step(); setSelected(''); });
+    const restore = () => act(async () => { const d = await load(from); if (latest.current) { step(); put(withMusic(takeScreen(latest.current, d, screen), latest.current.music)); step(); setSelected(''); } });
     const saveTemplate = () => act(async () => {
         const { data } = await api.post(`/series/${s.id}/game-templates`, { name, design: latest.current });
         setOwnList(data.templates);
@@ -163,7 +164,7 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
     };
     const elements: EditorElement[] = page.parts.map((p, i) => ({ id: p.id, label: label(p), enabled: p.on !== false, toggleable: !isFixed(p), x: p.x, y: p.y, width: p.w, height: p.h, zIndex: p.w * p.h > 900000 ? 5 : 10 + Math.min(i, 35) }));
     const shift = (id: string, by: number) => { step(); parts(l => { const n = [...l], i = n.findIndex(p => p.id === id), j = i + by; if (i < 0 || j < 0 || j >= n.length) return l; [n[i], n[j]] = [n[j], n[i]]; return n; }); };
-    const acts = ACTS[screen].filter(a => !page.parts.some(p => p.act === a));
+    const acts = ACTS[screen].filter(a => a !== 'music' && !page.parts.some(p => p.act === a));
     const extra = (id: string) => {
         const p = page.parts.find(x => x.id === id);
         return p ? <PartFields part={p} canCopy={!full} busy={busy} links={seriesLinks(s)} live={env.live} patch={v => patch(id, v)} shift={by => shift(id, by)} changeImage={() => pick({ to: 'part', id })}
@@ -221,6 +222,7 @@ export default function GameLookTab({ edit, onDone }: { edit: SeriesEdit; onDone
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
                 <Card title={t('look.background')} description={t('inside.backDesc')}><BackgroundFields design={design} screen={screen} busy={busy} setOwn={setOwnBack} setAll={setAllBack} onUpload={() => pick({ to: 'background' })} /></Card>
                 <div className="space-y-6">
+                    <MusicCard design={design} seriesId={s.id} busy={busy} act={act} change={m => { const d = latest.current; if (d) put(withMusic(d, m)); }} />
                     <Card title={t('inside.weight')} description={t('inside.weightDesc', { max: MAX_MB })}>
                         <div className="h-2.5 rounded-full bg-ds-bg overflow-hidden" role="meter" aria-valuemin={0} aria-valuemax={MAX_MB} aria-valuenow={Math.round(mb)} aria-label={t('inside.weight')}><div className={`h-full ${mb > MAX_MB ? 'bg-ds-danger' : mb > MAX_MB * 0.7 ? 'bg-ds-warn' : 'bg-ds-accent'}`} style={{ width: `${Math.min(100, mb / MAX_MB * 100)}%` }} /></div>
                         <p className={`mt-2 ${muted}`}>{t('inside.weightNow', { mb: mb.toLocaleString(i18n.language, { maximumFractionDigits: mb < 10 ? 1 : 0 }), max: MAX_MB })} {t(mb > MAX_MB ? 'inside.weightOver' : mb > MAX_MB * 0.7 ? 'inside.weightNear' : 'inside.weightOk')}</p>

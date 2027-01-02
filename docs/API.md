@@ -1316,6 +1316,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `DELETE` | `/api/series/{id}/game-look` | JWT + `moderation` |
 | `PUT` | `/api/series/{id}/game-look` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/game-look/images` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/game-look/music` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/game-templates` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/game-templates/{templateId}/use` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |

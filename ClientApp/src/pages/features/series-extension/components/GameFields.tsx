@@ -64,6 +64,7 @@ export function PartFields({ part: p, canCopy, busy, links, live, patch, shift, 
                     <p className="text-xs 3xl:text-sm text-ds-soft mt-1">{t('inside.textHint')}</p>
                 </div>
             )}
+            {p.act === 'music' && <p className="text-xs 3xl:text-sm text-ds-soft">{t('inside.musicButton')}</p>}
             {p.type === 'image' && (p.src === LOGO ? <p className="text-xs 3xl:text-sm text-ds-soft">{t('inside.logoHelp')}</p> : p.frames ? <p className="text-xs 3xl:text-sm text-ds-soft">{t('inside.movie', { n: p.frames })}</p> : null)}
             {p.type === 'image' && <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" disabled={busy} onClick={changeImage}><ImageUp className="w-4 h-4" />{t(busy ? 'general.uploading' : 'inside.changeImage')}</button>}
             {letters && (

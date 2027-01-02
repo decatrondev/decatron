@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Decatron.Core.Models;
 using Decatron.Services.Series;
+using Decatron.Services.SoundLibrary;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SixLabors.ImageSharp;
@@ -33,13 +34,57 @@ namespace Decatron.Controllers
             return await WithSeries(id, async (_, _, s) =>
             {
                 CleanGameImages(s);
-                if (Images(s.Id).Count(f => f.Name.StartsWith("game-")) >= SeriesGameLook.MaxFiles) return Fail("too_many_game_images");
+                if (Images(s.Id).Count(f => SeriesGameLook.IsUpload(f.Name)) >= SeriesGameLook.MaxFiles) return Fail("too_many_game_images");
                 var dir = Path.Combine(AssetsPath, s.Id.ToString());
                 Directory.CreateDirectory(dir);
                 var name = $"game-{Guid.NewGuid():N}.png";
                 await System.IO.File.WriteAllBytesAsync(Path.Combine(dir, name), image.Png);
                 return Ok(new { success = true, src = name, image.Width, image.Height, image.Frames, image.Columns, image.FrameMs });
             });
+        }
+
+        private const long MaxSongBytes = 20 * 1024 * 1024;
+        /// <summary>De a una: convertir una canción ocupa un procesador varios segundos.</summary>
+        private static readonly System.Threading.SemaphoreSlim OneSong = new(1);
+
+        /// <summary>Sube la canción: queda en OGG, con el volumen igualado y sin sus datos. rights: confirmó que puede usarla. Se usa al guardar el diseño.</summary>
+        [HttpPost("{id:long}/game-look/music"), Consumes("multipart/form-data"), RequestSizeLimit(MaxSongBytes + 64 * 1024)]
+        public async Task<IActionResult> UploadGameSong(long id, IFormFile file, [FromForm] bool rights, [FromServices] SoundMediaProcessor sounds)
+        {
+            if (!rights) return Fail("rights_required");
+            if (file == null || file.Length == 0) return Fail("file_empty");
+            if (file.Length > MaxSongBytes) return Fail("song_too_big");
+            if (!SoundMediaProcessor.IsSong(file.FileName)) return Fail("file_not_song");
+            if (await WithSeries(id, (_, _, _) => Task.FromResult(Result("ok"))) is not OkObjectResult) return Fail("not_found");
+            var temp = Path.Combine(Path.GetTempPath(), $"series-song-{Guid.NewGuid():N}");
+            var (source, ready) = (temp + Path.GetExtension(file.FileName).ToLowerInvariant(), temp + ".out.ogg");
+            try
+            {
+                await using (var to = System.IO.File.Create(source)) await file.CopyToAsync(to);
+                string error;
+                int seconds;
+                await OneSong.WaitAsync(HttpContext.RequestAborted);
+                try { (error, seconds) = await sounds.ConvertSongAsync(source, ready); }
+                finally { OneSong.Release(); }
+                if (error != "ok") return Fail(error);
+                return await WithSeries(id, async (_, _, s) =>
+                {
+                    CleanGameImages(s);
+                    if (Images(s.Id).Count(f => SeriesGameLook.IsSong(f.Name)) >= SeriesGameLook.MaxSongs) return Fail("too_many_songs");
+                    var dir = Path.Combine(AssetsPath, s.Id.ToString());
+                    Directory.CreateDirectory(dir);
+                    var name = $"game-{Guid.NewGuid():N}.ogg";
+                    await using (var from = System.IO.File.OpenRead(ready))
+                    await using (var to = System.IO.File.Create(Path.Combine(dir, name))) await from.CopyToAsync(to);
+                    _logger.LogInformation("[Series] Canción nueva en la serie {Id}: {File}; la persona {User} confirmó que puede usarla", s.Id, name, UserId);
+                    return Ok(new { success = true, src = name, name = Path.GetFileNameWithoutExtension(file.FileName), seconds });
+                });
+            }
+            finally
+            {
+                foreach (var f in new[] { source, ready })
+                    try { System.IO.File.Delete(f); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _logger.LogWarning(ex, "[Series] No se pudo borrar {File}", f); }
+            }
         }
 
         /// <summary>Lo que no quedó en el diseño guardado se borra al día siguiente: mientras tanto «Deshacer» lo puede necesitar.</summary>
@@ -58,7 +103,8 @@ namespace Decatron.Controllers
             foreach (var f in SeriesGameLook.Files(design))
             {
                 var path = Path.Combine(AssetsPath, seriesId.ToString(), f);
-                if (!System.IO.File.Exists(path)) return ("game_image_missing", null);
+                if (!System.IO.File.Exists(path)) return (SeriesGameLook.IsSong(f) ? "game_song_missing" : "game_image_missing", null);
+                if (SeriesGameLook.IsSong(f)) continue;
                 var info = Image.Identify(path);
                 sizes[f] = (info.Width, info.Height);
             }

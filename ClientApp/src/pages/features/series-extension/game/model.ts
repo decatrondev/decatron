@@ -16,7 +16,7 @@ export const STYLES = ['fill', 'block', 'line'] as const;
 export const MAX_PARTS = 60, MAX_ITEMS = 12, MAX_MB = 64, LOGO = 'logo.png';
 /** Lo que hace cada botón, por pantalla. Uno de cada uno. */
 export const ACTS: Record<GameScreen, readonly string[]> = {
-    loading: [], connecting: ['cancel'], menu: ['play', 'singleplayer', 'multiplayer', 'online', 'options', 'quit'],
+    loading: [], connecting: ['cancel'], menu: ['play', 'singleplayer', 'multiplayer', 'online', 'options', 'quit', 'music'],
     pause: ['resume', 'advancements', 'stats', 'options', 'disconnect'], disconnected: ['reconnect', 'back'],
 };
 
@@ -36,7 +36,11 @@ export type Live = Partial<Record<LiveBind, GameItem[]>>;
 export const LIVE: Partial<Record<GamePart['type'], readonly LiveBind[]>> = { text: ['server'], panel: ['news', 'rules'], social: ['links'] };
 export const liveBind = (p: GamePart) => LIVE[p.type]?.find(b => b === p.bind);
 export interface GamePage { background: GameBackground; parts: GamePart[] }
-export interface GameDesign { v: 1; enabled: boolean; background: GameBackground; screens: Record<GameScreen, GamePage> }
+/** Dónde puede sonar la canción. En la carga no: Minecraft enciende el sonido al terminarla. */
+export const MUSIC_SCREENS = ['connecting', 'menu', 'disconnected', 'pause'] as const;
+export const MAX_SONG_MB = 20, MAX_SONG_MINUTES = 5;
+export interface GameMusic { src: string; name?: string; seconds?: number; volume: number; screens: (typeof MUSIC_SCREENS)[number][] }
+export interface GameDesign { v: 1; enabled: boolean; music?: GameMusic; background: GameBackground; screens: Record<GameScreen, GamePage> }
 
 export const TEMPLATES = ['cine', 'aventura', 'terror', 'blank'] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
@@ -51,7 +55,7 @@ export const lookWorks = (s: SeriesDetail) =>
 export const newId = () => Math.random().toString(36).slice(2, 12) || 'parte';
 
 /** Se mueven y cambian de estilo, pero no se ocultan ni se quitan: el juego las necesita. */
-export const isFixed = (p: GamePart) => p.type === 'mojang' || p.type === 'bar' || ['status', 'reason', 'version'].includes(p.bind ?? '') || ['cancel', 'options', 'quit', 'disconnect', 'back'].includes(p.act ?? '');
+export const isFixed = (p: GamePart) => p.type === 'mojang' || p.type === 'bar' || ['status', 'reason', 'version'].includes(p.bind ?? '') || ['cancel', 'options', 'quit', 'disconnect', 'back', 'music'].includes(p.act ?? '');
 
 /** La misma cuenta del mod: ninguna parte queda fuera de la pantalla. */
 export function inside(p: GamePart): GamePart {
@@ -144,6 +148,14 @@ export function newButton(page: GamePage, act: string): GamePart {
 }
 export const newPanel = (es: string, en: string): GamePart => ({ id: newId(), type: 'panel', x: 1300, y: 600, w: 480, h: 240, anim: 'fade', fill: '#0d1224', radius: 6, items: [{ text: { es, en }, size: 34, color: '#ffffff', bold: true }, { text: { es: '', en: '' }, size: 26, color: '#d5dbea', bold: false }] });
 export const newSocial = (): GamePart => ({ id: newId(), type: 'social', bind: 'links', x: 660, y: 940, w: 600, h: 68, anim: 'fade', fill: '#0d1224', radius: 6, items: [] });
+
+/** Pone, cambia o quita la canción. Su botón para silenciarla va y viene con ella. */
+export function withMusic(d: GameDesign, music: GameMusic | undefined): GameDesign {
+    const menu = d.screens.menu, has = menu.parts.some(p => p.act === 'music');
+    const parts = !music ? menu.parts.filter(p => p.act !== 'music') : has ? menu.parts
+        : [...menu.parts, { ...newButton(menu, 'music'), text: { es: 'Música', en: 'Music' }, x: 1640, y: 24, w: 256, h: 52, size: 26, align: 'center' as const }];
+    return { ...d, music, screens: { ...d.screens, menu: { ...menu, parts } } };
+}
 
 /** Capas que se ven detrás de una pantalla; en la pausa, el mundo. */
 export const layersOf = (d: GameDesign, s: GameScreen): GameLayer[] => (s === 'pause' ? [] : d.screens[s].background.layers ?? d.background.layers ?? []);

@@ -539,7 +539,8 @@ namespace Decatron.Controllers
             var path = Path.Combine(_config["Series:AssetsPath"] ?? "/var/www/html/decatron/series-assets", seriesId.ToString(), file);
             if (!System.IO.File.Exists(path)) return NotFound();
             Response.Headers.CacheControl = "public, max-age=31536000, immutable";
-            return PhysicalFile(path, file.EndsWith(".png") ? "image/png" : "image/webp");
+            // La canción se pide por partes: el reproductor del panel salta dentro de ella
+            return PhysicalFile(path, file.EndsWith(".png") ? "image/png" : file.EndsWith(".ogg") ? "audio/ogg" : "image/webp", enableRangeProcessing: true);
         }
     }
 }

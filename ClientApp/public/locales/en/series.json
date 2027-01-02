@@ -469,7 +469,14 @@
     "animation_too_big": "That GIF is too long or too large. Try a shorter or smaller one.",
     "too_many_game_images": "You uploaded too many images for Minecraft. Save your changes: unused ones are deleted the next day.",
     "invalid_template_name": "Type a name for the template.",
-    "templates_limit": "You reached the limit of 20 templates. Delete one to save another."
+    "templates_limit": "You reached the limit of 20 templates. Delete one to save another.",
+    "rights_required": "First check that you can use the song.",
+    "song_too_big": "The song is larger than 20 MB.",
+    "song_too_long": "The song is longer than 5 minutes. Trim it and upload it again.",
+    "file_not_song": "That file isn't a song we can read. Use MP3, WAV, OGG, M4A or AAC.",
+    "song_failed": "The song could not be prepared. Try again or use another file.",
+    "too_many_songs": "You uploaded several songs in a row. Save your changes and try again tomorrow: the ones you don't use are deleted.",
+    "game_song_missing": "The song in the design is gone. Upload it again or remove it before saving."
   },
   "guide": {
     "pilotTitle": "Being tested",
@@ -536,7 +543,8 @@
     "inside4": "What the game needs (Mojang logo, version, reason, Options, Quit) can be moved but not hidden. Buttons you leave out stay under “More”.",
     "inside5": "Save your design as a template to use it in another of your series.",
     "inside6": "It shows in series with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1), for people playing with Decatron Launcher 0.2.13 or later. In other versions Minecraft looks the same as always. With Forge and NeoForge, their own loading screen comes first, then yours.",
-    "inside7": "News, rules, networks and the server status can be live: select the part and look at “What it shows”. They update by themselves, without saving again."
+    "inside7": "News, rules, networks and the server status can be live: select the part and look at “What it shows”. They update by themselves, without saving again.",
+    "inside8": "You can add a song: upload it in the “Music” card, then choose its volume and which screens it plays on. Use one you are allowed to use: it will also play on the streams of everyone playing."
   },
   "inside": {
     "title": "Inside Minecraft",
@@ -687,6 +695,26 @@
     "line_head": "Heading",
     "line_title": "News title",
     "line_body": "News text",
-    "line_rules": "Each rule"
+    "line_rules": "Each rule",
+    "music": "Music",
+    "musicDesc": "A song that repeats on the Minecraft screens, instead of the game's menu music. It plays with Decatron Launcher 0.2.16 or later.",
+    "musicUnnamed": "Series song",
+    "musicVolume": "Volume",
+    "musicVolumeHint": "Each player also adjusts it with “Music” in the Minecraft options.",
+    "musicWhere": "Which screens it plays on",
+    "musicWhereHint": "It starts when Minecraft finishes loading. When joining the world it fades out and the game's music takes over.",
+    "musicNowhere": "No screen is selected: the song won't play.",
+    "musicMissing": "The song could not be loaded. Change it or remove it.",
+    "musicRights": "I confirm that I can use this song.",
+    "musicRightsNew": "I confirm that I can use the new song.",
+    "musicStreams": "It will also play on the streams of everyone playing the series. A copyrighted song can get them notices or mute their videos.",
+    "musicUpload": "Upload song",
+    "musicChange": "Change song",
+    "musicUploading": "Getting it ready…",
+    "musicRemove": "Remove song",
+    "musicRemoveConfirm": "Yes, remove it",
+    "musicFormats": "MP3, WAV, OGG, M4A or AAC, up to {{mb}} MB and {{minutes}} minutes. We even out its volume.",
+    "act_music": "Mute the music",
+    "musicButton": "The game adds “on” or “off” to it. Each player can turn the song off or on with it, and it is remembered."
   }
 }

@@ -138,6 +138,63 @@ public class SeriesGameLookTests
         Assert.Equal(new[] { "mal" }, empty.Screens["pause"]!.Parts!.Where(p => p!.Type == "panel").Select(p => p!.Id));
     }
 
+    [Fact(DisplayName = "Dentro de Minecraft: la canción lleva su botón, sin ella no queda, y un launcher anterior no la nota")]
+    public void Music()
+    {
+        var d = Template("cine");
+        var song = "game-" + new string('a', 32) + ".ogg";
+        Assert.DoesNotContain(Read(d).Screens!["menu"]!.Parts!, p => p!.Act == "music");
+        d["music"] = JsonNode.Parse("{\"src\":\"" + song + "\",\"name\":\"  Mi §canción \",\"volume\":900,\"seconds\":61}");
+        var clean = Read(d);
+        Assert.Equal((song, 100d, 61), (clean.Music!.Src, clean.Music.Volume, clean.Music.Seconds));
+        Assert.Equal(new[] { "connecting", "menu", "disconnected" }, clean.Music.Screens);
+        Assert.Contains(song, SeriesGameLook.Files(clean));
+        var button = clean.Screens!["menu"]!.Parts!.Single(p => p!.Act == "music")!;
+        Assert.Equal("Música", button.Text!["es"]);
+        // Guardado y vuelto a leer no cambia ni se repite el botón; ocultarlo no se puede
+        var again = JsonNode.Parse(SeriesGameLook.Write(clean))!.AsObject();
+        Parts(again, "menu").Single(p => p!["act"]?.GetValue<string>() == "music")!["on"] = false;
+        Assert.Equal(SeriesGameLook.Write(clean), SeriesGameLook.Write(Read(again)));
+        again["music"]!["screens"] = JsonNode.Parse("""["pause","loading","otra"]""");
+        Assert.Equal(new[] { "pause" }, Read(again).Music!.Screens);
+        again["music"]!["src"] = "../" + song;
+        Assert.Null(Read(again).Music);
+        Assert.DoesNotContain(Read(again).Screens!["menu"]!.Parts!, p => p!.Act == "music");
+        Assert.True(SeriesLook.IsAsset(song) && !SeriesLook.IsAsset("../" + song) && !SeriesGameLook.IsUpload(song));
+    }
+
+    [Fact(DisplayName = "Dentro de Minecraft: una canción se vuelve OGG sin datos, y lo que no es música se rechaza")]
+    public async Task Song()
+    {
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var sounds = new Decatron.Services.SoundLibrary.SoundMediaProcessor(Microsoft.Extensions.Logging.Abstractions.NullLogger<Decatron.Services.SoundLibrary.SoundMediaProcessor>.Instance);
+            string At(string f) => Path.Combine(dir, f);
+            void Tone(string f, int seconds) => System.Diagnostics.Process.Start("ffmpeg", $"-v error -f lavfi -i sine=440:duration={seconds}:sample_rate=22050 -metadata title=Secreto {At(f)}").WaitForExit();
+            double Loud(string f)
+            {
+                var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ffmpeg", $"-nostdin -i {f} -af ebur128 -f null -") { RedirectStandardError = true })!;
+                var text = p.StandardError.ReadToEnd();
+                return double.Parse(System.Text.RegularExpressions.Regex.Matches(text, @"I:\s+(-?[\d.]+) LUFS")[^1].Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            Tone("a.mp3", 3); Tone("b.m4a", 3); Tone("largo.mp3", 330); Tone("c.wav", 3);
+            foreach (var f in new[] { "a.mp3", "b.m4a", "c.wav" })
+            {
+                Assert.Equal(("ok", 3), await sounds.ConvertSongAsync(At(f), At("s.ogg")));
+                var bytes = File.ReadAllBytes(At("s.ogg"));
+                Assert.Equal("OggS"u8.ToArray(), bytes[..4]);
+                Assert.InRange(Loud(At("s.ogg")), -17.5, -14.5);
+                Assert.DoesNotContain("Secreto", System.Text.Encoding.Latin1.GetString(bytes));
+            }
+            Assert.Equal("song_too_long", (await sounds.ConvertSongAsync(At("largo.mp3"), At("s.ogg"))).Code);
+            File.WriteAllText(At("lista.mp3"), "#EXTM3U\n#EXT-X-TARGETDURATION:3\n#EXTINF:3,\n" + At("a.mp3") + "\n#EXT-X-ENDLIST\n");
+            Assert.Equal("file_not_song", (await sounds.ConvertSongAsync(At("lista.mp3"), At("s.ogg"))).Code);
+            Assert.False(Decatron.Services.SoundLibrary.SoundMediaProcessor.IsSong("x.m3u8"));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     [Fact(DisplayName = "Dentro de Minecraft: un fondo propio pesa solo en su pantalla y una imagen repetida cuenta una vez")]
     public void Weight()
     {

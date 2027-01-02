@@ -107,6 +107,52 @@ namespace Decatron.Services.SoundLibrary
             }
         }
 
+        public const int MaxSongSeconds = 300;
+
+        /// <summary>Con qué lector se abre cada archivo: se fija para que nadie cuele otro formato con el nombre cambiado.</summary>
+        private static string? ReaderFor(string ext) => ext switch { ".mp3" => "mp3", ".wav" => "wav", ".ogg" => "ogg", ".m4a" => "mov", ".aac" => "aac", _ => null };
+
+        public static bool IsSong(string? fileName) => ReaderFor(Path.GetExtension(fileName ?? "").ToLowerInvariant()) != null;
+
+        /// <summary>
+        /// Una canción para las pantallas de Minecraft: OGG en estéreo de unos 128 kbps, con el volumen igualado y sin carátula ni datos.
+        /// Devuelve "ok" y cuánto dura, o file_not_song, song_too_long o song_failed.
+        /// </summary>
+        public async Task<(string Code, int Seconds)> ConvertSongAsync(string source, string dest)
+        {
+            var reader = ReaderFor(Path.GetExtension(source).ToLowerInvariant());
+            if (reader == null) return ("file_not_song", 0);
+            var (ok, stdout) = await RunAsync("ffprobe", new[] { "-v", "error", "-protocol_whitelist", "file", "-f", reader, "-select_streams", "a:0", "-show_entries", "stream=codec_type:format=duration", "-of", "default=noprint_wrappers=1", source });
+            if (!ok || !stdout.Contains("codec_type=audio")) return ("file_not_song", 0);
+            if (Seconds(stdout) is > MaxSongSeconds + 1) return ("song_too_long", 0);
+            // Mide el volumen de toda la canción y la sube o baja pareja: conserva sus partes suaves y fuertes, y tarda mucho menos que loudnorm
+            (ok, stdout) = await RunAsync("ffmpeg", new[]
+            {
+                "-v", "error", "-nostdin", "-protocol_whitelist", "file", "-f", reader, "-i", source, "-map", "0:a:0", "-t", (MaxSongSeconds + 5).ToString(CultureInfo.InvariantCulture),
+                "-af", "ebur128=metadata=1,ametadata=mode=print:key=lavfi.r128.I:file=-", "-f", "null", "-",
+            });
+            if (!ok) return ("song_failed", 0);
+            var at = stdout.LastIndexOf("lavfi.r128.I=", StringComparison.Ordinal);
+            var loud = at >= 0 && double.TryParse(stdout[(at + 13)..].Split('\n')[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var i) && double.IsFinite(i) && i > -60 ? i : -16;
+            var gain = Math.Clamp(-16 - loud, -30, 20).ToString("0.##", CultureInfo.InvariantCulture);
+            // Un AAC suelto no dice bien cuánto dura: se corta poco después del tope y se mide lo que salió
+            (ok, _) = await RunAsync("ffmpeg", new[]
+            {
+                "-hide_banner", "-nostdin", "-y", "-protocol_whitelist", "file", "-f", reader, "-i", source, "-map", "0:a:0", "-map_metadata", "-1", "-t", (MaxSongSeconds + 5).ToString(CultureInfo.InvariantCulture),
+                "-af", $"volume={gain}dB,alimiter=limit=0.84:level=false", "-ac", "2", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "4", "-threads", "2", "-f", "ogg", dest,
+            });
+            if (!ok || !File.Exists(dest)) { _logger.LogWarning("[SoundLibrary] No se pudo convertir una canción"); return ("song_failed", 0); }
+            (ok, stdout) = await RunAsync("ffprobe", new[] { "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1", dest });
+            return Seconds(stdout) switch { null or < 1 => ("file_not_song", 0), > MaxSongSeconds + 1 => ("song_too_long", 0), var s => ("ok", (int)Math.Round(s.Value)) };
+        }
+
+        private static double? Seconds(string probe)
+        {
+            foreach (var line in probe.Split('\n'))
+                if (line.StartsWith("duration=") && double.TryParse(line[9..].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var s)) return s;
+            return null;
+        }
+
         private static string[] CodecFor(string ext) => ext switch
         {
             ".mp3" => new[] { "-c:a", "libmp3lame", "-b:a", "192k", "-ar", "48000" },

@@ -76,11 +76,24 @@ namespace Decatron.Services.Series
         public List<GameLookPart?>? Parts { get; set; }
     }
 
+    /// <summary>La canción de la serie: suena en las pantallas elegidas y calla al entrar al mundo.</summary>
+    public sealed class GameLookMusic
+    {
+        public string Src { get; set; } = "";
+        /// <summary>El nombre del archivo que subió el streamer, solo para el panel.</summary>
+        public string? Name { get; set; }
+        public int? Seconds { get; set; }
+        /// <summary>De 5 a 100; encima va el volumen de Minecraft de cada jugador.</summary>
+        public double? Volume { get; set; }
+        public List<string>? Screens { get; set; }
+    }
+
     public sealed class GameLookDesign
     {
         public int V { get; set; }
         /// <summary>Interruptor del panel: apagado, Minecraft se ve normal y el diseño se conserva.</summary>
         public bool Enabled { get; set; } = true;
+        public GameLookMusic? Music { get; set; }
         public GameLookBackground? Background { get; set; }
         public Dictionary<string, GameLookScreen?>? Screens { get; set; }
     }
@@ -94,6 +107,10 @@ namespace Decatron.Services.Series
         public const int Width = 1920, Height = 1080, MaxJson = 128 * 1024, MaxParts = 60, MaxLayers = 6, MaxItems = 12, MaxText = 400;
         /// <summary>Archivos subidos por serie, contando los que todavía no se guardaron.</summary>
         public const int MaxFiles = 60;
+        /// <summary>Canciones por serie, contando las que todavía no se guardaron o se cambiaron hoy.</summary>
+        public const int MaxSongs = 5;
+        /// <summary>Dónde puede sonar. En la carga no: Minecraft enciende el sonido al terminarla.</summary>
+        public static readonly string[] MusicScreens = { "connecting", "menu", "disconnected", "pause" };
         /// <summary>Memoria de las imágenes de una pantalla dentro del juego.</summary>
         public const long MaxScreenBytes = 64L * 1024 * 1024;
         /// <summary>Plantillas propias por canal, igual en todos los planes.</summary>
@@ -106,17 +123,18 @@ namespace Decatron.Services.Series
         {
             ["loading"] = Array.Empty<string>(),
             ["connecting"] = new[] { "cancel" },
-            ["menu"] = new[] { "play", "singleplayer", "multiplayer", "online", "options", "quit" },
+            ["menu"] = new[] { "play", "singleplayer", "multiplayer", "online", "options", "quit", "music" },
             ["pause"] = new[] { "resume", "advancements", "stats", "options", "disconnect" },
             ["disconnected"] = new[] { "reconnect", "back" },
         };
         /// <summary>Se mueven y cambian de estilo, pero no se ocultan: el juego las necesita.</summary>
-        private static readonly string[] Fixed = { "mojang", "bar", "status", "reason", "version", "cancel", "options", "quit", "disconnect", "back" };
+        private static readonly string[] Fixed = { "mojang", "bar", "status", "reason", "version", "cancel", "options", "quit", "disconnect", "back", "music" };
 
         private static readonly Regex HexRx = new("^#[0-9a-fA-F]{6}$", RegexOptions.Compiled);
         private static readonly Regex FontRx = new("^[A-Za-z0-9 ]{1,40}$", RegexOptions.Compiled);
         private static readonly Regex IdRx = new("^[a-z0-9]{1,16}$", RegexOptions.Compiled);
         private static readonly Regex UploadRx = new("^game-[0-9a-f]{32}\\.png$", RegexOptions.Compiled);
+        private static readonly Regex SongRx = new("^game-[0-9a-f]{32}\\.ogg$", RegexOptions.Compiled);
         // Los paisajes de las plantillas: ClientApp/public/series-templates
         private static readonly Regex BuiltInRx = new("^(cine|aventura|terror)-bg[0-3]\\.png$", RegexOptions.Compiled);
         private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
@@ -132,6 +150,8 @@ namespace Decatron.Services.Series
 
         public static bool IsUpload(string? file) => file != null && UploadRx.IsMatch(file);
 
+        public static bool IsSong(string? file) => file != null && SongRx.IsMatch(file);
+
         /// <summary>El diseño ya limpio, o null si no se entiende.</summary>
         public static GameLookDesign? Read(string? json)
         {
@@ -140,6 +160,7 @@ namespace Decatron.Services.Series
             try { d = JsonSerializer.Deserialize<GameLookDesign>(json, Json); }
             catch (JsonException) { return null; }
             if (d == null || d.V != 1 || d.Screens == null) return null;
+            var music = Song(d.Music);
             var ids = new HashSet<string>();
             var screens = new Dictionary<string, GameLookScreen?>();
             foreach (var name in Screens)
@@ -153,14 +174,41 @@ namespace Decatron.Services.Series
                     Parts = (s.Parts ?? new()).Where(p => p != null).Take(MaxParts).Select(p => Part(name, p!, ids, used)).Where(p => p != null).ToList(),
                 };
             }
-            return new GameLookDesign { V = 1, Enabled = d.Enabled, Background = Back(d.Background, false), Screens = screens };
+            // El botón para silenciarla va siempre con la canción, y sin ella no hace falta
+            var menu = screens["menu"]!.Parts!;
+            if (music == null) menu.RemoveAll(p => p!.Act == "music");
+            else if (!menu.Any(p => p!.Act == "music"))
+            {
+                while (menu.Count >= MaxParts) menu.RemoveAt(menu.FindLastIndex(p => !Fixed.Contains(p!.Act ?? p.Bind ?? p.Type)));
+                menu.Add(MusicButton(menu, ids));
+            }
+            return new GameLookDesign { V = 1, Enabled = d.Enabled, Music = music, Background = Back(d.Background, false), Screens = screens };
         }
 
         public static string Write(GameLookDesign d) => JsonSerializer.Serialize(d, Json);
 
-        /// <summary>Imágenes subidas que usa el diseño.</summary>
+        private static GameLookMusic? Song(GameLookMusic? m) => m == null || !IsSong(m.Src) ? null : new GameLookMusic
+        {
+            Src = m.Src, Name = SeriesRules.CleanText(m.Name, 80) is { Length: > 0 } n ? n : null, Seconds = m.Seconds is > 0 and <= 3600 ? m.Seconds : null, Volume = Math.Round(Num(m.Volume ?? 60, 5, 100)),
+            Screens = m.Screens == null ? MusicScreens.Take(3).ToList() : MusicScreens.Where(m.Screens.Contains).ToList(),
+        };
+
+        /// <summary>Arriba a la derecha, con el estilo del último botón del menú.</summary>
+        private static GameLookPart MusicButton(List<GameLookPart?> menu, HashSet<string> ids)
+        {
+            var like = menu.LastOrDefault(p => p!.Type == "button");
+            var id = "musica";
+            while (!ids.Add(id)) id += "x";
+            return new GameLookPart
+            {
+                Id = id, Type = "button", Act = "music", X = 1640, Y = 24, W = 256, H = 52, Anim = "fade", Text = new() { ["es"] = "Música", ["en"] = "Music" }, Font = like?.Font ?? "Inter", Bold = like?.Bold ?? false,
+                Size = 26, Color = like?.Color ?? "#ffffff", Align = "center", Fill = like?.Fill ?? "#0d1224", Line = like?.Line ?? "#ffffff", Radius = like?.Radius ?? 6, Style = like?.Style ?? "fill",
+            };
+        }
+
+        /// <summary>Archivos subidos que usa el diseño: las imágenes y la canción.</summary>
         public static IReadOnlySet<string> Files(GameLookDesign? d) =>
-            d == null ? new HashSet<string>() : Screens.SelectMany(s => Sources(d, s, true)).Concat(Layers(d.Background)).Where(IsUpload).ToHashSet();
+            d == null ? new HashSet<string>() : Screens.SelectMany(s => Sources(d, s, true)).Concat(Layers(d.Background)).Where(IsUpload).Concat(d.Music is { } m ? new[] { m.Src } : Array.Empty<string>()).ToHashSet();
 
         /// <summary>Memoria de las imágenes a la vista en una pantalla. size: ancho y alto de un archivo, o null si no está.</summary>
         public static long Weight(GameLookDesign d, string screen, Func<string, (int Width, int Height)?> size) =>

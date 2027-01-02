@@ -469,7 +469,14 @@
     "animation_too_big": "Ese GIF es demasiado largo o grande. Prueba con uno más corto o de menos tamaño.",
     "too_many_game_images": "Subiste demasiadas imágenes para Minecraft. Guarda los cambios: las que no uses se borran al día siguiente.",
     "invalid_template_name": "Escribe un nombre para la plantilla.",
-    "templates_limit": "Llegaste al máximo de 20 plantillas. Borra una para guardar otra."
+    "templates_limit": "Llegaste al máximo de 20 plantillas. Borra una para guardar otra.",
+    "rights_required": "Marca primero que puedes usar la canción.",
+    "song_too_big": "La canción pesa más de 20 MB.",
+    "song_too_long": "La canción dura más de 5 minutos. Recórtala y vuelve a subirla.",
+    "file_not_song": "Ese archivo no es una canción que podamos leer. Usa MP3, WAV, OGG, M4A o AAC.",
+    "song_failed": "No se pudo preparar la canción. Inténtalo de nuevo o prueba con otro archivo.",
+    "too_many_songs": "Subiste varias canciones seguidas. Guarda los cambios y vuelve a intentarlo mañana: las que no uses se borran.",
+    "game_song_missing": "La canción del diseño ya no está. Súbela de nuevo o quítala antes de guardar."
   },
   "guide": {
     "pilotTitle": "En prueba",
@@ -536,7 +543,8 @@
     "inside4": "Lo que el juego necesita (logo de Mojang, versión, motivo, Opciones, Salir) se mueve pero no se oculta. Los botones que no pongas quedan en «Más».",
     "inside5": "Guarda tu diseño como plantilla para usarlo en otra de tus series.",
     "inside6": "Se ve en series con Fabric o sin mods (26.4.1, 1.21.1 y 1.20.1), NeoForge (26.4.1 y 1.21.1) y Forge (1.20.1), a quienes juegan con Decatron Launcher 0.2.13 o posterior. En las demás versiones Minecraft se ve como siempre. Con Forge y NeoForge, al abrir sale primero su propia pantalla de carga y después la tuya.",
-    "inside7": "Las noticias, las reglas, las redes y el estado del servidor pueden ir en vivo: elige la parte y mira «Qué muestra». Se actualizan solos, sin volver a guardar."
+    "inside7": "Las noticias, las reglas, las redes y el estado del servidor pueden ir en vivo: elige la parte y mira «Qué muestra». Se actualizan solos, sin volver a guardar.",
+    "inside8": "Puedes poner una canción: se sube en la tarjeta «Música», eliges su volumen y en qué pantallas suena. Usa una que puedas usar: también sonará en los directos de quienes jueguen."
   },
   "inside": {
     "title": "Dentro de Minecraft",
@@ -687,6 +695,26 @@
     "line_head": "Encabezado",
     "line_title": "Título de la noticia",
     "line_body": "Texto de la noticia",
-    "line_rules": "Cada regla"
+    "line_rules": "Cada regla",
+    "music": "Música",
+    "musicDesc": "Una canción que se repite en las pantallas de Minecraft, en lugar de la del menú del juego. Se oye con Decatron Launcher 0.2.16 o posterior.",
+    "musicUnnamed": "Canción de la serie",
+    "musicVolume": "Volumen",
+    "musicVolumeHint": "Cada jugador lo ajusta además con «Música» en las opciones de Minecraft.",
+    "musicWhere": "En qué pantallas suena",
+    "musicWhereHint": "Empieza cuando Minecraft termina de cargar. Al entrar al mundo baja sola y sigue la música del juego.",
+    "musicNowhere": "No hay ninguna pantalla elegida: la canción no va a sonar.",
+    "musicMissing": "La canción no se pudo cargar. Cámbiala o quítala.",
+    "musicRights": "Confirmo que puedo usar esta canción.",
+    "musicRightsNew": "Confirmo que puedo usar la canción nueva.",
+    "musicStreams": "También sonará en los directos de quienes jueguen la serie. Una canción con derechos de autor puede traerles avisos o silenciar sus videos.",
+    "musicUpload": "Subir canción",
+    "musicChange": "Cambiar canción",
+    "musicUploading": "Preparando…",
+    "musicRemove": "Quitar canción",
+    "musicRemoveConfirm": "Sí, quitarla",
+    "musicFormats": "MP3, WAV, OGG, M4A o AAC, hasta {{mb}} MB y {{minutes}} minutos. Le igualamos el volumen.",
+    "act_music": "Silenciar la música",
+    "musicButton": "El juego le agrega «sí» o «no». Con él, cada jugador apaga o enciende la canción, y se recuerda."
   }
 }

@@ -188,7 +188,7 @@ export function drawGame(canvas: HTMLCanvasElement, d: GameDesign, s: GameScreen
             case 'social':
                 socialBoxes({ ...p, x }).forEach((r, i) => button(ctx, p, say(p.items![i].text, e), r.x, r.y, r.w, r.h, t.hover === `${p.id}:${i}`, 0.87, { font: 'Inter', bold: true, size: 26, style: 'fill', align: 'center', color: '#ffffff' }));
                 break;
-            case 'button': button(ctx, p, say(p.text, e), x, y, w, h, t.hover === p.id); break;
+            case 'button': button(ctx, p, p.act === 'music' ? `${say(p.text, e).trim() || (e.lang === 'es' ? 'Música' : 'Music')}: ${e.lang === 'es' ? 'sí' : 'on'}` : say(p.text, e), x, y, w, h, t.hover === p.id); break;
             case 'bar':
                 box(ctx, x, y, w, h, h / 2, 'rgba(0,0,0,.5)');
                 box(ctx, x, y, Math.max(h, w * (t.progress ?? 0.64)), h, h / 2, p.fill ?? '#ffffff');

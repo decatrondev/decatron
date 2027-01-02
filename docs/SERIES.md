@@ -16,7 +16,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Sponsors | `SeriesSponsors.cs` | What is stored for each one, their order and the plan limit |
 | News | `SeriesNews.cs` | Publish, edit, pin and delete |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
-| Inside Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs` + `series-extension/game/` | What is stored of the design, the live data, images and GIFs, own templates, and the drawing in the browser |
+| Inside Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs`, `SoundMediaProcessor.cs` + `series-extension/game/` | What is stored of the design, the live data, images and GIFs, the song, own templates, and the drawing in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
 | Modpacks | `ModrinthPacks.cs` | Searches Modrinth modpacks and checks the chosen version when saving |
 | Server gate | `SeriesGate.cs` + `SeriesGateController.cs` | The series key and the list of Minecraft accounts that can join |
@@ -79,7 +79,7 @@ In short windows the launcher trims a little from the top and bottom: the editor
 
 The tab of the same name sets how five game screens look (loading, joining, main menu, pause and disconnected). Free on every plan. It shows with Decatron Launcher 0.2.13 or later, in series with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1); in other versions the game looks the same as always and the dashboard says so.
 
-The launcher asks for the design when playing (`GET /api/launcher/series/{code}/game-look`) and downloads only the images it is missing.
+The launcher asks for the design when playing (`GET /api/launcher/series/{code}/game-look`) and downloads only the images and the song it is missing.
 
 **Live data.** A text can show the server status; a box, the news or the rules; and the social links part, the series' own. It is chosen in the editor under “What it shows”; the factory templates come that way and saved designs don't change by themselves.
 
@@ -91,6 +91,14 @@ The launcher asks for the design when playing (`GET /api/launcher/series/{code}/
 | Networks | Those in the Look tab | The part is not shown |
 
 While the game is open, the launcher asks for them again every minute (`GET …/game-look/live`) and leaves them in a file the mod rereads; the mod never goes online. After 5 minutes without new data, it stops showing the server. A launcher older than 0.2.15 gets the design with the current data already in place and without the server (`SeriesGameLive.cs`).
+
+**Music.** One song per series, optional. It is uploaded in the “Music” card (MP3, WAV, OGG, M4A or AAC, up to 20 MB and 5 minutes) after confirming it can be used; the bot converts it to OGG with its volume evened out (`SoundMediaProcessor.ConvertSongAsync`). It plays with Decatron Launcher 0.2.16 or later.
+
+- The streamer chooses the volume and the screens: joining, main menu and disconnected are on by default; pause is off. It doesn't play while loading, because Minecraft turns the sound on when loading ends.
+- It replaces Minecraft's menu music. When joining the world it fades out in about 2 seconds and the game's music takes over.
+- It respects each player's “Master” and “Music” volumes. The menu has a button to mute it, which can be moved but not removed; the choice is remembered per series.
+- If it could not be downloaded or is damaged, the game opens anyway, without music.
+- Changing the template doesn't remove the song. Up to 5 songs stored per series, counting the ones replaced that day.
 
 - The canvas is 1920×1080. Parts: text, image or GIF, button, text box and social links; up to 60 per screen. Texts in Spanish and English; `{name}` and `{NAME}` insert the series name.
 - What the game needs (Mojang logo, bar, status, reason, version, Cancel, Options, Quit, Disconnect and Go to menu) can be moved and restyled but not removed: if it is missing, the server puts it back.
