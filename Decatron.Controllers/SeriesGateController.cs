@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Decatron.Core.Models;
 using Decatron.Data;
 using Decatron.Services.Accounts;
 using Decatron.Services.Series;
@@ -26,15 +27,40 @@ namespace Decatron.Controllers
 
         public SeriesGateController(DecatronDbContext db, SeriesService series, AccountChannelResolver accounts, SeriesPasses passes) { _db = db; _series = series; _accounts = accounts; _passes = passes; }
 
+        /// <summary>De quién es la clave que trae la petición.</summary>
+        private async Task<(GameSeries? Series, AccountChannels? Owner, string? Error)> EnterAsync()
+        {
+            var key = SeriesGate.ReadKey(Request.Headers.Authorization);
+            var s = key == null ? null : await SeriesGate.FindSeriesAsync(_db, key);
+            if (s == null) return (null, null, "invalid_key");
+            var owner = await _accounts.ResolveByUserIdAsync(s.ChannelOwnerId);
+            return owner == null || !_series.IsAvailable(owner.Principal.Login) ? (null, null, "not_available") : (s, owner, null);
+        }
+
+        /// <summary>Vidas de los jugadores. Las manda un complemento propio del servidor, con la clave de la puerta y siempre completas.</summary>
+        [HttpPost("lives")]
+        [RequestSizeLimit(128 * 1024)]
+        public async Task<IActionResult> Lives([FromBody] LivesReport body)
+        {
+            var (s, _, error) = await EnterAsync();
+            if (s == null) return Unauthorized(new { success = false, error });
+            var (code, saved, ignored) = await _series.RunAsync(s.ChannelOwnerId, c => SeriesLives.SaveAsync(c.Db, s.Id, body, c.Now));
+            Response.Headers.CacheControl = "no-store";
+            return code switch
+            {
+                "ok" => Ok(new { success = true, saved, ignored }),
+                // No es un fallo: ya hay uno más nuevo
+                "late" => Ok(new { success = true, saved = 0, ignored, late = true }),
+                _ => BadRequest(new { success = false, error = code }),
+            };
+        }
+
         [HttpPost("sync")]
         [RequestSizeLimit(4 * 1024)]
         public async Task<IActionResult> Sync([FromBody] SeriesGateReport body)
         {
-            var key = SeriesGate.ReadKey(Request.Headers.Authorization);
-            var s = key == null ? null : await SeriesGate.FindSeriesAsync(_db, key);
-            if (s == null) return Unauthorized(new { success = false, error = "invalid_key" });
-            var owner = await _accounts.ResolveByUserIdAsync(s.ChannelOwnerId);
-            if (owner == null || !_series.IsAvailable(owner.Principal.Login)) return Unauthorized(new { success = false, error = "not_available" });
+            var (s, owner, error) = await EnterAsync();
+            if (s == null || owner == null) return Unauthorized(new { success = false, error });
 
             var players = await SeriesGate.PlayersAsync(_db, s);
             await SeriesGate.SeenAsync(_db, s.Id, body, DateTime.UtcNow);

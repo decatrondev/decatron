@@ -2251,6 +2251,9 @@ namespace Decatron.Data
                 entity.Property(e => e.Entry).HasColumnName("entry").HasColumnType("jsonb");
                 entity.Property(e => e.GateMessages).HasColumnName("gate_messages").HasColumnType("jsonb");
                 entity.Property(e => e.GameLook).HasColumnName("game_look").HasColumnType("jsonb");
+                entity.Property(e => e.PublicPlayers).HasColumnName("public_players");
+                entity.Property(e => e.LivesAt).HasColumnName("lives_at");
+                entity.Property(e => e.LivesSent).HasColumnName("lives_sent");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
@@ -2273,6 +2276,11 @@ namespace Decatron.Data
                 entity.Property(e => e.RequestedAt).HasColumnName("requested_at");
                 entity.Property(e => e.DecidedAt).HasColumnName("decided_at");
                 entity.Property(e => e.DecidedBy).HasColumnName("decided_by");
+                entity.Property(e => e.Lives).HasColumnName("lives");
+                entity.Property(e => e.Deaths).HasColumnName("deaths");
+                entity.Property(e => e.OutSince).HasColumnName("out_since");
+                entity.Property(e => e.Recovered).HasColumnName("recovered");
+                entity.Property(e => e.HideChannel).HasColumnName("hide_channel");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
 

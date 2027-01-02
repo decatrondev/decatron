@@ -466,7 +466,30 @@
     "done_remove": "Expulsado de la serie.",
     "playersTitle": "Jugadores ({{n}} de {{max}})",
     "playersDesc": "Si alguien pierde su rol, sigue aquí hasta que lo saques.",
-    "noPlayers": "Todavía no hay jugadores aceptados."
+    "noPlayers": "Todavía no hay jugadores aceptados.",
+    "shareTitle": "Lista pública para tu web",
+    "shareDesc": "Si tu serie tiene web propia, puede mostrar desde aquí quién juega y sus vidas.",
+    "share": "Permitir que cualquiera lea la lista",
+    "shareHint": "Muestra el nombre de Minecraft, el canal, las vidas y las muertes, y si el servidor está encendido. Nunca la dirección del servidor ni las solicitudes.",
+    "shareUrl": "Dirección de la lista",
+    "copy": "Copiar",
+    "copied": "Copiada",
+    "shareInactive": "Ahora no se ve: la serie tiene que estar abierta o cerrada a solicitudes, no en borrador ni terminada.",
+    "livesAt": "Últimas vidas recibidas: {{when}}.",
+    "noLives": "Tu servidor todavía no manda vidas. No es un error: hace falta un complemento propio que las lleve. La lista funciona igual sin ellas.",
+    "sharedOn": "Lista pública activada.",
+    "sharedOff": "Lista pública apagada. Puede tardar un minuto en dejar de verse.",
+    "neverIn": "Aún no entra",
+    "lives": "Vidas: {{n}}",
+    "deaths": "Muertes: {{n}}",
+    "outSince": "Sin vidas desde el {{when}}",
+    "recovered": "Ya recuperó una vida",
+    "hideChannel": "Ocultar canal",
+    "showChannel": "Mostrar canal",
+    "channelShown": "Su canal sale en la lista pública",
+    "channelHidden": "Su canal no sale en la lista pública",
+    "channelHiddenDone": "Su canal ya no sale en la lista pública.",
+    "channelShownDone": "Su canal sale en la lista pública."
   },
   "blocks": {
     "title": "Bloquear a alguien",
@@ -636,7 +659,8 @@
     "calendar2": "Puedes mover o cancelar una sola fecha sin tocar las demás. La cancelada se sigue viendo, tachada, para que todos se enteren.",
     "calendar3": "Cada persona ve la hora de su país.",
     "calendar4": "Las fechas «Empieza» y «Termina» de «General» son las de la serie entera; los episodios van en el calendario.",
-    "planEvents": "Eventos en el calendario de cada serie: {{max}}."
+    "planEvents": "Eventos en el calendario de cada serie: {{max}}.",
+    "privacy4": "Si activas la lista pública en «Jugadores», cualquiera puede ver los nombres de Minecraft, los canales y las vidas. Nace apagada, y puedes ocultar el canal de quien lo pida."
   },
   "inside": {
     "title": "Dentro de Minecraft",

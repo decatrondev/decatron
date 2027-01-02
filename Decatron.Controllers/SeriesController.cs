@@ -110,11 +110,12 @@ namespace Decatron.Controllers
             s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
             s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, s.OwnPackId, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
             entry = SeriesRules.ReadEntry(s.Entry), gateMessages = SeriesGateMessages.Read(s.GateMessages), gameLook = SeriesGameLook.Read(s.GameLook),
+            s.PublicPlayers, livesAt = Utc(s.LivesAt),
         };
 
         private static object MemberDto(GameSeriesMember m) => new
         {
-            m.Id, m.Platform, m.Login, m.DisplayName, m.McName, m.Answer, m.NeedsCheck, m.Status, requestedAt = Utc(m.RequestedAt), decidedAt = Utc(m.DecidedAt),
+            m.Id, m.Platform, m.Login, m.DisplayName, m.McName, m.Answer, m.NeedsCheck, m.Status, m.Lives, m.Deaths, outSince = Utc(m.OutSince), m.Recovered, m.HideChannel, requestedAt = Utc(m.RequestedAt), decidedAt = Utc(m.DecidedAt),
         };
 
         private static object NewsDto(GameSeriesNews n) => new { n.Id, n.Title, n.Body, n.ImageUrl, n.Pinned, createdAt = Utc(n.CreatedAt) };

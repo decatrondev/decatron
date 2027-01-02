@@ -53,6 +53,12 @@ namespace Decatron.Core.Models
         public string? GateMessages { get; set; }
         /// <summary>JSON: pantallas de Minecraft con el aspecto de la serie (SeriesGameLook); null = sin diseño.</summary>
         public string? GameLook { get; set; }
+        /// <summary>Cualquiera puede leer la lista de jugadores y sus vidas (web propia de la serie).</summary>
+        public bool PublicPlayers { get; set; }
+        /// <summary>Cuándo llegaron las vidas del servidor; null = nunca.</summary>
+        public DateTime? LivesAt { get; set; }
+        /// <summary>Hora del servidor en ese envío, en milisegundos.</summary>
+        public long LivesSent { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
@@ -149,6 +155,13 @@ namespace Decatron.Core.Models
         public DateTime RequestedAt { get; set; }
         public DateTime? DecidedAt { get; set; }
         public long? DecidedBy { get; set; }
+        /// <summary>Copia de lo que lleva el servidor de Minecraft (SeriesLives); null = todavía no ha entrado.</summary>
+        public short? Lives { get; set; }
+        public int? Deaths { get; set; }
+        public DateTime? OutSince { get; set; }
+        public bool Recovered { get; set; }
+        /// <summary>La lista pública no dice cuál es su canal.</summary>
+        public bool HideChannel { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
 

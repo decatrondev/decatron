@@ -106,6 +106,9 @@ try
         // streamer), asi que necesitan CORS abierto — a diferencia de "AllowReact",
         // sin AllowCredentials (son endpoints publicos sin sesion, no hace falta
         // mandar cookies) y solo aplicado a esos dos endpoints via [EnableCors].
+        // Datos públicos de solo lectura que cualquier web puede mostrar, sin sesión ni cookies
+        options.AddPolicy("PublicRead", policy => policy.AllowAnyOrigin().AllowAnyHeader().WithMethods("GET"));
+
         options.AddPolicy("TournamentEmbed", policy =>
         {
             policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
@@ -449,6 +452,19 @@ try
                 PermitLimit = 480,
                 QueueLimit = 0,
             }));
+
+        // Lista pública de una serie: la web la pide una vez por minuto y por visitante; holgado para varios tras la misma IP.
+        options.AddPolicy("series-public", context =>
+        {
+            var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+            var clientIp = string.IsNullOrWhiteSpace(forwarded) ? context.Connection.RemoteIpAddress?.ToString() : forwarded.Split(',')[0].Trim();
+            return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(clientIp ?? "anon", _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 120,
+                QueueLimit = 0,
+            });
+        });
 
         // Ranking público de watchtime: lectura anónima con buscador; holgado para una persona, freno para un script.
         options.AddPolicy("watchtime-public", context =>

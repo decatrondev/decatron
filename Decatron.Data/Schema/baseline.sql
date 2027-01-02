@@ -4343,7 +4343,10 @@ CREATE TABLE public.game_series (
     links jsonb,
     sponsors jsonb,
     game_look jsonb,
-    own_pack_id bigint
+    own_pack_id bigint,
+    public_players boolean DEFAULT false NOT NULL,
+    lives_at timestamp without time zone,
+    lives_sent bigint DEFAULT 0 NOT NULL
 );
 
 
@@ -4442,7 +4445,12 @@ CREATE TABLE public.game_series_members (
     requested_at timestamp without time zone NOT NULL,
     decided_at timestamp without time zone,
     decided_by bigint,
-    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
+    updated_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL,
+    lives smallint,
+    deaths integer,
+    out_since timestamp without time zone,
+    recovered boolean DEFAULT false NOT NULL,
+    hide_channel boolean DEFAULT false NOT NULL
 );
 
 

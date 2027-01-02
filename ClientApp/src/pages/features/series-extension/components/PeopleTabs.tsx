@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Ban, Check, X } from 'lucide-react';
+import { Ban, Check, Eye, EyeOff, X } from 'lucide-react';
 import api from '../../../../services/api';
-import { Card, Field, Select, inputClass } from '../../../../components/overlay-editor/ui';
+import { Card, CopyButton, Field, Select, Toggle, inputClass } from '../../../../components/overlay-editor/ui';
 import { PlatformTag } from '../../player-queue-extension/components/ui';
 import { run, type SeriesEdit } from '../hooks';
 import type { SeriesMember, SeriesServer } from '../types';
@@ -10,7 +10,7 @@ import { ConfirmButton, Grid2, Notice, muted, useDates } from './ui';
 
 type Done = (code: string | null, ok?: string) => void;
 
-function Person({ m, date }: { m: SeriesMember; date: string }) {
+function Person({ m, date, state }: { m: SeriesMember; date: string; state?: string }) {
     const { t } = useTranslation('series');
     return (
         <div className="min-w-0 flex-1">
@@ -20,6 +20,7 @@ function Person({ m, date }: { m: SeriesMember; date: string }) {
                 <span className="text-ds-soft break-all">{t('people.minecraft', { name: m.mcName })}</span>
             </p>
             <p className="text-xs 3xl:text-sm text-ds-soft">{date}</p>
+            {state && <p className="mt-1 text-sm 3xl:text-base text-ds-text">{state}</p>}
             {m.answer && <p className="mt-1 text-sm 3xl:text-base text-ds-text whitespace-pre-line break-words">{m.answer}</p>}
             {m.needsCheck && <p className="mt-1 text-xs 3xl:text-sm text-ds-warn">{t('people.needsCheck')}</p>}
         </div>
@@ -39,6 +40,7 @@ function usePeople(edit: SeriesEdit, onDone: Done) {
     return {
         busy,
         decide: (m: SeriesMember, action: 'accept' | 'reject' | 'remove') => act(() => api.post(`/series/${id}/members/${m.id}/${action}`), `people.done_${action}`),
+        hide: (m: SeriesMember) => act(() => api.put(`/series/${id}/members/${m.id}/hide-channel`, { on: !m.hideChannel }), m.hideChannel ? 'people.channelShownDone' : 'people.channelHiddenDone'),
         block: (m: SeriesMember, everywhere: boolean) => act(() => api.post('/series/blocks', { login: m.login, seriesId: everywhere ? null : id }), 'blocks.done'),
     };
 }
@@ -93,17 +95,46 @@ export function RequestsTab({ edit, onDone }: { edit: SeriesEdit; onDone: Done }
 export function PlayersTab({ edit, onDone }: { edit: SeriesEdit; onDone: Done }) {
     const { t } = useTranslation('series');
     const date = useDates();
-    const { busy, decide, block } = usePeople(edit, onDone);
+    const { busy, decide, block, hide } = usePeople(edit, onDone);
     const s = edit.draft!;
     const players = edit.members.filter(m => m.status === 'accepted');
+    const shared = s.publicPlayers, url = `${window.location.origin}/api/public/series/${s.code}/players`;
+    const [saving, setSaving] = useState(false);
+    const share = async (on: boolean) => {
+        setSaving(true);
+        const code = await run(() => api.put(`/series/${s.id}/public-players`, { on }));
+        setSaving(false);
+        if (!code) edit.setSavedPart({ publicPlayers: on });
+        onDone(code, on ? 'people.sharedOn' : 'people.sharedOff');
+    };
+    /** Solo cuando el servidor de Minecraft manda vidas. */
+    const state = (m: SeriesMember) => (m.lives == null ? t('people.neverIn') : [
+        t('people.lives', { n: m.lives }), m.deaths != null && t('people.deaths', { n: m.deaths }),
+        m.outSince && t('people.outSince', { when: date(m.outSince) }), m.recovered && t('people.recovered'),
+    ].filter(Boolean).join(' · '));
     return (
+        <div className="space-y-6">
+        <Card title={t('people.shareTitle')} description={t('people.shareDesc')}>
+            <div className="space-y-4">
+                <Toggle checked={shared} disabled={saving} onChange={share} label={t('people.share')} hint={t('people.shareHint')} />
+                {shared && (
+                    <div className="flex flex-col sm:flex-row gap-2">
+                        <input className={inputClass} readOnly value={url} aria-label={t('people.shareUrl')} onFocus={e => e.target.select()} />
+                        <CopyButton text={url} label={t('people.copy')} doneLabel={t('people.copied')} />
+                    </div>
+                )}
+                {shared && s.status !== 'open' && s.status !== 'closed' && <Notice tone="warn"><p>{t('people.shareInactive')}</p></Notice>}
+                <p className="text-xs 3xl:text-sm text-ds-soft">{s.livesAt ? t('people.livesAt', { when: date(s.livesAt) }) : t('people.noLives')}</p>
+            </div>
+        </Card>
         <Card title={t('people.playersTitle', { n: players.length, max: s.maxPlayers })} description={t('people.playersDesc')}>
             {players.length === 0 ? <p className={muted}>{t('people.noPlayers')}</p> : (
                 <ul className="divide-y divide-ds-border">
                     {players.map(m => (
                         <li key={m.id} className={row}>
-                            <Person m={m} date={date(m.decidedAt)} />
+                            <Person m={m} date={date(m.decidedAt)} state={s.livesAt ? state(m) : undefined} />
                             <div className="flex flex-wrap gap-2 shrink-0">
+                                {shared && m.platform !== 'other' && <button type="button" className="ds-btn ds-btn--ghost ds-btn--sm" disabled={busy} title={t(m.hideChannel ? 'people.channelHidden' : 'people.channelShown')} onClick={() => hide(m)}>{m.hideChannel ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}{t(m.hideChannel ? 'people.showChannel' : 'people.hideChannel')}</button>}
                                 <ConfirmButton disabled={busy || s.status === 'ended'} label={t('people.remove')} confirm={t('people.removeConfirm')} onConfirm={() => decide(m, 'remove')} />
                                 <ConfirmButton disabled={busy} label={t('people.blockHere')} confirm={t('people.blockHereConfirm')} onConfirm={() => block(m, false)} className="ds-btn ds-btn--ghost ds-btn--sm" />
                                 <ConfirmButton disabled={busy} label={<><Ban className="w-4 h-4" />{t('people.block')}</>} confirm={t('people.blockConfirm')} onConfirm={() => block(m, true)} className="ds-btn ds-btn--ghost ds-btn--sm" />
@@ -113,6 +144,7 @@ export function PlayersTab({ edit, onDone }: { edit: SeriesEdit; onDone: Done })
                 </ul>
             )}
         </Card>
+        </div>
     );
 }
 

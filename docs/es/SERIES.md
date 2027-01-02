@@ -203,6 +203,27 @@ Complemento para el servidor de Minecraft del streamer. Su código está en `ser
 
 La respuesta no lleva nombres de Decatron, roles ni la dirección del servidor, y el código de la serie solo si es pública o si el streamer lo puso en un mensaje.
 
+## Vidas y lista pública
+
+Para una serie con web propia y un complemento propio que lleve vidas (`SeriesLives.cs`, migración `Add_Series_Lives.sql`). La puerta de Decatron no lleva vidas.
+
+**Enviar las vidas:** `POST /api/series-gate/lives`, con la misma clave de la puerta.
+
+```json
+{ "sentAt": 1798848000000, "players": [
+  { "uuid": "00000000-0000-4000-8000-000000000001", "name": "EjemploUno", "lives": 3, "deaths": 1 },
+  { "uuid": "00000000-0000-4000-8000-000000000002", "name": "EjemploDos", "lives": 0, "deaths": 5, "outSince": 1798848000000, "recovered": true } ] }
+```
+
+- Siempre la lista completa: quien no viene se muestra como «aún no entra». De 0 a 4 vidas, hasta 500 jugadores. `outSince` solo cuenta con 0 vidas.
+- Responde `saved` e `ignored` (cuentas que no están aceptadas; no es un error). Con `late: true` ya había un envío más nuevo. `400 invalid_lives`: algo no es válido y no se guardó nada. `401`: la clave no sirve.
+- El servidor de Minecraft manda. Decatron guarda una copia y nunca la devuelve.
+
+**Leer la lista:** `GET /api/public/series/{code}/players`, sin sesión y desde cualquier dominio. Trae `maxLives`, `updatedAt`, `server` y, por jugador, `name`, `channel`, `lives`, `deaths`, `marked`, `outSince` y `recovered`; lo que falta va como `null`. Se guarda 30 segundos en caché.
+
+- Nace apagada: se activa en la pestaña Jugadores. Apagada, o con la serie en borrador o terminada, responde 404.
+- Solo salen los aceptados. Nunca el identificador de Minecraft, las solicitudes ni la dirección del servidor. El canal de cada persona se puede ocultar.
+
 ## Límites por plan
 
 | | Gratis | Supporter | Premium | Patrocinador | Fundador |

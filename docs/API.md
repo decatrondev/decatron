@@ -1297,6 +1297,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
+| `GET` | `/api/public/series/{code}/players` | Public |
 | `GET` | `/api/public/series/assets/{seriesId}/{file}` | Public |
 | `GET` | `/api/series` | JWT + `moderation` |
 | `POST` | `/api/series` | JWT + `moderation` |
@@ -1327,6 +1328,8 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/series/{id}/game-templates/{templateId}/use` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/image` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/public-players` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/members/{memberId}/hide-channel` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/members/{memberId}/{decision:regex(^(accept|reject|remove)$)}` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/news` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/news/{newsId}` | JWT + `moderation` |
@@ -1347,6 +1350,7 @@ The endpoints below are the rest of the routes of the backend, generated from th
 
 | Method | Route | Access |
 |---|---|---|
+| `POST` | `/api/series-gate/lives` | Public |
 | `POST` | `/api/series-gate/sync` | Public |
 
 ### Settings

@@ -1297,6 +1297,7 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 
 | Método | Ruta | Acceso |
 |---|---|---|
+| `GET` | `/api/public/series/{code}/players` | Público |
 | `GET` | `/api/public/series/assets/{seriesId}/{file}` | Público |
 | `GET` | `/api/series` | JWT + `moderation` |
 | `POST` | `/api/series` | JWT + `moderation` |
@@ -1327,6 +1328,8 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `POST` | `/api/series/{id}/game-templates/{templateId}/use` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/image` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/image` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/public-players` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/members/{memberId}/hide-channel` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/members/{memberId}/{decision:regex(^(accept|reject|remove)$)}` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/news` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/news/{newsId}` | JWT + `moderation` |
@@ -1347,6 +1350,7 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 
 | Método | Ruta | Acceso |
 |---|---|---|
+| `POST` | `/api/series-gate/lives` | Público |
 | `POST` | `/api/series-gate/sync` | Público |
 
 ### Settings

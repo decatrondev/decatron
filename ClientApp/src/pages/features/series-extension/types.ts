@@ -42,6 +42,8 @@ export interface SeriesDetail {
     packTitle: string | null; packVersionName: string | null; /** Modpack propio publicado; packProjectId, si hay, manda (todavía sin guardar). */ ownPackId: number | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry; gateMessages: GateMessages;
     /** Pantallas de Minecraft con el aspecto de la serie; null = sin diseño. */
     gameLook: GameDesign | null;
+    /** Cualquiera puede leer la lista de jugadores; livesAt: cuándo llegaron las vidas. Se guardan aparte. */
+    publicPlayers: boolean; livesAt?: string | null;
 }
 
 /** Lo que lee quien no puede entrar al servidor; vacío = el texto de fábrica. */
@@ -50,7 +52,7 @@ export interface GateMessages { noPass: string; notMember: string; inactive: str
 /** Quien pide entrar. El rol no viaja nunca: solo needsCheck, cuando el requisito no se pudo comprobar. */
 export interface SeriesMember {
     id: number; platform: 'twitch' | 'kick' | 'other'; login: string; displayName: string; mcName: string; answer: string; needsCheck: boolean;
-    status: MemberStatus; requestedAt: string; decidedAt: string | null;
+    status: MemberStatus; /** Las lleva el servidor de Minecraft; sin valor = todavía no ha entrado. */ lives?: number | null; deaths?: number | null; outSince?: string | null; recovered: boolean; hideChannel: boolean; requestedAt: string; decidedAt: string | null;
 }
 
 /** Puerta del servidor: la clave completa solo se ve al crearla. */

@@ -203,6 +203,27 @@ An add-on for the streamer's Minecraft server. Its code is in `server-gate/` in 
 
 The response carries no Decatron names, roles or server address, and the series code only if it is public or the streamer put it in a message.
 
+## Lives and public list
+
+For a series with its own website and its own add-on that keeps lives (`SeriesLives.cs`, migration `Add_Series_Lives.sql`). The Decatron gate doesn't keep lives.
+
+**Sending lives:** `POST /api/series-gate/lives`, with the same gate key.
+
+```json
+{ "sentAt": 1798848000000, "players": [
+  { "uuid": "00000000-0000-4000-8000-000000000001", "name": "EjemploUno", "lives": 3, "deaths": 1 },
+  { "uuid": "00000000-0000-4000-8000-000000000002", "name": "EjemploDos", "lives": 0, "deaths": 5, "outSince": 1798848000000, "recovered": true } ] }
+```
+
+- Always the full list: whoever is missing is shown as “hasn't joined yet”. 0 to 4 lives, up to 500 players. `outSince` only counts with 0 lives.
+- It answers `saved` and `ignored` (accounts that aren't accepted; not an error). `late: true` means a newer one had already arrived. `400 invalid_lives`: something isn't valid and nothing was saved. `401`: the key doesn't work.
+- The Minecraft server is in charge. Decatron keeps a copy and never sends it back.
+
+**Reading the list:** `GET /api/public/series/{code}/players`, without a session and from any domain. It has `maxLives`, `updatedAt`, `server` and, per player, `name`, `channel`, `lives`, `deaths`, `marked`, `outSince` and `recovered`; anything missing is `null`. It is cached for 30 seconds.
+
+- It starts off: turn it on in the Players tab. When off, or with the series as a draft or ended, it answers 404.
+- Only accepted players are listed. Never the Minecraft ID, the requests or the server address. Each person's channel can be hidden.
+
 ## Plan limits
 
 | | Free | Supporter | Premium | Sponsor | Founder |

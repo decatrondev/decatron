@@ -71,12 +71,15 @@ namespace Decatron.Services.Series
         }
 
         /// <summary>Cuentas de Minecraft que pueden entrar ahora. En borrador o terminada, ninguna: solo los administradores del servidor.</summary>
-        public static async Task<List<string>> PlayersAsync(DecatronDbContext db, GameSeries s)
+        public static async Task<List<string>> PlayersAsync(DecatronDbContext db, GameSeries s) => (await MembersAsync(db, s)).Select(m => m.McUuid).ToList();
+
+        /// <summary>Los aceptados sin bloqueo de una serie activa.</summary>
+        public static async Task<List<GameSeriesMember>> MembersAsync(DecatronDbContext db, GameSeries s)
         {
             if (!SeriesRules.IsActive(s.Status)) return new();
             var blocks = await db.GameSeriesBlocks.AsNoTracking().Where(b => b.ChannelOwnerId == s.ChannelOwnerId && (b.SeriesId == null || b.SeriesId == s.Id)).ToListAsync();
             var members = await db.GameSeriesMembers.AsNoTracking().Where(m => m.SeriesId == s.Id && m.Status == SeriesRules.Accepted).OrderBy(m => m.Id).ToListAsync();
-            return members.Where(m => !SeriesRules.IsBlocked(blocks, s.Id, SeriesStore.PersonOf(m))).Select(m => m.McUuid).ToList();
+            return members.Where(m => !SeriesRules.IsBlocked(blocks, s.Id, SeriesStore.PersonOf(m))).ToList();
         }
 
         public static Task<int> SeenAsync(DecatronDbContext db, long seriesId, SeriesGateReport r, DateTime now)

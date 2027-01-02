@@ -54,10 +54,16 @@ export function useSeriesDetail(id: number | null) {
         return () => { alive = false; };
     }, [id, accept]);
 
+    /** Cambios que el servidor ya guardó aparte (estado e imagen): no cuentan como «sin guardar». */
+    const setSavedPart = useCallback((patch: Partial<SeriesDetail>) => {
+        setDraft(d => (d ? { ...d, ...patch } : d));
+        setSaved(s => (s ? JSON.stringify({ ...JSON.parse(s), ...patch }) : s));
+    }, []);
+
     const refreshMembers = useCallback(async () => {
         if (id == null) return;
-        try { const { data } = await api.get(`/series/${id}`); setMembers(data.members ?? []); setGate(data.gate ?? null); setPacks(data.packs ?? []); } catch { /* se reintenta en la próxima vuelta */ }
-    }, [id]);
+        try { const { data } = await api.get(`/series/${id}`); setMembers(data.members ?? []); setGate(data.gate ?? null); setPacks(data.packs ?? []); setSavedPart({ livesAt: data.series.livesAt ?? null }); } catch { /* se reintenta en la próxima vuelta */ }
+    }, [id, setSavedPart]);
     useEffect(() => {
         if (id == null) return;
         const timer = window.setInterval(() => { if (!document.hidden) refreshMembers(); }, 20000);
@@ -65,11 +71,6 @@ export function useSeriesDetail(id: number | null) {
     }, [id, refreshMembers]);
 
     const set = useCallback((patch: Partial<SeriesDetail>) => setDraft(d => (d ? { ...d, ...patch } : d)), []);
-    /** Cambios que el servidor ya guardó aparte (estado e imagen): no cuentan como «sin guardar». */
-    const setSavedPart = useCallback((patch: Partial<SeriesDetail>) => {
-        setDraft(d => (d ? { ...d, ...patch } : d));
-        setSaved(s => (s ? JSON.stringify({ ...JSON.parse(s), ...patch }) : s));
-    }, []);
 
     /** El banner se dibuja aquí y viaja aparte: solo si cambió. */
     const saveBanner = useCallback(async (s: SeriesDetail): Promise<string | null> => {

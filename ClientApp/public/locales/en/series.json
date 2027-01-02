@@ -466,7 +466,30 @@
     "done_remove": "Removed from the series.",
     "playersTitle": "Players ({{n}} of {{max}})",
     "playersDesc": "If someone loses their role, they stay here until you remove them.",
-    "noPlayers": "There are no accepted players yet."
+    "noPlayers": "There are no accepted players yet.",
+    "shareTitle": "Public list for your website",
+    "shareDesc": "If your series has its own website, it can show from here who plays and their lives.",
+    "share": "Let anyone read the list",
+    "shareHint": "It shows the Minecraft name, the channel, lives and deaths, and whether the server is on. Never the server address or the requests.",
+    "shareUrl": "List address",
+    "copy": "Copy",
+    "copied": "Copied",
+    "shareInactive": "It isn't visible now: the series must be open or closed to requests, not a draft or ended.",
+    "livesAt": "Last lives received: {{when}}.",
+    "noLives": "Your server doesn't send lives yet. This isn't an error: it takes an add-on of your own that keeps them. The list works without them.",
+    "sharedOn": "Public list turned on.",
+    "sharedOff": "Public list turned off. It may take a minute to disappear.",
+    "neverIn": "Hasn't joined yet",
+    "lives": "Lives: {{n}}",
+    "deaths": "Deaths: {{n}}",
+    "outSince": "Out of lives since {{when}}",
+    "recovered": "Already recovered a life",
+    "hideChannel": "Hide channel",
+    "showChannel": "Show channel",
+    "channelShown": "Their channel is in the public list",
+    "channelHidden": "Their channel isn't in the public list",
+    "channelHiddenDone": "Their channel is no longer in the public list.",
+    "channelShownDone": "Their channel is in the public list."
   },
   "blocks": {
     "title": "Block someone",
@@ -636,7 +659,8 @@
     "calendar2": "You can move or cancel a single date without touching the others. A canceled one is still shown, crossed out, so everyone finds out.",
     "calendar3": "Each person sees the time in their country.",
     "calendar4": "“Starts” and “Ends” in “General” are for the whole series; episodes go in the calendar.",
-    "planEvents": "Events in each series' calendar: {{max}}."
+    "planEvents": "Events in each series' calendar: {{max}}.",
+    "privacy4": "If you turn on the public list in “Players”, anyone can see Minecraft names, channels and lives. It starts off, and you can hide the channel of anyone who asks."
   },
   "inside": {
     "title": "Inside Minecraft",
