@@ -59,6 +59,8 @@ namespace Decatron.Core.Models
         public DateTime? LivesAt { get; set; }
         /// <summary>Hora del servidor en ese envío, en milisegundos.</summary>
         public long LivesSent { get; set; }
+        /// <summary>JSON: avisos por Discord y por el chat (SeriesNoticeSettings); null = todos apagados.</summary>
+        public string? Notices { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
@@ -93,6 +95,28 @@ namespace Decatron.Core.Models
         public string Changes { get; set; } = "[]";
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>Un aviso de la serie que espera, salió o falló (Add_Series_Notices.sql). Reglas en SeriesNotices.</summary>
+    public class GameSeriesNotice
+    {
+        public long Id { get; set; }
+        public long SeriesId { get; set; }
+        /// <summary>discord | twitch | kick</summary>
+        public string Target { get; set; } = string.Empty;
+        /// <summary>before | change | news</summary>
+        public string Kind { get; set; } = string.Empty;
+        /// <summary>De qué es: no sale dos veces.</summary>
+        public string RefKey { get; set; } = string.Empty;
+        /// <summary>En un cambio, cómo estaba antes.</summary>
+        public string? Was { get; set; }
+        public string Title { get; set; } = string.Empty;
+        /// <summary>pending | sent | failed</summary>
+        public string State { get; set; } = "pending";
+        public string? Error { get; set; }
+        public DateTime DueAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? DoneAt { get; set; }
     }
 
     /// <summary>Una versión del modpack propio de la serie (Add_Series_Packs.sql). El archivo vive en disco, en una carpeta privada.</summary>

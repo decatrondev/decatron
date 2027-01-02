@@ -1334,6 +1334,10 @@ Los endpoints de abajo son el resto de las rutas del backend, generados a partir
 | `POST` | `/api/series/{id}/news` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/news/{newsId}` | JWT + `moderation` |
 | `PUT` | `/api/series/{id}/news/{newsId}` | JWT + `moderation` |
+| `GET` | `/api/series/{id}/notices` | JWT + `moderation` |
+| `PUT` | `/api/series/{id}/notices` | JWT + `moderation` |
+| `GET` | `/api/series/{id}/notices/guilds/{guildId}` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/notices/test` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/pack` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/pack/{packId}` | JWT + `moderation` |
 | `GET` | `/api/series/{id}/pack/{packId}/file` | JWT + `moderation` |

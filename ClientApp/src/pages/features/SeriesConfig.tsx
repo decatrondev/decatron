@@ -12,6 +12,7 @@ import GeneralTab from './series-extension/components/GeneralTab';
 import IdentityCards from './series-extension/components/IdentityCards';
 import LookTab from './series-extension/components/LookTab';
 import CalendarTab from './series-extension/components/CalendarTab';
+import NoticesTab from './series-extension/components/NoticesTab';
 import NewsTab from './series-extension/components/NewsTab';
 import SponsorsCard from './series-extension/components/SponsorsCard';
 import GameLookTab from './series-extension/components/GameLookTab';
@@ -24,7 +25,7 @@ import { ConfirmButton, Notice, StatusTag } from './series-extension/components/
 
 const MAIN: { id: MainTab; icon: string }[] = [{ id: 'guide', icon: '📚' }, { id: 'series', icon: '🎮' }, { id: 'blocks', icon: '⛔' }];
 const DETAIL: { id: SeriesTab; icon: string }[] = [
-    { id: 'general', icon: '📋' }, { id: 'look', icon: '🎨' }, { id: 'news', icon: '📢' }, { id: 'calendar', icon: '📅' }, { id: 'inside', icon: '🖥️' }, { id: 'game', icon: '🎮' }, { id: 'entry', icon: '🛡️' }, { id: 'requests', icon: '💬' }, { id: 'players', icon: '👥' },
+    { id: 'general', icon: '📋' }, { id: 'look', icon: '🎨' }, { id: 'news', icon: '📢' }, { id: 'calendar', icon: '📅' }, { id: 'notices', icon: '🔔' }, { id: 'inside', icon: '🖥️' }, { id: 'game', icon: '🎮' }, { id: 'entry', icon: '🛡️' }, { id: 'requests', icon: '💬' }, { id: 'players', icon: '👥' },
 ];
 
 export default function SeriesConfig() {
@@ -128,6 +129,7 @@ export default function SeriesConfig() {
                             {detailTab === 'look' && <><IdentityCards edit={edit} onError={fail} /><SponsorsCard edit={edit} max={server.limits.maxSponsors} onError={fail} /><LookTab edit={edit} channel={server.channel} onError={fail} /></>}
                             {detailTab === 'news' && <NewsTab edit={edit} max={server.limits.maxNews} onDone={done} />}
                             {detailTab === 'calendar' && <CalendarTab edit={edit} max={server.limits.maxEvents} onDone={done} />}
+                            {detailTab === 'notices' && <NoticesTab edit={edit} channel={server.channel} onDone={done} />}
                             {detailTab === 'inside' && <GameLookTab edit={edit} onDone={done} />}
                             {detailTab === 'game' && <GameTab edit={edit} maxPackMb={server.limits.maxPackMb} />}
                             {detailTab === 'entry' && <EntryTab edit={edit} server={server} />}

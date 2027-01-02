@@ -101,11 +101,17 @@ export function useSeriesDetail(id: number | null) {
         });
     }, [saved, setSavedPart]);
 
+    /** Los avisos, igual: el servidor comprueba el canal de Discord. */
+    const saveNotices = useCallback(async (s: SeriesDetail): Promise<string | null> => {
+        if (saved && JSON.stringify(s.notices) === JSON.stringify((JSON.parse(saved) as SeriesDetail).notices)) return null;
+        return run(async () => { setSavedPart({ notices: (await api.put(`/series/${s.id}/notices`, s.notices)).data.notices }); });
+    }, [saved, setSavedPart]);
+
     const save = useCallback(async (): Promise<string | null> => {
         if (!draft) return 'failed';
         setSaving(true);
         try {
-            const failed = await saveBanner(draft) ?? await saveGameLook(draft);
+            const failed = await saveBanner(draft) ?? await saveGameLook(draft) ?? await saveNotices(draft);
             if (failed) return failed;
             const { data } = await api.put(`/series/${draft.id}`, draft);
             accept(data.series);
@@ -113,7 +119,7 @@ export function useSeriesDetail(id: number | null) {
         }
         catch (e) { return errorCode(e); }
         finally { setSaving(false); }
-    }, [draft, accept, saveBanner, saveGameLook]);
+    }, [draft, accept, saveBanner, saveGameLook, saveNotices]);
 
     const move = useCallback(async (status: SeriesStatus): Promise<string | null> => {
         const code = await run(() => api.post(`/series/${id}/status`, { status }));

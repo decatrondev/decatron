@@ -63,7 +63,7 @@ namespace Decatron.Controllers
         {
             "not_found" => NotFound(new { success = false, error = code }),
             "owner_only" => StatusCode(403, new { success = false, error = code }),
-            "modrinth_down" => StatusCode(503, new { success = false, error = code }),
+            "modrinth_down" or "discord_down" => StatusCode(503, new { success = false, error = code }),
             _ => BadRequest(new { success = false, error = code }),
         };
 
@@ -110,7 +110,7 @@ namespace Decatron.Controllers
             s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
             s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, s.OwnPackId, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
             entry = SeriesRules.ReadEntry(s.Entry), gateMessages = SeriesGateMessages.Read(s.GateMessages), gameLook = SeriesGameLook.Read(s.GameLook),
-            s.PublicPlayers, livesAt = Utc(s.LivesAt),
+            s.PublicPlayers, livesAt = Utc(s.LivesAt), notices = SeriesNotices.Read(s.Notices),
         };
 
         private static object MemberDto(GameSeriesMember m) => new
@@ -377,8 +377,13 @@ namespace Decatron.Controllers
                 {
                     string? url = null;
                     if (image != null) { Fit(image, 1280, 720); url = await SaveImageAsync(s.Id, "news", image); }
-                    var (code, _, old) = await SeriesNews.SaveAsync(c.Db, s.Id, newsId, new SeriesNewsInput(form.Title, form.Body, form.Pinned, url, form.RemoveImage), c.Now);
+                    var (code, saved, old) = await SeriesNews.SaveAsync(c.Db, s.Id, newsId, new SeriesNewsInput(form.Title, form.Body, form.Pinned, url, form.RemoveImage), c.Now);
                     DeleteImage(s.Id, code == "ok" ? old : url);
+                    if (newsId == null && saved != null)
+                    {
+                        await SeriesNotices.QueueAsync(c.Db, s, NoticeKinds.News, SeriesNotices.NewsKey(saved.Id), null, saved.Title, c.Now);
+                        await c.Db.SaveChangesAsync();
+                    }
                     return code == "ok" ? Ok(new { success = true, news = (await SeriesNews.ListAsync(c.Db, s.Id)).Select(NewsDto) }) : Fail(code);
                 });
         }

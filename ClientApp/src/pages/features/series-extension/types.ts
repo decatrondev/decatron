@@ -30,6 +30,22 @@ export interface SeriesEventDate { date: string; startsAt: string; canceled: boo
 /** start, until: en la hora de timeZone. Sin fechas: ya terminó. */
 export interface SeriesEvent { id: number; title: string; note: string; start: string; timeZone: string; minutes?: number | null; weekly: boolean; until?: string | null; dates: SeriesEventDate[] }
 
+export type NoticeKind = 'before' | 'moved' | 'canceled' | 'news' | 'chat';
+/** Avisos de la serie. Un texto vacío es el de fábrica; sin roleId no se menciona a nadie. */
+export interface SeriesNotices {
+    discord: {
+        guildId?: string | null; guildName: string; channelId?: string | null; channelName: string; roleId?: string | null; roleName: string;
+        before: boolean; changes: boolean; news: boolean; minutes: number; beforeText: string; movedText: string; canceledText: string; newsText: string;
+    };
+    chat: { twitch: boolean; kick: boolean; minutes: number; text: string };
+}
+/** Lo que hace falta para elegir. guilds: los vinculados al canal; defaults: en el idioma del canal; last: el último aviso de cada sitio. */
+export interface NoticeOptions {
+    canDiscord: boolean; guilds: { id: string; name: string }[]; chats: { platform: 'twitch' | 'kick'; botEnabled: boolean }[]; defaults: Record<NoticeKind, string>;
+    last: { target: string; title: string; state: string; error?: string | null; at: string }[];
+}
+export interface NoticeGuild { channels: { id: string; name: string; group?: string | null; canPost: boolean }[]; roles: { id: string; name: string; canMention: boolean }[] }
+
 export interface SeriesSummary {
     id: number; code: string; name: string; imageUrl: string | null; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     mcVersion: string; loader: Loader; packTitle: string | null; startsAt: string | null; endsAt: string | null; hasAddress: boolean; accepted: number; pending: number;
@@ -43,7 +59,7 @@ export interface SeriesDetail {
     /** Pantallas de Minecraft con el aspecto de la serie; null = sin diseño. */
     gameLook: GameDesign | null;
     /** Cualquiera puede leer la lista de jugadores; livesAt: cuándo llegaron las vidas. Se guardan aparte. */
-    publicPlayers: boolean; livesAt?: string | null;
+    publicPlayers: boolean; livesAt?: string | null; notices: SeriesNotices;
 }
 
 /** Lo que lee quien no puede entrar al servidor; vacío = el texto de fábrica. */
@@ -80,4 +96,4 @@ export interface OwnPack {
 }
 
 export type MainTab = 'guide' | 'series' | 'blocks';
-export type SeriesTab = 'general' | 'look' | 'news' | 'calendar' | 'inside' | 'game' | 'entry' | 'requests' | 'players';
+export type SeriesTab = 'general' | 'look' | 'news' | 'calendar' | 'notices' | 'inside' | 'game' | 'entry' | 'requests' | 'players';

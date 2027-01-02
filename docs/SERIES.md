@@ -16,6 +16,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Sponsors | `SeriesSponsors.cs` | What is stored for each one, their order and the plan limit |
 | News | `SeriesNews.cs` | Publish, edit, pin and delete |
 | Calendar | `SeriesEvents.cs` | Date calculation with its time zone, limits and changes to a single date |
+| Notices | `SeriesNotices.cs` (rules), `SeriesNoticeService.cs` (sends every minute) + `SeriesController.Notices.cs` | What is announced on Discord and in the chat, its texts, the queue and the retries |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | What is stored of the design, and the function that draws it in the browser |
 | Inside Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs`, `SoundMediaProcessor.cs` + `series-extension/game/` | What is stored of the design, the live data, images and GIFs, the song, own templates, and the drawing in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
@@ -24,7 +25,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Server gate | `SeriesGate.cs` + `SeriesGateController.cs` | The series key and the list of Minecraft accounts that can join |
 | Plan limits | `SeriesTierLimits.cs` | Active series, saved series, sponsors and players |
 | Controller | `Decatron.Controllers/SeriesController.cs` | Dashboard API and public images |
-| Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Look, News, Calendar, Game and server, Who gets in, Requests and Players |
+| Dashboard | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guide, My series and Blocked; each series has General, Look, News, Calendar, Notices, Game and server, Who gets in, Requests and Players |
 | Texts | `ClientApp/public/locales/{es,en}/series.json` | Dashboard and error messages |
 
 ## Data model
@@ -37,6 +38,7 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 | `game_series_members` | One row per person and series: Decatron account, Minecraft account, answer and status |
 | `game_series_blocks` | The streamer's blocks; an empty `series_id` means all their series |
 | `game_series_events` | Calendar events, in local time with their zone, and the canceled or moved dates (migration `Add_Series_Events.sql`) |
+| `game_series_notices` | Notices sent, waiting or failed; a unique key keeps each one from going out twice (migration `Add_Series_Notices.sql`). Each series' settings live in `game_series.notices` (jsonb); empty means all off |
 | `game_series_news` | The series' news (migration `Add_Series_News.sql`). Sponsors live in `game_series.sponsors` (jsonb) |
 | `game_series_packs` | Versions of the own modpack: details, mods, check results, test and publication (migration `Add_Series_Packs.sql`). The published one is in `game_series.own_pack_id`; the file is on disk |
 | `game_series_gates` | Server gate: key hash and last signal (migration `Add_Series_Gate.sql`). Custom messages live in `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
@@ -152,6 +154,22 @@ Calendar tab. An event has a title (3 to 80 letters), day and time, time zone, a
 - A single date can be canceled or moved (up to 60 days) without touching the others, and put back. If the event's day changes, changes to dates that no longer apply are forgotten.
 - The launcher receives the 8 closest dates, including canceled ones and the one in progress. An event without a length is shown for two hours from its start. An ended series sends none.
 - A weekly one counts as one event. Finished ones don't count toward the limit and the last 20 are kept.
+
+## Notices
+
+Notices tab. Everything starts turned off and only works while the series is open or closed to requests.
+
+| Notice | Where | When |
+|---|---|---|
+| Before each event | Discord; Twitch and Kick chat | 10, 30 or 60 minutes before each date. In the chat, only if the channel is live on that platform and the bot is on |
+| Changed or canceled date | Discord | One minute after the last change |
+| News | Discord | One minute after publishing, with its text and image |
+
+- **Discord:** a server already linked to the channel, a channel where the bot can write and, optionally, a role to mention. No other mention in the text notifies anyone. Only the channel owner or someone with full control can change this part; moderators see it and can change the chat part.
+- **Texts:** up to 300 letters on Discord and in the chat. An empty one uses the default, in the channel's language. Data, in either language: `{event}`, `{minutes}`, `{time}`, `{date}`, `{news}`, `{series}`, `{channel}`. Discord shows each person their own time; the chat uses the event's time zone.
+- **Changes:** undoing one within that minute sends nothing. A moved date gets a new notice before its new time. Adding or deleting an event, changing only its title or details, or editing news isn't announced.
+- **Failures:** if Discord doesn't respond it is tried again every minute, for up to one hour or until the event starts. If the channel, the role or the permission is missing it isn't tried again. The tab shows the last notice for each place and, if it failed, why.
+- **Test:** the button sends the message marked as a test, without mentioning anyone. In the chat it is sent even if the channel isn't live.
 
 ## API
 

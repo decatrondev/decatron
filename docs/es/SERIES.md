@@ -16,6 +16,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 | Patrocinadores | `SeriesSponsors.cs` | Qué se guarda de cada uno, su orden y el límite del plan |
 | Noticias | `SeriesNews.cs` | Publicar, editar, fijar y borrar |
 | Calendario | `SeriesEvents.cs` | Cálculo de fechas con su zona horaria, límites y cambios de una sola fecha |
+| Avisos | `SeriesNotices.cs` (reglas), `SeriesNoticeService.cs` (manda cada minuto) + `SeriesController.Notices.cs` | Qué se avisa por Discord y por el chat, sus textos, la cola y los reintentos |
 | Banner | `SeriesBanner.cs` + `series-extension/banner.ts` | Qué se guarda del diseño, y la función que lo dibuja en el navegador |
 | Dentro de Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs`, `SoundMediaProcessor.cs` + `series-extension/game/` | Qué se guarda del diseño, los datos en vivo, las imágenes y GIF, la canción, las plantillas propias y el dibujo en el navegador |
 | Servicio | `SeriesService.cs` (singleton) | Puerta de entrada: contexto de la base, dueño, límites del plan e imágenes |
@@ -24,7 +25,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 | Puerta del servidor | `SeriesGate.cs` + `SeriesGateController.cs` | Clave de la serie y lista de cuentas de Minecraft que pueden entrar |
 | Límites por plan | `SeriesTierLimits.cs` | Series activas, guardadas, patrocinadores y jugadores |
 | Controlador | `Decatron.Controllers/SeriesController.cs` | API del panel e imágenes públicas |
-| Panel | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guía, Mis series y Bloqueados; cada serie tiene General, Aspecto, Noticias, Calendario, Juego y servidor, Quién entra, Solicitudes y Jugadores |
+| Panel | `ClientApp/src/pages/features/SeriesConfig.tsx` + `series-extension/` | Guía, Mis series y Bloqueados; cada serie tiene General, Aspecto, Noticias, Calendario, Avisos, Juego y servidor, Quién entra, Solicitudes y Jugadores |
 | Textos | `ClientApp/public/locales/{es,en}/series.json` | Panel y mensajes de error |
 
 ## Modelo de datos
@@ -37,6 +38,7 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 | `game_series_members` | Una fila por persona y serie: cuenta de Decatron, cuenta de Minecraft, respuesta y estado |
 | `game_series_blocks` | Bloqueos del streamer; `series_id` vacío = en todas sus series |
 | `game_series_events` | Eventos del calendario, en hora local con su zona, y las fechas canceladas o movidas (migración `Add_Series_Events.sql`) |
+| `game_series_notices` | Avisos enviados, en espera o fallidos; una clave única evita que uno salga dos veces (migración `Add_Series_Notices.sql`). Los ajustes de cada serie están en `game_series.notices` (jsonb); vacío = todos apagados |
 | `game_series_news` | Noticias de la serie (migración `Add_Series_News.sql`). Los patrocinadores están en `game_series.sponsors` (jsonb) |
 | `game_series_packs` | Versiones del modpack propio: datos, mods, resultado de la revisión, prueba y publicación (migración `Add_Series_Packs.sql`). La publicada está en `game_series.own_pack_id`; el archivo, en disco |
 | `game_series_gates` | Puerta del servidor: huella de la clave y última señal (migración `Add_Series_Gate.sql`). Los mensajes propios están en `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
@@ -152,6 +154,22 @@ Pestaña Calendario. Un evento lleva título (3 a 80 letras), día y hora, zona 
 - Una sola fecha se puede cancelar o mover (hasta 60 días) sin tocar las demás, y devolverla a como estaba. Si se cambia el día del evento, se olvidan los cambios de las fechas que ya no le tocan.
 - El launcher recibe las 8 fechas más cercanas, también las canceladas y la que está en curso. Un evento sin duración se muestra dos horas desde que empieza. En una serie terminada no se envía ninguno.
 - Uno semanal cuenta como un evento. Los terminados no cuentan para el límite y se conservan los últimos 20.
+
+## Avisos
+
+Pestaña Avisos. Todo nace apagado y solo funciona con la serie abierta o cerrada a solicitudes.
+
+| Aviso | Dónde | Cuándo |
+|---|---|---|
+| Antes de cada evento | Discord; chat de Twitch y de Kick | 10, 30 o 60 minutos antes de cada fecha. En el chat, solo si el canal está en directo en esa plataforma y el bot está encendido |
+| Fecha cambiada o cancelada | Discord | Un minuto después del último cambio |
+| Noticia | Discord | Un minuto después de publicarla, con su texto y su imagen |
+
+- **Discord:** un servidor ya vinculado al canal, un canal donde el bot pueda escribir y, si se quiere, un rol para mencionar. Ninguna otra mención del texto notifica a nadie. Solo el dueño del canal o alguien con control total cambia esta parte; los moderadores la ven y pueden cambiar la del chat.
+- **Textos:** hasta 300 letras en Discord y en el chat. Uno vacío usa el de fábrica, en el idioma del canal. Datos, en cualquiera de los dos idiomas: `{evento}`, `{minutos}`, `{hora}`, `{fecha}`, `{noticia}`, `{serie}`, `{canal}`. Discord muestra a cada persona su hora; el chat usa la zona horaria del evento.
+- **Cambios:** deshacer uno dentro de ese minuto no manda nada. Una fecha movida vuelve a avisar antes de su hora nueva. Agregar o borrar un evento, cambiar solo su título o su detalle, o editar una noticia no avisa.
+- **Fallos:** si Discord no responde se reintenta cada minuto, hasta una hora o hasta que empiece el evento. Si falta el canal, el rol o el permiso, no se reintenta. La pestaña muestra el último aviso de cada sitio y, si falló, por qué.
+- **Prueba:** el botón manda el mensaje marcado como prueba, sin mencionar a nadie. En el chat sale aunque el canal no esté en directo.
 
 ## API
 

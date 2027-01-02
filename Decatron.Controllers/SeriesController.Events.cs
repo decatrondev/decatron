@@ -38,12 +38,12 @@ namespace Decatron.Controllers
 
         [HttpPut("{id:long}/events/{eventId:long}")]
         public Task<IActionResult> EditEvent(long id, long eventId, [FromBody] SeriesEventInput body) => WithSeries(id, async (_, c, s) =>
-            await EventsOr(await SeriesEvents.SaveAsync(c.Db, s.Id, eventId, body, c.Limits, c.Now), c, s.Id));
+            await EventsOr(await ChangingAsync(c, s, eventId, SeriesNotices.EventKey(eventId), () => SeriesEvents.SaveAsync(c.Db, s.Id, eventId, body, c.Limits, c.Now)), c, s.Id));
 
         /// <summary>Mueve o cancela una sola fecha. Sin hora nueva ni cancelar, vuelve a como estaba.</summary>
         [HttpPut("{id:long}/events/{eventId:long}/dates/{date}")]
         public Task<IActionResult> EditEventDate(long id, long eventId, string date, [FromBody] EventDateBody body) => WithSeries(id, async (_, c, s) =>
-            await EventsOr(await SeriesEvents.SaveDateAsync(c.Db, s.Id, eventId, date, body.Canceled, body.To, c.Now), c, s.Id));
+            await EventsOr(await ChangingAsync(c, s, eventId, SeriesNotices.DateKey(eventId, date), () => SeriesEvents.SaveDateAsync(c.Db, s.Id, eventId, date, body.Canceled, body.To, c.Now)), c, s.Id));
 
         [HttpDelete("{id:long}/events/{eventId:long}")]
         public Task<IActionResult> DeleteEvent(long id, long eventId) => WithSeries(id, async (_, c, s) =>

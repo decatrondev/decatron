@@ -39,6 +39,8 @@ public interface IDiscordRest
     Task ModifyChannelAsync(string channelId, object body);
     Task ModifyGuildAsync(string guildId, object body);
     Task<string> CreateMessageAsync(string channelId, string content);
+    /// <summary>Mensaje completo (texto, recuadro y a quién puede mencionar).</summary>
+    Task<string> PostMessageAsync(string channelId, object body) => throw new NotSupportedException();
     Task PinMessageAsync(string channelId, string messageId);
     Task<string> CreateAutoModRuleAsync(string guildId, object body);
 }
@@ -133,6 +135,12 @@ public class DiscordRest : IDiscordRest
     {
         // allowed_mentions vacío: un texto del servidor nunca debe mencionar a nadie
         using var d = await SendAsync(HttpMethod.Post, $"/channels/{channelId}/messages", new { content, allowed_mentions = new { parse = Array.Empty<string>() } });
+        return Str(d.RootElement, "id")!;
+    }
+
+    public async Task<string> PostMessageAsync(string channelId, object body)
+    {
+        using var d = await SendAsync(HttpMethod.Post, $"/channels/{channelId}/messages", body);
         return Str(d.RootElement, "id")!;
     }
 

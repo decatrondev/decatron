@@ -851,6 +851,9 @@ try
     builder.Services.AddSingleton<Decatron.Services.Series.MinecraftProof>(); // Series: comprueba que la cuenta de Minecraft es de quien pide entrar
     builder.Services.AddSingleton<Decatron.Services.Series.SeriesPasses>(); // Series: pases del launcher para entrar por la puerta del servidor
     builder.Services.AddScoped<Decatron.Services.Series.SeriesRoleChecker>(); // Series: ¿cumple el requisito del streamer?
+    builder.Services.AddSingleton<Decatron.Services.Series.ISeriesNoticeChannels, Decatron.Services.Series.SeriesNoticeChannels>();
+    builder.Services.AddSingleton<Decatron.Services.Series.SeriesNoticeService>(); // Series: avisos por Discord y por el chat
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<Decatron.Services.Series.SeriesNoticeService>());
     builder.Services.AddSingleton<Decatron.Services.Series.ModrinthPacks>(); // Series: modpacks de Modrinth (solo lectura)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundMediaProcessor>(); // Biblioteca de sonidos: ffprobe/ffmpeg (solo lo subido nuevo)
     builder.Services.AddSingleton<Decatron.Services.SoundLibrary.SoundBoardChatHandler>(); // Biblioteca de sonidos F4.2: comando del chat (Twitch y Kick)
