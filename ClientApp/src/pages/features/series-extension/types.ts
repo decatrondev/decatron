@@ -1,4 +1,5 @@
 import type { GameDesign } from './game/model';
+import type { Problem } from './pack/check';
 
 export type SeriesStatus = 'draft' | 'open' | 'closed' | 'ended';
 export type EntryMode = 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list';
@@ -33,7 +34,7 @@ export interface SeriesDetail {
     id: number; code: string; name: string; description: string; imageUrl: string | null; bannerUrl: string | null; bannerDesign: BannerDesign | null;
     logoUrl: string | null; backgroundUrl: string | null; /** #rrggbb; vacío = el color del launcher. */ accent: string; links: SeriesLink[]; sponsors: SeriesSponsor[]; status: SeriesStatus; visibility: 'public' | 'link'; maxPlayers: number;
     startsAt: string | null; endsAt: string | null; mcVersion: string; loader: Loader; packProjectId: string | null; packVersionId: string | null;
-    packTitle: string | null; packVersionName: string | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry; gateMessages: GateMessages;
+    packTitle: string | null; packVersionName: string | null; /** Modpack propio publicado; packProjectId, si hay, manda (todavía sin guardar). */ ownPackId: number | null; serverAddress: string | null; hasAddress: boolean; canSeeAddress: boolean; rules: string; question: string; entry: SeriesEntry; gateMessages: GateMessages;
     /** Pantallas de Minecraft con el aspecto de la serie; null = sin diseño. */
     gameLook: GameDesign | null;
 }
@@ -57,13 +58,19 @@ export interface SeriesBlock { id: number; seriesId: number | null; login: strin
 
 export interface SeriesServer {
     channel: string; hasTwitch: boolean; hasKick: boolean;
-    limits: { tier: string; maxActive: number; maxSaved: number; maxPlayers: number; maxSponsors: number; maxNews: number };
+    limits: { tier: string; maxActive: number; maxSaved: number; maxPlayers: number; maxSponsors: number; maxPackMb: number; maxNews: number };
     twitchLevels: { tokenValid: boolean; missing: string[] };
     series: SeriesSummary[]; blocks: SeriesBlock[];
 }
 
 export interface PackHit { projectId: string; title: string; description: string; iconUrl: string | null; downloads: number }
 export interface PackVersion { id: string; name: string; channel: string; published: string; mcVersions: string[]; loader: Loader }
+
+/** Una versión del modpack propio; sin publishedAt es el borrador. */
+export interface OwnPack {
+    id: number; number: number; name: string; note: string; mcVersion: string; loader: Loader; loaderVersion: string; size: number; blocking: number; problems: Problem[]; mods: number; /** Rutas de lo que no está en Modrinth. */ own: string[];
+    testedAt: string | null; publishedAt: string | null; createdAt: string;
+}
 
 export type MainTab = 'guide' | 'series' | 'blocks';
 export type SeriesTab = 'general' | 'look' | 'news' | 'inside' | 'game' | 'entry' | 'requests' | 'players';

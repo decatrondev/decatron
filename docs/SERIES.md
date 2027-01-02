@@ -19,6 +19,7 @@ The streamer organizes a Minecraft series and decides who plays. They create it 
 | Inside Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs`, `SoundMediaProcessor.cs` + `series-extension/game/` | What is stored of the design, the live data, images and GIFs, the song, own templates, and the drawing in the browser |
 | Service | `SeriesService.cs` (singleton) | Entry point: database context, owner, plan limits and images |
 | Modpacks | `ModrinthPacks.cs` | Searches Modrinth modpacks and checks the chosen version when saving |
+| Own modpack | `SeriesPackFile.cs`, `SeriesPacks.cs`, `SeriesPackDisk.cs` + `SeriesController.Packs.cs` + `series-extension/pack/` | Reads and checks the file in the browser; validates the upload, keeps the versions and publishes them |
 | Server gate | `SeriesGate.cs` + `SeriesGateController.cs` | The series key and the list of Minecraft accounts that can join |
 | Plan limits | `SeriesTierLimits.cs` | Active series, saved series, sponsors and players |
 | Controller | `Decatron.Controllers/SeriesController.cs` | Dashboard API and public images |
@@ -35,6 +36,7 @@ Migration `Decatron.Data/Migrations/Add_Series.sql` (idempotent; tables per tena
 | `game_series_members` | One row per person and series: Decatron account, Minecraft account, answer and status |
 | `game_series_blocks` | The streamer's blocks; an empty `series_id` means all their series |
 | `game_series_news` | The series' news (migration `Add_Series_News.sql`). Sponsors live in `game_series.sponsors` (jsonb) |
+| `game_series_packs` | Versions of the own modpack: details, mods, check results, test and publication (migration `Add_Series_Packs.sql`). The published one is in `game_series.own_pack_id`; the file is on disk |
 | `game_series_gates` | Server gate: key hash and last signal (migration `Add_Series_Gate.sql`). Custom messages live in `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
 | `game_series_templates` | Own “Inside Minecraft” templates (migration `Add_Series_Game_Look.sql`). Each series' design lives in `game_series.game_look` (jsonb) |
 
@@ -108,6 +110,19 @@ While the game is open, the launcher asks for them again every minute (`GET …/
 - The design is saved with the “Save” button. Unused images are deleted the next day.
 
 `game/draw.ts` draws the same way as the `game-look` mod in the launcher repository (`Stage.java`, `Lines.java`, `Motion.java`), and `SeriesGameLook.cs` cleans the same fields that `Design.java` reads. If one changes, all three change.
+
+## Own modpack
+
+Game and server tab. Only the channel owner uploads and publishes it; moderators see whether there is one. It is played with Decatron Launcher 0.2.17 or later; an earlier one shows an error and doesn't join.
+
+1. **File:** a `.mrpack` or the `.zip` exported by Prism Launcher or MultiMC. CurseForge files don't work. Fabric, Quilt, Forge or NeoForge.
+2. **Read in the browser** (`pack/`): every mod, texture pack and shader is looked up on Modrinth by its hash. Those found are downloaded from there; only the rest and the settings are uploaded. From an instance, only the modpack folders are taken; worlds, screenshots, saved servers, logs and programs are left out and listed.
+3. **Check:** reads each mod's metadata and reports what is missing, versions that don't fit, mods declared incompatible, another Minecraft version and mods for another loader. Certain failures block; doubtful ones are warnings. A clash nobody declared can't be known.
+4. **Permissions:** whatever isn't on Modrinth is confirmed one by one or removed. Who confirmed it is logged.
+5. **Draft:** one per series. The owner tests it in their launcher. If the check says it won't open, it can only be published after testing.
+6. **Publish:** sets the series' Minecraft version and loader. The last 3 published versions are kept and any can be restored. Choosing a Modrinth one replaces it.
+
+The server doesn't trust the browser: it only accepts `.jar` files inside `mods/`, downloads from `cdn.modrinth.com`, paths that stay inside the game folder, and no programs or symbolic links. The files aren't public. Up to 10,000 files and 2 GB uncompressed. With less than 5 GB free on the server, modpacks aren't accepted.
 
 ## News and sponsors
 
@@ -184,6 +199,9 @@ The response carries no Decatron names, roles or server address, and the series 
 | Players per series | 100 | 100 | 100 | 100 | 100 |
 | Active series at once | 1 | 2 | 3 | 5 | 10 |
 | Saved series | 3 | 10 | 25 | 50 | 100 |
+| Own modpack, MB per version | 50 | 75 | 100 | 150 | 200 |
+
+Anything downloaded from Modrinth doesn't count towards the modpack's size.
 
 Moving to a lower plan deletes nothing.
 
@@ -195,3 +213,5 @@ Moving to a lower plan deletes nothing.
 |---|---|
 | `OpenToAll` | `true` opens series to every channel. Defaults to `false` |
 | `PilotChannels` | Pilot channels that can see them while `OpenToAll` is `false` |
+| `PacksPath` | Private folder for own modpacks. Defaults to `/var/www/html/decatron/series-packs` |
+| `MinFreeGb` | Minimum free space to accept modpacks. Defaults to 5 |

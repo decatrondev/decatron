@@ -7,11 +7,12 @@ import { errorCode, type SeriesEdit } from '../hooks';
 import type { Loader, PackHit, PackVersion } from '../types';
 import GateCard from './GateCard';
 import MessagesCard from './MessagesCard';
+import OwnPackCard from './OwnPackCard';
 import { Grid2, Notice, muted } from './ui';
 
 const LOADERS: Loader[] = ['vanilla', 'fabric', 'quilt', 'forge', 'neoforge'];
 
-export default function GameTab({ edit }: { edit: SeriesEdit }) {
+export default function GameTab({ edit, maxPackMb }: { edit: SeriesEdit; maxPackMb: number }) {
     const { t } = useTranslation('series');
     const s = edit.draft!;
     // Tapada siempre al abrir: el streamer puede tener el panel en pantalla
@@ -56,6 +57,9 @@ export default function GameTab({ edit }: { edit: SeriesEdit }) {
             setSearching(false); setError(null);
         } catch (e) { setError(errorCode(e)); }
     };
+    // Uno de Modrinth recién elegido reemplaza al propio cuando se guarda
+    const own = s.ownPackId != null && !s.packProjectId;
+    const byPack = own || !!s.packProjectId;
     const current = versions?.find(v => v.id === s.packVersionId);
 
     return (
@@ -78,7 +82,7 @@ export default function GameTab({ edit }: { edit: SeriesEdit }) {
                         </>
                     ) : !searching && (
                         <div className="flex flex-wrap items-center gap-3">
-                            <p className={muted}>{t('game.noPack')}</p>
+                            <p className={muted}>{t(own ? 'game.usingOwn' : 'game.noPack')}</p>
                             <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={() => setSearching(true)}><Search className="w-4 h-4" />{t('game.search')}</button>
                         </div>
                     )}
@@ -105,15 +109,17 @@ export default function GameTab({ edit }: { edit: SeriesEdit }) {
                 </div>
             </Card>
 
-            <Card title={t('game.versionTitle')} description={s.packProjectId ? t('game.versionByPack') : t('game.versionDesc')}>
+            <OwnPackCard edit={edit} maxMb={maxPackMb} />
+
+            <Card title={t('game.versionTitle')} description={byPack ? t('game.versionByPack') : t('game.versionDesc')}>
                 <Grid2>
-                    <Field label={t('game.mcVersion')} hint={s.packProjectId ? undefined : t('game.mcVersionHint')}>
+                    <Field label={t('game.mcVersion')} hint={byPack ? undefined : t('game.mcVersionHint')}>
                         {current && current.mcVersions.length > 1
                             ? <Select value={s.mcVersion} onChange={v => edit.set({ mcVersion: v })} options={current.mcVersions.map(v => ({ value: v, label: v }))} />
-                            : <input className={inputClass} value={s.mcVersion} maxLength={20} disabled={!!s.packProjectId} placeholder="1.21.4" onChange={e => edit.set({ mcVersion: e.target.value.trim() })} />}
+                            : <input className={inputClass} value={s.mcVersion} maxLength={20} disabled={byPack} placeholder="1.21.4" onChange={e => edit.set({ mcVersion: e.target.value.trim() })} />}
                     </Field>
                     <Field label={t('game.loader')}>
-                        {s.packProjectId ? <input className={inputClass} disabled value={t(`loaders.${s.loader}`)} />
+                        {byPack ? <input className={inputClass} disabled value={t(`loaders.${s.loader}`)} />
                             : <Select value={s.loader} onChange={v => edit.set({ loader: v })} options={LOADERS.map(l => ({ value: l, label: t(`loaders.${l}`) }))} />}
                     </Field>
                 </Grid2>

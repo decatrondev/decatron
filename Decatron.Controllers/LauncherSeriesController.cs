@@ -13,6 +13,7 @@ using Decatron.Services.Series;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace Decatron.Controllers
 {
@@ -36,10 +37,11 @@ namespace Decatron.Controllers
         private readonly MinecraftProof _proof;
         private readonly AccountChannelResolver _accounts;
         private readonly SeriesPasses _passes;
+        private readonly IConfiguration _config;
 
-        public LauncherSeriesController(DecatronDbContext db, SeriesService series, SeriesRoleChecker roles, MinecraftProof proof, AccountChannelResolver accounts, SeriesPasses passes)
+        public LauncherSeriesController(DecatronDbContext db, SeriesService series, SeriesRoleChecker roles, MinecraftProof proof, AccountChannelResolver accounts, SeriesPasses passes, IConfiguration config)
         {
-            _db = db; _series = series; _roles = roles; _proof = proof; _accounts = accounts; _passes = passes;
+            _db = db; _series = series; _roles = roles; _proof = proof; _accounts = accounts; _passes = passes; _config = config;
         }
 
         public sealed class JoinBody
@@ -172,6 +174,12 @@ namespace Decatron.Controllers
             var entry = SeriesRules.ReadEntry(s.Entry);
             var names = await NamesAsync(new[] { s.ChannelOwnerId });
             var news = await SeriesNews.ListAsync(_db, s.Id);
+            // El borrador solo lo ve el dueño, para probarlo antes de publicarlo
+            var packs = s.OwnPackId != null || isOwner ? await SeriesPacks.ListAsync(_db, s.Id) : new();
+            var own = packs.FirstOrDefault(p => p.Id == s.OwnPackId);
+            var draft = isOwner ? packs.FirstOrDefault(p => p.PublishedAt == null) : null;
+            // Un launcher anterior a la 0.2.17 no conoce los modpacks propios: este identificador no existe en Modrinth y así avisa, en lugar de entrar sin los mods
+            var oldId = own == null ? null : $"own:{own.Id}";
             return Ok(new
             {
                 success = true,
@@ -179,7 +187,7 @@ namespace Decatron.Controllers
                 {
                     s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, s.LogoUrl, s.BackgroundUrl, s.Accent, hasGameLook = SeriesGameLook.Read(s.GameLook)?.Enabled == true, links = SeriesLook.Read(s.Links), sponsors = SeriesSponsors.Read(s.Sponsors, s.Id),
                     news = news.Select(n => new { n.Id, n.Title, n.Body, n.ImageUrl, n.Pinned, createdAt = Utc(n.CreatedAt) }), s.Status, s.MaxPlayers, accepted = await SeriesStore.AcceptedAsync(_db, s.Id),
-                    s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt), s.Rules, s.Question,
+                    s.McVersion, s.Loader, packProjectId = s.PackProjectId ?? oldId, packVersionId = s.PackVersionId ?? oldId, ownPack = OwnPackDto(own), ownDraft = OwnPackDto(draft), s.PackTitle, s.PackVersionName, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt), s.Rules, s.Question,
                     host = new { login = LoginOf(owner.Principal), displayName = NameOf(owner.Principal, names), platform = owner.Principal.Platform },
                     requirement = new { entry.Mode, entry.MinSubTier, entry.MinFollowDays, entry.Approval },
                 },
@@ -189,6 +197,41 @@ namespace Decatron.Controllers
                     canPlay = play, hasAddress = s.ServerAddress != null,
                 },
             });
+        }
+
+        private static object? OwnPackDto(GameSeriesPack? p) => p == null ? null : new { p.Id, p.Number, p.Name, p.Note, p.McVersion, p.Loader, p.LoaderVersion, p.Size, p.Sha1, p.Blocking, testedAt = Utc(p.TestedAt), publishedAt = Utc(p.PublishedAt) };
+
+        /// <summary>El archivo del modpack propio: el publicado, para quien puede jugar; cualquiera de sus versiones, para el dueño.</summary>
+        [HttpGet("{code}/pack/{packId:long}/file")]
+        public async Task<IActionResult> PackFile(string code, long packId)
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var s = await SeriesStore.FindByCodeAsync(_db, code);
+            var owner = s == null ? null : await OwnerAsync(s);
+            if (s == null || owner == null) return Fail("not_found");
+            if (person.Principal.UserId != owner.Principal.UserId)
+            {
+                var me = await _db.GameSeriesMembers.AsNoTracking().FirstOrDefaultAsync(m => m.SeriesId == s.Id && m.PersonId == person.Principal.UserId);
+                if (!SeriesRules.CanPlay(s, me?.Status, await IsBlockedAsync(s, person, me))) return Fail("cannot_play");
+                if (s.OwnPackId != packId) return Fail("not_found");
+            }
+            var p = await SeriesPacks.FindAsync(_db, s.Id, packId);
+            var path = p == null ? null : SeriesPackDisk.PathOf(_config, s.Id, p.File);
+            return path == null || !System.IO.File.Exists(path) ? Fail("not_found") : PhysicalFile(path, "application/x-modrinth-modpack+zip", enableRangeProcessing: true);
+        }
+
+        /// <summary>El dueño abrió esta versión en su launcher y el juego llegó al menú.</summary>
+        [HttpPost("{code}/pack/{packId:long}/tested")]
+        public async Task<IActionResult> PackTested(string code, long packId)
+        {
+            var person = await PersonAsync();
+            if (person == null) return Fail("no_account");
+            var s = await SeriesStore.FindByCodeAsync(_db, code);
+            var owner = s == null ? null : await OwnerAsync(s);
+            if (s == null || owner == null || person.Principal.UserId != owner.Principal.UserId) return Fail("not_found");
+            var result = await _series.RunAsync(s.ChannelOwnerId, c => SeriesPacks.TestedAsync(c.Db, s.Id, packId, c.Now));
+            return result == "ok" ? Ok(new { success = true }) : Fail(result);
         }
 
         private async Task<bool> IsBlockedAsync(GameSeries s, AccountChannels person, GameSeriesMember? me)

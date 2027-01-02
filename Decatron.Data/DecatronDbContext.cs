@@ -297,6 +297,7 @@ namespace Decatron.Data
         public DbSet<GameSeriesGate> GameSeriesGates { get; set; }
         public DbSet<GameSeriesNews> GameSeriesNews { get; set; }
         public DbSet<GameSeriesTemplate> GameSeriesTemplates { get; set; }
+        public DbSet<GameSeriesPack> GameSeriesPacks { get; set; }
         public DbSet<TwitchLeadModeratorSeen> TwitchLeadModeratorsSeen { get; set; }
         public DbSet<ViewerRoleChannel> ViewerRoleChannels { get; set; }
         public DbSet<ViewerRoleEntry> ViewerRoles { get; set; }
@@ -2242,6 +2243,7 @@ namespace Decatron.Data
                 entity.Property(e => e.PackVersionId).HasMaxLength(20).HasColumnName("pack_version_id");
                 entity.Property(e => e.PackTitle).HasMaxLength(120).HasColumnName("pack_title");
                 entity.Property(e => e.PackVersionName).HasMaxLength(120).HasColumnName("pack_version_name");
+                entity.Property(e => e.OwnPackId).HasColumnName("own_pack_id");
                 entity.Property(e => e.ServerAddress).HasMaxLength(260).HasColumnName("server_address");
                 entity.Property(e => e.Rules).HasMaxLength(3000).HasColumnName("rules");
                 entity.Property(e => e.Question).HasMaxLength(200).HasColumnName("question");
@@ -2301,6 +2303,30 @@ namespace Decatron.Data
                 entity.Property(e => e.Pinned).HasColumnName("pinned");
                 entity.Property(e => e.CreatedAt).HasColumnName("created_at");
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            });
+
+            modelBuilder.Entity<GameSeriesPack>(entity =>
+            {
+                entity.ToTable("game_series_packs");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.SeriesId).HasColumnName("series_id");
+                entity.Property(e => e.Number).HasColumnName("number");
+                entity.Property(e => e.Name).HasMaxLength(80).HasColumnName("name");
+                entity.Property(e => e.Note).HasMaxLength(500).HasColumnName("note");
+                entity.Property(e => e.McVersion).HasMaxLength(20).HasColumnName("mc_version");
+                entity.Property(e => e.Loader).HasMaxLength(10).HasColumnName("loader");
+                entity.Property(e => e.LoaderVersion).HasMaxLength(40).HasColumnName("loader_version");
+                entity.Property(e => e.File).HasMaxLength(60).HasColumnName("file");
+                entity.Property(e => e.Size).HasColumnName("size");
+                entity.Property(e => e.Sha1).HasMaxLength(40).HasColumnName("sha1");
+                entity.Property(e => e.Files).HasColumnType("jsonb").HasColumnName("files");
+                entity.Property(e => e.Problems).HasColumnType("jsonb").HasColumnName("problems");
+                entity.Property(e => e.Blocking).HasColumnName("blocking");
+                entity.Property(e => e.UploadedBy).HasColumnName("uploaded_by");
+                entity.Property(e => e.TestedAt).HasColumnName("tested_at");
+                entity.Property(e => e.PublishedAt).HasColumnName("published_at");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             });
 
             modelBuilder.Entity<GameSeriesTemplate>(entity =>

@@ -934,6 +934,8 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `GET` | `/api/launcher/series/{code}/game-look/live` | JWT |
 | `POST` | `/api/launcher/series/{code}/join` | JWT |
 | `POST` | `/api/launcher/series/{code}/leave` | JWT |
+| `GET` | `/api/launcher/series/{code}/pack/{packId}/file` | JWT |
+| `POST` | `/api/launcher/series/{code}/pack/{packId}/tested` | JWT |
 | `POST` | `/api/launcher/series/{code}/play` | JWT |
 | `POST` | `/api/launcher/series/{code}/stop` | JWT |
 
@@ -1325,6 +1327,13 @@ The endpoints below are the rest of the routes of the backend, generated from th
 | `POST` | `/api/series/{id}/news` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/news/{newsId}` | JWT + `moderation` |
 | `PUT` | `/api/series/{id}/news/{newsId}` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/pack` | JWT + `moderation` |
+| `DELETE` | `/api/series/{id}/pack/{packId}` | JWT + `moderation` |
+| `GET` | `/api/series/{id}/pack/{packId}/file` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/pack/{packId}/publish` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/pack/lookup` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/pack/stop` | JWT + `moderation` |
+| `POST` | `/api/series/{id}/pack/upload` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/sponsors/images` | JWT + `moderation` |
 | `POST` | `/api/series/{id}/status` | JWT + `moderation` |
 | `DELETE` | `/api/series/{id}/{kind:regex(^(logo|background)$)}` | JWT + `moderation` |

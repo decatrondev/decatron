@@ -62,6 +62,7 @@ namespace Decatron.Controllers
         private IActionResult Fail(string code) => code switch
         {
             "not_found" => NotFound(new { success = false, error = code }),
+            "owner_only" => StatusCode(403, new { success = false, error = code }),
             "modrinth_down" => StatusCode(503, new { success = false, error = code }),
             _ => BadRequest(new { success = false, error = code }),
         };
@@ -107,7 +108,7 @@ namespace Decatron.Controllers
             s.Id, s.Code, s.Name, s.Description, s.ImageUrl, s.BannerUrl, bannerDesign = SeriesBanner.Read(s.BannerDesign, s.Id),
             s.LogoUrl, s.BackgroundUrl, accent = s.Accent ?? "", links = SeriesLook.Read(s.Links), sponsors = SeriesSponsors.Read(s.Sponsors, s.Id),
             s.Status, s.Visibility, s.MaxPlayers, startsAt = Utc(s.StartsAt), endsAt = Utc(s.EndsAt),
-            s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
+            s.McVersion, s.Loader, s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName, s.OwnPackId, serverAddress = owner ? s.ServerAddress : null, hasAddress = s.ServerAddress != null, canSeeAddress = owner, s.Rules, s.Question,
             entry = SeriesRules.ReadEntry(s.Entry), gateMessages = SeriesGateMessages.Read(s.GateMessages), gameLook = SeriesGameLook.Read(s.GameLook),
         };
 
@@ -145,7 +146,7 @@ namespace Decatron.Controllers
                 {
                     success = true,
                     channel = account.Principal.Login, hasTwitch = account.HasTwitch, hasKick = account.HasKick,
-                    limits = new { c.Limits.Tier, c.Limits.MaxActive, c.Limits.MaxSaved, c.Limits.MaxSponsors, maxPlayers = SeriesTierLimits.MaxPlayers, maxNews = SeriesNews.Max },
+                    limits = new { c.Limits.Tier, c.Limits.MaxActive, c.Limits.MaxSaved, c.Limits.MaxSponsors, c.Limits.MaxPackMb, maxPlayers = SeriesTierLimits.MaxPlayers, maxNews = SeriesNews.Max },
                     twitchLevels = new { tokenValid = levels.TokenValid, missing = levels.Missing.Where(m => m.Value.Length > 0).Select(m => m.Key) },
                     series = list.Select(s => SummaryDto(s, counts)),
                     blocks = blocks.Select(b => new { b.Id, b.SeriesId, b.Login, b.McName, b.Note, createdAt = Utc(b.CreatedAt) }),
@@ -156,7 +157,7 @@ namespace Decatron.Controllers
         [HttpGet("{id:long}")]
         public Task<IActionResult> Get(long id) => WithSeries(id, async (a, c, s) =>
             Ok(new { success = true, series = DetailDto(s, IsOwner(a)), members = (await SeriesStore.MembersAsync(c.Db, s.Id)).Select(MemberDto),
-                news = (await SeriesNews.ListAsync(c.Db, s.Id)).Select(NewsDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
+                news = (await SeriesNews.ListAsync(c.Db, s.Id)).Select(NewsDto), packs = (await SeriesPacks.ListAsync(c.Db, s.Id)).Select(PackDto), gate = GateDto(await SeriesGate.FindAsync(c.Db, s.Id), c.Now) }));
 
         // ── Serie ──
 
@@ -222,7 +223,7 @@ namespace Decatron.Controllers
         public Task<IActionResult> Delete(long id) => WithSeries(id, async (_, c, s) =>
         {
             var code = await SeriesStore.DeleteAsync(c.Db, s);
-            if (code == "ok") DeleteImages(id, _ => true);
+            if (code == "ok") { DeleteImages(id, _ => true); DeletePacks(id); }
             return Result(code);
         });
 

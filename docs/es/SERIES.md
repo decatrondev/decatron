@@ -19,6 +19,7 @@ El streamer organiza una serie de Minecraft y decide quién juega. Crea la serie
 | Dentro de Minecraft | `SeriesGameLook.cs`, `SeriesGameLive.cs`, `SeriesGameImages.cs`, `SeriesTemplates.cs`, `SoundMediaProcessor.cs` + `series-extension/game/` | Qué se guarda del diseño, los datos en vivo, las imágenes y GIF, la canción, las plantillas propias y el dibujo en el navegador |
 | Servicio | `SeriesService.cs` (singleton) | Puerta de entrada: contexto de la base, dueño, límites del plan e imágenes |
 | Modpacks | `ModrinthPacks.cs` | Busca modpacks en Modrinth y comprueba la versión elegida al guardar |
+| Modpack propio | `SeriesPackFile.cs`, `SeriesPacks.cs`, `SeriesPackDisk.cs` + `SeriesController.Packs.cs` + `series-extension/pack/` | Lee y revisa el archivo en el navegador; comprueba lo subido, guarda las versiones y las publica |
 | Puerta del servidor | `SeriesGate.cs` + `SeriesGateController.cs` | Clave de la serie y lista de cuentas de Minecraft que pueden entrar |
 | Límites por plan | `SeriesTierLimits.cs` | Series activas, guardadas, patrocinadores y jugadores |
 | Controlador | `Decatron.Controllers/SeriesController.cs` | API del panel e imágenes públicas |
@@ -35,6 +36,7 @@ Migración `Decatron.Data/Migrations/Add_Series.sql` (idempotente; tablas por te
 | `game_series_members` | Una fila por persona y serie: cuenta de Decatron, cuenta de Minecraft, respuesta y estado |
 | `game_series_blocks` | Bloqueos del streamer; `series_id` vacío = en todas sus series |
 | `game_series_news` | Noticias de la serie (migración `Add_Series_News.sql`). Los patrocinadores están en `game_series.sponsors` (jsonb) |
+| `game_series_packs` | Versiones del modpack propio: datos, mods, resultado de la revisión, prueba y publicación (migración `Add_Series_Packs.sql`). La publicada está en `game_series.own_pack_id`; el archivo, en disco |
 | `game_series_gates` | Puerta del servidor: huella de la clave y última señal (migración `Add_Series_Gate.sql`). Los mensajes propios están en `game_series.gate_messages` (`Add_Series_Gate_Messages.sql`) |
 | `game_series_templates` | Plantillas propias de «Dentro de Minecraft» (migración `Add_Series_Game_Look.sql`). El diseño de cada serie está en `game_series.game_look` (jsonb) |
 
@@ -108,6 +110,19 @@ Con el juego abierto, el launcher los vuelve a pedir cada minuto (`GET …/game-
 - El diseño se guarda con el botón «Guardar». Las imágenes sin usar se borran al día siguiente.
 
 `game/draw.ts` dibuja igual que el mod `game-look` del repositorio del launcher (`Stage.java`, `Lines.java`, `Motion.java`), y `SeriesGameLook.cs` limpia los mismos campos que lee `Design.java`. Si cambia uno, cambian los tres.
+
+## Modpack propio
+
+Pestaña Juego y servidor. Solo lo sube y publica el dueño del canal; los moderadores ven si hay uno. Se juega con Decatron Launcher 0.2.17 o posterior; uno anterior avisa y no entra.
+
+1. **Archivo:** un `.mrpack` o el `.zip` que exporta Prism Launcher o MultiMC. Los de CurseForge no sirven. Fabric, Quilt, Forge o NeoForge.
+2. **Lectura en el navegador** (`pack/`): cada mod, paquete de texturas y shader se busca en Modrinth por su huella. Los que están se descargan de ahí; solo se sube el resto y los ajustes. De una instancia se toman las carpetas del modpack; mundos, capturas, servidores guardados, registros y programas quedan fuera y se listan.
+3. **Revisión:** lee la ficha de cada mod y avisa de lo que falta, versiones que no sirven, mods que se declaran incompatibles, otra versión de Minecraft y mods de otro loader. Lo seguro impide abrir; lo dudoso es un aviso. Un choque que nadie declaró no se puede saber.
+4. **Permisos:** lo que no está en Modrinth se confirma uno por uno o se quita. Queda registrado quién lo confirmó.
+5. **Borrador:** uno por serie. El dueño lo prueba en su launcher. Si la revisión dice que no abre, solo se publica después de probarlo.
+6. **Publicar:** define la versión de Minecraft y el loader de la serie. Se guardan las 3 últimas publicadas y se puede volver a cualquiera. Elegir uno de Modrinth lo reemplaza.
+
+El servidor no confía en el navegador: solo acepta `.jar` dentro de `mods/`, descargas de `cdn.modrinth.com`, rutas que no salgan de la carpeta del juego, y ningún programa ni enlace simbólico. Los archivos no son públicos. Hasta 10 000 archivos y 2 GB descomprimido. Con menos de 5 GB libres en el servidor no se reciben modpacks.
 
 ## Noticias y patrocinadores
 
@@ -184,6 +199,9 @@ La respuesta no lleva nombres de Decatron, roles ni la dirección del servidor, 
 | Jugadores por serie | 100 | 100 | 100 | 100 | 100 |
 | Series activas a la vez | 1 | 2 | 3 | 5 | 10 |
 | Series guardadas | 3 | 10 | 25 | 50 | 100 |
+| Modpack propio, MB por versión | 50 | 75 | 100 | 150 | 200 |
+
+Lo que se descarga de Modrinth no cuenta en el peso del modpack.
 
 Bajar de plan no borra nada.
 
@@ -195,3 +213,5 @@ Sección `Series` de `appsettings.json`; se lee en cada consulta:
 |---|---|
 | `OpenToAll` | `true` abre las series a todos los canales. Por defecto `false` |
 | `PilotChannels` | Canales de prueba que las ven mientras `OpenToAll` es `false` |
+| `PacksPath` | Carpeta privada de los modpacks propios. Por defecto `/var/www/html/decatron/series-packs` |
+| `MinFreeGb` | Espacio libre mínimo para recibir modpacks. Por defecto 5 |

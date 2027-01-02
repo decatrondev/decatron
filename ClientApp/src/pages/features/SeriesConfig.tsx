@@ -127,7 +127,7 @@ export default function SeriesConfig() {
                             {detailTab === 'look' && <><IdentityCards edit={edit} onError={fail} /><SponsorsCard edit={edit} max={server.limits.maxSponsors} onError={fail} /><LookTab edit={edit} channel={server.channel} onError={fail} /></>}
                             {detailTab === 'news' && <NewsTab edit={edit} max={server.limits.maxNews} onDone={done} />}
                             {detailTab === 'inside' && <GameLookTab edit={edit} onDone={done} />}
-                            {detailTab === 'game' && <GameTab edit={edit} />}
+                            {detailTab === 'game' && <GameTab edit={edit} maxPackMb={server.limits.maxPackMb} />}
                             {detailTab === 'entry' && <EntryTab edit={edit} server={server} />}
                             {detailTab === 'requests' && <RequestsTab edit={edit} onDone={done} />}
                             {detailTab === 'players' && <PlayersTab edit={edit} onDone={done} />}

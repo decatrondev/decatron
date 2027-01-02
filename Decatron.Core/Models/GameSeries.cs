@@ -41,6 +41,8 @@ namespace Decatron.Core.Models
         public string? PackVersionId { get; set; }
         public string? PackTitle { get; set; }
         public string? PackVersionName { get; set; }
+        /// <summary>Modpack propio publicado (GameSeriesPack); si hay, no hay PackProjectId, y PackTitle y PackVersionName son los suyos.</summary>
+        public long? OwnPackId { get; set; }
         /// <summary>Solo la ven quienes manejan la serie y los aceptados.</summary>
         public string? ServerAddress { get; set; }
         public string Rules { get; set; } = string.Empty;
@@ -66,6 +68,37 @@ namespace Decatron.Core.Models
         public bool Pinned { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+    }
+
+    /// <summary>Una versión del modpack propio de la serie (Add_Series_Packs.sql). El archivo vive en disco, en una carpeta privada.</summary>
+    public class GameSeriesPack
+    {
+        public long Id { get; set; }
+        public long SeriesId { get; set; }
+        /// <summary>1, 2, 3… dentro de la serie.</summary>
+        public int Number { get; set; }
+        public string Name { get; set; } = string.Empty;
+        /// <summary>Qué cambió.</summary>
+        public string Note { get; set; } = string.Empty;
+        public string McVersion { get; set; } = string.Empty;
+        public string Loader { get; set; } = string.Empty;
+        public string LoaderVersion { get; set; } = string.Empty;
+        public string File { get; set; } = string.Empty;
+        public long Size { get; set; }
+        public string Sha1 { get; set; } = string.Empty;
+        /// <summary>JSON: mods, texturas y shaders (PackFile).</summary>
+        public string Files { get; set; } = "[]";
+        /// <summary>JSON: lo que encontró la revisión del panel (PackProblem).</summary>
+        public string Problems { get; set; } = "[]";
+        /// <summary>Problemas que impiden abrir el juego.</summary>
+        public int Blocking { get; set; }
+        /// <summary>Quien la subió y confirmó que puede repartir lo que no está en Modrinth.</summary>
+        public long UploadedBy { get; set; }
+        /// <summary>El streamer abrió esta versión en su launcher y funcionó.</summary>
+        public DateTime? TestedAt { get; set; }
+        /// <summary>null = borrador.</summary>
+        public DateTime? PublishedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 
     /// <summary>Plantilla propia del canal para las pantallas de Minecraft (Add_Series_Game_Look.sql).</summary>

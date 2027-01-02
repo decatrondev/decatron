@@ -54,12 +54,16 @@ namespace Decatron.Services.Series
         /// </summary>
         public static async Task<string> UpdateAsync(DecatronDbContext db, GameSeries s, SeriesInput input, SeriesPack? pack, DateTime now)
         {
+            // Con modpack propio, la versión y el loader los manda el modpack
+            if (pack == null && s.OwnPackId != null) (input.McVersion, input.Loader) = (s.McVersion, s.Loader);
             if (SeriesRules.IsActive(s.Status) && string.IsNullOrWhiteSpace(input.McVersion)) return "need_version";
             var accepted = await AcceptedAsync(db, s.Id);
             if (Math.Clamp(input.MaxPlayers, 1, SeriesTierLimits.MaxPlayers) < accepted) return "below_accepted";
             var err = SeriesRules.Apply(s, input);
             if (err != null) return err;
-            (s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName) = (pack?.ProjectId, pack?.VersionId, pack?.Title, pack?.VersionName);
+            // Elegir uno de Modrinth deja de usar el propio; sus versiones siguen guardadas
+            if (pack != null) s.OwnPackId = null;
+            if (s.OwnPackId == null) (s.PackProjectId, s.PackVersionId, s.PackTitle, s.PackVersionName) = (pack?.ProjectId, pack?.VersionId, pack?.Title, pack?.VersionName);
             s.UpdatedAt = now;
             await db.SaveChangesAsync();
             return "ok";

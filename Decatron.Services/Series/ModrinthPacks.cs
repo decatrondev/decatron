@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,6 +17,12 @@ namespace Decatron.Services.Series
 
     public sealed record PackHit(string ProjectId, string Title, string Description, string? IconUrl, long Downloads);
     public sealed record PackVersion(string Id, string Name, string Channel, DateTime Published, IReadOnlyList<string> McVersions, string Loader);
+
+    public sealed record ModDep(string ProjectId, string Type, string Title);
+
+    /// <summary>Un archivo que Modrinth reconoce por su huella.</summary>
+    public sealed record ModFile(string ProjectId, string VersionId, string Title, string Url, string FileName, long Size, string Sha512, string Client, string Server,
+        IReadOnlyList<string> GameVersions, IReadOnlyList<string> Loaders, IReadOnlyList<ModDep> Deps);
 
     /// <summary>Busca modpacks en Modrinth (solo lectura, con caché). Devuelve null si Modrinth no responde.</summary>
     public sealed class ModrinthPacks
@@ -71,6 +78,62 @@ namespace Decatron.Services.Series
                 _logger.LogWarning(ex, "[Series] Modrinth no respondió");
                 return (false, null);
             }
+        }
+
+        public const int MaxHashes = 1500;
+
+        /// <summary>De quién es cada archivo, por su SHA-1. Solo vuelven los que Modrinth conoce; null si Modrinth no responde.</summary>
+        public async Task<Dictionary<string, ModFile>?> LookupAsync(IReadOnlyCollection<string> hashes, CancellationToken ct)
+        {
+            var versions = new Dictionary<string, JsonElement>();
+            foreach (var part in hashes.Chunk(300))
+            {
+                var body = await SendAsync(new HttpRequestMessage(HttpMethod.Post, Api + "/version_files") { Content = JsonContent.Create(new { hashes = part, algorithm = "sha1" }) }, ct);
+                if (body is not { ValueKind: JsonValueKind.Object } found) return null;
+                foreach (var v in found.EnumerateObject()) versions[v.Name] = v.Value;
+            }
+            static IEnumerable<JsonElement> Deps(JsonElement v) => v.TryGetProperty("dependencies", out var d) && d.ValueKind == JsonValueKind.Array ? d.EnumerateArray().Where(x => Str(x, "project_id").Length > 0) : Array.Empty<JsonElement>();
+            var projects = new Dictionary<string, JsonElement>();
+            foreach (var part in versions.Values.SelectMany(v => Deps(v).Select(d => Str(d, "project_id")).Append(Str(v, "project_id"))).Where(SeriesRules.IsModrinthId).Distinct().Chunk(200))
+            {
+                var body = await SendAsync(new HttpRequestMessage(HttpMethod.Get, $"{Api}/projects?ids={Uri.EscapeDataString(JsonSerializer.Serialize(part))}"), ct);
+                if (body is not { ValueKind: JsonValueKind.Array } list) return null;
+                foreach (var p in list.EnumerateArray()) projects[Str(p, "id")] = p;
+            }
+            string Title(string id) => projects.TryGetValue(id, out var p) ? Cut(Str(p, "title"), 120) : id;
+            var result = new Dictionary<string, ModFile>();
+            foreach (var (hash, v) in versions)
+            {
+                var file = v.GetProperty("files").EnumerateArray().FirstOrDefault(f => f.TryGetProperty("hashes", out var h) && Str(h, "sha1") == hash);
+                if (file.ValueKind != JsonValueKind.Object || !Str(file, "url").StartsWith("https://cdn.modrinth.com/data/")) continue;
+                var id = Str(v, "project_id");
+                projects.TryGetValue(id, out var project);
+                string Side(string name) => project.ValueKind == JsonValueKind.Object ? Str(project, name) : "";
+                result[hash] = new ModFile(id, Str(v, "id"), projects.ContainsKey(id) ? Title(id) : Str(file, "filename"), Str(file, "url"), Str(file, "filename"), file.GetProperty("size").GetInt64(), Str(file.GetProperty("hashes"), "sha512"),
+                    Side("client_side"), Side("server_side"), Strings(v, "game_versions").ToList(), Strings(v, "loaders").ToList(),
+                    Deps(v).Select(d => new ModDep(Str(d, "project_id"), Str(d, "dependency_type"), Title(Str(d, "project_id")))).ToList());
+            }
+            return result;
+        }
+
+        private async Task<JsonElement?> SendAsync(HttpRequestMessage req, CancellationToken ct)
+        {
+            using (req)
+                try
+                {
+                    using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    cts.CancelAfter(TimeSpan.FromSeconds(25));
+                    req.Headers.TryAddWithoutValidation("User-Agent", "decatron-series/1.0");
+                    using var res = await _http.CreateClient().SendAsync(req, cts.Token);
+                    if (!res.IsSuccessStatusCode) { _logger.LogWarning("[Series] Modrinth respondió {Status} al buscar mods", (int)res.StatusCode); return null; }
+                    using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync(cts.Token), cancellationToken: cts.Token);
+                    return doc.RootElement.Clone();
+                }
+                catch (Exception ex) when (ex is HttpRequestException or JsonException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+                {
+                    _logger.LogWarning(ex, "[Series] Modrinth no respondió al buscar mods");
+                    return null;
+                }
         }
 
         public async Task<List<PackHit>?> SearchAsync(string? query, CancellationToken ct)
